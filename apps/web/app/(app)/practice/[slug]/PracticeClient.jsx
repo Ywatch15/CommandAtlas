@@ -1,10 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
-import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import { triggerSync } from '@/lib/db/sync.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
+import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import {
   parseBodySections,
@@ -256,24 +256,16 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           </div>
         </div>
 
-        {/* Topic Bar: single horizontally scrollable row below 768px */}
-        <div className="topic-bar">
-          <span className="topic-label">Category Filter:</span>
-          <div className="topic-pills">
-            {categorySlugs.map((slug) => {
-              const isActive = slug === currentSlug;
-              return (
-                <Link
-                  key={slug}
-                  href={`/practice/${slug}`}
-                  className={`topic-pill ${isActive ? 'active' : ''}`}
-                >
-                  {slug}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        {/* Shared Topic Filter Strip */}
+        <TopicFilterBar
+          label="Category Filter:"
+          items={categorySlugs.map((slug) => ({
+            key: slug,
+            label: slug,
+            href: `/practice/${slug}`,
+            active: slug === currentSlug,
+          }))}
+        />
 
         {/* Shared Global Filter/Sort Bar */}
         <SortFilterBar
@@ -432,79 +424,6 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           height: 100%;
           background-color: var(--accent-primary);
           transition: width 0.25s ease;
-        }
-
-        .topic-bar {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 24px;
-          background-color: var(--bg-recessed);
-          border: 1px solid var(--border-subtle);
-          border-radius: 6px;
-          padding: 12px 16px;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-
-        .topic-bar::-webkit-scrollbar {
-          display: none;
-        }
-
-        .topic-label {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-muted);
-          white-space: nowrap;
-          flex-shrink: 0;
-        }
-
-        /* Tray wrapped / horizontally scrollable single row */
-        .topic-pills {
-          display: flex;
-          gap: var(--space-tag-gap, 0.5rem);
-          flex-wrap: wrap;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-          padding-bottom: 2px;
-        }
-
-        .topic-pills::-webkit-scrollbar {
-          display: none;
-        }
-
-        :global(.topic-pill) {
-          font-size: 13px;
-          font-weight: 500;
-          padding: 6px 14px;
-          border-radius: 4px;
-          text-decoration: none !important;
-          text-transform: capitalize;
-          background-color: var(--bg-elevated);
-          color: var(--text-secondary) !important;
-          border: 1px solid var(--border-subtle);
-          white-space: nowrap;
-          flex-shrink: 0;
-          min-height: 38px;
-          display: inline-flex;
-          align-items: center;
-          transition: all 0.15s ease;
-        }
-
-        :global(.topic-pill:hover) {
-          color: var(--text-primary) !important;
-          background-color: var(--bg-hover) !important;
-          border-color: var(--border-section) !important;
-        }
-
-        :global(.topic-pill.active) {
-          background-color: var(--accent-bg) !important;
-          color: var(--accent-primary) !important;
-          border: 1px solid var(--accent-primary) !important;
         }
 
         .empty-state {

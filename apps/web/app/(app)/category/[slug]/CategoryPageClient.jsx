@@ -5,9 +5,9 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import CommandCard from '@/components/command/CommandCard.jsx';
 import { CategoryIcon } from '@/components/command/CategoryTile.jsx';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
+import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
-import Chip from '@/components/ui/Chip.jsx';
 import { useIndexedDBCategory } from '@/lib/db/hooks.js';
 import { extractCommandSummary } from '@/lib/markdown.js';
 import { useGlobalKeybindings, nextWrappedIndex } from '@/lib/hooks/useGlobalKeybindings.js';
@@ -192,25 +192,24 @@ export default function CategoryPageClient({
   return (
     <AppShell sidebarItems={sidebarItems}>
       <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-6 min-w-0">
-        {/* Category Switcher Tray */}
-        <nav
-          aria-label="Category switcher"
-          className="flex items-center gap-2 bg-recessed border border-border-subtle rounded-lg px-3 py-2.5 overflow-x-auto md:flex-wrap"
-        >
-          <Chip href="/categories" className="shrink-0">
-            All Categories
-          </Chip>
-          {(allCategories || []).map((cat) => (
-            <Chip
-              key={cat.slug}
-              href={`/category/${cat.slug}`}
-              active={cat.slug === slug}
-              className="shrink-0 capitalize"
-            >
-              {cat.frontmatter?.name || cat.name || cat.slug}
-            </Chip>
-          ))}
-        </nav>
+        {/* Shared Topic Filter Strip */}
+        <TopicFilterBar
+          label="Browse Topics:"
+          items={[
+            {
+              key: 'all-categories',
+              label: 'All Categories',
+              href: '/categories',
+              active: false,
+            },
+            ...(allCategories || []).map((cat) => ({
+              key: cat.slug,
+              label: cat.frontmatter?.name || cat.name || cat.slug,
+              href: `/category/${cat.slug}`,
+              active: cat.slug === slug,
+            })),
+          ]}
+        />
 
         {/* Category Header with Icon, Count, and Description */}
         <header className="pb-6 border-b border-border-subtle">

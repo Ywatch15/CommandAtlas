@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import { STATIC_PATHS } from '@/lib/learningPathsData.js';
 import EmptyState from '@/components/common/EmptyState.jsx';
+import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 
 export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
   const [pathProgressMap, setPathProgressMap] = useState({});
@@ -88,22 +89,16 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
           </p>
         </div>
 
-        {/* Filter Bar */}
-        <div className="filter-bar">
-          <span className="filter-label">Filter Curriculum:</span>
-          <div className="filter-pills">
-            {filterCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`filter-pill ${selectedCategory === cat ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Shared Topic Filter Strip */}
+        <TopicFilterBar
+          label="Filter Curriculum:"
+          items={filterCategories.map((cat) => ({
+            key: cat,
+            label: cat,
+            onClick: () => setSelectedCategory(cat),
+            active: selectedCategory === cat,
+          }))}
+        />
 
         {/* Path Grid */}
         {filteredPaths.length === 0 ? (
@@ -184,91 +179,10 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
       </div>
 
       <style jsx>{`
-        .filter-bar {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 28px;
-          background-color: var(--bg-recessed);
-          border: 1px solid var(--border-subtle);
-          border-radius: 6px;
-          padding: 12px 16px;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-
-        .filter-bar::-webkit-scrollbar {
-          display: none;
-        }
-
-        .filter-label {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-muted);
-          white-space: nowrap;
-          flex-shrink: 0;
-        }
-
-        .filter-pills {
-          display: flex;
-          gap: var(--space-tag-gap, 0.5rem);
-          flex-wrap: wrap;
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-          padding-bottom: 2px;
-        }
-
-        .filter-pills::-webkit-scrollbar {
-          display: none;
-        }
-
-        .filter-pill {
-          appearance: none;
-          -webkit-appearance: none;
-          font-size: 13px;
-          font-weight: 500;
-          padding: 6px 14px;
-          border-radius: 4px;
-          text-transform: capitalize;
-          background-color: var(--bg-elevated);
-          color: var(--text-secondary);
-          border: 1px solid var(--border-subtle);
-          cursor: pointer;
-          white-space: nowrap;
-          flex-shrink: 0;
-          min-height: 38px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.15s ease;
-        }
-
-        .filter-pill:hover {
-          color: var(--text-primary);
-          background-color: var(--bg-hover);
-          border-color: var(--border-section);
-        }
-
-        .filter-pill.active {
-          background-color: var(--accent-bg);
-          color: var(--accent-primary);
-          border-color: var(--accent-primary);
-        }
-
         .paths-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
           gap: 20px;
-        }
-
-        @media (max-width: 768px) {
-          .filter-pills {
-            flex-wrap: nowrap;
-          }
         }
 
         @media (max-width: 640px) {
