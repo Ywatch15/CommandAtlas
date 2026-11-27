@@ -144,23 +144,30 @@ export default function SortFilterBar({
           gap: 8px;
         }
 
-        /* FacetSidebar chip pattern */
+        /* Segmented Difficulty Control */
         .difficulty-chips {
-          display: flex;
+          display: inline-flex;
           align-items: center;
-          gap: 6px;
+          gap: 4px;
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 6px;
+          padding: 3px;
         }
 
         .diff-chip {
-          background-color: var(--bg-recessed);
-          color: var(--text-muted);
-          border: 1px solid var(--border-subtle);
+          appearance: none;
+          -webkit-appearance: none;
+          background-color: transparent;
+          color: var(--text-secondary);
+          border: 1px solid transparent;
           border-radius: 4px;
           padding: 6px 12px;
+          font-family: var(--font-sans);
           font-size: 12.5px;
           font-weight: 500;
           cursor: pointer;
-          min-height: 44px;
+          min-height: 36px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -170,7 +177,6 @@ export default function SortFilterBar({
         .diff-chip:hover {
           color: var(--text-primary);
           background-color: var(--bg-hover);
-          border-color: var(--border-section);
         }
 
         .diff-chip.active {
@@ -185,42 +191,47 @@ export default function SortFilterBar({
           outline-offset: -1px;
         }
 
-        /* Expand / Collapse as accent text links */
+        /* Expand / Collapse stepped-dark controls */
         .global-expand-controls {
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 6px;
           margin-left: auto;
         }
 
         .divider {
-          color: var(--border-subtle);
+          color: var(--border-section);
           user-select: none;
+          font-size: 12px;
         }
 
         .action-link-btn {
-          background: transparent;
-          border: none;
-          color: var(--accent);
-          font-size: 13px;
+          appearance: none;
+          -webkit-appearance: none;
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 4px;
+          color: var(--text-secondary);
+          font-family: var(--font-sans);
+          font-size: 12.5px;
           font-weight: 500;
           cursor: pointer;
-          padding: 8px 6px;
-          min-height: 44px;
+          padding: 6px 12px;
+          min-height: 36px;
           display: inline-flex;
           align-items: center;
-          transition: color 0.15s ease;
+          transition: all 0.15s ease;
         }
 
         .action-link-btn:hover {
-          color: var(--accent);
-          text-decoration: underline;
+          background-color: var(--bg-hover);
+          color: var(--accent-primary);
+          border-color: var(--border-section);
         }
 
         .action-link-btn:focus-visible {
-          outline: 2px solid var(--accent);
+          outline: 2px solid var(--accent-primary);
           outline-offset: 1px;
-          border-radius: 2px;
         }
 
         /* Below 640px: stack vertically */

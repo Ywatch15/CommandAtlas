@@ -6,7 +6,11 @@ import { db } from '@/lib/db/index.js';
 import { triggerSync } from '@/lib/db/sync.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
-import { parseBodySections, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+import {
+  parseBodySections,
+  parsePracticeProblems,
+  parseAndSanitizeMarkdown,
+} from '@/lib/markdown.js';
 import { useGlobalKeybindings, nextWrappedIndex } from '@/lib/hooks/useGlobalKeybindings.js';
 
 export default function PracticeClient({ currentSlug, staticAllCommands, staticAllCategories }) {
@@ -101,31 +105,21 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
     const pp = sections['Practice Problems'];
     if (pp && pp.trim() && !pp.includes('Not applicable')) {
       const topic = (cmd.frontmatter?.category || cmd.category || 'other').split('/')[0];
+      const parsedProblems = parsePracticeProblems(pp).map((prob) => ({
+        problemHtml: parseAndSanitizeMarkdown(prob.problem),
+        hintHtml: prob.hint ? parseAndSanitizeMarkdown(prob.hint) : '',
+        solutionHtml: prob.solution ? parseAndSanitizeMarkdown(prob.solution) : '',
+        expectedCommand: prob.expectedCommand || '',
+      }));
 
-      let scenario = pp;
-      let hint = '';
-      let solution = '';
-
-      if (pp.includes('### Solution') || pp.includes('**Solution**')) {
-        const parts = pp.split(/### Solution|\*\*Solution\*\*/i);
-        scenario = parts[0];
-        solution = parts[1] || '';
+      if (parsedProblems.length > 0) {
+        rawPracticeItems.push({
+          cmd,
+          topic,
+          diff,
+          problems: parsedProblems,
+        });
       }
-
-      if (scenario.includes('### Hint') || scenario.includes('**Hint**')) {
-        const hintParts = scenario.split(/### Hint|\*\*Hint\*\*/i);
-        scenario = hintParts[0];
-        hint = hintParts[1] || '';
-      }
-
-      rawPracticeItems.push({
-        cmd,
-        topic,
-        diff,
-        scenarioHtml: parseAndSanitizeMarkdown(scenario),
-        hintHtml: hint ? parseAndSanitizeMarkdown(hint) : '',
-        solutionHtml: solution ? parseAndSanitizeMarkdown(solution) : '',
-      });
     }
   }
 
@@ -351,9 +345,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                     commandSlug={activeItem.cmd.slug}
                     topic={activeItem.topic}
                     difficulty={activeItem.cmd.frontmatter?.difficulty || 'intermediate'}
-                    scenarioHtml={activeItem.scenarioHtml}
-                    hintHtml={activeItem.hintHtml}
-                    solutionHtml={activeItem.solutionHtml}
+                    problems={activeItem.problems}
                     isSolved={solvedProblems.has(activeItem.cmd.slug)}
                     onToggleSolved={() => toggleSolved(activeItem.cmd.slug)}
                     onBackToList={() => setMobileTab('list')}

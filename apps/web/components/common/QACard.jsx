@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
@@ -7,7 +7,8 @@ import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
  * Shared QACard component used by BOTH /interview-prep and /practice.
  * Supports:
  * - mode="interview": Collapsible command card with Q&A pairs
- * - mode="practice": Focused problem challenge with scenario, hint/solution disclosure, solved toggle, and footer nav
+ * - mode="practice": Focused problem challenge(s) with per-question progressive disclosure
+ *   (Hint, Solution, and Try Command check), solved toggle, and footer nav
  */
 export default function QACard({
   mode = 'interview',
@@ -23,6 +24,7 @@ export default function QACard({
   qaPairs = [],
 
   // Practice mode props
+  problems = null,
   scenarioHtml,
   hintHtml,
   solutionHtml,
@@ -34,8 +36,18 @@ export default function QACard({
   onPrev,
   onNext,
 }) {
-  const [showHint, setShowHint] = useState(false);
-  const [showSolution, setShowSolution] = useState(false);
+  const [openHints, setOpenHints] = useState({});
+  const [openSolutions, setOpenSolutions] = useState({});
+  const [tryInputs, setTryInputs] = useState({});
+  const [tryStatus, setTryStatus] = useState({});
+
+  // Reset per-question disclosure and quick-check inputs cleanly when switching commands
+  useEffect(() => {
+    setOpenHints({});
+    setOpenSolutions({});
+    setTryInputs({});
+    setTryStatus({});
+  }, [commandSlug]);
 
   // Render Interview Accordion Card
   if (mode === 'interview') {
@@ -315,6 +327,44 @@ export default function QACard({
     );
   }
 
+  const problemList =
+    Array.isArray(problems) && problems.length > 0
+      ? problems
+      : scenarioHtml || hintHtml || solutionHtml
+        ? [{ problemHtml: scenarioHtml, hintHtml, solutionHtml, expectedCommand: '' }]
+        : [];
+
+  const handleToggleHint = (idx) => {
+    setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const handleToggleSolution = (idx) => {
+    setOpenSolutions((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const handleCheckCommand = (idx, expectedCmd) => {
+    const normalize = (s) =>
+      String(s || '')
+        .trim()
+        .replace(/\s+/g, ' ');
+    const userVal = normalize(tryInputs[idx]);
+    const targetVal = normalize(expectedCmd);
+    if (!userVal) {
+      setTryStatus((prev) => ({ ...prev, [idx]: 'empty' }));
+      return;
+    }
+    const isMatch =
+      userVal === targetVal || userVal.replace(/["']/g, '') === targetVal.replace(/["']/g, '');
+    setTryStatus((prev) => ({ ...prev, [idx]: isMatch ? 'match' : 'mismatch' }));
+  };
+
+  const resetDisclosures = () => {
+    setOpenHints({});
+    setOpenSolutions({});
+    setTryInputs({});
+    setTryStatus({});
+  };
+
   // Render Practice Mode Problem Card
   return (
     <div className="qa-practice-card">
@@ -345,60 +395,123 @@ export default function QACard({
         </div>
       </div>
 
-      {/* Challenge Scenario */}
-      {scenarioHtml && (
-        <div className="scenario-section">
-          <h3 className="section-label">Challenge Scenario</h3>
-          <div
-            className="markdown-body content-scroll"
-            dangerouslySetInnerHTML={{ __html: scenarioHtml }}
-          />
-        </div>
-      )}
+      {/* Per-question Challenges with Progressive Disclosure */}
+      <div className="challenges-stack">
+        {problemList.map((prob, pIdx) => {
+          const isHintOpen = Boolean(openHints[pIdx]);
+          const isSolOpen = Boolean(openSolutions[pIdx]);
+          const checkState = tryStatus[pIdx] || null;
 
-      {/* Progressive Disclosure Actions */}
-      <div className="disclosure-actions">
-        {hintHtml && (
-          <button
-            type="button"
-            className="disclosure-btn"
-            onClick={() => setShowHint((prev) => !prev)}
-          >
-            {showHint ? 'Hide Hint 💡' : 'Reveal Hint 💡'}
-          </button>
-        )}
-        {solutionHtml && (
-          <button
-            type="button"
-            className="disclosure-btn solution"
-            onClick={() => setShowSolution((prev) => !prev)}
-          >
-            {showSolution ? 'Hide Solution 🔑' : 'Reveal Solution 🔑'}
-          </button>
-        )}
+          return (
+            <div key={`${commandSlug || 'prob'}-${pIdx}`} className="challenge-block">
+              <div className="challenge-header">
+                <h3 className="section-label" style={{ marginBottom: 0 }}>
+                  {problemList.length > 1 ? `Challenge ${pIdx + 1}` : 'Challenge Scenario'}
+                </h3>
+              </div>
+
+              {prob.problemHtml && (
+                <div
+                  className="markdown-body content-scroll"
+                  dangerouslySetInnerHTML={{ __html: prob.problemHtml }}
+                />
+              )}
+
+              {/* Quick "Try Command" Check Input */}
+              {prob.expectedCommand && (
+                <form
+                  className="try-command-row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleCheckCommand(pIdx, prob.expectedCommand);
+                  }}
+                >
+                  <span className="try-prompt" aria-hidden="true">
+                    $
+                  </span>
+                  <input
+                    type="text"
+                    value={tryInputs[pIdx] || ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTryInputs((prev) => ({ ...prev, [pIdx]: val }));
+                      if (tryStatus[pIdx]) {
+                        setTryStatus((prev) => ({ ...prev, [pIdx]: null }));
+                      }
+                    }}
+                    placeholder={`Try command for ${title || commandSlug}...`}
+                    aria-label={`Try command for challenge ${pIdx + 1}`}
+                    className="try-input"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                  />
+                  <button type="submit" className="try-check-btn">
+                    Check
+                  </button>
+                </form>
+              )}
+
+              {checkState === 'match' && (
+                <div className="try-feedback match" role="status">
+                  &#10003; Matches reference command.
+                </div>
+              )}
+              {checkState === 'mismatch' && (
+                <div className="try-feedback mismatch" role="status">
+                  Not an exact match &mdash; try another flag or reveal the hint/solution below.
+                </div>
+              )}
+
+              {/* Per-Question Progressive Disclosure Controls */}
+              {(prob.hintHtml || prob.solutionHtml) && (
+                <div className="disclosure-actions">
+                  {prob.hintHtml && (
+                    <button
+                      type="button"
+                      className={`disclosure-btn ${isHintOpen ? 'active' : ''}`}
+                      onClick={() => handleToggleHint(pIdx)}
+                      aria-expanded={isHintOpen}
+                    >
+                      {isHintOpen ? 'Hide Hint' : 'Reveal Hint'}
+                    </button>
+                  )}
+                  {prob.solutionHtml && (
+                    <button
+                      type="button"
+                      className={`disclosure-btn solution ${isSolOpen ? 'active' : ''}`}
+                      onClick={() => handleToggleSolution(pIdx)}
+                      aria-expanded={isSolOpen}
+                    >
+                      {isSolOpen ? 'Hide Solution' : 'Reveal Solution'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {isHintOpen && prob.hintHtml && (
+                <div className="disclosure-box hint-box">
+                  <h4 className="box-title">Hint</h4>
+                  <div
+                    className="markdown-body content-scroll"
+                    dangerouslySetInnerHTML={{ __html: prob.hintHtml }}
+                  />
+                </div>
+              )}
+
+              {isSolOpen && prob.solutionHtml && (
+                <div className="disclosure-box solution-box">
+                  <h4 className="box-title">Solution Reference</h4>
+                  <div
+                    className="markdown-body content-scroll"
+                    dangerouslySetInnerHTML={{ __html: prob.solutionHtml }}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
-
-      {/* Hint Content */}
-      {showHint && hintHtml && (
-        <div className="disclosure-box hint-box">
-          <h4 className="box-title">Hint</h4>
-          <div
-            className="markdown-body content-scroll"
-            dangerouslySetInnerHTML={{ __html: hintHtml }}
-          />
-        </div>
-      )}
-
-      {/* Solution Content */}
-      {showSolution && solutionHtml && (
-        <div className="disclosure-box solution-box">
-          <h4 className="box-title">Solution Reference</h4>
-          <div
-            className="markdown-body content-scroll"
-            dangerouslySetInnerHTML={{ __html: solutionHtml }}
-          />
-        </div>
-      )}
 
       {/* Footer Navigation */}
       {(onPrev || onNext) && (
@@ -409,8 +522,7 @@ export default function QACard({
             disabled={selectedIndex === 0}
             onClick={() => {
               if (onPrev) onPrev();
-              setShowHint(false);
-              setShowSolution(false);
+              resetDisclosures();
             }}
           >
             &larr; Previous Problem
@@ -426,8 +538,7 @@ export default function QACard({
             disabled={selectedIndex === totalCount - 1}
             onClick={() => {
               if (onNext) onNext();
-              setShowHint(false);
-              setShowSolution(false);
+              resetDisclosures();
             }}
           >
             Next Problem &rarr;
@@ -583,21 +694,123 @@ export default function QACard({
 
         .disclosure-actions {
           display: flex;
-          gap: 12px;
-          margin-bottom: 20px;
+          gap: 10px;
+          margin-top: 14px;
           flex-wrap: wrap;
         }
 
-        .disclosure-btn {
-          padding: 8px 16px;
+        .challenges-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .challenge-block {
+          background-color: var(--bg-canvas);
+          border: 1px solid var(--border-subtle);
+          border-radius: 6px;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .challenge-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .try-command-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 4px;
+          padding: 4px 6px 4px 10px;
+          margin-top: 4px;
+        }
+
+        .try-command-row:focus-within {
+          border-color: var(--accent-primary);
+        }
+
+        .try-prompt {
+          font-family: var(--font-mono);
           font-size: 13px;
+          color: var(--accent-primary);
+          user-select: none;
+        }
+
+        .try-input {
+          flex: 1;
+          min-width: 0;
+          background: transparent;
+          border: none;
+          outline: none;
+          color: var(--text-primary);
+          font-family: var(--font-mono);
+          font-size: 13px;
+          min-height: 32px;
+        }
+
+        .try-input::placeholder {
+          color: var(--text-muted);
+        }
+
+        .try-check-btn {
+          appearance: none;
+          -webkit-appearance: none;
+          background-color: var(--bg-elevated);
+          color: var(--text-secondary);
+          border: 1px solid var(--border-subtle);
+          border-radius: 4px;
+          padding: 5px 12px;
+          font-size: 12px;
+          font-weight: 500;
+          cursor: pointer;
+          min-height: 32px;
+          transition: all 0.15s ease;
+        }
+
+        .try-check-btn:hover {
+          background-color: var(--bg-hover);
+          color: var(--text-primary);
+          border-color: var(--border-section);
+        }
+
+        .try-feedback {
+          font-size: 12.5px;
+          padding: 6px 10px;
+          border-radius: 4px;
+          border: 1px solid var(--border-subtle);
+        }
+
+        .try-feedback.match {
+          color: var(--success);
+          background-color: rgba(63, 185, 80, 0.1);
+          border-color: rgba(63, 185, 80, 0.3);
+        }
+
+        .try-feedback.mismatch {
+          color: var(--warning);
+          background-color: rgba(210, 153, 34, 0.1);
+          border-color: rgba(210, 153, 34, 0.3);
+        }
+
+        .disclosure-btn {
+          appearance: none;
+          -webkit-appearance: none;
+          padding: 6px 14px;
+          font-size: 12.5px;
           font-weight: 500;
           border-radius: 4px;
           border: 1px solid var(--border-subtle);
-          background-color: var(--bg-elevated);
-          color: var(--text-primary);
+          background-color: var(--bg-recessed);
+          color: var(--text-secondary);
           cursor: pointer;
-          min-height: 44px;
+          min-height: 38px;
           display: inline-flex;
           align-items: center;
           transition: all 0.15s ease;
@@ -606,19 +819,30 @@ export default function QACard({
         .disclosure-btn:hover {
           border-color: var(--border-section);
           background-color: var(--bg-hover);
+          color: var(--text-primary);
+        }
+
+        .disclosure-btn.active {
+          border-color: var(--tag-diff-med);
+          color: var(--tag-diff-med);
+          background-color: var(--tag-diff-bg);
         }
 
         .disclosure-btn.solution {
-          border-color: rgba(56, 189, 248, 0.4);
+          border-color: var(--border-subtle);
           color: var(--accent-primary);
+        }
+
+        .disclosure-btn.solution.active {
+          border-color: var(--accent-primary);
+          background-color: var(--accent-bg);
         }
 
         .disclosure-box {
           background-color: var(--bg-recessed);
           border: 1px solid var(--border-subtle);
           border-radius: 6px;
-          padding: 16px;
-          margin-bottom: 20px;
+          padding: 14px;
         }
 
         .hint-box {

@@ -42,7 +42,12 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
   const allPathsList = Object.values(STATIC_PATHS);
 
-  const filterCategories = ['all', 'linux', 'git', 'docker', 'networking'];
+  const filterCategories = [
+    'all',
+    ...Array.from(
+      new Set(allPathsList.map((p) => (p.category || '').toLowerCase()).filter(Boolean))
+    ),
+  ];
 
   const filteredPaths =
     selectedCategory === 'all'
@@ -121,7 +126,19 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
               const difficulty = path.difficulty || 'beginner';
 
               return (
-                <Link key={path.slug} href={`/learn/${path.slug}`} className="path-card">
+                <Link
+                  key={path.slug}
+                  href={`/learn/${path.slug}`}
+                  className="path-card ca-spotlight-card"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty(
+                      '--spotlight-x',
+                      `${e.clientX - rect.left}px`
+                    );
+                    e.currentTarget.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
+                  }}
+                >
                   <div className="path-card-top">
                     <div
                       style={{
@@ -131,7 +148,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
                       }}
                     >
                       <span className="path-cat-badge">{path.category || 'Curriculum'}</span>
-                      <span className={`badge-difficulty difficulty-${difficulty}`}>
+                      <span className={`badge-difficulty difficulty-${difficulty.toLowerCase()}`}>
                         {difficulty}
                       </span>
                     </div>
@@ -142,7 +159,9 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
                   <div className="path-card-bottom">
                     <div className="path-meta-row">
-                      <span className="step-count">{totalSteps} Steps</span>
+                      <span className="step-count">
+                        Interactive Lab &middot; {totalSteps} Steps
+                      </span>
                       <span
                         className={`status-tag ${isCompleted ? 'completed' : isInProgress ? 'in-progress' : ''}`}
                       >
@@ -170,8 +189,10 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
           align-items: center;
           gap: 12px;
           margin-bottom: 28px;
-          border-bottom: 1px solid var(--border-subtle);
-          padding-bottom: 12px;
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 6px;
+          padding: 12px 16px;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
@@ -185,6 +206,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
           font-size: 12px;
           font-weight: 600;
           text-transform: uppercase;
+          letter-spacing: 0.05em;
           color: var(--text-muted);
           white-space: nowrap;
           flex-shrink: 0;
@@ -192,8 +214,8 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
         .filter-pills {
           display: flex;
-          gap: 6px;
-          flex-wrap: nowrap;
+          gap: var(--space-tag-gap, 0.5rem);
+          flex-wrap: wrap;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
@@ -205,18 +227,20 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
         }
 
         .filter-pill {
+          appearance: none;
+          -webkit-appearance: none;
           font-size: 13px;
           font-weight: 500;
           padding: 6px 14px;
           border-radius: 4px;
           text-transform: capitalize;
-          background-color: transparent;
-          color: var(--text-muted);
-          border: 1px solid transparent;
+          background-color: var(--bg-elevated);
+          color: var(--text-secondary);
+          border: 1px solid var(--border-subtle);
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          min-height: 44px;
+          min-height: 38px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -225,19 +249,26 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
         .filter-pill:hover {
           color: var(--text-primary);
-          background-color: var(--bg-surface);
+          background-color: var(--bg-hover);
+          border-color: var(--border-section);
         }
 
         .filter-pill.active {
-          background-color: var(--bg-elevated);
-          color: var(--text-primary);
-          border-color: var(--border-subtle);
+          background-color: var(--accent-bg);
+          color: var(--accent-primary);
+          border-color: var(--accent-primary);
         }
 
         .paths-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
           gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+          .filter-pills {
+            flex-wrap: nowrap;
+          }
         }
 
         @media (max-width: 640px) {
@@ -248,7 +279,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
         :global(.path-card) {
           text-decoration: none !important;
-          background-color: var(--bg-surface);
+          background-color: var(--bg-elevated);
           border: 1px solid var(--border-subtle);
           border-radius: 6px;
           padding: 20px;
@@ -257,11 +288,12 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
           justify-content: space-between;
           transition:
             border-color 0.15s ease,
-            transform 0.15s ease;
+            background-color 0.15s ease;
         }
 
         :global(.path-card:hover) {
-          border-color: var(--accent) !important;
+          background-color: var(--bg-hover) !important;
+          border-color: var(--border-section) !important;
         }
 
         .path-cat-badge {

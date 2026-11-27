@@ -209,10 +209,10 @@ export function parseInterviewQuestions(sectionMarkdown) {
 
 /**
  * Parses raw markdown from a "Practice Problems" section into a flat array
- * of {problem, hint, solution} objects.
+ * of {problem, hint, solution, expectedCommand} objects.
  *
  * @param {string} sectionMarkdown
- * @returns {Array<{problem: string, hint: string, solution: string}>}
+ * @returns {Array<{problem: string, hint: string, solution: string, expectedCommand: string}>}
  */
 export function parsePracticeProblems(sectionMarkdown) {
   if (!sectionMarkdown || !sectionMarkdown.trim()) return [];
@@ -251,9 +251,24 @@ export function parsePracticeProblems(sectionMarkdown) {
     hint = hint.trim();
     solution = solution.trim();
 
-    if (problem) {
-      items.push({ problem, hint, solution });
+    // Extract first non-comment command line from fenced solution block for quick-check input
+    let expectedCommand = '';
+    const codeMatch = solution.match(/```[a-zA-Z0-9]*\n([\s\S]*?)\n```/);
+    if (codeMatch) {
+      const firstLine = codeMatch[1]
+        .split('\n')
+        .map((l) => l.trim())
+        .find((l) => l && !l.startsWith('#'));
+      if (firstLine) expectedCommand = firstLine;
     }
+
+    if (problem) {
+      items.push({ problem, hint, solution, expectedCommand });
+    }
+  }
+
+  if (items.length === 0 && text) {
+    items.push({ problem: text, hint: '', solution: '', expectedCommand: '' });
   }
 
   return items;

@@ -1,7 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import PathProgressBar from '@/components/learning/PathProgressBar.jsx';
+import InteractiveLabVisualizer from '@/components/learning/InteractiveLabVisualizer.jsx';
+import { evaluateSandboxCommand } from '@/lib/learningSandbox.js';
 import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import { triggerSync } from '@/lib/db/sync.js';
@@ -9,6 +11,31 @@ import { triggerSync } from '@/lib/db/sync.js';
 export default function LearnPathClient({ pathSlug, pathData, staticAllCategories }) {
   const [completedSteps, setCompletedSteps] = useState(new Set());
   const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [sandboxInput, setSandboxInput] = useState(pathData?.steps?.[0]?.sandboxCommand || '');
+  const [sandboxOutput, setSandboxOutput] = useState(null);
+  const [labStatus, setLabStatus] = useState('idle');
+  const [unlockedSteps, setUnlockedSteps] = useState(() => new Set());
+  const sandboxTimerRef = useRef(null);
+
+  const currentStepCommand = pathData?.steps?.[activeStepIndex]?.sandboxCommand || '';
+
+  useEffect(() => {
+    if (sandboxTimerRef.current) {
+      clearTimeout(sandboxTimerRef.current);
+      sandboxTimerRef.current = null;
+    }
+    setSandboxInput(currentStepCommand);
+    setSandboxOutput(null);
+    setLabStatus('idle');
+  }, [activeStepIndex, currentStepCommand]);
+
+  useEffect(() => {
+    return () => {
+      if (sandboxTimerRef.current) {
+        clearTimeout(sandboxTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -68,6 +95,52 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
   const activeStep = steps[activeStepIndex] || null;
   const isCurrentDone = completedSteps.has(activeStepIndex);
   const difficulty = pathData?.difficulty || 'beginner';
+  const isStepUnlocked = isCurrentDone || unlockedSteps.has(activeStepIndex);
+  const effectiveLabStatus = isCurrentDone && labStatus === 'idle' ? 'completed' : labStatus;
+  const cmdRef = activeStep?.commandRef || activeStep?.commandSlug;
+
+  const handleRunSandbox = (e) => {
+    if (e) e.preventDefault();
+    if (!activeStep || labStatus === 'running') return;
+
+    if (sandboxTimerRef.current) {
+      clearTimeout(sandboxTimerRef.current);
+      sandboxTimerRef.current = null;
+    }
+
+    const result = evaluateSandboxCommand(sandboxInput, activeStep);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delayMs = prefersReducedMotion ? 0 : 350;
+
+    setLabStatus('running');
+    setSandboxOutput(null);
+
+    sandboxTimerRef.current = setTimeout(() => {
+      sandboxTimerRef.current = null;
+      setSandboxOutput({ isSuccess: result.isSuccess, text: result.output });
+      setLabStatus(result.isSuccess ? 'completed' : 'idle');
+      if (result.isSuccess) {
+        setUnlockedSteps((prev) => {
+          const next = new Set(prev);
+          next.add(activeStepIndex);
+          return next;
+        });
+      }
+    }, delayMs);
+  };
+
+  const handleResetSandbox = () => {
+    if (sandboxTimerRef.current) {
+      clearTimeout(sandboxTimerRef.current);
+      sandboxTimerRef.current = null;
+    }
+    setSandboxInput(activeStep?.sandboxCommand || '');
+    setSandboxOutput(null);
+    setLabStatus('idle');
+  };
 
   return (
     <AppShell sidebarItems={sidebarItems}>
@@ -129,19 +202,92 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
                   <h2 className="active-step-title">{activeStep.title}</h2>
                 </div>
 
-                <button
-                  type="button"
-                  className={`toggle-complete-btn ${isCurrentDone ? 'completed' : ''}`}
-                  onClick={() => toggleStep(activeStepIndex)}
-                >
-                  {isCurrentDone ? '✓ Completed' : 'Mark Step Complete'}
-                </button>
+                <div className="step-action-wrap">
+                  <button
+                    type="button"
+                    className={`toggle-complete-btn ${isCurrentDone ? 'completed' : ''}`}
+                    onClick={() => toggleStep(activeStepIndex)}
+                    disabled={!isStepUnlocked}
+                    title={
+                      !isStepUnlocked
+                        ? 'Run the lab command below to unlock completion'
+                        : isCurrentDone
+                          ? 'Unmark step'
+                          : 'Mark step complete'
+                    }
+                  >
+                    {isCurrentDone ? '✓ Completed' : 'Mark Step Complete'}
+                  </button>
+                  {!isStepUnlocked && (
+                    <span className="step-lock-hint">Run lab command to unlock</span>
+                  )}
+                </div>
               </div>
 
               <div className="step-card-body">
                 <p className="step-description">{activeStep.description}</p>
 
-                {activeStep.commandSlug && (
+                <InteractiveLabVisualizer
+                  diagramType={pathData?.diagramType}
+                  diagramState={activeStep.diagramState}
+                  labStatus={effectiveLabStatus}
+                />
+
+                <div className="lab-sandbox-card">
+                  <div className="sandbox-header">
+                    <span className="box-label" style={{ marginBottom: 0 }}>
+                      Interactive Command Sandbox
+                    </span>
+                    <span className="sandbox-target-hint">
+                      Target: <code>{activeStep.sandboxCommand}</code>
+                    </span>
+                  </div>
+
+                  <form onSubmit={handleRunSandbox} className="sandbox-form">
+                    <div className="sandbox-input-wrap">
+                      <span className="sandbox-prompt" aria-hidden="true">
+                        $
+                      </span>
+                      <input
+                        type="text"
+                        className="sandbox-input"
+                        value={sandboxInput}
+                        onChange={(e) => setSandboxInput(e.target.value)}
+                        placeholder={activeStep.sandboxCommand}
+                        aria-label="Lab command input"
+                        spellCheck={false}
+                        autoComplete="off"
+                      />
+                    </div>
+                    <div className="sandbox-btn-group">
+                      <button
+                        type="submit"
+                        className="sandbox-run-btn"
+                        disabled={labStatus === 'running'}
+                      >
+                        {labStatus === 'running' ? 'Running...' : 'Run Command'}
+                      </button>
+                      <button
+                        type="button"
+                        className="sandbox-reset-btn"
+                        onClick={handleResetSandbox}
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </form>
+
+                  {sandboxOutput && (
+                    <pre
+                      className={`sandbox-output ${sandboxOutput.isSuccess ? 'success' : 'error'}`}
+                      aria-live="polite"
+                    >
+                      {sandboxOutput.text}
+                    </pre>
+                  )}
+                </div>
+
+                {cmdRef && (
                   <div className="command-ref-box">
                     <span className="box-label">Associated Command Reference</span>
                     <div
@@ -149,10 +295,12 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '12px',
                       }}
                     >
-                      <code className="cmd-code-name">{activeStep.commandSlug}</code>
-                      <Link href={`/command/${activeStep.commandSlug}`} className="open-cmd-btn">
+                      <code className="cmd-code-name">{cmdRef}</code>
+                      <Link href={`/command/${cmdRef}`} className="open-cmd-btn">
                         Open Command Documentation &rarr;
                       </Link>
                     </div>
@@ -357,17 +505,170 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
           margin-bottom: 0;
         }
 
+        .step-action-wrap {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 4px;
+        }
+        .step-lock-hint {
+          font-size: 11px;
+          color: var(--text-muted);
+        }
         .toggle-complete-btn {
+          appearance: none;
           font-size: 12px;
           font-weight: 600;
           padding: 6px 14px;
-          border-radius: 4px;
+          border-radius: 6px;
           background-color: var(--bg-elevated);
           border: 1px solid var(--border-subtle);
           color: var(--text-primary);
           cursor: pointer;
           transition: all 0.15s ease;
           white-space: nowrap;
+        }
+        .toggle-complete-btn:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+        .lab-sandbox-card {
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          padding: 16px;
+          margin-bottom: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .sandbox-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .sandbox-target-hint {
+          font-size: 12px;
+          color: var(--text-muted);
+        }
+        .sandbox-target-hint code {
+          font-family: var(--font-mono);
+          color: var(--accent-primary);
+          background-color: var(--accent-bg);
+          padding: 2px 6px;
+          border-radius: 4px;
+        }
+        .sandbox-form {
+          display: flex;
+          gap: 10px;
+          align-items: stretch;
+          flex-wrap: wrap;
+        }
+        .sandbox-input-wrap {
+          flex: 1 1 280px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background-color: var(--bg-canvas);
+          border: 1px solid var(--border-section);
+          border-radius: 6px;
+          padding: 0 12px;
+          transition: border-color 0.15s ease;
+        }
+        .sandbox-input-wrap:focus-within {
+          border-color: var(--accent-primary);
+        }
+        .sandbox-prompt {
+          font-family: var(--font-mono);
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--accent-primary);
+        }
+        .sandbox-input {
+          flex: 1;
+          min-width: 0;
+          background: transparent;
+          border: none;
+          outline: none;
+          color: var(--text-primary);
+          font-family: var(--font-mono);
+          font-size: 13px;
+          padding: 10px 0;
+        }
+        .sandbox-btn-group {
+          display: flex;
+          gap: 8px;
+        }
+        .sandbox-run-btn {
+          appearance: none;
+          background-color: var(--accent-bg);
+          border: 1px solid var(--accent-primary);
+          color: var(--accent-primary);
+          font-size: 12px;
+          font-weight: 600;
+          padding: 8px 16px;
+          border-radius: 6px;
+          cursor: pointer;
+          transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+          white-space: nowrap;
+        }
+        .sandbox-run-btn:hover:not(:disabled) {
+          background-color: var(--accent-primary);
+          color: var(--bg-recessed);
+        }
+        .sandbox-run-btn:disabled {
+          opacity: 0.6;
+          cursor: wait;
+        }
+        .sandbox-reset-btn {
+          appearance: none;
+          background-color: var(--bg-elevated);
+          border: 1px solid var(--border-subtle);
+          color: var(--text-secondary);
+          font-size: 12px;
+          font-weight: 500;
+          padding: 8px 12px;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+        .sandbox-reset-btn:hover {
+          background-color: var(--bg-hover);
+          color: var(--text-primary);
+        }
+        .sandbox-output {
+          margin: 0;
+          padding: 12px 14px;
+          border-radius: 6px;
+          background-color: var(--bg-canvas);
+          border: 1px solid var(--border-subtle);
+          font-family: var(--font-mono);
+          font-size: 12.5px;
+          line-height: 1.55;
+          color: var(--text-primary);
+          overflow-x: auto;
+          white-space: pre-wrap;
+        }
+        .sandbox-output.success {
+          border-color: var(--success, #22c55e);
+        }
+        .sandbox-output.error {
+          border-color: var(--danger, #f85149);
+          color: var(--danger, #f85149);
+        }
+        @media (max-width: 768px) {
+          .step-action-wrap {
+            align-items: flex-start;
+          }
+          .toggle-complete-btn,
+          .sandbox-run-btn,
+          .sandbox-reset-btn {
+            min-height: 44px;
+          }
         }
 
         .toggle-complete-btn:hover {

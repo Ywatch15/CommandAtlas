@@ -5,6 +5,17 @@ import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
+const POPULAR_COMPARISONS = [
+  { a: 'chmod', b: 'chown', label: 'Permissions vs Ownership' },
+  { a: 'ps', b: 'htop', label: 'Process Snapshot vs Live Monitor' },
+  { a: 'grep', b: 'awk', label: 'Pattern Search vs Field Processing' },
+  { a: 'curl', b: 'wget', label: 'API Requests vs Recursive Downloads' },
+  { a: 'ssh', b: 'scp', label: 'Remote Shell vs Encrypted File Copy' },
+  { a: 'bind', b: 'bg', label: 'Readline Keybindings vs Job Control' },
+  { a: 'docker-run', b: 'docker-exec', label: 'New Container vs Running Container' },
+  { a: 'sed', b: 'awk', label: 'Stream Substitution vs Column Scripting' },
+];
+
 export default function ComparePageClient({ staticAllCommands, staticAllCategories }) {
   const [allCommands, setAllCommands] = useState(staticAllCommands);
   const [allCategories, setAllCategories] = useState(staticAllCategories);
@@ -27,6 +38,10 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
 
   const cmdA = slugA ? allCommands.find((c) => c.slug === slugA) : null;
   const cmdB = slugB ? allCommands.find((c) => c.slug === slugB) : null;
+  const validSlugs = new Set(allCommands.map((c) => c.slug));
+  const availablePresets = POPULAR_COMPARISONS.filter(
+    (p) => validSlugs.has(p.a) && validSlugs.has(p.b)
+  );
 
   const sidebarItems = allCategories.map((cat) => ({
     label: cat.frontmatter?.name || cat.name || cat.slug,
@@ -99,12 +114,135 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
 
         {cmdA && cmdB && <CompareTable cmdA={cmdA} cmdB={cmdB} />}
 
+        {!slugA && !slugB && availablePresets.length > 0 && (
+          <section className="cmp-presets-section" aria-label="Popular Comparisons">
+            <h2 className="cmp-presets-heading">Popular Comparisons</h2>
+            <p className="cmp-presets-sub">
+              Click any pair below to populate both selectors and compare flags, syntax, and use
+              cases side by side.
+            </p>
+            <div className="cmp-presets-grid">
+              {availablePresets.map((preset) => (
+                <button
+                  key={`${preset.a}-${preset.b}`}
+                  type="button"
+                  className="cmp-preset-card ca-spotlight-card"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty(
+                      '--spotlight-x',
+                      `${e.clientX - rect.left}px`
+                    );
+                    e.currentTarget.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
+                  }}
+                  onClick={() => {
+                    setSlugA(preset.a);
+                    setSlugB(preset.b);
+                  }}
+                >
+                  <div className="cmp-preset-pair">
+                    <code className="cmp-preset-cmd">{preset.a}</code>
+                    <span className="cmp-preset-vs">vs</span>
+                    <code className="cmp-preset-cmd">{preset.b}</code>
+                  </div>
+                  <span className="cmp-preset-label">{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
         {(slugA && !cmdA) || (slugB && !cmdB) ? (
           <p style={{ color: 'var(--danger)', fontSize: '14px' }}>
             One or both selected commands could not be found.
           </p>
         ) : null}
       </div>
+
+      <style jsx>{`
+        .cmp-presets-section {
+          margin-top: 28px;
+          padding-top: 24px;
+          border-top: 1px solid var(--border-subtle);
+        }
+
+        .cmp-presets-heading {
+          font-size: 16px;
+          font-weight: 500;
+          color: var(--text-primary);
+          margin: 0 0 6px 0;
+        }
+
+        .cmp-presets-sub {
+          font-size: 13px;
+          color: var(--text-secondary, var(--text-muted));
+          margin: 0 0 18px 0;
+        }
+
+        .cmp-presets-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+          gap: 12px;
+        }
+
+        .cmp-preset-card {
+          appearance: none;
+          -webkit-appearance: none;
+          text-align: left;
+          background-color: var(--bg-elevated);
+          border: 1px solid var(--border-subtle);
+          border-radius: 6px;
+          padding: 14px 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          cursor: pointer;
+          min-height: 44px;
+          transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+        }
+
+        .cmp-preset-card:hover {
+          background-color: var(--bg-hover);
+          border-color: var(--border-section);
+        }
+
+        .cmp-preset-card:focus-visible {
+          outline: 2px solid var(--accent-primary);
+          outline-offset: 1px;
+        }
+
+        .cmp-preset-pair {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .cmp-preset-cmd {
+          font-family: var(--font-mono);
+          font-size: 13.5px;
+          font-weight: 500;
+          color: var(--accent-primary);
+          background-color: var(--bg-recessed);
+          border: 1px solid var(--border-subtle);
+          border-radius: 4px;
+          padding: 2px 7px;
+        }
+
+        .cmp-preset-vs {
+          font-size: 11px;
+          color: var(--text-muted);
+          text-transform: uppercase;
+        }
+
+        .cmp-preset-label {
+          font-size: 12.5px;
+          color: var(--text-secondary, var(--text-muted));
+          line-height: 1.4;
+        }
+      `}</style>
     </AppShell>
   );
 }
