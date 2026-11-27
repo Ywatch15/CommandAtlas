@@ -20,7 +20,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [sortBy, setSortBy] = useState('topic');
   const [selectedDifficulties, setSelectedDifficulties] = useState(new Set());
-  const [mobileTab, setMobileTab] = useState('detail');
+  const [mobileTab, setMobileTab] = useState('list');
 
   useEffect(() => {
     let active = true;
@@ -164,6 +164,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
         const matchIdx = practiceItems.findIndex((item) => item.cmd.slug === cmdParam);
         if (matchIdx >= 0) {
           setSelectedIndex(matchIdx);
+          setMobileTab('detail');
           return;
         }
       }
@@ -273,6 +274,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           onSortChange={handleSortChange}
           selectedDifficulties={selectedDifficulties}
           onToggleDifficulty={toggleDifficultyFilter}
+          collapsibleMobile
         />
 
         {practiceItems.length === 0 ? (
@@ -316,6 +318,19 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                         onClick={() => {
                           setSelectedIndex(idx);
                           setMobileTab('detail');
+                          if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+                            const reduce = window.matchMedia(
+                              '(prefers-reduced-motion: reduce)'
+                            ).matches;
+                            requestAnimationFrame(() => {
+                              document
+                                .querySelector('.problem-main-view')
+                                ?.scrollIntoView({
+                                  behavior: reduce ? 'auto' : 'smooth',
+                                  block: 'start',
+                                });
+                            });
+                          }
                         }}
                       >
                         <span className="rail-item-status">{isDone ? '✓' : idx + 1}</span>
@@ -580,12 +595,27 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
         @media (max-width: 768px) {
           .practice-header {
             flex-direction: column;
-            align-items: flex-start;
-            gap: 16px;
+            align-items: stretch;
+            gap: 10px;
+            margin-bottom: 14px;
+          }
+
+          .practice-title {
+            font-size: 23px;
+            margin-bottom: 0;
+          }
+
+          .practice-desc {
+            display: none;
+          }
+
+          .progress-card {
+            padding: 8px 12px;
           }
 
           .mobile-view-tabs {
             display: flex;
+            margin-bottom: 12px;
           }
 
           .practice-workspace {

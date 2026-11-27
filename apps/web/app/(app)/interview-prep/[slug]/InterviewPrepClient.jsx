@@ -219,15 +219,15 @@ export default function InterviewPrepClient({
   return (
     <AppShell sidebarItems={sidebarItems}>
       <div className="w-full max-w-[1440px] mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-4 md:mb-6">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
               Technical Assessment &amp; Preparation
             </span>
-            <h1 className="font-display text-[26px] sm:text-[30px] font-medium text-text-primary mt-1 mb-2 tracking-tight">
+            <h1 className="font-display text-[24px] sm:text-[30px] font-medium text-text-primary mt-1 mb-1 sm:mb-2 tracking-tight">
               Terminal &amp; System Interview Prep
             </h1>
-            <p className="text-[14px] text-text-secondary leading-relaxed max-w-[680px]">
+            <p className="hidden sm:block text-[14px] text-text-secondary leading-relaxed max-w-[680px]">
               Flashcard-style interview questions, architectural trade-offs, and scenario
               assessments grouped by topic.
             </p>
@@ -262,6 +262,7 @@ export default function InterviewPrepClient({
           onToggleDifficulty={toggleDifficultyFilter}
           onExpandAll={expandAllGlobal}
           onCollapseAll={collapseAllGlobal}
+          collapsibleMobile
         />
 
         {/* Content Grouped by Topic or Flat List */}
