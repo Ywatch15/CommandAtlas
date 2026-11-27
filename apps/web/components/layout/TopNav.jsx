@@ -19,6 +19,15 @@ export default function TopNav() {
     setIsMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    const onOpenPaletteEvent = () => {
+      setIsShortcutsOpen(false);
+      setIsSearchOpen(true);
+    };
+    window.addEventListener('commandatlas:open-palette', onOpenPaletteEvent);
+    return () => window.removeEventListener('commandatlas:open-palette', onOpenPaletteEvent);
+  }, []);
+
   useGlobalKeybindings({
     onTogglePalette: () => {
       setIsShortcutsOpen(false);
