@@ -5,6 +5,8 @@ import path from 'node:path';
 import { parsePracticeProblems } from '../lib/markdown.js';
 import { STATIC_PATHS } from '../lib/learningPathsData.js';
 import { evaluateSandboxCommand } from '../lib/learningSandbox.js';
+import tailwindConfig from '../tailwind.config.js';
+import postcssConfig from '../postcss.config.js';
 
 describe('Practice Problems Parser', () => {
   it('splits multi-problem markdown with **Problem:**, **Hint:**, and **Solution:** cleanly', () => {
@@ -110,5 +112,21 @@ describe('Learning Paths Dataset & Sandbox', () => {
     const err = evaluateSandboxCommand('pwd', step);
     assert.equal(err.isSuccess, false);
     assert.match(err.output, /Expected:/i);
+  });
+});
+
+describe('UI Redesign Foundation Tokens & Config', () => {
+  it('configures PostCSS and Tailwind CSS v3 with extended design tokens', () => {
+    assert.ok(postcssConfig.plugins?.tailwindcss !== undefined);
+    assert.ok(postcssConfig.plugins?.autoprefixer !== undefined);
+    const colors = tailwindConfig.theme?.extend?.colors || {};
+    assert.equal(colors['accent-primary'], 'var(--accent-primary)');
+    assert.equal(colors['accent-2'], 'var(--accent-2)');
+    assert.equal(colors['surface-hi'], 'var(--surface-hi)');
+    assert.equal(
+      tailwindConfig.theme?.extend?.backgroundImage?.['gradient-accent'],
+      'var(--gradient-accent)'
+    );
+    assert.equal(tailwindConfig.theme?.extend?.backgroundImage?.['hero-glow'], 'var(--glow)');
   });
 });

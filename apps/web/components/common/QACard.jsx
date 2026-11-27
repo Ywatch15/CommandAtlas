@@ -22,6 +22,8 @@ export default function QACard({
   isOpen = false,
   onToggle,
   qaPairs = [],
+  revealedQuestions = null,
+  onToggleRevealQuestion = null,
 
   // Practice mode props
   problems = null,
@@ -41,18 +43,37 @@ export default function QACard({
   const [tryInputs, setTryInputs] = useState({});
   const [tryStatus, setTryStatus] = useState({});
 
+  const [localRevealed, setLocalRevealed] = useState({});
+
   // Reset per-question disclosure and quick-check inputs cleanly when switching commands
   useEffect(() => {
     setOpenHints({});
     setOpenSolutions({});
     setTryInputs({});
     setTryStatus({});
+    setLocalRevealed({});
   }, [commandSlug]);
 
-  // Render Interview Accordion Card
+  // Render Interview Flashcard Accordion Card
   if (mode === 'interview') {
+    const isQuestionRevealed = (idx) => {
+      const key = `${commandSlug}:${idx}`;
+      if (revealedQuestions instanceof Set) return revealedQuestions.has(key);
+      return Boolean(localRevealed[idx]);
+    };
+
+    const revealedInCardCount = qaPairs.filter((_, idx) => isQuestionRevealed(idx)).length;
+
+    const toggleFlashcardAnswer = (idx) => {
+      if (onToggleRevealQuestion) {
+        onToggleRevealQuestion(commandSlug, idx);
+      } else {
+        setLocalRevealed((prev) => ({ ...prev, [idx]: !prev[idx] }));
+      }
+    };
+
     return (
-      <div className={`qa-accordion-card ${isOpen ? 'open' : ''}`}>
+      <div className={`qa-accordion-card ca-card ${isOpen ? 'open border-border-section' : ''}`}>
         <div
           className="qa-accordion-header"
           onClick={onToggle}
@@ -85,6 +106,9 @@ export default function QACard({
           </div>
 
           <div className="header-right">
+            <span className="flashcard-count-pill">
+              {revealedInCardCount} / {qaPairs.length} reviewed
+            </span>
             <span className={`badge-difficulty difficulty-${difficulty.toLowerCase()}`}>
               {difficulty}
             </span>
@@ -102,23 +126,39 @@ export default function QACard({
 
         {isOpen && (
           <div className="qa-accordion-body">
-            {qaPairs.map((pair, idx) => (
-              <div key={idx} className="iq-card">
-                <div className="iq-question-block">
-                  <span className="iq-q-prefix">Q:</span>
-                  <span className="iq-q-text">{pair.question}</span>
+            {qaPairs.map((pair, idx) => {
+              const revealed = isQuestionRevealed(idx);
+              return (
+                <div key={idx} className="iq-card">
+                  <div className="iq-question-row">
+                    <div className="iq-question-block">
+                      <span className="iq-q-prefix">Q{idx + 1}.</span>
+                      <span className="iq-q-text">{pair.question}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`iq-reveal-btn ${revealed ? 'revealed' : ''}`}
+                      onClick={() => toggleFlashcardAnswer(idx)}
+                      aria-expanded={revealed}
+                    >
+                      {revealed ? 'Hide answer' : 'Reveal answer'}
+                    </button>
+                  </div>
+
+                  {revealed && (
+                    <div className="iq-answer-block">
+                      <span className="iq-a-prefix">A:</span>
+                      <div
+                        className="iq-a-text markdown-body"
+                        dangerouslySetInnerHTML={{
+                          __html: pair.answerHtml || parseAndSanitizeMarkdown(pair.answer),
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
-                <div className="iq-answer-block">
-                  <span className="iq-a-prefix">A:</span>
-                  <div
-                    className="iq-a-text markdown-body"
-                    dangerouslySetInnerHTML={{
-                      __html: pair.answerHtml || parseAndSanitizeMarkdown(pair.answer),
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -259,10 +299,68 @@ export default function QACard({
             gap: 10px;
           }
 
+          .flashcard-count-pill {
+            font-size: 11.5px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            background-color: var(--bg-recessed);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 2px 7px;
+            white-space: nowrap;
+          }
+
+          .iq-question-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+          }
+
           .iq-question-block {
             display: flex;
             align-items: baseline;
             gap: 8px;
+            flex: 1 1 260px;
+            min-width: 0;
+          }
+
+          .iq-reveal-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 6px 12px;
+            min-height: 36px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-recessed);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition:
+              background-color 150ms ease,
+              border-color 150ms ease,
+              color 150ms ease;
+          }
+
+          .iq-reveal-btn:hover {
+            background-color: var(--bg-hover);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+          }
+
+          .iq-reveal-btn.revealed {
+            background-color: var(--accent-bg);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+          }
+
+          .iq-reveal-btn:focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 1px;
           }
 
           .iq-q-prefix {
@@ -312,6 +410,10 @@ export default function QACard({
 
             .qa-accordion-body {
               padding: 12px 14px;
+            }
+
+            .iq-reveal-btn {
+              min-height: 44px;
             }
 
             .iq-card {

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
+import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import { parseBodySections, parseInterviewQuestions } from '@/lib/markdown.js';
 
 export default function InterviewPrepClient({
@@ -15,6 +16,7 @@ export default function InterviewPrepClient({
   const [allCommands, setAllCommands] = useState(staticAllCommands);
   const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [openItems, setOpenItems] = useState(new Set());
+  const [revealedQuestions, setRevealedQuestions] = useState(() => new Set());
   const [sortBy, setSortBy] = useState('topic');
   const [selectedDifficulties, setSelectedDifficulties] = useState(new Set());
 
@@ -182,6 +184,23 @@ export default function InterviewPrepClient({
 
   const categorySlugs = ['all', ...(allCategories || []).map((c) => c.slug)];
 
+  const toggleRevealQuestion = (cmdSlug, qIdx) => {
+    const key = `${cmdSlug}:${qIdx}`;
+    setRevealedQuestions((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const totalQuestionsCount = allMatchingItems.reduce((sum, item) => sum + item.pairs.length, 0);
+  const revealedInViewCount = allMatchingItems.reduce(
+    (sum, item) =>
+      sum + item.pairs.filter((_, idx) => revealedQuestions.has(`${item.cmd.slug}:${idx}`)).length,
+    0
+  );
+
   const renderCard = ({ cmd, pairs }) => (
     <QACard
       key={cmd.slug}
@@ -192,39 +211,36 @@ export default function InterviewPrepClient({
       isOpen={openItems.has(cmd.slug)}
       onToggle={() => toggleItem(cmd.slug)}
       qaPairs={pairs}
+      revealedQuestions={revealedQuestions}
+      onToggleRevealQuestion={toggleRevealQuestion}
     />
   );
 
   return (
     <AppShell sidebarItems={sidebarItems}>
-      <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-        <div style={{ marginBottom: '24px' }}>
-          <span
-            style={{
-              fontSize: '11px',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              color: 'var(--accent-primary)',
-            }}
-          >
-            Technical Assessment & Preparation
-          </span>
-          <h1
-            style={{
-              fontSize: '26px',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-              marginTop: '4px',
-              marginBottom: '8px',
-            }}
-          >
-            Terminal & System Interview Prep
-          </h1>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Real-world interview questions, architectural trade-offs, and scenario assessments
-            grouped by topic.
-          </p>
+      <div className="w-full max-w-[1440px] mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+              Technical Assessment &amp; Preparation
+            </span>
+            <h1 className="font-display text-[26px] sm:text-[30px] font-medium text-text-primary mt-1 mb-2 tracking-tight">
+              Terminal &amp; System Interview Prep
+            </h1>
+            <p className="text-[14px] text-text-secondary leading-relaxed max-w-[680px]">
+              Flashcard-style interview questions, architectural trade-offs, and scenario
+              assessments grouped by topic.
+            </p>
+          </div>
+
+          <div className="ca-card px-4 py-3 shrink-0 flex items-center gap-3">
+            <ProgressRing
+              value={revealedInViewCount}
+              max={totalQuestionsCount || 1}
+              size={44}
+              label={`${revealedInViewCount} / ${totalQuestionsCount} reviewed`}
+            />
+          </div>
         </div>
 
         {/* Topic Bar: tray container with wrapped / scrollable pills */}
