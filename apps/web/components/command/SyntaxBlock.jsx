@@ -1,10 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
-export default function SyntaxBlock({ code, language = 'bash' }) {
+export default function SyntaxBlock({ code, language = 'bash', isPrimary = false }) {
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = () => {
+  const handleCopy = useCallback(() => {
     try {
       navigator.clipboard.writeText(code);
       setCopied(true);
@@ -12,7 +12,14 @@ export default function SyntaxBlock({ code, language = 'bash' }) {
     } catch {
       // Clipboard API may fail in non-secure contexts
     }
-  };
+  }, [code]);
+
+  useEffect(() => {
+    if (!isPrimary) return undefined;
+    const onShortcutCopy = () => handleCopy();
+    window.addEventListener('commandatlas:copy-primary-syntax', onShortcutCopy);
+    return () => window.removeEventListener('commandatlas:copy-primary-syntax', onShortcutCopy);
+  }, [isPrimary, handleCopy]);
 
   return (
     <div
@@ -42,17 +49,18 @@ export default function SyntaxBlock({ code, language = 'bash' }) {
           position: 'absolute',
           right: '12px',
           top: '12px',
-          backgroundColor: 'var(--bg-elevated)',
-          border: '1px solid var(--border-subtle)',
+          backgroundColor: copied ? 'var(--accent-bg)' : 'var(--bg-elevated)',
+          border: `1px solid ${copied ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
           borderRadius: '4px',
-          color: 'var(--text-muted)',
+          color: copied ? 'var(--accent-primary)' : 'var(--text-muted)',
           fontSize: '12px',
           padding: '4px 8px',
           cursor: 'pointer',
-          display: 'none',
+          display: copied ? 'block' : 'none',
           transition: 'all 0.15s ease',
         }}
         className="copy-btn"
+        title={isPrimary ? 'Copy syntax (c)' : 'Copy syntax'}
       >
         {copied ? 'Copied!' : 'Copy'}
       </button>
@@ -62,7 +70,7 @@ export default function SyntaxBlock({ code, language = 'bash' }) {
         }
         .copy-btn:hover {
           color: var(--text-primary);
-          border-color: var(--text-primary);
+          border-color: var(--text-muted);
         }
       `}</style>
     </div>

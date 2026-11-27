@@ -87,7 +87,16 @@ export default function HomePageClient({ staticAllCategories }) {
           <h2 className="section-title">Browse Categories</h2>
           <div className="category-grid">
             {staticAllCategories.map((cat) => (
-              <Link key={cat.slug} href={`/category/${cat.slug}`} className="category-card">
+              <Link
+                key={cat.slug}
+                href={`/category/${cat.slug}`}
+                className="category-card ca-spotlight-card"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty('--spotlight-x', `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
+                }}
+              >
                 <div className="card-top-row">
                   <h3 className="card-title">{cat.frontmatter?.name || cat.name || cat.slug}</h3>
                   <BadgeGroup tags={[cat.slug]} />

@@ -1,9 +1,12 @@
 'use client';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandCard from '@/components/command/CommandCard.jsx';
 import { useIndexedDBCategory } from '@/lib/db/hooks.js';
 import { extractCommandSummary } from '@/lib/markdown.js';
+import { useGlobalKeybindings, nextWrappedIndex } from '@/lib/hooks/useGlobalKeybindings.js';
 
 const CLOUD_PROVIDERS = [
   { id: 'aws', label: 'AWS' },
@@ -17,12 +20,77 @@ export default function CategoryPageClient({
   staticCommands,
   staticAllCategories,
 }) {
+  const router = useRouter();
   const { category, commands, allCategories } = useIndexedDBCategory(
     slug,
     staticCategory,
     staticCommands,
     staticAllCategories
   );
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+
+  const orderedCommands = useMemo(() => {
+    const list = commands || [];
+    if (slug !== 'cloud-cli') return list;
+
+    const grouped = [];
+    for (const provider of CLOUD_PROVIDERS) {
+      for (const cmd of list) {
+        const tags = (cmd.frontmatter?.tags || cmd.tags || []).map((t) => String(t).toLowerCase());
+        if (tags.includes(provider.id)) grouped.push(cmd);
+      }
+    }
+    for (const cmd of list) {
+      const tags = (cmd.frontmatter?.tags || cmd.tags || []).map((t) => String(t).toLowerCase());
+      if (!tags.includes('aws') && !tags.includes('azure') && !tags.includes('gcp')) {
+        grouped.push(cmd);
+      }
+    }
+    return grouped;
+  }, [commands, slug]);
+
+  const selectedSlug =
+    selectedIndex >= 0 && selectedIndex < orderedCommands.length
+      ? orderedCommands[selectedIndex].slug
+      : null;
+
+  useGlobalKeybindings({
+    isEnabled: orderedCommands.length > 0,
+    onNavNext: () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      setSelectedIndex((prev) => nextWrappedIndex(prev, 1, orderedCommands.length));
+    },
+    onNavPrev: () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      setSelectedIndex((prev) => nextWrappedIndex(prev, -1, orderedCommands.length));
+    },
+  });
+
+  useEffect(() => {
+    setSelectedIndex(-1);
+  }, [slug]);
+
+  useEffect(() => {
+    if (!selectedSlug) return;
+    const cardEl = document.querySelector(`[data-command-slug="${selectedSlug}"]`);
+    if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+      cardEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selectedSlug]);
+
+  useEffect(() => {
+    if (!selectedSlug) return undefined;
+    const handleEnter = (e) => {
+      if (e.key !== 'Enter') return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'A', 'BUTTON'].includes(tag)) return;
+      e.preventDefault();
+      router.push(`/command/${selectedSlug}`);
+    };
+    window.addEventListener('keydown', handleEnter);
+    return () => window.removeEventListener('keydown', handleEnter);
+  }, [selectedSlug, router]);
 
   const sidebarItems = (allCategories || []).map((cat) => ({
     label: cat.frontmatter?.name || cat.name || cat.slug,
@@ -51,6 +119,7 @@ export default function CategoryPageClient({
       difficulty={cmd.frontmatter?.difficulty}
       supportedOS={cmd.frontmatter?.supportedOS}
       category={categoryName}
+      isSelected={cmd.slug === selectedSlug}
     />
   );
 

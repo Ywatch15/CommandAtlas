@@ -7,6 +7,7 @@ import { triggerSync } from '@/lib/db/sync.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import { parseBodySections, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+import { useGlobalKeybindings, nextWrappedIndex } from '@/lib/hooks/useGlobalKeybindings.js';
 
 export default function PracticeClient({ currentSlug, staticAllCommands, staticAllCategories }) {
   const [allCommands, setAllCommands] = useState(staticAllCommands);
@@ -163,8 +164,38 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
   });
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const cmdParam = new URLSearchParams(window.location.search).get('cmd');
+      if (cmdParam) {
+        const matchIdx = practiceItems.findIndex((item) => item.cmd.slug === cmdParam);
+        if (matchIdx >= 0) {
+          setSelectedIndex(matchIdx);
+          return;
+        }
+      }
+    }
     setSelectedIndex(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSlug, sortBy, selectedDifficulties.size]);
+
+  useGlobalKeybindings({
+    isEnabled: practiceItems.length > 0,
+    onNavNext: () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      setSelectedIndex((prev) => nextWrappedIndex(prev, 1, practiceItems.length));
+    },
+    onNavPrev: () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      setSelectedIndex((prev) => nextWrappedIndex(prev, -1, practiceItems.length));
+    },
+  });
+
+  useEffect(() => {
+    const activeEl = document.querySelector(`[data-practice-index="${selectedIndex}"]`);
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selectedIndex]);
 
   const activeItem = practiceItems[selectedIndex] || null;
 
@@ -293,6 +324,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                       <button
                         key={item.cmd.slug}
                         type="button"
+                        data-practice-index={idx}
                         className={`rail-item-btn ${isSelected ? 'selected' : ''} ${isDone ? 'done' : ''}`}
                         title={name}
                         onClick={() => {

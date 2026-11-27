@@ -25,10 +25,16 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
   const [loaded, setLoaded] = useState(false);
   const activeCommandRef = useRef(null);
 
-  // ── Close mobile drawer on route change ──────────────────────────
+  // ── Close mobile drawer on route change or Escape/close-overlays ──
   useEffect(() => {
     setIsMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleClose = () => setIsMobileOpen(false);
+    window.addEventListener('commandatlas:close-overlays', handleClose);
+    return () => window.removeEventListener('commandatlas:close-overlays', handleClose);
+  }, []);
 
   // ── Load tree data from public pack files ────────────────────────
   useEffect(() => {

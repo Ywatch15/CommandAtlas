@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import Link from 'next/link';
 import CommandHeader from '@/components/command/CommandHeader.jsx';
@@ -8,9 +9,25 @@ import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@
 import BookmarkButton from '@/components/command/BookmarkButton.jsx';
 import NoteEditor from '@/components/command/NoteEditor.jsx';
 import RelatedCommandsRail from '@/components/command/RelatedCommandsRail.jsx';
+import { useGlobalKeybindings } from '@/lib/hooks/useGlobalKeybindings.js';
 
 export default function CommandPageClient({ slug, staticCommand, staticAllCategories }) {
   const { command, allCategories } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
+  const [copyToastVisible, setCopyToastVisible] = useState(false);
+
+  const syntaxPreviewCode = command
+    ? extractCodeBlock(parseBodySections(command.body || '')['Syntax'] || '')
+    : '';
+
+  useGlobalKeybindings({
+    isEnabled: Boolean(syntaxPreviewCode),
+    onCopySyntax: () => {
+      if (!syntaxPreviewCode) return;
+      window.dispatchEvent(new CustomEvent('commandatlas:copy-primary-syntax'));
+      setCopyToastVisible(true);
+      setTimeout(() => setCopyToastVisible(false), 1800);
+    },
+  });
 
   const sidebarItems = (allCategories || []).map((cat) => ({
     label: cat.frontmatter?.name || cat.name || cat.slug,
@@ -89,10 +106,34 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
           {/* Syntax Section */}
           {syntaxCode && (
             <div style={{ marginBottom: 'var(--space-section)', width: '100%', minWidth: 0 }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
-                Syntax
-              </h2>
-              <SyntaxBlock code={syntaxCode} />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}
+              >
+                <h2 style={{ fontSize: '18px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                  Syntax
+                </h2>
+                {copyToastVisible && (
+                  <span
+                    role="status"
+                    style={{
+                      fontSize: '12px',
+                      color: 'var(--accent-primary)',
+                      backgroundColor: 'var(--accent-bg)',
+                      border: '1px solid var(--accent-primary)',
+                      borderRadius: '4px',
+                      padding: '2px 8px',
+                    }}
+                  >
+                    ✓ Copied syntax (c)
+                  </span>
+                )}
+              </div>
+              <SyntaxBlock code={syntaxCode} isPrimary />
             </div>
           )}
 

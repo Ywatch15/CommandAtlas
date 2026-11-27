@@ -2,13 +2,16 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import SearchModal from '@/components/search/SearchModal.jsx';
+import CommandPalette from '@/components/search/CommandPalette.jsx';
+import ShortcutsDialog from '@/components/common/ShortcutsDialog.jsx';
 import SyncStatusIndicator from '@/components/layout/SyncStatusIndicator.jsx';
 import InstallAppButton from '@/components/common/InstallAppButton.jsx';
+import { useGlobalKeybindings } from '@/lib/hooks/useGlobalKeybindings.js';
 
 export default function TopNav() {
   const pathname = usePathname();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Close mobile menu on route change
@@ -16,19 +19,26 @@ export default function TopNav() {
     setIsMenuOpen(false);
   }, [pathname]);
 
-  // Global keydown handler for ⌘K and Escape
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      } else if (e.key === 'Escape' && isMenuOpen) {
-        setIsMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMenuOpen]);
+  useGlobalKeybindings({
+    onTogglePalette: () => {
+      setIsShortcutsOpen(false);
+      setIsSearchOpen((prev) => !prev);
+    },
+    onOpenPalette: () => {
+      setIsShortcutsOpen(false);
+      setIsSearchOpen(true);
+    },
+    onOpenShortcuts: () => {
+      setIsSearchOpen(false);
+      setIsShortcutsOpen((prev) => !prev);
+    },
+    onCloseActive: () => {
+      setIsSearchOpen(false);
+      setIsShortcutsOpen(false);
+      setIsMenuOpen(false);
+      window.dispatchEvent(new CustomEvent('commandatlas:close-overlays'));
+    },
+  });
 
   const navLinks = [
     { label: 'Categories', href: '/category/linux' },
@@ -177,7 +187,12 @@ export default function TopNav() {
         </>
       )}
 
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <CommandPalette
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
+      <ShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
 
       <style jsx>{`
         .topnav {

@@ -14,8 +14,15 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
   const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [inputCmd, setInputCmd] = useState(EXAMPLE_ONELINERS[0].command);
 
-  // Merge offline IndexedDB commands if user has downloaded packs locally
+  // Hydrate initial ?q= query parameter and merge offline IndexedDB commands
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qParam = new URLSearchParams(window.location.search).get('q');
+      if (qParam && qParam.trim()) {
+        setInputCmd(qParam);
+      }
+    }
+
     let active = true;
     async function loadOfflineCommands() {
       try {
@@ -279,11 +286,16 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
           border-radius: 6px;
           padding: 8px 14px;
           min-height: 52px;
-          transition: border-color 0.15s ease;
+          transition:
+            border-color 0.15s ease,
+            box-shadow 0.2s ease;
         }
 
         .terminal-input-box:focus-within {
           border-color: var(--accent);
+          box-shadow:
+            0 0 0 1px var(--accent),
+            0 0 18px rgba(56, 189, 248, 0.14);
         }
 
         .prompt-sigil {

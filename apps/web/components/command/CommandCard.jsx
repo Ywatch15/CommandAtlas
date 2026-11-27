@@ -1,21 +1,38 @@
+'use client';
 import Link from 'next/link';
 import BadgeGroup from './BadgeGroup.jsx';
 
-export default function CommandCard({ slug, name, summary, difficulty, supportedOS, category }) {
+export default function CommandCard({
+  slug,
+  name,
+  summary,
+  difficulty,
+  supportedOS,
+  category,
+  isSelected = false,
+}) {
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--spotlight-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
+      data-command-slug={slug}
+      onMouseMove={handleMouseMove}
       style={{
-        backgroundColor: 'var(--bg-elevated)',
-        border: '1px solid var(--border-subtle)',
+        backgroundColor: isSelected ? 'var(--bg-hover)' : 'var(--bg-elevated)',
+        border: `1px solid ${isSelected ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
         borderRadius: '6px',
         padding: 'var(--space-component)',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
         height: '100%',
-        transition: 'all 0.15s ease',
+        transition: 'border-color 0.15s ease, background-color 0.15s ease',
       }}
-      className="command-card-hover"
+      className="command-card-hover ca-spotlight-card"
     >
       <Link href={`/command/${slug}`} style={{ textDecoration: 'none' }}>
         <h3
