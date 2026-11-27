@@ -6,14 +6,30 @@ import { db } from '@/lib/db/index.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
 const POPULAR_COMPARISONS = [
-  { a: 'chmod', b: 'chown', label: 'Permissions vs Ownership' },
-  { a: 'ps', b: 'htop', label: 'Process Snapshot vs Live Monitor' },
-  { a: 'grep', b: 'awk', label: 'Pattern Search vs Field Processing' },
-  { a: 'curl', b: 'wget', label: 'API Requests vs Recursive Downloads' },
-  { a: 'ssh', b: 'scp', label: 'Remote Shell vs Encrypted File Copy' },
-  { a: 'bind', b: 'bg', label: 'Readline Keybindings vs Job Control' },
-  { a: 'docker-run', b: 'docker-exec', label: 'New Container vs Running Container' },
-  { a: 'sed', b: 'awk', label: 'Stream Substitution vs Column Scripting' },
+  { a: 'grep', b: 'awk', nameA: 'grep', nameB: 'awk', label: 'Pattern Search vs Field Processing' },
+  {
+    a: 'find',
+    b: 'locate',
+    nameA: 'find',
+    nameB: 'locate',
+    label: 'Live Tree Traversal vs Indexed Lookup',
+  },
+  { a: 'chmod', b: 'chown', nameA: 'chmod', nameB: 'chown', label: 'Permissions vs Ownership' },
+  { a: 'ps', b: 'top', nameA: 'ps', nameB: 'top', label: 'Process Snapshot vs Live Monitor' },
+  {
+    a: 'curl',
+    b: 'wget',
+    nameA: 'curl',
+    nameB: 'wget',
+    label: 'API Requests vs Recursive Downloads',
+  },
+  {
+    a: 'git-merge',
+    b: 'git-rebase',
+    nameA: 'git merge',
+    nameB: 'git rebase',
+    label: 'Merge Commits vs Linear History',
+  },
 ];
 
 export default function ComparePageClient({ staticAllCommands, staticAllCategories }) {
@@ -48,19 +64,6 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
     href: `/category/${cat.slug}`,
   }));
 
-  const selectStyle = {
-    backgroundColor: 'var(--bg-elevated)',
-    color: 'var(--text-primary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: '4px',
-    padding: '8px 12px',
-    fontSize: '14px',
-    flex: 1,
-    minWidth: 0,
-    minHeight: '44px',
-    boxSizing: 'border-box',
-  };
-
   return (
     <AppShell sidebarItems={sidebarItems}>
       <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -83,7 +86,7 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
             id="compare-select-a"
             value={slugA}
             onChange={(e) => setSlugA(e.target.value)}
-            style={selectStyle}
+            className="cmp-select"
             aria-label="First command"
           >
             <option value="">Select command...</option>
@@ -100,7 +103,7 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
             id="compare-select-b"
             value={slugB}
             onChange={(e) => setSlugB(e.target.value)}
-            style={selectStyle}
+            className="cmp-select"
             aria-label="Second command"
           >
             <option value="">Select command...</option>
@@ -141,9 +144,9 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
                   }}
                 >
                   <div className="cmp-preset-pair">
-                    <code className="cmp-preset-cmd">{preset.a}</code>
+                    <code className="cmp-preset-cmd">{preset.nameA || preset.a}</code>
                     <span className="cmp-preset-vs">vs</span>
-                    <code className="cmp-preset-cmd">{preset.b}</code>
+                    <code className="cmp-preset-cmd">{preset.nameB || preset.b}</code>
                   </div>
                   <span className="cmp-preset-label">{preset.label}</span>
                 </button>
@@ -160,7 +163,62 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
       </div>
 
       <style jsx>{`
+        .cmp-select-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          align-items: center;
+          gap: 16px;
+          max-width: 760px;
+          width: 100%;
+          margin-bottom: 32px;
+        }
+
+        .cmp-select {
+          width: 100%;
+          min-width: 0;
+          height: 42px;
+          padding: 0 36px 0 14px;
+          background-color: var(--bg-elevated);
+          color: var(--text-primary);
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          font-family: var(--font-sans);
+          font-size: 14px;
+          box-sizing: border-box;
+          cursor: pointer;
+          outline: none;
+          appearance: none;
+          -webkit-appearance: none;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239BA7B4' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+          background-repeat: no-repeat;
+          background-position: right 12px center;
+          transition: border-color 0.15s ease;
+        }
+
+        .cmp-select:hover {
+          border-color: var(--border-section);
+        }
+
+        .cmp-select:focus-visible {
+          border-color: var(--accent-primary);
+          outline: 2px solid var(--accent-primary);
+          outline-offset: -1px;
+        }
+
+        .cmp-vs-badge {
+          color: var(--text-muted);
+          font-size: 13px;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
         .cmp-presets-section {
+          max-width: 760px;
           margin-top: 28px;
           padding-top: 24px;
           border-top: 1px solid var(--border-subtle);
@@ -181,7 +239,7 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
 
         .cmp-presets-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 12px;
         }
 
@@ -191,7 +249,7 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
           text-align: left;
           background-color: var(--bg-elevated);
           border: 1px solid var(--border-subtle);
-          border-radius: 6px;
+          border-radius: 8px;
           padding: 14px 16px;
           display: flex;
           flex-direction: column;
@@ -241,6 +299,21 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
           font-size: 12.5px;
           color: var(--text-secondary, var(--text-muted));
           line-height: 1.4;
+        }
+
+        @media (max-width: 640px) {
+          .cmp-select-row {
+            grid-template-columns: 1fr;
+            gap: 12px;
+          }
+
+          .cmp-vs-badge {
+            margin: 2px auto;
+          }
+
+          .cmp-presets-grid {
+            grid-template-columns: 1fr;
+          }
         }
       `}</style>
     </AppShell>
@@ -436,22 +509,6 @@ function CompareTable({ cmdA, cmdB }) {
       </div>
 
       <style jsx global>{`
-        .cmp-select-row {
-          display: flex;
-          gap: 16px;
-          margin-bottom: 32px;
-          align-items: center;
-          width: 100%;
-        }
-        .cmp-vs-badge {
-          color: var(--text-muted);
-          font-size: 14px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
         .cmp-table-desktop {
           display: block;
         }
@@ -528,14 +585,6 @@ function CompareTable({ cmdA, cmdB }) {
         }
 
         @media (max-width: 640px) {
-          .cmp-select-row {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-          }
-          .cmp-vs-badge {
-            margin: 2px auto;
-          }
           .cmp-table-desktop {
             display: none;
           }

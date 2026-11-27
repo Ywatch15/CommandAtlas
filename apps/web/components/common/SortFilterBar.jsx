@@ -68,7 +68,6 @@ export default function SortFilterBar({
           <button type="button" className="action-link-btn" onClick={onExpandAll}>
             Expand All
           </button>
-          <span className="divider">|</span>
           <button type="button" className="action-link-btn" onClick={onCollapseAll}>
             Collapse All
           </button>
@@ -78,21 +77,21 @@ export default function SortFilterBar({
       <style jsx>{`
         .sort-filter-bar {
           display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background-color: var(--bg-elevated);
-          border: 1px solid var(--border-subtle);
-          border-radius: 6px;
-          padding: 12px 16px;
-          margin-bottom: 24px;
-          gap: var(--space-component, 16px);
           flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px 24px;
+          padding: 14px 18px;
+          background: var(--bg-elevated);
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          margin-bottom: 24px;
         }
 
         .filter-sort-controls {
           display: flex;
           align-items: center;
-          gap: var(--space-component, 16px);
+          gap: 16px 24px;
           flex-wrap: wrap;
         }
 
@@ -111,18 +110,20 @@ export default function SortFilterBar({
 
         /* Aligned dropdown matching Compare's selects */
         .sort-select {
-          background-color: var(--bg-recessed);
+          background-color: var(--bg-surface);
           color: var(--text-primary);
           border: 1px solid var(--border-subtle);
-          border-radius: 4px;
-          padding: 8px 32px 8px 12px;
+          border-radius: 6px;
+          padding: 6px 32px 6px 12px;
+          font-family: var(--font-sans);
           font-size: 13px;
           font-weight: 500;
-          min-height: 44px;
+          min-height: 36px;
           cursor: pointer;
           outline: none;
           appearance: none;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239AA1AC' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+          -webkit-appearance: none;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239BA7B4' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
           background-repeat: no-repeat;
           background-position: right 10px center;
           transition: border-color 0.15s ease;
@@ -147,86 +148,88 @@ export default function SortFilterBar({
         /* Segmented Difficulty Control */
         .difficulty-chips {
           display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          background-color: var(--bg-recessed);
           border: 1px solid var(--border-subtle);
           border-radius: 6px;
-          padding: 3px;
+          overflow: hidden;
         }
 
         .diff-chip {
           appearance: none;
           -webkit-appearance: none;
-          background-color: transparent;
-          color: var(--text-secondary);
-          border: 1px solid transparent;
-          border-radius: 4px;
           padding: 6px 12px;
+          background: var(--bg-surface);
+          color: var(--text-muted);
+          border: 0;
+          border-right: 1px solid var(--border-subtle);
           font-family: var(--font-sans);
           font-size: 12.5px;
           font-weight: 500;
           cursor: pointer;
-          min-height: 36px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s ease;
+          transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+        }
+
+        .diff-chip:last-child {
+          border-right: 0;
         }
 
         .diff-chip:hover {
+          background: var(--bg-hover);
           color: var(--text-primary);
-          background-color: var(--bg-hover);
         }
 
-        .diff-chip.active {
-          background-color: var(--accent-bg);
+        .diff-chip.active,
+        .diff-chip[aria-pressed='true'] {
+          background: var(--bg-hover);
           color: var(--accent-primary);
-          border-color: var(--accent-primary);
-          font-weight: 500;
         }
 
         .diff-chip:focus-visible {
           outline: 2px solid var(--accent-primary);
-          outline-offset: -1px;
+          outline-offset: -2px;
         }
 
-        /* Expand / Collapse stepped-dark controls */
+        /* Expand / Collapse stepped-dark pill buttons */
         .global-expand-controls {
           display: flex;
           align-items: center;
-          gap: 6px;
           margin-left: auto;
-        }
-
-        .divider {
-          color: var(--border-section);
-          user-select: none;
-          font-size: 12px;
         }
 
         .action-link-btn {
           appearance: none;
           -webkit-appearance: none;
-          background-color: var(--bg-recessed);
+          padding: 6px 12px;
+          background: var(--bg-surface);
           border: 1px solid var(--border-subtle);
-          border-radius: 4px;
-          color: var(--text-secondary);
+          border-radius: 6px;
+          color: var(--text-primary);
+          margin-left: 8px;
           font-family: var(--font-sans);
           font-size: 12.5px;
           font-weight: 500;
           cursor: pointer;
-          padding: 6px 12px;
-          min-height: 36px;
           display: inline-flex;
           align-items: center;
-          transition: all 0.15s ease;
+          justify-content: center;
+          transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+        }
+
+        .action-link-btn:first-child {
+          margin-left: 0;
         }
 
         .action-link-btn:hover {
-          background-color: var(--bg-hover);
-          color: var(--accent-primary);
+          background: var(--bg-hover);
           border-color: var(--border-section);
+          color: var(--accent-primary);
         }
 
         .action-link-btn:focus-visible {
@@ -234,7 +237,7 @@ export default function SortFilterBar({
           outline-offset: 1px;
         }
 
-        /* Below 640px: stack vertically */
+        /* Below 640px: stack vertically with 44px touch targets */
         @media (max-width: 640px) {
           .sort-filter-bar {
             flex-direction: column;
@@ -255,6 +258,7 @@ export default function SortFilterBar({
 
           .sort-select {
             flex: 1;
+            min-height: 44px;
           }
 
           .diff-filter-group {
@@ -267,19 +271,23 @@ export default function SortFilterBar({
             width: 100%;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
           }
 
           .diff-chip {
             width: 100%;
+            min-height: 44px;
           }
 
           .global-expand-controls {
             margin-left: 0;
             justify-content: flex-end;
             border-top: 1px solid var(--border-subtle);
-            padding-top: 8px;
+            padding-top: 10px;
             width: 100%;
+          }
+
+          .action-link-btn {
+            min-height: 44px;
           }
         }
       `}</style>

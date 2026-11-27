@@ -390,7 +390,6 @@ export default function InterviewPrepClient({
             flex-wrap: nowrap;
           }
         }
-        }
       `}</style>
     </AppShell>
   );
