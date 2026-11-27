@@ -13,7 +13,7 @@
   /* 2. Structural Dividers & Hairlines */
   --border-subtle: #1e242c; /* Row separators inside tables and lists */
   --border-section: #2a323d; /* Major section breaks & panel boundaries */
-  --surface-hi:     rgba(255, 255, 255, 0.06); /* Subtle inner top highlight */
+  --surface-hi: rgba(255, 255, 255, 0.06); /* Subtle inner top highlight */
 
   /* 3. Typography Contrast Scale */
   --text-primary: #ecf2f8; /* Headings, command names, Q: prompts */
@@ -21,20 +21,25 @@
   --text-muted: #636e7b; /* Eyebrows, counts, inactive nav items */
 
   /* 4. Semantic Accents, Gradients & Callouts */
-  --accent-primary: #38BDF8; /* Soft sky cyan for active tags, links, syntax bars */
-  --accent-2:       #8B5CF6; /* Secondary violet accent for gradient highlights */
-  --accent-bg:      rgba(56, 189, 248, 0.10);
-  --gradient-accent: linear-gradient(135deg, #38BDF8 0%, #8B5CF6 100%);
-  --glow: radial-gradient(640px circle at 50% 0%, rgba(56, 189, 248, 0.14), rgba(139, 92, 246, 0.08) 45%, transparent 75%);
-  --tag-diff-med:   #E3B341; /* Muted amber for Intermediate badge */
-  --tag-diff-bg:    rgba(227, 179, 65, 0.12);
+  --accent-primary: #38bdf8; /* Soft sky cyan for active tags, links, syntax bars */
+  --accent-2: #8b5cf6; /* Secondary violet accent for gradient highlights */
+  --accent-bg: rgba(56, 189, 248, 0.1);
+  --gradient-accent: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
+  --glow: radial-gradient(
+    640px circle at 50% 0%,
+    rgba(56, 189, 248, 0.14),
+    rgba(139, 92, 246, 0.08) 45%,
+    transparent 75%
+  );
+  --tag-diff-med: #e3b341; /* Muted amber for Intermediate badge */
+  --tag-diff-bg: rgba(227, 179, 65, 0.12);
 
-  --callout-warn-bg:     rgba(210, 153, 34, 0.10);
+  --callout-warn-bg: rgba(210, 153, 34, 0.1);
   --callout-warn-border: rgba(210, 153, 34, 0.35);
-  --callout-danger-bg:   rgba(248, 81, 73, 0.10);
+  --callout-danger-bg: rgba(248, 81, 73, 0.1);
   --callout-danger-border: rgba(248, 81, 73, 0.35);
-  --callout-info-bg:     rgba(56, 189, 248, 0.08);
-  --callout-info-border: rgba(56, 189, 248, 0.30);
+  --callout-info-bg: rgba(56, 189, 248, 0.08);
+  --callout-info-border: rgba(56, 189, 248, 0.3);
 
   /* 5. Spacious Rhythm Tokens */
   --space-section: 3.5rem; /* Gap between major H2 sections (Syntax -> Flags) */
@@ -51,7 +56,8 @@
   --danger: #f85149;
 
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-inter-tight), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display:
+    var(--font-inter-tight), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --space-micro: 4px;
@@ -751,5 +757,3 @@
     transform: translate(-50%, 0);
   }
 }
-
-
