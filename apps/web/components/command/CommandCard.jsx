@@ -12,6 +12,7 @@ export default function CommandCard({ slug, name, summary, difficulty, supported
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
+        height: '100%',
         transition: 'all 0.15s ease',
       }}
       className="command-card-hover"
@@ -30,7 +31,7 @@ export default function CommandCard({ slug, name, summary, difficulty, supported
         </h3>
       </Link>
       {summary && (
-        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.45 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.45, flex: 1 }}>
           {summary}
         </p>
       )}
@@ -41,6 +42,7 @@ export default function CommandCard({ slug, name, summary, difficulty, supported
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '8px',
+          marginTop: 'auto',
         }}
       >
         <BadgeGroup difficulty={difficulty} supportedOS={supportedOS} />

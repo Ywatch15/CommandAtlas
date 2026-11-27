@@ -56,14 +56,7 @@ export default function CategoryPageClient({
 
   return (
     <AppShell sidebarItems={sidebarItems}>
-      <div
-        style={{
-          maxWidth: '800px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--space-section)',
-        }}
-      >
+      <div className="category-page-container">
         {/* Category Filter Pills: single horizontally scrollable row below 768px, no wrapping */}
         <div className="category-pill-bar">
           <div className="category-pills">
@@ -83,8 +76,23 @@ export default function CategoryPageClient({
         </div>
 
         <div>
-          <h1 style={{ fontSize: '28px', fontWeight: 500, marginBottom: '8px' }}>{categoryName}</h1>
-          <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+          <h1
+            style={{
+              fontSize: '28px',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
+              marginBottom: '8px',
+            }}
+          >
+            {categoryName}
+          </h1>
+          <p
+            style={{
+              fontSize: '14px',
+              color: 'var(--text-secondary, var(--text-muted))',
+              lineHeight: 1.6,
+            }}
+          >
             {categoryDesc}
           </p>
         </div>
@@ -95,7 +103,16 @@ export default function CategoryPageClient({
             paddingTop: 'var(--space-section)',
           }}
         >
-          <h2 style={{ fontSize: '18px', fontWeight: 500, marginBottom: '16px' }}>Commands</h2>
+          <h2
+            style={{
+              fontSize: '18px',
+              fontWeight: 500,
+              color: 'var(--text-primary)',
+              marginBottom: '16px',
+            }}
+          >
+            Commands
+          </h2>
           {cmdList.length === 0 ? (
             <p style={{ color: 'var(--text-muted)' }}>No commands in this category yet.</p>
           ) : slug === 'cloud-cli' ? (
@@ -125,7 +142,7 @@ export default function CategoryPageClient({
                         No commands in this section yet.
                       </p>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      <div className="command-cards-grid">
                         {providerCmds.map(renderCommandCard)}
                       </div>
                     )}
@@ -143,7 +160,7 @@ export default function CategoryPageClient({
                 return (
                   <section key="general" aria-labelledby="heading-general">
                     <h3
-                      id="heading-general"
+                      id={`heading-general`}
                       style={{
                         fontSize: '16px',
                         fontWeight: 600,
@@ -153,22 +170,34 @@ export default function CategoryPageClient({
                     >
                       General
                     </h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      {generalCmds.map(renderCommandCard)}
-                    </div>
+                    <div className="command-cards-grid">{generalCmds.map(renderCommandCard)}</div>
                   </section>
                 );
               })()}
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {cmdList.map(renderCommandCard)}
-            </div>
+            <div className="command-cards-grid">{cmdList.map(renderCommandCard)}</div>
           )}
         </div>
       </div>
 
       <style jsx>{`
+        .category-page-container {
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-section);
+          min-width: 0;
+        }
+
+        .command-cards-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          gap: var(--space-component, 16px);
+          width: 100%;
+        }
         .category-pill-bar {
           display: flex;
           align-items: center;
@@ -232,6 +261,13 @@ export default function CategoryPageClient({
         @media (max-width: 768px) {
           .category-pills {
             flex-wrap: nowrap;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .command-cards-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
           }
         }
       `}</style>

@@ -33,6 +33,7 @@ export default function TopNav() {
   const navLinks = [
     { label: 'Categories', href: '/category/linux' },
     { label: 'Compare', href: '/compare' },
+    { label: 'Explain', href: '/explain' },
     { label: 'Interview', href: '/interview-prep' },
     { label: 'Practice', href: '/practice' },
     { label: 'Learning', href: '/learning' },
@@ -249,20 +250,20 @@ export default function TopNav() {
         .nav-right {
           display: flex;
           align-items: center;
-          gap: 25px;
+          gap: 16px;
           flex-shrink: 0;
         }
 
         .desktop-nav-content {
           display: flex;
           align-items: center;
-          gap: 25px;
+          gap: 16px;
         }
 
         .desktop-links {
           display: flex;
           align-items: center;
-          gap: 22px;
+          gap: 14px;
         }
 
         .nav-link {
