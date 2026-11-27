@@ -1,62 +1,24 @@
 import Link from 'next/link';
+import Card from '@/components/ui/Card.jsx';
 
 /**
- * Standardized Empty State Component.
- * UI_DESIGN_SYSTEM.md: Simple, high-trust, subtle surface container.
+ * Standardized Empty State Component using shared Card primitive.
  */
 export default function EmptyState({ title, message, actionLabel, onAction, href }) {
   return (
-    <div
-      style={{
-        padding: '36px 24px',
-        textAlign: 'center',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '6px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '8px',
-        margin: '16px 0',
-      }}
-    >
-      {title && (
-        <h3
-          style={{
-            fontSize: '15px',
-            fontWeight: 600,
-            color: 'var(--text-primary)',
-            margin: 0,
-          }}
-        >
-          {title}
-        </h3>
-      )}
+    <Card className="p-8 sm:p-10 text-center flex flex-col items-center justify-center gap-2.5 my-4">
+      {title && <h3 className="text-[15px] font-medium text-text-primary">{title}</h3>}
       {message && (
-        <p
-          style={{
-            fontSize: '13px',
-            color: 'var(--text-muted)',
-            lineHeight: 1.5,
-            margin: 0,
-            maxWidth: '440px',
-          }}
-        >
+        <p className="text-[13.5px] text-text-secondary leading-relaxed max-w-[460px] break-words">
           {message}
         </p>
       )}
       {actionLabel && (href || onAction) && (
-        <div style={{ marginTop: '8px' }}>
+        <div className="mt-2">
           {href ? (
             <Link
               href={href}
-              style={{
-                fontSize: '13px',
-                fontWeight: 500,
-                color: 'var(--accent)',
-                textDecoration: 'none',
-              }}
+              className="inline-flex items-center min-h-[44px] sm:min-h-[36px] px-4 py-1.5 rounded-md bg-recessed border border-border-subtle hover:bg-hover hover:border-border-section text-[13px] font-medium text-accent-primary no-underline hover:no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               {actionLabel} &rarr;
             </Link>
@@ -64,22 +26,13 @@ export default function EmptyState({ title, message, actionLabel, onAction, href
             <button
               type="button"
               onClick={onAction}
-              style={{
-                padding: '6px 12px',
-                fontSize: '13px',
-                fontWeight: 500,
-                backgroundColor: 'var(--bg-elevated)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
+              className="inline-flex items-center min-h-[44px] sm:min-h-[36px] px-4 py-1.5 rounded-md bg-recessed border border-border-subtle hover:bg-hover hover:border-border-section text-[13px] font-medium text-text-primary hover:text-accent-primary cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               {actionLabel}
             </button>
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

@@ -2,8 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
-import Card from '@/components/ui/Card.jsx';
-import Badge from '@/components/ui/Badge.jsx';
+import CategoryTile from '@/components/command/CategoryTile.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
 
@@ -13,77 +12,6 @@ const TYPED_SNIPPETS = [
   'git rebase -i HEAD~3',
   'docker ps --format "table {{.Names}}\\t{{.Status}}"',
 ];
-
-function CategoryIcon({ slug }) {
-  const common = {
-    width: 18,
-    height: 18,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.75,
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-    'aria-hidden': 'true',
-  };
-
-  if (slug === 'git') {
-    return (
-      <svg {...common}>
-        <line x1="6" y1="3" x2="6" y2="15" />
-        <circle cx="18" cy="6" r="3" />
-        <circle cx="6" cy="18" r="3" />
-        <path d="M18 9a9 9 0 0 1-9 9" />
-      </svg>
-    );
-  }
-  if (slug === 'docker' || slug === 'kubernetes') {
-    return (
-      <svg {...common}>
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
-    );
-  }
-  if (slug === 'networking' || slug === 'ssh' || slug === 'cloud-cli') {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="10" />
-        <line x1="2" y1="12" x2="22" y2="12" />
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-      </svg>
-    );
-  }
-  if (slug === 'permissions') {
-    return (
-      <svg {...common}>
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-      </svg>
-    );
-  }
-  if (slug === 'file-systems') {
-    return (
-      <svg {...common}>
-        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-      </svg>
-    );
-  }
-  if (slug === 'processes' || slug === 'kernel' || slug === 'system-calls') {
-    return (
-      <svg {...common}>
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <polyline points="4 17 10 11 4 5" />
-      <line x1="12" y1="19" x2="20" y2="19" />
-    </svg>
-  );
-}
 
 export default function HomePageClient({
   staticAllCategories = [],
@@ -299,50 +227,23 @@ export default function HomePageClient({
             <h2 className="font-display text-[18px] font-medium text-text-primary tracking-tight">
               Browse Categories
             </h2>
-            <span className="text-[12.5px] text-text-muted">
-              {staticAllCategories.length} curated domains
-            </span>
+            <Link
+              href="/categories"
+              className="text-[12.5px] font-medium text-accent-primary hover:underline"
+            >
+              All {staticAllCategories.length} domains &rarr;
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {staticAllCategories.map((cat, idx) => {
-              const count = categoryCounts[cat.slug] || 0;
-              const isFeatured = idx < 2;
-              return (
-                <Card
-                  key={cat.slug}
-                  href={`/category/${cat.slug}`}
-                  interactive
-                  className={`p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-[132px] ${
-                    isFeatured ? 'lg:col-span-2' : ''
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="inline-flex items-center gap-2 text-accent-primary">
-                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-accent-bg border border-accent-primary/20">
-                          <CategoryIcon slug={cat.slug} />
-                        </span>
-                        <h3 className="text-[15px] font-medium text-text-primary">
-                          {cat.frontmatter?.name || cat.name || cat.slug}
-                        </h3>
-                      </span>
-                      <Badge variant="default" className="font-mono shrink-0">
-                        {count} {count === 1 ? 'cmd' : 'cmds'}
-                      </Badge>
-                    </div>
-                    <p className="text-[13px] text-text-secondary leading-relaxed line-clamp-2">
-                      {cat.frontmatter?.description || cat.description || ''}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-border-subtle/70 text-[12px] text-text-muted">
-                    <span className="font-mono">/{cat.slug}</span>
-                    <span className="text-accent-primary font-medium">Open &rarr;</span>
-                  </div>
-                </Card>
-              );
-            })}
+            {staticAllCategories.map((cat, idx) => (
+              <CategoryTile
+                key={cat.slug}
+                category={cat}
+                count={categoryCounts[cat.slug] || 0}
+                className={idx < 2 ? 'lg:col-span-2' : ''}
+              />
+            ))}
           </div>
         </section>
       </div>

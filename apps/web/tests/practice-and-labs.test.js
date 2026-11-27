@@ -7,6 +7,7 @@ import { STATIC_PATHS } from '../lib/learningPathsData.js';
 import { evaluateSandboxCommand } from '../lib/learningSandbox.js';
 import tailwindConfig from '../tailwind.config.js';
 import postcssConfig from '../postcss.config.js';
+import { CATEGORY_GROUPS } from '../lib/categoryGroups.js';
 
 describe('Practice Problems Parser', () => {
   it('splits multi-problem markdown with **Problem:**, **Hint:**, and **Solution:** cleanly', () => {
@@ -128,5 +129,46 @@ describe('UI Redesign Foundation Tokens & Config', () => {
       'var(--gradient-accent)'
     );
     assert.equal(tailwindConfig.theme?.extend?.backgroundImage?.['hero-glow'], 'var(--glow)');
+  });
+
+  it('covers all 21 manifest categories in CATEGORY_GROUPS and validates Compare preset slugs', () => {
+    const manifestPath = path.resolve(process.cwd(), 'apps/web/public/manifests/latest.json');
+    const packsDir = path.resolve(process.cwd(), 'apps/web/public/packs/commands');
+    if (!fs.existsSync(manifestPath) || !fs.existsSync(packsDir)) return;
+
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const groupedSlugs = new Set(CATEGORY_GROUPS.flatMap((g) => g.slugs));
+    assert.equal(manifest.packs.length, 21);
+    for (const entry of manifest.packs) {
+      assert.ok(
+        groupedSlugs.has(entry.packId),
+        `Category "${entry.packId}" missing from CATEGORY_GROUPS`
+      );
+    }
+
+    const commandSlugs = new Set(
+      manifest.packs.flatMap((entry) =>
+        (
+          JSON.parse(fs.readFileSync(path.join(packsDir, `${entry.packId}.json`), 'utf8'))
+            .commands || []
+        ).map((c) => c.slug)
+      )
+    );
+    for (const slug of [
+      'grep',
+      'awk',
+      'find',
+      'locate',
+      'chmod',
+      'chown',
+      'ps',
+      'top',
+      'curl',
+      'wget',
+      'git-merge',
+      'git-rebase',
+    ]) {
+      assert.ok(commandSlugs.has(slug), `Compare preset command "${slug}" missing from packs`);
+    }
   });
 });

@@ -1,6 +1,14 @@
 'use client';
 import Link from 'next/link';
-import BadgeGroup from './BadgeGroup.jsx';
+import Card from '@/components/ui/Card.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+
+const DIFF_VARIANT = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  med: 'intermediate',
+  advanced: 'advanced',
+};
 
 export default function CommandCard({
   slug,
@@ -11,68 +19,49 @@ export default function CommandCard({
   category,
   isSelected = false,
 }) {
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--spotlight-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
-  };
+  const osList = Array.isArray(supportedOS)
+    ? supportedOS
+    : typeof supportedOS === 'string'
+      ? [supportedOS]
+      : [];
+  const diffKey = String(difficulty || '').toLowerCase();
 
   return (
-    <div
+    <Card
+      as="article"
+      interactive
       data-command-slug={slug}
-      onMouseMove={handleMouseMove}
-      style={{
-        backgroundColor: isSelected ? 'var(--bg-hover)' : 'var(--bg-elevated)',
-        border: `1px solid ${isSelected ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-        borderRadius: '6px',
-        padding: 'var(--space-component)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        height: '100%',
-        transition: 'border-color 0.15s ease, background-color 0.15s ease',
-      }}
-      className="command-card-hover ca-spotlight-card"
+      className={`p-4 flex flex-col justify-between gap-3 h-full min-w-0 ${
+        isSelected ? 'border-accent-primary bg-hover' : ''
+      }`}
     >
-      <Link href={`/command/${slug}`} style={{ textDecoration: 'none' }}>
-        <h3
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '16px',
-            fontWeight: 500,
-            color: 'var(--accent-primary)',
-            cursor: 'pointer',
-          }}
+      <div className="flex flex-col gap-2 min-w-0">
+        <Link
+          href={`/command/${slug}`}
+          className="font-mono text-[16px] font-medium text-accent-primary hover:underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded self-start"
         >
           {name}
-        </h3>
-      </Link>
-      {summary && (
-        <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.45, flex: 1 }}>
-          {summary}
-        </p>
-      )}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-          marginTop: 'auto',
-        }}
-      >
-        <BadgeGroup difficulty={difficulty} supportedOS={supportedOS} />
-        {category && (
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{category}</span>
+        </Link>
+        {summary && (
+          <p className="text-[13.5px] text-text-secondary leading-relaxed break-words">{summary}</p>
         )}
       </div>
-      <style jsx>{`
-        .command-card-hover:hover {
-          background-color: var(--bg-hover) !important;
-          border-color: var(--border-section) !important;
-        }
-      `}</style>
-    </div>
+
+      <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-border-subtle/70 mt-auto">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {difficulty && (
+            <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
+              {difficulty}
+            </Badge>
+          )}
+          {osList.slice(0, 3).map((os) => (
+            <Badge key={os} variant="os">
+              {os}
+            </Badge>
+          ))}
+        </div>
+        {category && <span className="text-[11.5px] text-text-muted break-words">{category}</span>}
+      </div>
+    </Card>
   );
 }

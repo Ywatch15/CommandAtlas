@@ -254,6 +254,14 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
                 <CommandShortcut>/compare</CommandShortcut>
               </CommandItem>
               <CommandItem
+                value="action-categories"
+                onSelect={() => navigateAndClose('/categories')}
+              >
+                <span className="ca-cmdk-item-icon">#</span>
+                <span className="ca-cmdk-item-label">Browse All Categories</span>
+                <CommandShortcut>/categories</CommandShortcut>
+              </CommandItem>
+              <CommandItem
                 value="action-shortcuts"
                 onSelect={() => {
                   onClose();

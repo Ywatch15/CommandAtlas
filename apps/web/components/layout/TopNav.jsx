@@ -50,7 +50,7 @@ export default function TopNav() {
   });
 
   const navLinks = [
-    { label: 'Categories', href: '/category/linux' },
+    { label: 'Categories', href: '/categories' },
     { label: 'Compare', href: '/compare' },
     { label: 'Explain', href: '/explain' },
     { label: 'Interview', href: '/interview-prep' },
@@ -88,7 +88,10 @@ export default function TopNav() {
             <SyncStatusIndicator />
             <div className="desktop-links">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href || pathname?.startsWith(link.href + '/');
+                const isActive =
+                  pathname === link.href ||
+                  pathname?.startsWith(link.href + '/') ||
+                  (link.href === '/categories' && pathname?.startsWith('/category/'));
                 return (
                   <Link
                     key={link.href}
@@ -176,7 +179,10 @@ export default function TopNav() {
             </div>
             <div className="drawer-links">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href || pathname?.startsWith(link.href + '/');
+                const isActive =
+                  pathname === link.href ||
+                  pathname?.startsWith(link.href + '/') ||
+                  (link.href === '/categories' && pathname?.startsWith('/category/'));
                 return (
                   <Link
                     key={link.href}
