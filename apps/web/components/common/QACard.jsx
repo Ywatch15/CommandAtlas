@@ -1,7 +1,16 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import AccordionHeader from '@/components/common/AccordionHeader.jsx';
+import Badge from '@/components/ui/Badge.jsx';
 import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+
+const DIFF_VARIANT = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  med: 'intermediate',
+  advanced: 'advanced',
+};
 
 /**
  * Shared QACard component used by BOTH /interview-prep and /practice.
@@ -74,55 +83,33 @@ export default function QACard({
 
     return (
       <div className={`qa-accordion-card ca-card ${isOpen ? 'open border-border-section' : ''}`}>
-        <div
-          className="qa-accordion-header"
-          onClick={onToggle}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              if (onToggle) onToggle();
-            }
-          }}
-          tabIndex={0}
-          role="button"
-          aria-expanded={isOpen}
-        >
-          <div className="header-left">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              className="chevron-icon"
-              style={{
-                transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-              }}
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-            <span className="qa-cmd-title">{title || commandSlug}</span>
-          </div>
-
-          <div className="header-right">
-            <span className="flashcard-count-pill">
-              {revealedInCardCount} / {qaPairs.length} reviewed
-            </span>
-            <span className={`badge-difficulty difficulty-${difficulty.toLowerCase()}`}>
-              {difficulty}
-            </span>
-            {commandSlug && (
-              <Link
-                href={`/command/${commandSlug}`}
-                className="cmd-ref-link"
-                onClick={(e) => e.stopPropagation()}
+        <AccordionHeader
+          title={title || commandSlug}
+          isOpen={isOpen}
+          onToggle={onToggle}
+          rightContent={
+            <>
+              <span className="font-mono text-[11.5px] text-text-muted bg-recessed border border-border-subtle rounded px-2 py-0.5 whitespace-nowrap">
+                {revealedInCardCount} / {qaPairs.length} reviewed
+              </span>
+              <Badge
+                variant={DIFF_VARIANT[(difficulty || '').toLowerCase()] || 'default'}
+                className="uppercase tracking-wider text-[11px]"
               >
-                Ref &rarr;
-              </Link>
-            )}
-          </div>
-        </div>
+                {difficulty}
+              </Badge>
+              {commandSlug && (
+                <Link
+                  href={`/command/${commandSlug}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center px-2.5 py-1 min-h-[44px] sm:min-h-[32px] rounded text-[12px] font-medium text-text-muted hover:text-accent-primary hover:bg-hover border border-transparent hover:border-border-subtle no-underline hover:no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                >
+                  Ref &rarr;
+                </Link>
+              )}
+            </>
+          }
+        />
 
         {isOpen && (
           <div className="qa-accordion-body">
@@ -178,106 +165,6 @@ export default function QACard({
 
           .qa-accordion-card.open {
             border-color: var(--border-section);
-          }
-
-          .qa-accordion-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 18px;
-            cursor: pointer;
-            user-select: none;
-            background-color: var(--bg-elevated);
-            min-height: 44px;
-            gap: 12px;
-            transition: background-color 0.15s ease;
-          }
-
-          .qa-accordion-header:hover {
-            background-color: var(--bg-hover);
-          }
-
-          .qa-accordion-header:focus-visible {
-            outline: 2px solid var(--accent-primary);
-            outline-offset: -1px;
-          }
-
-          .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            min-width: 0;
-          }
-
-          .chevron-icon {
-            transition: transform 0.15s ease;
-            flex-shrink: 0;
-            color: var(--text-muted);
-          }
-
-          .qa-cmd-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text-primary);
-            font-family: var(--font-mono, monospace);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-
-          .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-          }
-
-          .cmd-ref-link {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-muted);
-            text-decoration: none;
-            padding: 4px 8px;
-            min-height: 32px;
-            display: inline-flex;
-            align-items: center;
-            border-radius: 3px;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-          }
-
-          .cmd-ref-link:hover {
-            color: var(--accent-primary);
-            border-color: var(--border-subtle);
-            background-color: var(--bg-hover);
-          }
-
-          .badge-difficulty {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            padding: 3px 8px;
-            border-radius: 4px;
-            letter-spacing: 0.03em;
-          }
-
-          .difficulty-beginner {
-            background-color: rgba(63, 185, 80, 0.12);
-            color: #3fb950;
-            border: 1px solid rgba(63, 185, 80, 0.25);
-          }
-
-          .difficulty-intermediate {
-            background-color: var(--tag-diff-bg);
-            color: var(--tag-diff-med);
-            border: 1px solid rgba(227, 179, 65, 0.25);
-          }
-
-          .difficulty-advanced {
-            background-color: rgba(248, 81, 73, 0.12);
-            color: #f85149;
-            border: 1px solid rgba(248, 81, 73, 0.25);
           }
 
           .qa-accordion-body {
@@ -419,10 +306,6 @@ export default function QACard({
             .iq-card {
               padding: 12px;
             }
-
-            .qa-cmd-title {
-              font-size: 14px;
-            }
           }
         `}</style>
       </div>
@@ -470,31 +353,47 @@ export default function QACard({
   // Render Practice Mode Problem Card
   return (
     <div className="qa-practice-card">
-      <div className="card-top-bar">
-        <div className="title-group">
-          {onBackToList && (
-            <button type="button" className="mobile-back-btn" onClick={onBackToList}>
-              &larr; List
-            </button>
-          )}
-          {topic && <span className="topic-tag">{topic}</span>}
-          <h2 className="problem-cmd-title">{title || commandSlug}</h2>
-        </div>
-
-        <div className="actions-group">
-          <span className={`badge-difficulty difficulty-${difficulty.toLowerCase()}`}>
-            {difficulty}
-          </span>
-          {onToggleSolved && (
+      <div className="pb-4 mb-5 border-b border-border-subtle">
+        {onBackToList && (
+          <div className="mb-3 md:hidden">
             <button
               type="button"
-              className={`solved-toggle-btn ${isSolved ? 'is-solved' : ''}`}
-              onClick={onToggleSolved}
+              onClick={onBackToList}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-md bg-recessed border border-border-subtle text-[13px] font-medium text-accent-primary hover:bg-hover hover:border-border-section cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
-              {isSolved ? '✓ Solved' : 'Mark Solved'}
+              &larr; All problems
             </button>
-          )}
-        </div>
+          </div>
+        )}
+        <AccordionHeader
+          collapsible={false}
+          title={title || commandSlug}
+          className="!p-0 !min-h-0 !bg-transparent"
+          rightContent={
+            <>
+              {topic && (
+                <Badge variant="accent" className="uppercase tracking-wider text-[11px]">
+                  {topic}
+                </Badge>
+              )}
+              <Badge
+                variant={DIFF_VARIANT[(difficulty || '').toLowerCase()] || 'default'}
+                className="uppercase tracking-wider text-[11px]"
+              >
+                {difficulty}
+              </Badge>
+              {onToggleSolved && (
+                <button
+                  type="button"
+                  className={`solved-toggle-btn ${isSolved ? 'is-solved' : ''}`}
+                  onClick={onToggleSolved}
+                >
+                  {isSolved ? '✓ Solved' : 'Mark Solved'}
+                </button>
+              )}
+            </>
+          }
+        />
       </div>
 
       {/* Per-question Challenges with Progressive Disclosure */}
@@ -656,93 +555,6 @@ export default function QACard({
           padding: 24px;
           width: 100%;
           min-width: 0;
-        }
-
-        .card-top-bar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding-bottom: 16px;
-          margin-bottom: 20px;
-          border-bottom: 1px solid var(--border-subtle);
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-
-        .title-group {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-          min-width: 0;
-        }
-
-        .actions-group {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-shrink: 0;
-        }
-
-        .mobile-back-btn {
-          display: none;
-          align-items: center;
-          gap: 4px;
-          padding: 6px 10px;
-          font-size: 13px;
-          font-weight: 500;
-          border-radius: 4px;
-          background-color: var(--bg-elevated);
-          border: 1px solid var(--border-subtle);
-          color: var(--accent-primary);
-          cursor: pointer;
-          min-height: 44px;
-        }
-
-        .topic-tag {
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          color: var(--accent-primary);
-          background-color: var(--accent-bg);
-          padding: 3px 8px;
-          border-radius: 4px;
-          letter-spacing: 0.05em;
-        }
-
-        .problem-cmd-title {
-          font-size: 20px;
-          font-weight: 600;
-          font-family: var(--font-mono, monospace);
-          color: var(--text-primary);
-          margin: 0;
-        }
-
-        .badge-difficulty {
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          padding: 3px 8px;
-          border-radius: 4px;
-          letter-spacing: 0.03em;
-        }
-
-        .difficulty-beginner {
-          background-color: rgba(63, 185, 80, 0.12);
-          color: #3fb950;
-          border: 1px solid rgba(63, 185, 80, 0.25);
-        }
-
-        .difficulty-intermediate {
-          background-color: var(--tag-diff-bg);
-          color: var(--tag-diff-med);
-          border: 1px solid rgba(227, 179, 65, 0.25);
-        }
-
-        .difficulty-advanced {
-          background-color: rgba(248, 81, 73, 0.12);
-          color: #f85149;
-          border: 1px solid rgba(248, 81, 73, 0.25);
         }
 
         .solved-toggle-btn {
@@ -1007,20 +819,6 @@ export default function QACard({
         @media (max-width: 768px) {
           .qa-practice-card {
             padding: 16px;
-          }
-
-          .mobile-back-btn {
-            display: inline-flex;
-          }
-
-          .card-top-bar {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          .actions-group {
-            width: 100%;
-            justify-content: space-between;
           }
 
           .card-footer-nav {
