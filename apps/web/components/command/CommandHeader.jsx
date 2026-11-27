@@ -1,91 +1,57 @@
-import BadgeGroup from './BadgeGroup.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import Chip from '@/components/ui/Chip.jsx';
+
+const DIFF_VARIANT = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  med: 'intermediate',
+  advanced: 'advanced',
+};
 
 export default function CommandHeader({ name, aliases = [], difficulty, supportedOS, shell }) {
   const aliasList = Array.isArray(aliases) ? aliases : typeof aliases === 'string' ? [aliases] : [];
+  const osList = Array.isArray(supportedOS)
+    ? supportedOS
+    : typeof supportedOS === 'string'
+      ? [supportedOS]
+      : [];
   const shellList = Array.isArray(shell) ? shell : typeof shell === 'string' ? [shell] : [];
+  const diffKey = String(difficulty || '').toLowerCase();
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        marginBottom: 'var(--space-section)',
-        width: '100%',
-        minWidth: 0,
-        maxWidth: '100%',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          gap: '12px',
-          flexWrap: 'wrap',
-          minWidth: 0,
-          maxWidth: '100%',
-        }}
-      >
-        <h1
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 'clamp(22px, 5vw, 32px)',
-            fontWeight: 500,
-            color: 'var(--text-primary)',
-            wordBreak: 'break-word',
-            overflowWrap: 'break-word',
-            minWidth: 0,
-            maxWidth: '100%',
-            lineHeight: 1.2,
-          }}
-        >
+    <header className="flex flex-col gap-3.5 mb-6 w-full min-w-0">
+      <div className="flex items-baseline gap-3 flex-wrap min-w-0">
+        <h1 className="font-mono text-[clamp(24px,5vw,36px)] font-medium text-text-primary leading-tight break-words">
           {name}
         </h1>
         {aliasList.length > 0 && (
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="flex gap-2 flex-wrap">
             {aliasList.map((alias) => (
-              <span
-                key={alias}
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '12px',
-                  color: 'var(--text-muted)',
-                  border: '1px solid var(--border-subtle)',
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                  backgroundColor: 'var(--bg-recessed)',
-                  wordBreak: 'break-word',
-                }}
-              >
+              <Chip key={alias} mono className="text-[11.5px] py-0.5 px-2 text-text-muted">
                 alias: {alias}
-              </span>
+              </Chip>
             ))}
           </div>
         )}
       </div>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <BadgeGroup difficulty={difficulty} supportedOS={supportedOS} />
-        {shellList.length > 0 && (
-          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-            {shellList.map((sh) => (
-              <span
-                key={sh}
-                style={{
-                  fontSize: '12px',
-                  fontFamily: 'var(--font-sans)',
-                  color: 'var(--text-muted)',
-                  backgroundColor: 'var(--bg-elevated)',
-                  padding: '2px 6px',
-                  borderRadius: '2px',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                {sh}
-              </span>
-            ))}
-          </div>
+
+      <div className="flex gap-2 flex-wrap items-center">
+        {difficulty && (
+          <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
+            {difficulty}
+          </Badge>
         )}
+        {osList.map((os) => (
+          <Badge key={os} variant="os">
+            {os}
+          </Badge>
+        ))}
+        {shellList.map((sh) => (
+          <Badge key={sh} variant="shell">
+            {sh}
+          </Badge>
+        ))}
       </div>
-    </div>
+    </header>
   );
 }
