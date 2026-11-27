@@ -4,9 +4,9 @@ export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
     return Response.json({ status: 'ok', service: 'commandatlas-web', db: 'connected' });
-  } catch (err) {
+  } catch {
     return Response.json(
-      { status: 'degraded', service: 'commandatlas-web', db: 'unreachable', error: err.message },
+      { status: 'degraded', service: 'commandatlas-web', db: 'unreachable' },
       { status: 503 }
     );
   }

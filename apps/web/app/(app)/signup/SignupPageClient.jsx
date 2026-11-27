@@ -112,6 +112,7 @@ export default function SignupPageClient() {
             <input
               id="signup-name"
               type="text"
+              maxLength={50}
               value={name}
               onChange={(e) => setName(e.target.value)}
               style={inputStyle}
@@ -134,6 +135,7 @@ export default function SignupPageClient() {
               id="signup-email"
               type="email"
               required
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               style={inputStyle}
@@ -157,6 +159,7 @@ export default function SignupPageClient() {
               type="password"
               required
               minLength={6}
+              maxLength={72}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               style={inputStyle}

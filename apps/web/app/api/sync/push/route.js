@@ -1,5 +1,11 @@
 import { prisma } from '../../../../lib/prisma.js';
 import { getAuthenticatedUser } from '../../../../lib/server-auth.js';
+import {
+  MAX_NOTE_LENGTH,
+  MAX_SYNC_BATCH_SIZE,
+  hasDangerousKeys,
+  isValidCommandSlug,
+} from '@commandatlas/shared/security.js';
 
 export async function POST(request) {
   try {
@@ -8,10 +14,24 @@ export async function POST(request) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const { bookmarks = [], notes = [] } = body;
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body) || hasDangerousKeys(body)) {
+      return Response.json({ error: 'Invalid sync payload' }, { status: 400 });
+    }
+
+    const bookmarks = body.bookmarks ?? [];
+    const notes = body.notes ?? [];
+    if (
+      !Array.isArray(bookmarks) ||
+      !Array.isArray(notes) ||
+      bookmarks.length > MAX_SYNC_BATCH_SIZE ||
+      notes.length > MAX_SYNC_BATCH_SIZE
+    ) {
+      return Response.json({ error: 'Invalid sync payload bounds' }, { status: 400 });
+    }
 
     for (const bm of bookmarks) {
+      if (!bm || typeof bm !== 'object' || !isValidCommandSlug(bm.commandSlug)) continue;
       if (bm.deleted) {
         await prisma.bookmark.deleteMany({
           where: { userId: user.id, commandSlug: bm.commandSlug },
@@ -34,11 +54,12 @@ export async function POST(request) {
     }
 
     for (const note of notes) {
+      if (!note || typeof note !== 'object' || !isValidCommandSlug(note.commandSlug)) continue;
       if (note.deleted || !note.content) {
         await prisma.note.deleteMany({
           where: { userId: user.id, commandSlug: note.commandSlug },
         });
-      } else {
+      } else if (typeof note.content === 'string' && note.content.length <= MAX_NOTE_LENGTH) {
         const existing = await prisma.note.findFirst({
           where: { userId: user.id, commandSlug: note.commandSlug },
         });
@@ -63,7 +84,7 @@ export async function POST(request) {
     }
 
     return Response.json({ success: true, syncedAt: new Date().toISOString() }, { status: 200 });
-  } catch (err) {
-    return Response.json({ error: err.message || 'Server error' }, { status: 500 });
+  } catch {
+    return Response.json({ error: 'Server error' }, { status: 500 });
   }
 }

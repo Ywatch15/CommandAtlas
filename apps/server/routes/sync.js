@@ -1,23 +1,27 @@
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma.js';
+import { verifyAuthToken } from '@commandatlas/shared/node-security.js';
+import {
+  MAX_NOTE_LENGTH,
+  MAX_SYNC_BATCH_SIZE,
+  hasDangerousKeys,
+  isValidCommandSlug,
+} from '@commandatlas/shared/security.js';
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_key_cmd_atlas';
 
 function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.userId = decoded.id;
-    next();
-  } catch {
+  const token = authHeader.slice(7).trim();
+  const decoded = verifyAuthToken(token);
+  if (!decoded || !decoded.id) {
     return res.status(401).json({ error: 'Token expired or invalid' });
   }
+  req.userId = decoded.id;
+  next();
 }
 
 // GET /api/sync/pull — fetch all user data from server
@@ -34,9 +38,24 @@ router.get('/pull', requireAuth, async (req, res) => {
 // POST /api/sync/push — last-write-wins update
 router.post('/push', requireAuth, async (req, res) => {
   try {
-    const { bookmarks = [], notes = [] } = req.body || {};
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body) || hasDangerousKeys(body)) {
+      return res.status(400).json({ error: 'Invalid sync payload' });
+    }
+
+    const bookmarks = body.bookmarks ?? [];
+    const notes = body.notes ?? [];
+    if (
+      !Array.isArray(bookmarks) ||
+      !Array.isArray(notes) ||
+      bookmarks.length > MAX_SYNC_BATCH_SIZE ||
+      notes.length > MAX_SYNC_BATCH_SIZE
+    ) {
+      return res.status(400).json({ error: 'Invalid sync payload bounds' });
+    }
 
     for (const bm of bookmarks) {
+      if (!bm || typeof bm !== 'object' || !isValidCommandSlug(bm.commandSlug)) continue;
       if (bm.deleted) {
         await prisma.bookmark.deleteMany({
           where: { userId: req.userId, commandSlug: bm.commandSlug },
@@ -59,11 +78,12 @@ router.post('/push', requireAuth, async (req, res) => {
     }
 
     for (const note of notes) {
+      if (!note || typeof note !== 'object' || !isValidCommandSlug(note.commandSlug)) continue;
       if (note.deleted || !note.content) {
         await prisma.note.deleteMany({
           where: { userId: req.userId, commandSlug: note.commandSlug },
         });
-      } else {
+      } else if (typeof note.content === 'string' && note.content.length <= MAX_NOTE_LENGTH) {
         // Find existing note for this user+slug
         const existing = await prisma.note.findFirst({
           where: { userId: req.userId, commandSlug: note.commandSlug },
@@ -97,11 +117,26 @@ router.post('/push', requireAuth, async (req, res) => {
 // POST /api/sync/merge — ARCHITECTURE §7 / ADR-009 Account Merge on First Login
 router.post('/merge', requireAuth, async (req, res) => {
   try {
-    const { localBookmarks = [], localNotes = [] } = req.body || {};
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body) || hasDangerousKeys(body)) {
+      return res.status(400).json({ error: 'Invalid merge payload' });
+    }
+
+    const localBookmarks = body.localBookmarks ?? [];
+    const localNotes = body.localNotes ?? [];
+    if (
+      !Array.isArray(localBookmarks) ||
+      !Array.isArray(localNotes) ||
+      localBookmarks.length > MAX_SYNC_BATCH_SIZE ||
+      localNotes.length > MAX_SYNC_BATCH_SIZE
+    ) {
+      return res.status(400).json({ error: 'Invalid merge payload bounds' });
+    }
+
     let mergedCount = 0;
 
     for (const bm of localBookmarks) {
-      if (bm.commandSlug) {
+      if (bm && typeof bm === 'object' && isValidCommandSlug(bm.commandSlug)) {
         await prisma.bookmark.upsert({
           where: {
             userId_commandSlug: { userId: req.userId, commandSlug: bm.commandSlug },
@@ -118,13 +153,18 @@ router.post('/merge', requireAuth, async (req, res) => {
     }
 
     for (const note of localNotes) {
-      if (note.commandSlug && note.content) {
+      if (
+        note &&
+        typeof note === 'object' &&
+        isValidCommandSlug(note.commandSlug) &&
+        typeof note.content === 'string' &&
+        note.content.length > 0 &&
+        note.content.length <= MAX_NOTE_LENGTH
+      ) {
         const existing = await prisma.note.findFirst({
           where: { userId: req.userId, commandSlug: note.commandSlug },
         });
-        if (existing) {
-          // Keep both — don't overwrite existing server note (ADR-009)
-        } else {
+        if (!existing) {
           await prisma.note.create({
             data: {
               userId: req.userId,

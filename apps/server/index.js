@@ -16,12 +16,45 @@ import syncRoutes from './routes/sync.js';
 import contributionsRoutes from './routes/contributions.js';
 import analyticsRoutes from './routes/analytics.js';
 import { csrfProtection } from './middleware/csrf.js';
+import { hasDangerousKeys, normalizeHostHeader } from '@commandatlas/shared/security.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+app.disable('x-powered-by');
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+
+app.use((req, res, next) => {
+  if (req.headers['x-original-url'] || req.headers['x-rewrite-url']) {
+    return res.status(400).json({ error: 'Invalid proxy override header' });
+  }
+  const host = normalizeHostHeader(req.headers.host);
+  if (!host) {
+    return res.status(400).json({ error: 'Invalid Host header' });
+  }
+  const xfh = req.headers['x-forwarded-host'];
+  if (process.env.TRUST_PROXY !== 'true' && xfh) {
+    const parsedXfh = normalizeHostHeader(Array.isArray(xfh) ? xfh[0] : xfh);
+    if (!parsedXfh || parsedXfh !== host) {
+      return res.status(400).json({ error: 'Untrusted forwarded host header' });
+    }
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Vary', 'Authorization');
+  next();
+});
+
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object' && hasDangerousKeys(req.body)) {
+    return res.status(400).json({ error: 'Invalid request payload' });
+  }
+  next();
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/v1/auth', authRoutes);

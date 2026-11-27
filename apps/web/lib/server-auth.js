@@ -1,11 +1,16 @@
-import jwt from 'jsonwebtoken';
+import {
+  getJwtSecret,
+  signAuthToken,
+  verifyAuthToken,
+} from '@commandatlas/shared/node-security.js';
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_key_cmd_atlas';
+export { getJwtSecret, signAuthToken, verifyAuthToken };
 
 /**
- * Verify Authorization header from a Next.js Request.
+ * Extracts and verifies the authenticated user from a Bearer token in the request headers.
+ * Enforces HS256 algorithm pinning via verifyAuthToken.
  * @param {Request} request
- * @returns {{ id: string, email: string } | null}
+ * @returns {object | null} Decoded JWT payload or null if invalid/missing
  */
 export function getAuthenticatedUser(request) {
   const authHeader = request.headers.get('authorization');
@@ -13,10 +18,6 @@ export function getAuthenticatedUser(request) {
     return null;
   }
 
-  const token = authHeader.split(' ')[1];
-  try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch {
-    return null;
-  }
+  const token = authHeader.slice(7).trim();
+  return verifyAuthToken(token);
 }

@@ -5,6 +5,7 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import CategoryTile from '@/components/command/CategoryTile.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
+import { safeJsonLd } from '@commandatlas/shared/security.js';
 
 const TYPED_SNIPPETS = [
   'grep -rn "ERROR" /var/log/app.log',
@@ -107,7 +108,7 @@ export default function HomePageClient({
     <AppShell sidebarItems={sidebarItems}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}
       />
 
       <div className="relative w-full max-w-[1440px] mx-auto pb-8">

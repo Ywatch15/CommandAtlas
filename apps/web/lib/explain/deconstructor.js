@@ -1,7 +1,8 @@
 /**
  * Pure client-side shell one-liner tokenizer, pipeline splitter, command/flag resolver,
- * and destructive-option safety analyzer. Zero external dependencies.
+ * and destructive-option safety analyzer.
  */
+import { MAX_EXPLAIN_INPUT_LENGTH, detectUnicodeSpoofing } from '@commandatlas/shared/security.js';
 
 export const OPERATOR_META = {
   '|': {
@@ -83,7 +84,7 @@ function extractSummaryPlain(cmd) {
   if (cmd.frontmatter?.summary) return cmd.frontmatter.summary;
   if (!cmd.body) return '';
 
-  const normalized = cmd.body.replace(/\r\n/g, '\n');
+  const normalized = cmd.body.slice(0, 65536).replace(/\r\n/g, '\n');
   const match = normalized.match(/##\s+What is it\?\s*\n+([\s\S]*?)(?:\n##\s+|$)/i);
   const section = match ? match[1] : normalized;
   const firstPara = section
@@ -131,8 +132,8 @@ function splitMarkdownTableRow(line) {
  * @returns {Array<{ flags: string[], rawFlag: string, description: string, example: string, takesValue: boolean }>}
  */
 export function parseFlagsFromBody(body) {
-  if (!body) return [];
-  const normalized = body.replace(/\r\n/g, '\n');
+  if (!body || typeof body !== 'string') return [];
+  const normalized = body.slice(0, 65536).replace(/\r\n/g, '\n');
   const match = normalized.match(/##\s+Flags\s*\n([\s\S]*?)(?:\n##\s+|$)/i);
   if (!match) return [];
 
@@ -249,7 +250,21 @@ export function buildCommandLookup(commands = []) {
  * @returns {{ tokens: Array<{ type: 'word' | 'operator' | 'redirect', value: string, raw: string, quote: 'single' | 'double' | null }>, parseErrors: Array<{ code: string, level: 'error' | 'warning', message: string }> }}
  */
 export function tokenizeWithDiagnostics(input) {
-  if (!input || !input.trim()) return { tokens: [], parseErrors: [] };
+  if (!input || typeof input !== 'string' || !input.trim()) {
+    return { tokens: [], parseErrors: [] };
+  }
+  if (input.length > MAX_EXPLAIN_INPUT_LENGTH) {
+    return {
+      tokens: [],
+      parseErrors: [
+        {
+          code: 'INPUT_TOO_LONG',
+          level: 'error',
+          message: `Command input exceeds the maximum allowed length (${MAX_EXPLAIN_INPUT_LENGTH} characters).`,
+        },
+      ],
+    };
+  }
 
   const tokens = [];
   const parseErrors = [];
@@ -869,9 +884,9 @@ function evaluateStageRisk({ baseName, slug, prefixTokens, analyzedTokens }) {
  * @returns {object}
  */
 export function deconstructOneLiner(input, lookup) {
-  if (!input || !input.trim()) {
+  if (!input || typeof input !== 'string' || !input.trim()) {
     return {
-      raw: input || '',
+      raw: typeof input === 'string' ? input : '',
       hasInput: false,
       parseStatus: 'empty',
       parseErrors: [],
@@ -880,9 +895,35 @@ export function deconstructOneLiner(input, lookup) {
     };
   }
 
+  if (input.length > MAX_EXPLAIN_INPUT_LENGTH) {
+    return {
+      raw: input.slice(0, MAX_EXPLAIN_INPUT_LENGTH),
+      hasInput: true,
+      parseStatus: 'error',
+      parseErrors: [
+        {
+          code: 'INPUT_TOO_LONG',
+          level: 'error',
+          message: `Command input exceeds the maximum allowed length (${MAX_EXPLAIN_INPUT_LENGTH} characters).`,
+        },
+      ],
+      overallSeverity: 'warning',
+      stages: [],
+    };
+  }
+
+  const spoofingReport = detectUnicodeSpoofing(input);
   const { tokens: rawTokens, parseErrors: lexerErrors } = tokenizeWithDiagnostics(input);
   const pipelineErrors = collectPipelineDiagnostics(rawTokens);
   const parseErrors = [...lexerErrors, ...pipelineErrors];
+  if (spoofingReport.hasSpoofing) {
+    const codePoints = [...new Set(spoofingReport.findings.map((f) => f.codePoint))].join(', ');
+    parseErrors.push({
+      code: spoofingReport.hasBidi ? 'UNICODE_BIDI_SPOOFING' : 'UNICODE_INVISIBLE_CHARS',
+      level: 'error',
+      message: `Hidden Unicode/Bidi formatting characters detected (${codePoints}). The rendered text may disguise dangerous commands or arguments.`,
+    });
+  }
   const rawStages = splitPipeline(rawTokens);
 
   const stages = rawStages.map((rawStage, stageIndex) => {
@@ -1154,6 +1195,18 @@ export function deconstructOneLiner(input, lookup) {
     }
     if (s.severity === 'warning') {
       overallSeverity = 'warning';
+    }
+  }
+
+  if (spoofingReport.hasSpoofing) {
+    overallSeverity = 'danger';
+    if (stages.length > 0) {
+      const codePoints = [...new Set(spoofingReport.findings.map((f) => f.codePoint))].join(', ');
+      stages[0].severity = 'danger';
+      stages[0].warnings.push({
+        level: 'danger',
+        message: `Suspicious Unicode/Bidi spoofing characters detected (${codePoints}). Verify raw characters before running in a shell.`,
+      });
     }
   }
 

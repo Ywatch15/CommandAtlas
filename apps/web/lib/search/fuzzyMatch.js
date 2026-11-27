@@ -63,14 +63,23 @@ export function getTrigrams(token) {
  * @returns {string[]} matching index tokens
  */
 export function findFuzzyCandidates(queryToken, trigramIndex, _indexedTokens) {
-  if (!queryToken || queryToken.length < 3) return [];
+  if (
+    typeof queryToken !== 'string' ||
+    queryToken.length < 3 ||
+    queryToken.length > 64 ||
+    !trigramIndex ||
+    typeof trigramIndex !== 'object'
+  ) {
+    return [];
+  }
   const qTrigrams = getTrigrams(queryToken);
   if (qTrigrams.length === 0) return [];
 
-  // Count trigram overlap
+  // Count trigram overlap (Object.hasOwn prevents __proto__/constructor hits)
   const tokenCounts = new Map();
   for (const tri of qTrigrams) {
-    const tokens = trigramIndex[tri] || [];
+    const tokens = Object.hasOwn(trigramIndex, tri) ? trigramIndex[tri] : null;
+    if (!Array.isArray(tokens)) continue;
     for (const t of tokens) {
       tokenCounts.set(t, (tokenCounts.get(t) || 0) + 1);
     }

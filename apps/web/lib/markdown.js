@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import createDOMPurify from 'dompurify';
+import { MAX_MARKDOWN_INPUT_LENGTH, sanitizeHtmlFallback } from '@commandatlas/shared/security.js';
 
 let DOMPurify = null;
 
@@ -59,7 +60,6 @@ const ALLOWED_ATTR = [
   'rel',
   'class',
   'id',
-  'style',
   'type',
   'checked',
   'disabled',
@@ -68,21 +68,31 @@ const ALLOWED_ATTR = [
   'title',
 ];
 
+const ALLOWED_URI_REGEXP = /^(?:https?:|mailto:|tel:|\/|#)/i;
+
 /**
  * Parses markdown to sanitized HTML.
  * @param {string} markdown
  * @returns {string} Sanitized HTML string.
  */
 export function parseAndSanitizeMarkdown(markdown) {
-  if (!markdown) return '';
-  const rawHtml = marked.parse(markdown, { gfm: true, breaks: true });
+  if (!markdown || typeof markdown !== 'string') return '';
+  const bounded =
+    markdown.length > MAX_MARKDOWN_INPUT_LENGTH
+      ? markdown.slice(0, MAX_MARKDOWN_INPUT_LENGTH)
+      : markdown;
+  const rawHtml = marked.parse(bounded, { gfm: true, breaks: true });
 
   const sanitizer = getSanitizer();
   if (sanitizer) {
-    return sanitizer.sanitize(rawHtml, { ALLOWED_TAGS, ALLOWED_ATTR });
+    return sanitizer.sanitize(rawHtml, {
+      ALLOWED_TAGS,
+      ALLOWED_ATTR,
+      ALLOWED_URI_REGEXP,
+    });
   }
-  // SSG path — first-party content only, sanitized on client rehydration
-  return rawHtml;
+  // Defense-in-depth fallback sanitization on Node/SSG path before client rehydration
+  return sanitizeHtmlFallback(rawHtml);
 }
 
 /**
