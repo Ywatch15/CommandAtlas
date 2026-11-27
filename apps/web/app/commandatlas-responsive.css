@@ -1,0 +1,114 @@
+/* CommandAtlas Responsive Layout Base
+ * Breakpoints covered: 375px, 430px, 768px, 1024px, 1440px
+ * Preserves mobile table stacking, 44px touch targets, overflow guards,
+ * and prefers-reduced-motion safeguards.
+ */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Touch target & overflow safety on small viewports (375px / 430px) */
+@media (max-width: 640px) {
+  .ca-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .markdown-body table,
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border: none;
+    margin: 16px 0;
+  }
+
+  .markdown-body thead,
+  table thead {
+    display: none;
+  }
+
+  .markdown-body tbody,
+  table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .markdown-body tr,
+  table tr {
+    display: block;
+    width: 100%;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+  }
+
+  .markdown-body td,
+  table td {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 6px 0;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    word-break: break-word;
+    overflow-wrap: break-word;
+    box-sizing: border-box;
+  }
+
+  .markdown-body td:last-child,
+  table td:last-child {
+    border-bottom: none;
+  }
+
+  .markdown-body td:nth-child(1)::before,
+  table td:nth-child(1)::before {
+    content: 'Flag';
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  .markdown-body td:nth-child(2)::before,
+  table td:nth-child(2)::before {
+    content: 'Description';
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  .markdown-body td:nth-child(3)::before,
+  table td:nth-child(3)::before {
+    content: 'Example';
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+}
+
+/* Respect prefers-reduced-motion globally (UI_DESIGN_SYSTEM.md §13-14) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

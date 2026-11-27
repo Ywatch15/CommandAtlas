@@ -1,0 +1,41 @@
+/** @type {import('tailwindcss').Config} */
+const config = {
+  content: ['./app/**/*.{js,jsx}', './components/**/*.{js,jsx}', './lib/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        recessed: 'var(--bg-recessed)',
+        sidebar: 'var(--bg-sidebar)',
+        base: 'var(--bg-base)',
+        canvas: 'var(--bg-canvas)',
+        surface: 'var(--bg-surface)',
+        elevated: 'var(--bg-elevated)',
+        hover: 'var(--bg-hover)',
+        'border-subtle': 'var(--border-subtle)',
+        'border-section': 'var(--border-section)',
+        'text-primary': 'var(--text-primary)',
+        'text-secondary': 'var(--text-secondary)',
+        'text-muted': 'var(--text-muted)',
+        'accent-primary': 'var(--accent-primary)',
+        'accent-2': 'var(--accent-2)',
+        'accent-bg': 'var(--accent-bg)',
+        'surface-hi': 'var(--surface-hi)',
+        success: 'var(--success)',
+        warning: 'var(--warning)',
+        danger: 'var(--danger)',
+      },
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+        display: ['var(--font-display)'],
+        mono: ['var(--font-mono)'],
+      },
+      backgroundImage: {
+        'gradient-accent': 'var(--gradient-accent)',
+        'hero-glow': 'var(--glow)',
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
