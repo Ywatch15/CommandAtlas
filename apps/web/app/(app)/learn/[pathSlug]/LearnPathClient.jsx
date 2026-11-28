@@ -38,6 +38,16 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
   }, []);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stepParam = parseInt(new URLSearchParams(window.location.search).get('step') || '', 10);
+      const maxIdx = Math.max(0, (pathData?.steps?.length || 1) - 1);
+      if (Number.isInteger(stepParam) && stepParam >= 0 && stepParam <= maxIdx) {
+        setActiveStepIndex(stepParam);
+      }
+    }
+  }, [pathData?.steps?.length]);
+
+  useEffect(() => {
     let active = true;
     async function loadProgress() {
       try {
@@ -98,6 +108,14 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
   const isStepUnlocked = isCurrentDone || unlockedSteps.has(activeStepIndex);
   const effectiveLabStatus = isCurrentDone && labStatus === 'idle' ? 'completed' : labStatus;
   const cmdRef = activeStep?.commandRef || activeStep?.commandSlug;
+
+  let nextIncompleteIndex = -1;
+  for (let i = 0; i < steps.length; i += 1) {
+    if (!completedSteps.has(i)) {
+      nextIncompleteIndex = i;
+      break;
+    }
+  }
 
   const handleRunSandbox = (e) => {
     if (e) e.preventDefault();
@@ -162,33 +180,57 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
             <p className="path-main-desc">{pathData?.description}</p>
           </div>
 
-          <div className="header-progress-wrap">
+          <div className="header-progress-wrap flex flex-col gap-2">
             <PathProgressBar completedCount={completedSteps.size} totalCount={steps.length} />
+            {nextIncompleteIndex >= 0 && nextIncompleteIndex !== activeStepIndex && (
+              <button
+                type="button"
+                onClick={() => setActiveStepIndex(nextIncompleteIndex)}
+                className="ca-press ca-btn-primary min-h-[40px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer self-end"
+              >
+                Continue (Step {nextIncompleteIndex + 1}) &rarr;
+              </button>
+            )}
           </div>
         </div>
 
         {/* Step Navigation & Content Workspace */}
         <div className="path-workspace">
-          {/* Left Step Rail */}
+          {/* Left Connected Roadmap Timeline */}
           <div className="step-rail">
-            <div className="rail-header">Curriculum Steps ({steps.length})</div>
-            <div className="rail-steps-list">
+            <div className="rail-header">Roadmap ({steps.length} Steps)</div>
+            <ol className="relative flex flex-col gap-2 list-none m-0 p-0">
               {steps.map((step, idx) => {
                 const isDone = completedSteps.has(idx);
                 const isActive = idx === activeStepIndex;
+                const isLast = idx === steps.length - 1;
                 return (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={`step-rail-btn ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
-                    onClick={() => setActiveStepIndex(idx)}
-                  >
-                    <span className="step-badge">{isDone ? '✓' : idx + 1}</span>
-                    <span className="step-title-text">{step.title}</span>
-                  </button>
+                  <li key={idx} className="relative">
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-[21px] top-[34px] bottom-[-10px] w-[2px] z-0 ${
+                          isDone ? 'bg-success/60' : 'bg-border-subtle'
+                        }`}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      className={`ca-press relative z-10 step-rail-btn ${
+                        isActive ? 'active' : ''
+                      } ${isDone ? 'done' : ''}`}
+                      onClick={() => setActiveStepIndex(idx)}
+                      aria-current={isActive ? 'step' : undefined}
+                    >
+                      <span className={`step-badge ${isActive && !isDone ? 'ca-pulse-node' : ''}`}>
+                        {isDone ? '✓' : idx + 1}
+                      </span>
+                      <span className="step-title-text">{step.title}</span>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
 
           {/* Main Active Step Content */}

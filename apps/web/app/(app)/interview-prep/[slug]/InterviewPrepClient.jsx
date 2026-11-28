@@ -1,12 +1,24 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import { db } from '@/lib/db/index.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
+import Card from '@/components/ui/Card.jsx';
 import { parseBodySections, parseInterviewQuestions } from '@/lib/markdown.js';
+
+const DIFFICULTY_RANK = { beginner: 1, intermediate: 2, advanced: 3 };
+
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor((((Math.sin(i * 9301 + 49297) % 1) + 1) % 1) * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 export default function InterviewPrepClient({
   currentSlug,
@@ -17,16 +29,34 @@ export default function InterviewPrepClient({
   const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [openItems, setOpenItems] = useState(new Set());
   const [revealedQuestions, setRevealedQuestions] = useState(() => new Set());
+  const [questionConfidence, setQuestionConfidence] = useState(() => new Map());
   const [sortBy, setSortBy] = useState('topic');
+  const [isShuffled, setIsShuffled] = useState(false);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
   const [selectedDifficulties, setSelectedDifficulties] = useState(new Set());
 
   useEffect(() => {
+    let active = true;
     async function loadLocal() {
       try {
-        const localCmds = await db.commands.toArray();
-        const localCats = await db.categories.toArray();
+        const [localCmds, localCats, iqRecords] = await Promise.all([
+          db.commands.toArray(),
+          db.categories.toArray(),
+          db.progressLocal
+            .filter((r) => typeof r.key === 'string' && r.key.startsWith('iq:'))
+            .toArray(),
+        ]);
+        if (!active) return;
         if (localCmds.length > 0) setAllCommands(localCmds);
         if (localCats.length > 0) setAllCategories(localCats);
+
+        const confMap = new Map();
+        for (const rec of iqRecords) {
+          const id = rec.key.slice(3); // cmdSlug:idx
+          const status = rec.status === 'review-again' ? 'review-again' : 'got-it';
+          confMap.set(id, status);
+        }
+        setQuestionConfidence(confMap);
       } catch {
         /* fallback */
       }
@@ -43,10 +73,14 @@ export default function InterviewPrepClient({
         setSortBy(sortParam);
       }
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSortChange = (newSort) => {
     setSortBy(newSort);
+    setIsShuffled(false);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('sort', newSort);
@@ -57,13 +91,33 @@ export default function InterviewPrepClient({
   const toggleDifficultyFilter = (diff) => {
     setSelectedDifficulties((prev) => {
       const next = new Set(prev);
-      if (next.has(diff)) {
-        next.delete(diff);
-      } else {
-        next.add(diff);
-      }
+      if (next.has(diff)) next.delete(diff);
+      else next.add(diff);
       return next;
     });
+  };
+
+  const handleMarkConfidence = async (cmdSlug, qIdx, status) => {
+    const id = `${cmdSlug}:${qIdx}`;
+    const key = `iq:${id}`;
+    setQuestionConfidence((prev) => {
+      const next = new Map(prev);
+      next.set(id, status);
+      return next;
+    });
+
+    try {
+      await db.progressLocal.put({
+        key,
+        pathSlug: 'interview',
+        stepIndex: id,
+        status,
+        completedAt: new Date().toISOString(),
+        pendingSync: false,
+      });
+    } catch {
+      /* local IndexedDB optional */
+    }
   };
 
   const sidebarItems = (allCategories || []).map((cat) => ({
@@ -71,7 +125,6 @@ export default function InterviewPrepClient({
     href: `/category/${cat.slug}`,
   }));
 
-  // Filter commands by category if currentSlug !== 'all'
   const filteredCommands =
     currentSlug === 'all'
       ? allCommands
@@ -79,81 +132,71 @@ export default function InterviewPrepClient({
           (c) => (c.frontmatter?.category || c.category || '').split('/')[0] === currentSlug
         );
 
-  const DIFFICULTY_RANK = { beginner: 1, intermediate: 2, advanced: 3 };
-
-  // Parse and filter matching interview questions
-  const allMatchingItems = [];
-  for (const cmd of filteredCommands) {
-    const diff = (cmd.frontmatter?.difficulty || 'intermediate').toLowerCase();
-    if (selectedDifficulties.size > 0 && !selectedDifficulties.has(diff)) {
-      continue;
-    }
-
-    const sections = parseBodySections(cmd.body || '');
-    const iq = sections['Interview Questions'];
-    if (iq && iq.trim() && !iq.includes('Not applicable')) {
-      const catKey = (cmd.frontmatter?.category || cmd.category || 'other').split('/')[0];
-      const pairs = parseInterviewQuestions(iq);
-      if (pairs.length > 0) {
-        allMatchingItems.push({ cmd, pairs, catKey, diff });
+  const allMatchingItems = useMemo(() => {
+    const list = [];
+    for (const cmd of filteredCommands) {
+      const diff = (cmd.frontmatter?.difficulty || 'intermediate').toLowerCase();
+      if (selectedDifficulties.size > 0 && !selectedDifficulties.has(diff)) {
+        continue;
+      }
+      const sections = parseBodySections(cmd.body || '');
+      const iq = sections['Interview Questions'];
+      if (iq && iq.trim() && !iq.includes('Not applicable')) {
+        const catKey = (cmd.frontmatter?.category || cmd.category || 'other').split('/')[0];
+        const pairs = parseInterviewQuestions(iq);
+        if (pairs.length > 0) {
+          list.push({ cmd, pairs, catKey, diff });
+        }
       }
     }
-  }
+    return list;
+  }, [filteredCommands, selectedDifficulties]);
 
-  // Pre-calculate grouped and flat items based on sortBy
-  const isGroupedByTopic = sortBy === 'topic';
+  const isGroupedByTopic = sortBy === 'topic' && !isShuffled;
 
-  // Topic grouping
-  const grouped = {};
-  if (isGroupedByTopic) {
+  const grouped = useMemo(() => {
+    const map = {};
     for (const item of allMatchingItems) {
-      if (!grouped[item.catKey]) grouped[item.catKey] = [];
-      grouped[item.catKey].push(item);
+      if (!map[item.catKey]) map[item.catKey] = [];
+      map[item.catKey].push(item);
     }
-    // Sort items alphabetically within each topic group
-    for (const catKey of Object.keys(grouped)) {
-      grouped[catKey].sort((a, b) => {
+    for (const catKey of Object.keys(map)) {
+      map[catKey].sort((a, b) => {
         const nameA = (a.cmd.frontmatter?.name || a.cmd.slug).toLowerCase();
         const nameB = (b.cmd.frontmatter?.name || b.cmd.slug).toLowerCase();
         return nameA.localeCompare(nameB);
       });
     }
-  }
+    return map;
+  }, [allMatchingItems]);
 
-  // Flat sorted items
-  const sortedFlatItems = [...allMatchingItems].sort((a, b) => {
-    if (sortBy === 'name-asc') {
+  const sortedFlatItems = useMemo(() => {
+    if (isShuffled) {
+      const base = shuffleArray(allMatchingItems);
+      if (shuffleSeed % 2 === 1) base.reverse();
+      return base;
+    }
+    return [...allMatchingItems].sort((a, b) => {
       const nameA = (a.cmd.frontmatter?.name || a.cmd.slug).toLowerCase();
       const nameB = (b.cmd.frontmatter?.name || b.cmd.slug).toLowerCase();
-      return nameA.localeCompare(nameB);
-    }
-    if (sortBy === 'name-desc') {
-      const nameA = (a.cmd.frontmatter?.name || a.cmd.slug).toLowerCase();
-      const nameB = (b.cmd.frontmatter?.name || b.cmd.slug).toLowerCase();
-      return nameB.localeCompare(nameA);
-    }
-    if (sortBy === 'diff-asc') {
-      const diffA = DIFFICULTY_RANK[a.diff] || 2;
-      const diffB = DIFFICULTY_RANK[b.diff] || 2;
-      if (diffA !== diffB) return diffA - diffB;
-      const nameA = (a.cmd.frontmatter?.name || a.cmd.slug).toLowerCase();
-      const nameB = (b.cmd.frontmatter?.name || b.cmd.slug).toLowerCase();
-      return nameA.localeCompare(nameB);
-    }
-    if (sortBy === 'diff-desc') {
-      const diffA = DIFFICULTY_RANK[a.diff] || 2;
-      const diffB = DIFFICULTY_RANK[b.diff] || 2;
-      if (diffA !== diffB) return diffB - diffA;
-      const nameA = (a.cmd.frontmatter?.name || a.cmd.slug).toLowerCase();
-      const nameB = (b.cmd.frontmatter?.name || b.cmd.slug).toLowerCase();
-      return nameA.localeCompare(nameB);
-    }
-    return 0;
-  });
+      if (sortBy === 'name-asc') return nameA.localeCompare(nameB);
+      if (sortBy === 'name-desc') return nameB.localeCompare(nameA);
+      if (sortBy === 'diff-asc') {
+        const dA = DIFFICULTY_RANK[a.diff] || 2;
+        const dB = DIFFICULTY_RANK[b.diff] || 2;
+        return dA !== dB ? dA - dB : nameA.localeCompare(nameB);
+      }
+      if (sortBy === 'diff-desc') {
+        const dA = DIFFICULTY_RANK[a.diff] || 2;
+        const dB = DIFFICULTY_RANK[b.diff] || 2;
+        return dA !== dB ? dB - dA : nameA.localeCompare(nameB);
+      }
+      return 0;
+    });
+  }, [allMatchingItems, sortBy, isShuffled, shuffleSeed]);
 
   const singleMatchingSlug = allMatchingItems.length === 1 ? allMatchingItems[0].cmd.slug : null;
 
-  // Auto-expand first item if only 1 item matches
   useEffect(() => {
     if (singleMatchingSlug) {
       setOpenItems(new Set([singleMatchingSlug]));
@@ -163,19 +206,14 @@ export default function InterviewPrepClient({
   const toggleItem = (slug) => {
     setOpenItems((prev) => {
       const next = new Set(prev);
-      if (next.has(slug)) {
-        next.delete(slug);
-      } else {
-        next.add(slug);
-      }
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
       return next;
     });
   };
 
   const expandAllGlobal = () => {
-    const allSlugs = new Set();
-    allMatchingItems.forEach(({ cmd }) => allSlugs.add(cmd.slug));
-    setOpenItems(allSlugs);
+    setOpenItems(new Set(allMatchingItems.map(({ cmd }) => cmd.slug)));
   };
 
   const collapseAllGlobal = () => {
@@ -195,11 +233,14 @@ export default function InterviewPrepClient({
   };
 
   const totalQuestionsCount = allMatchingItems.reduce((sum, item) => sum + item.pairs.length, 0);
-  const revealedInViewCount = allMatchingItems.reduce(
+  const masteredCount = allMatchingItems.reduce(
     (sum, item) =>
-      sum + item.pairs.filter((_, idx) => revealedQuestions.has(`${item.cmd.slug}:${idx}`)).length,
+      sum +
+      item.pairs.filter((_, idx) => questionConfidence.get(`${item.cmd.slug}:${idx}`) === 'got-it')
+        .length,
     0
   );
+  const sessionPct = totalQuestionsCount > 0 ? masteredCount / totalQuestionsCount : 0;
 
   const renderCard = ({ cmd, pairs }) => (
     <QACard
@@ -213,6 +254,8 @@ export default function InterviewPrepClient({
       qaPairs={pairs}
       revealedQuestions={revealedQuestions}
       onToggleRevealQuestion={toggleRevealQuestion}
+      questionConfidence={questionConfidence}
+      onMarkConfidence={handleMarkConfidence}
     />
   );
 
@@ -228,20 +271,69 @@ export default function InterviewPrepClient({
               Terminal &amp; System Interview Prep
             </h1>
             <p className="hidden sm:block text-[14px] text-text-secondary leading-relaxed max-w-[680px]">
-              Flashcard-style interview questions, architectural trade-offs, and scenario
-              assessments grouped by topic.
+              Flashcard-style interview questions, Got it / Review again mastery tracking, and topic
+              mastery rings stored locally offline.
             </p>
           </div>
 
-          <div className="ca-card px-4 py-3 shrink-0 flex items-center gap-3">
-            <ProgressRing
-              value={revealedInViewCount}
-              max={totalQuestionsCount || 1}
-              size={44}
-              label={`${revealedInViewCount} / ${totalQuestionsCount} reviewed`}
-            />
+          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setIsShuffled(true);
+                setShuffleSeed((s) => s + 1);
+              }}
+              className={`ca-press min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-[var(--radius-sm)] border text-[13px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                isShuffled
+                  ? 'bg-accent-bg border-accent-primary text-accent-primary'
+                  : 'bg-elevated border-border-subtle text-text-primary hover:bg-hover hover:border-border-section'
+              }`}
+            >
+              ⇄ {isShuffled ? 'Reshuffle' : 'Shuffle'}
+            </button>
+            {isShuffled && (
+              <button
+                type="button"
+                onClick={() => setIsShuffled(false)}
+                className="ca-press min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle text-[12.5px] text-text-secondary hover:text-text-primary cursor-pointer"
+              >
+                Reset order
+              </button>
+            )}
+            <div className="ca-card px-4 py-2.5 shrink-0 flex items-center gap-3">
+              <ProgressRing
+                value={masteredCount}
+                max={totalQuestionsCount || 1}
+                size={42}
+                label={`${masteredCount} / ${totalQuestionsCount} mastered`}
+              />
+            </div>
           </div>
         </div>
+
+        {/* Session Mastery Progress Bar */}
+        {totalQuestionsCount > 0 && (
+          <Card className="px-4 py-3 mb-5">
+            <div className="flex items-center justify-between gap-2 text-[12px] text-text-muted mb-1.5">
+              <span>Session Flashcard Mastery</span>
+              <span className="font-mono text-text-primary">
+                {Math.round(sessionPct * 100)}% ({masteredCount} / {totalQuestionsCount})
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={Math.round(sessionPct * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2 rounded-full bg-recessed border border-border-subtle overflow-hidden"
+            >
+              <div
+                className="ca-progress-fill h-full w-full bg-gradient-accent"
+                style={{ transform: `scaleX(${sessionPct})` }}
+              />
+            </div>
+          </Card>
+        )}
 
         {/* Shared Topic Filter Strip */}
         <TopicFilterBar
@@ -265,59 +357,44 @@ export default function InterviewPrepClient({
           collapsibleMobile
         />
 
-        {/* Content Grouped by Topic or Flat List */}
+        {/* Content Grouped by Topic (with per-topic Mastery Rings) or Flat/Shuffled List */}
         {allMatchingItems.length === 0 ? (
-          <div
-            style={{
-              padding: '32px',
-              textAlign: 'center',
-              backgroundColor: 'var(--bg-elevated)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '6px',
-              color: 'var(--text-secondary)',
-              fontSize: '14px',
-            }}
-          >
+          <Card className="p-8 text-center text-text-secondary text-[14px]">
             No interview questions found for this filter.
-          </div>
+          </Card>
         ) : isGroupedByTopic ? (
-          Object.entries(grouped).map(([topic, items]) => (
-            <div key={topic} style={{ marginBottom: '40px' }}>
-              <div className="topic-section-header">
-                <h2 className="topic-title">{topic}</h2>
+          Object.entries(grouped).map(([topic, items]) => {
+            const topicTotal = items.reduce((sum, it) => sum + it.pairs.length, 0);
+            const topicMastered = items.reduce(
+              (sum, it) =>
+                sum +
+                it.pairs.filter(
+                  (_, idx) => questionConfidence.get(`${it.cmd.slug}:${idx}`) === 'got-it'
+                ).length,
+              0
+            );
+            return (
+              <div key={topic} className="mb-10">
+                <div className="flex items-center justify-between gap-3 mb-3.5 pb-2 border-b border-border-section">
+                  <h2 className="font-display text-[18px] font-semibold text-accent-primary capitalize m-0">
+                    {topic}
+                  </h2>
+                  <ProgressRing
+                    value={topicMastered}
+                    max={topicTotal || 1}
+                    size={32}
+                    strokeWidth={3.5}
+                    label={`${topicMastered}/${topicTotal}`}
+                  />
+                </div>
+                <div className="flex flex-col gap-3">{items.map(renderCard)}</div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {items.map(renderCard)}
-              </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <div
-            style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '40px' }}
-          >
-            {sortedFlatItems.map(renderCard)}
-          </div>
+          <div className="flex flex-col gap-3 mb-10">{sortedFlatItems.map(renderCard)}</div>
         )}
       </div>
-
-      <style jsx>{`
-        .topic-section-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 14px;
-          border-bottom: 1px solid var(--border-section);
-          padding-bottom: 8px;
-        }
-
-        .topic-title {
-          font-size: 18px;
-          font-weight: 600;
-          color: var(--accent-primary);
-          text-transform: capitalize;
-          margin: 0;
-        }
-      `}</style>
     </AppShell>
   );
 }

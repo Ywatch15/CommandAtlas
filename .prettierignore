@@ -1,7 +1,13 @@
 # Prettier ignore — never reformat build artifacts, generated output, or lock files
 generated/
+.next/
+apps/web/.next/
+apps/web/public/packs/
+apps/web/public/search-index/
+apps/web/public/manifests/
 node_modules/
+**/node_modules/
+content/**
 *.lock
 package-lock.json
 pnpm-lock.yaml
-apps/web/.next/

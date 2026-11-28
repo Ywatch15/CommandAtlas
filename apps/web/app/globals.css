@@ -832,7 +832,7 @@ html[data-reduced-motion='reduce'] *::after {
   }
 }
 
-  @keyframes ca-dialog-in {
+@keyframes ca-dialog-in {
   from {
     opacity: 0;
     transform: translate(-50%, -6px);
@@ -865,15 +865,33 @@ html[data-reduced-motion='reduce'] *::after {
 .ca-stagger > * {
   animation: ca-reveal-in var(--duration-normal) var(--ease-out) both;
 }
-.ca-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.ca-stagger > *:nth-child(2) { animation-delay: 30ms; }
-.ca-stagger > *:nth-child(3) { animation-delay: 60ms; }
-.ca-stagger > *:nth-child(4) { animation-delay: 90ms; }
-.ca-stagger > *:nth-child(5) { animation-delay: 120ms; }
-.ca-stagger > *:nth-child(6) { animation-delay: 150ms; }
-.ca-stagger > *:nth-child(7) { animation-delay: 180ms; }
-.ca-stagger > *:nth-child(8) { animation-delay: 210ms; }
-.ca-stagger > *:nth-child(n + 9) { animation-delay: 210ms; }
+.ca-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.ca-stagger > *:nth-child(2) {
+  animation-delay: 30ms;
+}
+.ca-stagger > *:nth-child(3) {
+  animation-delay: 60ms;
+}
+.ca-stagger > *:nth-child(4) {
+  animation-delay: 90ms;
+}
+.ca-stagger > *:nth-child(5) {
+  animation-delay: 120ms;
+}
+.ca-stagger > *:nth-child(6) {
+  animation-delay: 150ms;
+}
+.ca-stagger > *:nth-child(7) {
+  animation-delay: 180ms;
+}
+.ca-stagger > *:nth-child(8) {
+  animation-delay: 210ms;
+}
+.ca-stagger > *:nth-child(n + 9) {
+  animation-delay: 210ms;
+}
 
 /* Grid-row accordion expand (0fr -> 1fr, no height animation) */
 .ca-expand {
@@ -935,6 +953,36 @@ html[data-reduced-motion='reduce'] *::after {
 .ca-progress-fill {
   transform-origin: left center;
   transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Soft current-node pulse for Learning Roadmap */
+@keyframes ca-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+  }
+}
+.ca-pulse-node {
+  animation: ca-pulse-ring 2s var(--ease-in-out) infinite;
+}
+
+/* Practice solve celebration pop */
+@keyframes ca-celebrate-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.ca-celebrate {
+  animation: ca-celebrate-pop var(--duration-slow) var(--ease-out);
 }
 
 /* Route fade + 4px rise fallback & View Transitions API styling */
@@ -1055,6 +1103,8 @@ html[data-reduced-motion='reduce'] *::after {
   .ca-reveal,
   .ca-stagger > *,
   .ca-route-fade,
+  .ca-pulse-node,
+  .ca-celebrate,
   .ca-sheet-overlay,
   .ca-sheet-right,
   .ca-sheet-left,

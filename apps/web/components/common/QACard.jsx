@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AccordionHeader from '@/components/common/AccordionHeader.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
 const DIFF_VARIANT = {
@@ -14,14 +15,12 @@ const DIFF_VARIANT = {
 
 /**
  * Shared QACard component used by BOTH /interview-prep and /practice.
- * Supports:
- * - mode="interview": Collapsible command card with Q&A pairs
- * - mode="practice": Focused problem challenge(s) with per-question progressive disclosure
- *   (Hint, Solution, and Try Command check), solved toggle, and footer nav
+ * - mode="interview": Flashcard accordion with animated Reveal answer + Got it / Review again mastery actions
+ * - mode="practice": Split-pane challenge view with Hint -> Solution ladder, TerminalBlock solution,
+ *   quick command check, and reduced-motion-safe solved celebration
  */
 export default function QACard({
   mode = 'interview',
-  // Shared metadata
   title,
   commandSlug,
   difficulty = 'intermediate',
@@ -33,6 +32,8 @@ export default function QACard({
   qaPairs = [],
   revealedQuestions = null,
   onToggleRevealQuestion = null,
+  questionConfidence = null,
+  onMarkConfidence = null,
 
   // Practice mode props
   problems = null,
@@ -40,6 +41,7 @@ export default function QACard({
   hintHtml,
   solutionHtml,
   isSolved = false,
+  justSolved = false,
   onToggleSolved,
   onBackToList,
   selectedIndex,
@@ -48,22 +50,23 @@ export default function QACard({
   onNext,
 }) {
   const [openHints, setOpenHints] = useState({});
+  const [unlockedHints, setUnlockedHints] = useState({});
   const [openSolutions, setOpenSolutions] = useState({});
   const [tryInputs, setTryInputs] = useState({});
   const [tryStatus, setTryStatus] = useState({});
-
   const [localRevealed, setLocalRevealed] = useState({});
+  const [localConfidence, setLocalConfidence] = useState({});
 
   // Reset per-question disclosure and quick-check inputs cleanly when switching commands
   useEffect(() => {
     setOpenHints({});
+    setUnlockedHints({});
     setOpenSolutions({});
     setTryInputs({});
     setTryStatus({});
     setLocalRevealed({});
   }, [commandSlug]);
 
-  // Render Interview Flashcard Accordion Card
   if (mode === 'interview') {
     const isQuestionRevealed = (idx) => {
       const key = `${commandSlug}:${idx}`;
@@ -71,7 +74,23 @@ export default function QACard({
       return Boolean(localRevealed[idx]);
     };
 
-    const revealedInCardCount = qaPairs.filter((_, idx) => isQuestionRevealed(idx)).length;
+    const getConfidence = (idx) => {
+      const key = `${commandSlug}:${idx}`;
+      if (questionConfidence && typeof questionConfidence.get === 'function') {
+        return questionConfidence.get(key) || null;
+      }
+      return localConfidence[idx] || null;
+    };
+
+    const markConfidence = (idx, status) => {
+      if (onMarkConfidence) {
+        onMarkConfidence(commandSlug, idx, status);
+      } else {
+        setLocalConfidence((prev) => ({ ...prev, [idx]: status }));
+      }
+    };
+
+    const masteredInCardCount = qaPairs.filter((_, idx) => getConfidence(idx) === 'got-it').length;
 
     const toggleFlashcardAnswer = (idx) => {
       if (onToggleRevealQuestion) {
@@ -90,7 +109,7 @@ export default function QACard({
           rightContent={
             <>
               <span className="font-mono text-[11.5px] text-text-muted bg-recessed border border-border-subtle rounded px-2 py-0.5 whitespace-nowrap">
-                {revealedInCardCount} / {qaPairs.length} reviewed
+                {masteredInCardCount} / {qaPairs.length} got it
               </span>
               <Badge
                 variant={DIFF_VARIANT[(difficulty || '').toLowerCase()] || 'default'}
@@ -102,7 +121,7 @@ export default function QACard({
                 <Link
                   href={`/command/${commandSlug}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center px-2.5 py-1 min-h-[44px] sm:min-h-[32px] rounded text-[12px] font-medium text-text-muted hover:text-accent-primary hover:bg-hover border border-transparent hover:border-border-subtle no-underline hover:no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                  className="inline-flex items-center px-2.5 py-1 min-h-[44px] sm:min-h-[32px] rounded text-[12px] font-medium text-text-muted hover:text-accent-primary hover:bg-hover border border-transparent hover:border-border-subtle no-underline hover:no-underline transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
                 >
                   Ref &rarr;
                 </Link>
@@ -111,43 +130,92 @@ export default function QACard({
           }
         />
 
-        {isOpen && (
-          <div className="qa-accordion-body">
-            {qaPairs.map((pair, idx) => {
-              const revealed = isQuestionRevealed(idx);
-              return (
-                <div key={idx} className="iq-card">
-                  <div className="iq-question-row">
-                    <div className="iq-question-block">
-                      <span className="iq-q-prefix">Q{idx + 1}.</span>
-                      <span className="iq-q-text">{pair.question}</span>
+        <div className="ca-expand" data-open={isOpen ? 'true' : 'false'}>
+          <div className="ca-expand-inner">
+            <div className="qa-accordion-body">
+              {qaPairs.map((pair, idx) => {
+                const revealed = isQuestionRevealed(idx);
+                const conf = getConfidence(idx);
+                return (
+                  <div
+                    key={idx}
+                    className={`iq-card transition-colors duration-fast ${
+                      conf === 'got-it'
+                        ? 'border-success/35'
+                        : conf === 'review-again'
+                          ? 'border-[var(--callout-warn-border)]'
+                          : ''
+                    }`}
+                  >
+                    <div className="iq-question-row">
+                      <div className="iq-question-block">
+                        <span className="iq-q-prefix">Q{idx + 1}.</span>
+                        <span className="iq-q-text">{pair.question}</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {conf === 'got-it' && <Badge variant="beginner">Got it</Badge>}
+                        {conf === 'review-again' && (
+                          <Badge variant="intermediate">Review again</Badge>
+                        )}
+                        <button
+                          type="button"
+                          className={`ca-press iq-reveal-btn ${revealed ? 'revealed' : ''}`}
+                          onClick={() => toggleFlashcardAnswer(idx)}
+                          aria-expanded={revealed}
+                        >
+                          {revealed ? 'Hide answer' : 'Reveal answer'}
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      className={`iq-reveal-btn ${revealed ? 'revealed' : ''}`}
-                      onClick={() => toggleFlashcardAnswer(idx)}
-                      aria-expanded={revealed}
-                    >
-                      {revealed ? 'Hide answer' : 'Reveal answer'}
-                    </button>
-                  </div>
 
-                  {revealed && (
-                    <div className="iq-answer-block">
-                      <span className="iq-a-prefix">A:</span>
-                      <div
-                        className="iq-a-text markdown-body"
-                        dangerouslySetInnerHTML={{
-                          __html: pair.answerHtml || parseAndSanitizeMarkdown(pair.answer),
-                        }}
-                      />
+                    <div className="ca-expand" data-open={revealed ? 'true' : 'false'}>
+                      <div className="ca-expand-inner">
+                        <div className="pt-2 flex flex-col gap-3">
+                          <div className="iq-answer-block">
+                            <span className="iq-a-prefix">A:</span>
+                            <div
+                              className="iq-a-text markdown-body"
+                              dangerouslySetInnerHTML={{
+                                __html: pair.answerHtml || parseAndSanitizeMarkdown(pair.answer),
+                              }}
+                            />
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border-subtle/70">
+                            <button
+                              type="button"
+                              onClick={() => markConfidence(idx, 'review-again')}
+                              aria-pressed={conf === 'review-again'}
+                              className={`ca-press min-h-[36px] px-3 py-1 rounded-[var(--radius-sm)] border text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                                conf === 'review-again'
+                                  ? 'bg-[var(--callout-warn-bg)] border-[var(--callout-warn-border)] text-warning'
+                                  : 'bg-recessed border-border-subtle text-text-secondary hover:bg-hover hover:text-text-primary'
+                              }`}
+                            >
+                              ↻ Review again
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => markConfidence(idx, 'got-it')}
+                              aria-pressed={conf === 'got-it'}
+                              className={`ca-press min-h-[36px] px-3 py-1 rounded-[var(--radius-sm)] border text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                                conf === 'got-it'
+                                  ? 'bg-success/15 border-success/45 text-success'
+                                  : 'bg-recessed border-border-subtle text-text-secondary hover:bg-hover hover:text-success'
+                              }`}
+                            >
+                              ✓ Got it
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        )}
+        </div>
 
         <style jsx>{`
           .qa-accordion-card {
@@ -156,7 +224,7 @@ export default function QACard({
             border-radius: 6px;
             margin-bottom: 12px;
             overflow: hidden;
-            transition: all 0.15s ease;
+            transition: border-color 150ms ease;
           }
 
           .qa-accordion-card:hover {
@@ -184,17 +252,6 @@ export default function QACard({
             display: flex;
             flex-direction: column;
             gap: 10px;
-          }
-
-          .flashcard-count-pill {
-            font-size: 11.5px;
-            font-family: var(--font-mono);
-            color: var(--text-muted);
-            background-color: var(--bg-recessed);
-            border: 1px solid var(--border-subtle);
-            border-radius: 4px;
-            padding: 2px 7px;
-            white-space: nowrap;
           }
 
           .iq-question-row {
@@ -268,13 +325,13 @@ export default function QACard({
             display: flex;
             align-items: flex-start;
             gap: 8px;
-            border-left: 2px solid var(--border-subtle);
+            border-left: 2px solid var(--accent-primary);
             padding-left: 12px;
             margin-left: 2px;
           }
 
           .iq-a-prefix {
-            color: var(--text-muted);
+            color: var(--accent-primary);
             font-weight: 700;
             font-size: 14px;
             flex-shrink: 0;
@@ -291,10 +348,6 @@ export default function QACard({
           }
 
           @media (max-width: 640px) {
-            .qa-accordion-header {
-              padding: 12px 14px;
-            }
-
             .qa-accordion-body {
               padding: 12px 14px;
             }
@@ -320,7 +373,13 @@ export default function QACard({
         : [];
 
   const handleToggleHint = (idx) => {
-    setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }));
+    setOpenHints((prev) => {
+      const next = !prev[idx];
+      if (next) {
+        setUnlockedHints((u) => ({ ...u, [idx]: true }));
+      }
+      return { ...prev, [idx]: next };
+    });
   };
 
   const handleToggleSolution = (idx) => {
@@ -345,12 +404,12 @@ export default function QACard({
 
   const resetDisclosures = () => {
     setOpenHints({});
+    setUnlockedHints({});
     setOpenSolutions({});
     setTryInputs({});
     setTryStatus({});
   };
 
-  // Render Practice Mode Problem Card
   return (
     <div className="qa-practice-card">
       <div className="pb-4 mb-5 border-b border-border-subtle">
@@ -359,7 +418,7 @@ export default function QACard({
             <button
               type="button"
               onClick={onBackToList}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-md bg-recessed border border-border-subtle text-[13px] font-medium text-accent-primary hover:bg-hover hover:border-border-section cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+              className="ca-press inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-md bg-recessed border border-border-subtle text-[13px] font-medium text-accent-primary hover:bg-hover hover:border-border-section cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
               &larr; All problems
             </button>
@@ -385,7 +444,9 @@ export default function QACard({
               {onToggleSolved && (
                 <button
                   type="button"
-                  className={`solved-toggle-btn ${isSolved ? 'is-solved' : ''}`}
+                  className={`ca-press solved-toggle-btn ${isSolved ? 'is-solved' : ''} ${
+                    justSolved ? 'ca-celebrate' : ''
+                  }`}
                   onClick={onToggleSolved}
                 >
                   {isSolved ? '✓ Solved' : 'Mark Solved'}
@@ -396,11 +457,13 @@ export default function QACard({
         />
       </div>
 
-      {/* Per-question Challenges with Progressive Disclosure */}
+      {/* Per-question Challenges with Hint -> Solution Progressive Ladder */}
       <div className="challenges-stack">
         {problemList.map((prob, pIdx) => {
           const isHintOpen = Boolean(openHints[pIdx]);
           const isSolOpen = Boolean(openSolutions[pIdx]);
+          const hasHint = Boolean(prob.hintHtml);
+          const solutionUnlocked = !hasHint || Boolean(unlockedHints[pIdx]) || isSolOpen;
           const checkState = tryStatus[pIdx] || null;
 
           return (
@@ -409,6 +472,11 @@ export default function QACard({
                 <h3 className="section-label" style={{ marginBottom: 0 }}>
                   {problemList.length > 1 ? `Challenge ${pIdx + 1}` : 'Challenge Scenario'}
                 </h3>
+                {hasHint && (prob.solutionHtml || prob.solutionCode) && (
+                  <span className="text-[11px] font-mono text-text-muted">
+                    Ladder: 1. Hint &rarr; 2. Solution
+                  </span>
+                )}
               </div>
 
               {prob.problemHtml && (
@@ -447,66 +515,114 @@ export default function QACard({
                     autoCapitalize="off"
                     autoCorrect="off"
                   />
-                  <button type="submit" className="try-check-btn">
+                  <button type="submit" className="ca-press try-check-btn">
                     Check
                   </button>
                 </form>
               )}
 
               {checkState === 'match' && (
-                <div className="try-feedback match" role="status">
+                <div className="try-feedback match ca-reveal" role="status">
                   &#10003; Matches reference command.
                 </div>
               )}
               {checkState === 'mismatch' && (
-                <div className="try-feedback mismatch" role="status">
-                  Not an exact match &mdash; try another flag or reveal the hint/solution below.
+                <div className="try-feedback mismatch ca-reveal" role="status">
+                  Not an exact match &mdash; try another flag or step through Hint &rarr; Solution.
                 </div>
               )}
 
-              {/* Per-Question Progressive Disclosure Controls */}
-              {(prob.hintHtml || prob.solutionHtml) && (
-                <div className="disclosure-actions">
-                  {prob.hintHtml && (
+              {/* Hint -> Solution Ladder Controls */}
+              {(hasHint || prob.solutionHtml || prob.solutionCode) && (
+                <div className="disclosure-actions items-center">
+                  {hasHint && (
                     <button
                       type="button"
-                      className={`disclosure-btn ${isHintOpen ? 'active' : ''}`}
+                      className={`ca-press disclosure-btn ${isHintOpen ? 'active' : ''}`}
                       onClick={() => handleToggleHint(pIdx)}
                       aria-expanded={isHintOpen}
                     >
-                      {isHintOpen ? 'Hide Hint' : 'Reveal Hint'}
+                      1. {isHintOpen ? 'Hide Hint' : 'Reveal Hint'}
                     </button>
                   )}
-                  {prob.solutionHtml && (
-                    <button
-                      type="button"
-                      className={`disclosure-btn solution ${isSolOpen ? 'active' : ''}`}
-                      onClick={() => handleToggleSolution(pIdx)}
-                      aria-expanded={isSolOpen}
-                    >
-                      {isSolOpen ? 'Hide Solution' : 'Reveal Solution'}
-                    </button>
+                  {(prob.solutionHtml || prob.solutionCode) && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!solutionUnlocked}
+                        className={`ca-press disclosure-btn solution ${isSolOpen ? 'active' : ''} disabled:opacity-45 disabled:cursor-not-allowed`}
+                        onClick={() => handleToggleSolution(pIdx)}
+                        aria-expanded={isSolOpen}
+                        title={
+                          solutionUnlocked
+                            ? 'Toggle solution reference'
+                            : 'Reveal Hint first to unlock Solution'
+                        }
+                      >
+                        {hasHint ? '2. ' : ''}
+                        {isSolOpen ? 'Hide Solution' : 'Reveal Solution'}
+                      </button>
+                      {!solutionUnlocked && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUnlockedHints((u) => ({ ...u, [pIdx]: true }));
+                            setOpenSolutions((s) => ({ ...s, [pIdx]: true }));
+                          }}
+                          className="text-[12px] text-text-muted hover:text-accent-primary underline cursor-pointer ml-1"
+                        >
+                          Skip hint
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               )}
 
-              {isHintOpen && prob.hintHtml && (
-                <div className="disclosure-box hint-box">
-                  <h4 className="box-title">Hint</h4>
-                  <div
-                    className="markdown-body content-scroll"
-                    dangerouslySetInnerHTML={{ __html: prob.hintHtml }}
-                  />
+              {hasHint && (
+                <div className="ca-expand" data-open={isHintOpen ? 'true' : 'false'}>
+                  <div className="ca-expand-inner">
+                    <div className="disclosure-box hint-box">
+                      <h4 className="box-title">Step 1 · Hint</h4>
+                      <div
+                        className="markdown-body content-scroll"
+                        dangerouslySetInnerHTML={{ __html: prob.hintHtml }}
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 
-              {isSolOpen && prob.solutionHtml && (
-                <div className="disclosure-box solution-box">
-                  <h4 className="box-title">Solution Reference</h4>
-                  <div
-                    className="markdown-body content-scroll"
-                    dangerouslySetInnerHTML={{ __html: prob.solutionHtml }}
-                  />
+              {(prob.solutionHtml || prob.solutionCode) && (
+                <div className="ca-expand" data-open={isSolOpen ? 'true' : 'false'}>
+                  <div className="ca-expand-inner">
+                    <div className="disclosure-box solution-box flex flex-col gap-3">
+                      <h4 className="box-title" style={{ marginBottom: 0 }}>
+                        Step {hasHint ? '2' : '1'} · Terminal Solution Reference
+                      </h4>
+                      {prob.solutionCode ? (
+                        <>
+                          <TerminalBlock
+                            code={prob.solutionCode}
+                            language="bash"
+                            title={`${title || commandSlug} — solution`}
+                            highlightLines={[1]}
+                          />
+                          {prob.solutionProseHtml && (
+                            <div
+                              className="markdown-body content-scroll"
+                              dangerouslySetInnerHTML={{ __html: prob.solutionProseHtml }}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <div
+                          className="markdown-body content-scroll"
+                          dangerouslySetInnerHTML={{ __html: prob.solutionHtml }}
+                        />
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -519,7 +635,7 @@ export default function QACard({
         <div className="card-footer-nav">
           <button
             type="button"
-            className="nav-btn"
+            className="ca-press nav-btn"
             disabled={selectedIndex === 0}
             onClick={() => {
               if (onPrev) onPrev();
@@ -535,7 +651,7 @@ export default function QACard({
           )}
           <button
             type="button"
-            className="nav-btn"
+            className="ca-press nav-btn"
             disabled={selectedIndex === totalCount - 1}
             onClick={() => {
               if (onNext) onNext();
@@ -585,10 +701,6 @@ export default function QACard({
           font-weight: 600;
         }
 
-        .scenario-section {
-          margin-bottom: 24px;
-        }
-
         .section-label {
           font-size: 12px;
           font-weight: 600;
@@ -609,7 +721,7 @@ export default function QACard({
         .disclosure-actions {
           display: flex;
           gap: 10px;
-          margin-top: 14px;
+          margin-top: 8px;
           flex-wrap: wrap;
         }
 
@@ -633,6 +745,8 @@ export default function QACard({
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px;
         }
 
         .try-command-row {
@@ -730,7 +844,7 @@ export default function QACard({
           transition: all 0.15s ease;
         }
 
-        .disclosure-btn:hover {
+        .disclosure-btn:hover:not(:disabled) {
           border-color: var(--border-section);
           background-color: var(--bg-hover);
           color: var(--text-primary);
