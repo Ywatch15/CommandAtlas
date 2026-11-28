@@ -20,13 +20,15 @@
     "generate:icons": "node scripts/generate-pwa-icons.cjs",
     "build-content": "node scripts/build-content.js",
     "build-content:validate": "node scripts/build-content.js --validate-only",
-    "test": "node --test scripts/tests/pipeline-stages.test.js scripts/tests/search-engine.test.js scripts/tests/link-graph.test.js apps/server/tests/models.test.js apps/web/tests/api-auth.test.js apps/web/tests/explain-deconstructor.test.js apps/web/tests/keybindings.test.js apps/web/tests/practice-and-labs.test.js",
+    "test": "node --test scripts/tests/pipeline-stages.test.js scripts/tests/search-engine.test.js apps/server/tests/models.test.js apps/web/tests/explain-deconstructor.test.js apps/web/tests/keybindings.test.js apps/web/tests/practice-and-labs.test.js",
+    "test:integration": "node --test apps/web/tests/api-auth.test.js",
+    "test:content": "node --test scripts/tests/link-graph.test.js",
     "test:security": "node --test tests/security/*.test.js",
     "lint": "eslint . --ext .js,.jsx",
     "lint:fix": "eslint . --ext .js,.jsx --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run lint && npm run format:check && npm test",
+    "verify": "npm run lint && npm run format:check && npm test && npm run test:security",
     "prepare": "husky || true"
   },
   "devDependencies": {
