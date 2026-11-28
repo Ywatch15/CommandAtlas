@@ -1,12 +1,18 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell.jsx';
 import SearchBar from '@/components/search/SearchBar.jsx';
 import SearchResultRow from '@/components/search/SearchResultRow.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import FacetSidebar from '@/components/search/FacetSidebar.jsx';
+import Card from '@/components/ui/Card.jsx';
+import Chip from '@/components/ui/Chip.jsx';
+import Badge from '@/components/ui/Badge.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
+import { getEmptyResultSuggestions } from '@/lib/search/fallbackTasks.js';
+import { logZeroResultQuery } from '@/lib/analytics/zeroResults.js';
 import { db } from '@/lib/db/index.js';
 
 export default function SearchPageClient({ staticAllCategories = [] }) {
@@ -22,13 +28,15 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
   });
 
   const [results, setResults] = useState([]);
-  const [indexFacets, setIndexFacets] = useState({});
+  const [hasSearched, setHasSearched] = useState(false);
+  const [searchIndexData, setSearchIndexData] = useState(null);
   const [commandsMap, setCommandsMap] = useState(new Map());
   const [tasksMap, setTasksMap] = useState(new Map());
+  const loggedQueriesRef = useRef(new Set());
 
   useEffect(() => {
     loadSearchIndex().then((idx) => {
-      if (idx?.facets) setIndexFacets(idx.facets);
+      if (idx) setSearchIndexData(idx);
     });
   }, []);
 
@@ -49,16 +57,19 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
   };
 
   useEffect(() => {
-    if (!query.trim()) {
+    const trimmed = query.trim();
+    if (!trimmed) {
       setResults([]);
+      setHasSearched(false);
       return;
     }
 
     let isCurrent = true;
     async function runSearch() {
-      const hits = await performSearch(query, facets);
+      const hits = await performSearch(trimmed, facets);
       if (!isCurrent) return;
       setResults(hits);
+      setHasSearched(true);
 
       const cmdSlugs = hits.filter((h) => h.type !== 'task').map((h) => h.slug);
       const taskSlugs = hits.filter((h) => h.type === 'task').map((h) => h.slug);
@@ -76,7 +87,7 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
           for (const t of localTasks) tMap.set(t.slug, t);
           if (isCurrent) setTasksMap(tMap);
         } catch {
-          // db.tasks upgrade fallback
+          // db.tasks fallback
         }
       }
     }
@@ -86,6 +97,22 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
       isCurrent = false;
     };
   }, [query, facets]);
+
+  // Debounced zero-result analytics logging so maintainers can author missing tasks
+  useEffect(() => {
+    const clean = query.trim().toLowerCase();
+    if (!hasSearched || !clean || clean.length < 2 || results.length > 0) return;
+    if (loggedQueriesRef.current.has(clean)) return;
+
+    const timer = setTimeout(() => {
+      loggedQueriesRef.current.add(clean);
+      logZeroResultQuery(clean);
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [query, results.length, hasSearched]);
+
+  const indexFacets = useMemo(() => searchIndexData?.facets || {}, [searchIndexData]);
 
   const { answerHits, commandHits, answersFirst } = useMemo(() => {
     const answers = results.filter((r) => r.type === 'task');
@@ -98,6 +125,13 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
       answersFirst: Boolean(isQuestionFirst),
     };
   }, [results]);
+
+  const emptySuggestions = useMemo(() => {
+    if (results.length > 0 || !searchIndexData) {
+      return { closestTasks: [], popularTasks: [] };
+    }
+    return getEmptyResultSuggestions(query, searchIndexData, { closestLimit: 5, popularLimit: 6 });
+  }, [query, results.length, searchIndexData]);
 
   const renderAnswerSection = () =>
     answerHits.length > 0 && (
@@ -150,6 +184,12 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
       </section>
     );
 
+  const hasActiveQueryOrFacet =
+    Boolean(query.trim()) ||
+    Boolean(facets.category) ||
+    Boolean(facets.difficulty) ||
+    Boolean(facets.supportedOS);
+
   return (
     <AppShell>
       <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-6">
@@ -167,7 +207,7 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             categories={staticAllCategories}
           />
 
-          <div className="flex-1 min-w-0 flex flex-col gap-6">
+          <main className="flex-1 min-w-0 flex flex-col gap-6">
             {results.length > 0 ? (
               answersFirst ? (
                 <>
@@ -181,34 +221,113 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
                 </>
               )
             ) : (
-              <EmptyState
-                title={query ? `No commands found matching "${query}"` : 'Search CommandAtlas'}
-                message={
-                  query
-                    ? 'Try checking for typos, searching for broader terms, or removing facet filters.'
-                    : 'Type a command name, alias, or question (e.g. "how do I find large files") to start searching.'
-                }
-                actionLabel={
-                  query || facets.category || facets.difficulty || facets.supportedOS
-                    ? 'Reset Search & Filters'
-                    : 'Browse Categories'
-                }
-                onAction={
-                  query || facets.category || facets.difficulty || facets.supportedOS
-                    ? () => {
-                        setFacets({ category: null, difficulty: null, supportedOS: null });
-                        handleQueryChange('');
-                      }
-                    : undefined
-                }
-                href={
-                  query || facets.category || facets.difficulty || facets.supportedOS
-                    ? undefined
-                    : '/categories'
-                }
-              />
+              <div className="flex flex-col gap-5">
+                <EmptyState
+                  title={
+                    query.trim()
+                      ? `No results found matching "${query.trim()}"`
+                      : 'Search CommandAtlas'
+                  }
+                  message={
+                    query.trim()
+                      ? 'This query was logged for future how-to coverage. Try one of the related answers or topics below.'
+                      : 'Type a command name, alias, or question (e.g. "how do I find large files") to start searching.'
+                  }
+                  actionLabel={
+                    hasActiveQueryOrFacet ? 'Reset Search & Filters' : 'Browse Categories'
+                  }
+                  onAction={
+                    hasActiveQueryOrFacet
+                      ? () => {
+                          setFacets({ category: null, difficulty: null, supportedOS: null });
+                          handleQueryChange('');
+                        }
+                      : undefined
+                  }
+                  href={hasActiveQueryOrFacet ? undefined : '/categories'}
+                />
+
+                {/* Try one of these: closest 5 tasks + 6 popular tasks + topic chips */}
+                {(emptySuggestions.closestTasks.length > 0 ||
+                  emptySuggestions.popularTasks.length > 0 ||
+                  staticAllCategories.length > 0) && (
+                  <Card className="p-5 flex flex-col gap-5">
+                    <div>
+                      <h2 className="font-display text-[17px] font-medium text-text-primary mb-1">
+                        Try one of these
+                      </h2>
+                      <p className="text-[13px] text-text-secondary m-0">
+                        Closest how-to answers by keyword overlap, popular tasks, and topic indexes.
+                      </p>
+                    </div>
+
+                    {query.trim() && emptySuggestions.closestTasks.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+                          Closest Tasks ({emptySuggestions.closestTasks.length})
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          {emptySuggestions.closestTasks.map((task) => (
+                            <Link
+                              key={`close-${task.slug}`}
+                              href={`/how/${task.slug}`}
+                              className="ca-press p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:border-accent-primary/60 flex items-center justify-between gap-2 no-underline"
+                            >
+                              <span className="text-[13.5px] font-medium text-text-primary truncate">
+                                {task.question}
+                              </span>
+                              <Badge className="shrink-0 capitalize">{task.category}</Badge>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {emptySuggestions.popularTasks.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                          Popular How-To Tasks ({emptySuggestions.popularTasks.length})
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          {emptySuggestions.popularTasks.map((task) => (
+                            <Link
+                              key={`pop-${task.slug}`}
+                              href={`/how/${task.slug}`}
+                              className="ca-press p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:border-border-section flex items-center justify-between gap-2 no-underline"
+                            >
+                              <span className="text-[13.5px] font-medium text-text-primary truncate">
+                                {task.question}
+                              </span>
+                              {task.commands?.[0] && (
+                                <Badge variant="accent" className="shrink-0 font-mono">
+                                  $ {task.commands[0]}
+                                </Badge>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {staticAllCategories.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                          Browse Topics
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {staticAllCategories.map((cat) => (
+                            <Chip key={cat.slug} href={`/category/${cat.slug}`}>
+                              {cat.frontmatter?.name || cat.name || cat.slug}
+                            </Chip>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </Card>
+                )}
+              </div>
             )}
-          </div>
+          </main>
         </div>
       </div>
     </AppShell>
