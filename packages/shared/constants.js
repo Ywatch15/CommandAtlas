@@ -125,6 +125,31 @@ export const REQUIRED_CATEGORY_FIELDS = Object.freeze([
   'parent', // required but may be null; see CONTENT_GUIDELINES.md §6
 ]);
 
+// ── Task (how-to) constants & schema (CONTENT_GUIDELINES.md §6b / §7b) ────────
+export const TASK_SLUG_PREFIX = 'how-';
+export const MIN_TASK_ALSO_ASKED = 5;
+export const MAX_TASK_ALSO_ASKED = 10;
+
+export const REQUIRED_TASK_FIELDS = Object.freeze([
+  'slug',
+  'question',
+  'alsoAsked',
+  'category',
+  'difficulty',
+  'supportedOS',
+  'commands',
+  'status',
+]);
+
+export const REQUIRED_TASK_SECTIONS = Object.freeze([
+  'Short answer',
+  'Steps',
+  'How it works',
+  'Variations',
+  'Common mistakes',
+  'See also',
+]);
+
 // ── Required command body sections (CONTENT_GUIDELINES.md §7) ─────────────────
 // Order is enforced — the pipeline checks both presence AND sequence.
 export const REQUIRED_COMMAND_SECTIONS = Object.freeze([
