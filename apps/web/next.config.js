@@ -31,6 +31,7 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  distDir: process.env.NEXT_BUILD_ISOLATED === '1' ? '.next-verify' : '.next',
   poweredByHeader: false,
   async headers() {
     return [

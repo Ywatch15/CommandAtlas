@@ -1,15 +1,19 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CategoryTile from '@/components/command/CategoryTile.jsx';
 import Card from '@/components/ui/Card.jsx';
+import Badge from '@/components/ui/Badge.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
+import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { Skeleton } from '@/components/ui/Skeleton.jsx';
 import { useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
 import { getRecentVisits } from '@/lib/recentHistory.js';
+import { toLocalDateKey } from '@/lib/activityStats.js';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 
 const TYPED_SNIPPETS = [
@@ -19,19 +23,31 @@ const TYPED_SNIPPETS = [
   'docker ps --format "table {{.Names}}\\t{{.Status}}"',
 ];
 
+function pickDailyIndex(dateKey, length) {
+  if (!length || length <= 1 || !dateKey) return 0;
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i += 1) {
+    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  }
+  return hash % length;
+}
+
 export default function HomePageClient({
   staticAllCategories = [],
   categoryCounts = {},
   mostUsedCommands = [],
+  dailyCuratedPool = [],
 }) {
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [typedText, setTypedText] = useState(TYPED_SNIPPETS[0]);
   const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
   const [recentLoading, setRecentLoading] = useState(true);
+  const [todayKey, setTodayKey] = useState('');
   const showRecentSkeleton = useDelayedSkeleton(recentLoading, 150);
 
   useEffect(() => {
+    setTodayKey(toLocalDateKey(new Date()) || '');
     let active = true;
     getRecentVisits()
       .then((data) => {
@@ -97,7 +113,6 @@ export default function HomePageClient({
       await downloadAndInstallPack(packId);
       setStatus('success');
     } catch (err) {
-      console.error(err);
       setStatus('error');
       setErrorMsg(err.message || 'Unknown error');
     }
@@ -106,6 +121,12 @@ export default function HomePageClient({
   const openCommandPalette = () => {
     window.dispatchEvent(new CustomEvent('commandatlas:open-palette'));
   };
+
+  const dailyCommand = useMemo(() => {
+    if (!dailyCuratedPool || dailyCuratedPool.length === 0) return null;
+    const idx = pickDailyIndex(todayKey, dailyCuratedPool.length);
+    return dailyCuratedPool[idx];
+  }, [dailyCuratedPool, todayKey]);
 
   const websiteSchema = {
     '@context': 'https://schema.org',
@@ -210,9 +231,17 @@ export default function HomePageClient({
             </p>
           )}
           {status === 'error' && (
-            <p role="alert" className="mt-3 text-[13px] font-medium text-danger">
-              ✗ Installation failed: {errorMsg}
-            </p>
+            <div className="max-w-[520px] mx-auto mt-3 text-left">
+              <EmptyState
+                variant="error"
+                title="Pack installation failed"
+                message={errorMsg}
+                actionLabel="Retry Install"
+                onAction={() => handleInstallPack('linux')}
+                secondaryActionLabel="Open Settings"
+                secondaryHref="/settings"
+              />
+            </div>
           )}
         </section>
 
@@ -258,6 +287,59 @@ export default function HomePageClient({
           </section>
         )}
 
+        {/* Daily Curated Command */}
+        {dailyCommand && (
+          <section aria-label="Daily curated command" className="mb-10">
+            <Card className="p-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 items-center">
+              <div className="flex flex-col gap-2.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="accent">Daily Curated Command</Badge>
+                  {todayKey && (
+                    <span className="text-[11.5px] font-mono text-text-muted">{todayKey}</span>
+                  )}
+                  <Badge variant={dailyCommand.difficulty} className="capitalize">
+                    {dailyCommand.difficulty}
+                  </Badge>
+                  {dailyCommand.category && (
+                    <Badge className="capitalize">{dailyCommand.category}</Badge>
+                  )}
+                </div>
+
+                <h2 className="font-mono text-[22px] sm:text-[24px] font-semibold text-text-primary m-0">
+                  <span className="text-accent-primary">$ </span>
+                  {dailyCommand.name}
+                </h2>
+
+                <p className="text-[13.5px] text-text-secondary leading-relaxed max-w-[62ch] m-0">
+                  {dailyCommand.summary}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Link
+                    href={`/command/${dailyCommand.slug}`}
+                    className="ca-press ca-btn-primary inline-flex items-center min-h-[38px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-[12.5px] font-medium no-underline"
+                  >
+                    Read Reference &rarr;
+                  </Link>
+                  <Link
+                    href={`/explain?q=${encodeURIComponent(dailyCommand.snippet.split('\n')[0])}`}
+                    className="ca-press inline-flex items-center min-h-[38px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:bg-hover text-[12.5px] font-medium text-text-primary no-underline"
+                  >
+                    Explain Usage &rarr;
+                  </Link>
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <TerminalBlock
+                  title={`${dailyCommand.name} — snippet`}
+                  code={dailyCommand.snippet}
+                />
+              </div>
+            </Card>
+          </section>
+        )}
+
         {/* Most Used Strip */}
         {mostUsedCommands.length > 0 && (
           <section aria-label="Most used commands" className="mb-10">
@@ -300,16 +382,25 @@ export default function HomePageClient({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {staticAllCategories.map((cat, idx) => (
-              <CategoryTile
-                key={cat.slug}
-                category={cat}
-                count={categoryCounts[cat.slug] || 0}
-                className={idx < 2 ? 'lg:col-span-2' : ''}
-              />
-            ))}
-          </div>
+          {staticAllCategories.length === 0 ? (
+            <EmptyState
+              title="No categories loaded"
+              message="Download an offline pack in Settings to populate your command index."
+              actionLabel="Open Settings"
+              href="/settings"
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {staticAllCategories.map((cat, idx) => (
+                <CategoryTile
+                  key={cat.slug}
+                  category={cat}
+                  count={categoryCounts[cat.slug] || 0}
+                  className={idx < 2 ? 'lg:col-span-2' : ''}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </AppShell>

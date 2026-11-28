@@ -21,6 +21,7 @@ import {
   SheetDescription,
 } from '@/components/ui/Sheet.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 import { useIndexedDBCommand } from '@/lib/db/hooks.js';
@@ -191,7 +192,18 @@ export default function CommandPageClient({
   if (!command) {
     return (
       <AppShell sidebarItems={sidebarItems}>
-        <div className="w-full max-w-[1440px] mx-auto text-text-muted">Command not found</div>
+        <div className="w-full max-w-[720px] mx-auto py-8">
+          <EmptyState
+            variant="error"
+            code="ENOENT"
+            title={`Command "${slug}" not found`}
+            message="This command entry is missing from the current corpus or offline pack."
+            actionLabel="Search Commands"
+            href="/search"
+            secondaryActionLabel="Browse Categories"
+            secondaryHref="/categories"
+          />
+        </div>
       </AppShell>
     );
   }

@@ -1,6 +1,9 @@
 'use client';
-import AppShell from '@/components/layout/AppShell.jsx';
 import Link from 'next/link';
+import AppShell from '@/components/layout/AppShell.jsx';
+import Card from '@/components/ui/Card.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 
 export default function WorkflowsIndexClient({ staticWorkflows, staticAllCategories }) {
   const sidebarItems = (staticAllCategories || []).map((cat) => ({
@@ -20,106 +23,58 @@ export default function WorkflowsIndexClient({ staticWorkflows, staticAllCategor
 
   return (
     <AppShell sidebarItems={sidebarItems}>
-      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: 500,
-            color: 'var(--text-primary)',
-            marginBottom: '8px',
-          }}
-        >
-          Command Workflows
-        </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '32px' }}>
-          Step-by-step guides combining terminal tools into real-world DevOps and system workflows.
-        </p>
+      <div className="w-full max-w-[1040px] mx-auto pb-8">
+        <header className="mb-8">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+            Multi-Step Runbooks
+          </span>
+          <h1 className="font-display text-[26px] sm:text-[30px] font-medium text-text-primary mt-1 mb-1.5 tracking-tight">
+            Command Workflows
+          </h1>
+          <p className="text-[14px] text-text-secondary max-w-[68ch] m-0">
+            Step-by-step guides combining terminal tools into real-world DevOps and system
+            workflows.
+          </p>
+        </header>
 
         {Object.keys(grouped).length === 0 ? (
-          <div
-            style={{
-              padding: '32px',
-              textAlign: 'center',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '4px',
-              color: 'var(--text-muted)',
-              fontSize: '14px',
-            }}
-          >
-            No workflows available yet.
-          </div>
+          <EmptyState
+            title="No Workflows Available"
+            message="No workflow guides were found in your local corpus. Install topic packs or browse command categories."
+            actionLabel="Browse Categories"
+            href="/categories"
+          />
         ) : (
           Object.entries(grouped).map(([category, list]) => (
-            <div key={category} style={{ marginBottom: '32px' }}>
-              <h2
-                style={{
-                  fontSize: '18px',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  textTransform: 'capitalize',
-                  marginBottom: '16px',
-                  borderBottom: '1px solid var(--border-subtle)',
-                  paddingBottom: '8px',
-                }}
-              >
+            <section key={category} className="mb-9">
+              <h2 className="font-display text-[18px] font-medium text-text-primary capitalize mb-4 pb-2 border-b border-border-subtle">
                 {category}
               </h2>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                  gap: '16px',
-                }}
-              >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {list.map((wf) => (
-                  <Link
+                  <Card
                     key={wf.slug}
+                    as={Link}
                     href={`/workflow/${wf.slug}`}
-                    style={{
-                      textDecoration: 'none',
-                      backgroundColor: 'var(--bg-surface)',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '4px',
-                      padding: '16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      transition: 'border-color 0.15s ease',
-                    }}
+                    interactive
+                    className="p-4 flex flex-col justify-between gap-3 no-underline"
                   >
                     <div>
-                      <h3
-                        style={{
-                          fontSize: '15px',
-                          fontWeight: 600,
-                          color: 'var(--text-primary)',
-                          marginBottom: '8px',
-                        }}
-                      >
+                      <h3 className="text-[15px] font-semibold text-text-primary mb-1.5">
                         {wf.frontmatter?.title || wf.slug}
                       </h3>
                       {wf.frontmatter?.estimatedTime && (
-                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-                          Est. Time: {wf.frontmatter.estimatedTime}
-                        </p>
+                        <Badge>Est. {wf.frontmatter.estimatedTime}</Badge>
                       )}
                     </div>
-                    <div
-                      style={{
-                        marginTop: '12px',
-                        fontSize: '12px',
-                        color: 'var(--accent)',
-                        fontWeight: 500,
-                      }}
-                    >
+                    <span className="text-[12.5px] font-mono text-accent-primary font-medium">
                       {wf.frontmatter?.steps?.length || 0} steps &rarr;
-                    </div>
-                  </Link>
+                    </span>
+                  </Card>
                 ))}
               </div>
-            </div>
+            </section>
           ))
         )}
       </div>

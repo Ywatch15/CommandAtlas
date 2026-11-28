@@ -6,6 +6,7 @@ import Card from '@/components/ui/Card.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { db } from '@/lib/db/index.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
@@ -361,9 +362,22 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
         </div>
 
         {(slugA && !cmdA) || (slugB && !cmdB) ? (
-          <p role="alert" className="text-danger text-[14px] mt-4">
-            One or both selected commands could not be found.
-          </p>
+          <div className="mt-4" role="alert">
+            <EmptyState
+              variant="error"
+              title="Selected command not found"
+              message="One or both command slugs in the URL or selector could not be found in your corpus."
+              actionLabel="Reset Comparison"
+              onAction={() => {
+                setSlugA('');
+                setSlugB('');
+                syncUrlParams('', '');
+                setPresetsOpen(true);
+              }}
+              secondaryActionLabel="Browse Commands"
+              secondaryHref="/categories"
+            />
+          </div>
         ) : null}
       </div>
     </AppShell>

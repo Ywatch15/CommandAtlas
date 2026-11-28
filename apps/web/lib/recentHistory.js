@@ -1,8 +1,10 @@
 'use client';
 import { db } from './db/index.js';
+import { toLocalDateKey } from './activityStats.js';
 
 const RECENT_META_KEY = 'recent_history';
 const LAST_SESSION_KEY = 'last_session_route';
+const ACTIVITY_DAYS_META_KEY = 'activity_days';
 const MAX_RECENT_ITEMS = 8;
 
 /**
@@ -70,6 +72,15 @@ export async function recordRecentVisit(pathname) {
       MAX_RECENT_ITEMS
     );
     await db.meta.put({ key: RECENT_META_KEY, value: deduped });
+
+    const todayKey = toLocalDateKey();
+    if (todayKey) {
+      const activityRow = await db.meta.get(ACTIVITY_DAYS_META_KEY);
+      const dayMap =
+        activityRow?.value && typeof activityRow.value === 'object' ? { ...activityRow.value } : {};
+      dayMap[todayKey] = (dayMap[todayKey] || 0) + 1;
+      await db.meta.put({ key: ACTIVITY_DAYS_META_KEY, value: dayMap });
+    }
   } catch {
     // IndexedDB unavailable
   }

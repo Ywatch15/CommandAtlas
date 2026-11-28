@@ -89,18 +89,10 @@ export async function triggerSync() {
 
   try {
     const pendingBookmarks = await db.bookmarksLocal
-      .where('pendingSync')
-      .equals(1)
-      .or('pendingSync')
-      .equals(true)
+      .filter((item) => Boolean(item.pendingSync))
       .toArray();
 
-    const pendingNotes = await db.notesLocal
-      .where('pendingSync')
-      .equals(1)
-      .or('pendingSync')
-      .equals(true)
-      .toArray();
+    const pendingNotes = await db.notesLocal.filter((item) => Boolean(item.pendingSync)).toArray();
 
     // 1. Push pending local changes
     const pushRes = await apiFetch('/api/sync/push', {
@@ -174,6 +166,13 @@ export async function triggerSync() {
     }
 
     retryCount = 0;
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('commandatlas_last_synced_at', new Date().toISOString());
+      } catch {
+        // ignore
+      }
+    }
     setSyncStatus(SyncStatus.SUCCESS);
   } catch {
     scheduleRetry();

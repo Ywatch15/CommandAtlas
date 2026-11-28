@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import PathProgressBar from '@/components/learning/PathProgressBar.jsx';
 import InteractiveLabVisualizer from '@/components/learning/InteractiveLabVisualizer.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { evaluateSandboxCommand } from '@/lib/learningSandbox.js';
 import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
@@ -159,6 +160,24 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
     setSandboxOutput(null);
     setLabStatus('idle');
   };
+
+  if (!pathData) {
+    return (
+      <AppShell sidebarItems={sidebarItems}>
+        <div className="w-full max-w-[720px] mx-auto py-8">
+          <EmptyState
+            variant="error"
+            title="Learning path not found"
+            message={`The curriculum "${pathSlug}" could not be found.`}
+            actionLabel="All Curriculums"
+            href="/learning"
+            secondaryActionLabel="Return Home"
+            secondaryHref="/"
+          />
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell sidebarItems={sidebarItems}>

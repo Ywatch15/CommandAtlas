@@ -1,8 +1,11 @@
 'use client';
 import { useState } from 'react';
-import AppShell from '@/components/layout/AppShell.jsx';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import AppShell from '@/components/layout/AppShell.jsx';
+import Card from '@/components/ui/Card.jsx';
+import Callout from '@/components/ui/Callout.jsx';
+import { showToast } from '@/components/ui/Toast.jsx';
 import { setAuthSession } from '@/lib/auth.js';
 import { apiFetch } from '@/lib/api-client.js';
 
@@ -10,6 +13,7 @@ export default function SignupPageClient() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -32,11 +36,16 @@ export default function SignupPageClient() {
       }
 
       setAuthSession(data.user, data.token);
-      router.push('/settings');
+      showToast({
+        title: 'Account created',
+        description: 'Existing local bookmarks and notes will merge automatically.',
+        variant: 'success',
+      });
+      router.push('/profile');
     } catch (err) {
       if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
         setError(
-          'Unable to connect to the server. Please check your internet connection or try again later.'
+          'Unable to connect to the server. Local offline usage remains available without an account.'
         );
       } else {
         setError(err.message || 'Sign up failed');
@@ -46,152 +55,112 @@ export default function SignupPageClient() {
     }
   }
 
-  const inputStyle = {
-    backgroundColor: 'var(--bg-elevated)',
-    color: 'var(--text-primary)',
-    border: '1px solid var(--border-subtle)',
-    borderRadius: '4px',
-    padding: '10px 12px',
-    fontSize: '14px',
-    width: '100%',
-    minHeight: '44px',
-    boxSizing: 'border-box',
-  };
-
   return (
     <AppShell sidebarItems={[]}>
-      <div
-        style={{ maxWidth: '400px', width: '100%', margin: '40px auto', boxSizing: 'border-box' }}
-      >
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: 500,
-            color: 'var(--text-primary)',
-            marginBottom: '8px',
-          }}
-        >
-          Create Account
-        </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '24px' }}>
-          Optional account creation. Local data works without an account.
-        </p>
+      <div className="w-full max-w-[420px] mx-auto py-8 sm:py-12">
+        <Card className="p-6 sm:p-7">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+            Optional Cloud Sync
+          </span>
+          <h1 className="font-display text-[24px] font-medium text-text-primary mt-1 mb-1.5 tracking-tight">
+            Create Account
+          </h1>
+          <p className="text-[13.5px] text-text-secondary mb-6">
+            Pre-existing offline bookmarks and notes merge into your account automatically on first
+            login.
+          </p>
 
-        {error && (
-          <div
-            style={{
-              padding: '10px 12px',
-              backgroundColor: 'rgba(248, 81, 73, 0.1)',
-              border: '1px solid var(--danger)',
-              color: 'var(--danger)',
-              borderRadius: '4px',
-              fontSize: '14px',
-              marginBottom: '16px',
-            }}
-          >
-            {error}
-          </div>
-        )}
+          {error && (
+            <div className="mb-4" role="alert">
+              <Callout variant="danger">{error}</Callout>
+            </div>
+          )}
 
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-        >
-          <div>
-            <label
-              htmlFor="signup-name"
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                color: 'var(--text-muted)',
-                marginBottom: '6px',
-              }}
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div>
+              <label
+                htmlFor="signup-name"
+                className="block text-[12px] font-medium text-text-secondary mb-1.5"
+              >
+                Display Name
+              </label>
+              <input
+                id="signup-name"
+                type="text"
+                autoComplete="name"
+                maxLength={50}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Optional (max 50 chars)"
+                className="w-full min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle text-[14px] text-text-primary focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/40 box-border"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="signup-email"
+                className="block text-[12px] font-medium text-text-secondary mb-1.5"
+              >
+                Email
+              </label>
+              <input
+                id="signup-email"
+                type="email"
+                required
+                autoComplete="email"
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle text-[14px] text-text-primary focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/40 box-border"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="signup-password"
+                  className="block text-[12px] font-medium text-text-secondary"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="text-[11.5px] text-accent-primary hover:underline bg-transparent border-0 cursor-pointer p-0"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <input
+                id="signup-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="new-password"
+                minLength={6}
+                maxLength={72}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="6 to 72 characters"
+                className="w-full min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle text-[14px] text-text-primary focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/40 box-border"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="ca-press ca-btn-primary w-full min-h-[44px] py-2.5 rounded-[var(--radius-sm)] text-[14px] font-medium cursor-pointer mt-1 disabled:opacity-60"
             >
-              Name
-            </label>
-            <input
-              id="signup-name"
-              type="text"
-              maxLength={50}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              style={inputStyle}
-            />
+              {loading ? 'Creating...' : 'Create Account'}
+            </button>
+          </form>
+
+          <div className="mt-5 pt-4 border-t border-border-subtle flex items-center justify-between gap-2 text-[13px] text-text-muted">
+            <span>Already have an account?</span>
+            <Link href="/login" className="font-medium text-accent-primary hover:underline">
+              Sign In &rarr;
+            </Link>
           </div>
-
-          <div>
-            <label
-              htmlFor="signup-email"
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                color: 'var(--text-muted)',
-                marginBottom: '6px',
-              }}
-            >
-              Email
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              required
-              maxLength={254}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="signup-password"
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                color: 'var(--text-muted)',
-                marginBottom: '6px',
-              }}
-            >
-              Password
-            </label>
-            <input
-              id="signup-password"
-              type="password"
-              required
-              minLength={6}
-              maxLength={72}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '4px',
-              padding: '10px',
-              fontSize: '14px',
-              fontWeight: 500,
-              minHeight: '44px',
-              cursor: loading ? 'wait' : 'pointer',
-              marginTop: '8px',
-            }}
-          >
-            {loading ? 'Creating...' : 'Create Account'}
-          </button>
-        </form>
-
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '20px' }}>
-          Already have an account?{' '}
-          <Link href="/login" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
-            Sign In
-          </Link>
-        </p>
+        </Card>
       </div>
     </AppShell>
   );

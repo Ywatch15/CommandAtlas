@@ -1,21 +1,115 @@
 'use client';
-import { useState, useEffect } from 'react';
-import AppShell from '@/components/layout/AppShell.jsx';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import AppShell from '@/components/layout/AppShell.jsx';
+import Card from '@/components/ui/Card.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import Callout from '@/components/ui/Callout.jsx';
+import { Skeleton } from '@/components/ui/Skeleton.jsx';
+import { showToast } from '@/components/ui/Toast.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { getCurrentUser, clearAuthSession } from '@/lib/auth.js';
-import { getSyncStatus, triggerSync, SyncStatus } from '@/lib/db/sync.js';
+import { getSyncStatus, subscribeSyncStatus, triggerSync, SyncStatus } from '@/lib/db/sync.js';
+import { db } from '@/lib/db/index.js';
+import { computeActivityStats, toLocalDateKey } from '@/lib/activityStats.js';
+
+const LEVEL_CLASSES = [
+  'bg-recessed border-border-subtle',
+  'bg-accent-primary/25 border-accent-primary/40',
+  'bg-accent-primary/45 border-accent-primary/60',
+  'bg-accent-primary/70 border-accent-primary/80',
+  'bg-accent-primary border-accent-primary',
+];
+
+const SYNC_META = {
+  [SyncStatus.IDLE]: { label: 'Local Only', variant: 'default' },
+  [SyncStatus.SYNCING]: { label: 'Syncing...', variant: 'intermediate' },
+  [SyncStatus.SUCCESS]: { label: 'Synced', variant: 'beginner' },
+  [SyncStatus.OFFLINE]: { label: 'Offline', variant: 'default' },
+  [SyncStatus.AUTH_EXPIRED]: { label: 'Session Expired', variant: 'advanced' },
+  [SyncStatus.ERROR]: { label: 'Sync Error', variant: 'advanced' },
+};
 
 export default function ProfilePageClient({ staticAllCategories }) {
   const [user, setUser] = useState(null);
   const [syncStatus, setSyncStatusState] = useState(SyncStatus.IDLE);
   const [mergedCount, setMergedCount] = useState(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [localTotals, setLocalTotals] = useState({ bookmarks: 0, notes: 0, progress: 0 });
+  const [activityStats, setActivityStats] = useState(() => computeActivityStats({}));
+  const [loadingActivity, setLoadingActivity] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const loadLocalStats = useCallback(async () => {
+    setLoadingActivity(true);
+    setLoadError('');
+    try {
+      const [bookmarks, notes, progress, activityRow, recentRow] = await Promise.all([
+        db.bookmarksLocal.toArray(),
+        db.notesLocal.toArray(),
+        db.progressLocal.toArray(),
+        db.meta.get('activity_days'),
+        db.meta.get('recent_history'),
+      ]);
+
+      const dayCounts = {};
+      if (activityRow?.value && typeof activityRow.value === 'object') {
+        for (const [k, v] of Object.entries(activityRow.value)) {
+          if (typeof v === 'number' && v > 0) dayCounts[k] = v;
+        }
+      }
+
+      const bump = (iso) => {
+        if (!iso) return;
+        const key = toLocalDateKey(iso);
+        if (key) dayCounts[key] = (dayCounts[key] || 0) + 1;
+      };
+
+      for (const bm of bookmarks) bump(bm.createdAt);
+      for (const n of notes) bump(n.updatedAt);
+      for (const p of progress) bump(p.completedAt);
+      if (Array.isArray(recentRow?.value)) {
+        for (const item of recentRow.value) bump(item?.visitedAt);
+      }
+
+      const pending =
+        bookmarks.filter((b) => Boolean(b.pendingSync)).length +
+        notes.filter((n) => Boolean(n.pendingSync)).length;
+
+      setPendingCount(pending);
+      setLocalTotals({
+        bookmarks: bookmarks.length,
+        notes: notes.length,
+        progress: progress.length,
+      });
+      setActivityStats(computeActivityStats(dayCounts));
+    } catch {
+      setLoadError('Unable to aggregate local activity from IndexedDB.');
+    } finally {
+      setLoadingActivity(false);
+    }
+  }, []);
 
   useEffect(() => {
     setUser(getCurrentUser());
     setSyncStatusState(getSyncStatus());
     const count = localStorage.getItem('commandatlas_last_merged_count');
     if (count) setMergedCount(parseInt(count, 10));
-  }, []);
+    const syncedAt = localStorage.getItem('commandatlas_last_synced_at');
+    if (syncedAt) setLastSyncedAt(syncedAt);
+
+    const unsubscribe = subscribeSyncStatus((next) => {
+      setSyncStatusState(next);
+      if (next === SyncStatus.SUCCESS) {
+        setLastSyncedAt(localStorage.getItem('commandatlas_last_synced_at'));
+        loadLocalStats();
+      }
+    });
+
+    loadLocalStats();
+    return () => unsubscribe();
+  }, [loadLocalStats]);
 
   function handleLogout() {
     clearAuthSession();
@@ -23,9 +117,19 @@ export default function ProfilePageClient({ staticAllCategories }) {
     window.location.href = '/login';
   }
 
-  function handleManualSync() {
-    triggerSync();
-    setSyncStatusState(getSyncStatus());
+  async function handleManualSync() {
+    await triggerSync();
+    const status = getSyncStatus();
+    setSyncStatusState(status);
+    if (status === SyncStatus.SUCCESS) {
+      showToast({ title: 'Sync completed', variant: 'success' });
+    } else if (status === SyncStatus.OFFLINE) {
+      showToast({
+        title: 'Currently offline',
+        description: 'Changes remain queued safely in IndexedDB.',
+        variant: 'warn',
+      });
+    }
   }
 
   const sidebarItems = (staticAllCategories || []).map((cat) => ({
@@ -33,175 +137,216 @@ export default function ProfilePageClient({ staticAllCategories }) {
     href: `/category/${cat.slug}`,
   }));
 
+  const syncBadge = SYNC_META[syncStatus] || SYNC_META[SyncStatus.IDLE];
+
   return (
     <AppShell sidebarItems={sidebarItems}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: 500,
-            color: 'var(--text-primary)',
-            marginBottom: '8px',
-          }}
-        >
-          Account Profile &amp; Sync
-        </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '24px' }}>
-          Manage your account credentials and cross-device sync settings.
-        </p>
+      <div className="w-full max-w-[960px] mx-auto pb-8 flex flex-col gap-6">
+        <header>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+            Local Activity &amp; Sync
+          </span>
+          <h1 className="font-display text-[26px] sm:text-[30px] font-medium text-text-primary mt-1 mb-1 tracking-tight">
+            Profile &amp; Activity
+          </h1>
+          <p className="text-[14px] text-text-secondary m-0">
+            Streaks and activity heatmap computed from your local IndexedDB history, plus optional
+            cloud sync status.
+          </p>
+        </header>
 
-        {user ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '4px',
-                padding: '20px',
-              }}
-            >
-              <h2 style={{ fontSize: '16px', fontWeight: 500, marginBottom: '12px' }}>
-                Account Information
-              </h2>
-              <p style={{ fontSize: '14px', margin: '4px 0', color: 'var(--text-primary)' }}>
-                <strong>Name:</strong> {user.name || 'User'}
-              </p>
-              <p style={{ fontSize: '14px', margin: '4px 0', color: 'var(--text-primary)' }}>
-                <strong>Email:</strong> {user.email}
-              </p>
-
-              <button
-                onClick={handleLogout}
-                style={{
-                  marginTop: '16px',
-                  backgroundColor: 'transparent',
-                  color: 'var(--danger)',
-                  border: '1px solid var(--danger)',
-                  borderRadius: '4px',
-                  padding: '6px 14px',
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                }}
-              >
-                Sign Out
-              </button>
+        {/* Streak + Activity Heatmap */}
+        {loadingActivity ? (
+          <Skeleton className="h-[220px] w-full rounded-[var(--radius-md)]" />
+        ) : loadError ? (
+          <EmptyState
+            variant="error"
+            title="Could not read local activity"
+            message={loadError}
+            actionLabel="Retry"
+            onAction={loadLocalStats}
+          />
+        ) : (
+          <Card className="p-5 flex flex-col gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  Current Streak
+                </div>
+                <div className="font-mono text-[22px] font-semibold text-accent-primary mt-1">
+                  {activityStats.currentStreak}d
+                </div>
+              </div>
+              <div className="p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  Longest Streak
+                </div>
+                <div className="font-mono text-[22px] font-semibold text-text-primary mt-1">
+                  {activityStats.longestStreak}d
+                </div>
+              </div>
+              <div className="p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  Active Days
+                </div>
+                <div className="font-mono text-[22px] font-semibold text-text-primary mt-1">
+                  {activityStats.totalActiveDays}
+                </div>
+              </div>
+              <div className="p-3 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  Local Records
+                </div>
+                <div className="font-mono text-[22px] font-semibold text-text-primary mt-1">
+                  {localTotals.bookmarks + localTotals.notes + localTotals.progress}
+                </div>
+              </div>
             </div>
 
-            {/* Account Merge Confirmation (ARCHITECTURE §7 & ADR-009) */}
-            {mergedCount > 0 && (
-              <div
-                style={{
-                  backgroundColor: 'rgba(46, 160, 67, 0.1)',
-                  border: '1px solid var(--success)',
-                  color: 'var(--success)',
-                  borderRadius: '4px',
-                  padding: '16px',
-                  fontSize: '14px',
-                }}
-              >
-                ✓ Account Merge Confirmed: {mergedCount} pre-existing local item(s) were
-                successfully merged into your account on first login with zero data loss.
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 className="text-[13px] font-semibold uppercase tracking-wider text-text-muted m-0">
+                  12-Week Activity Heatmap
+                </h2>
+                <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
+                  <span>Less</span>
+                  {LEVEL_CLASSES.map((cls, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className={`w-3 h-3 rounded-[3px] border ${cls}`}
+                    />
+                  ))}
+                  <span>More</span>
+                </div>
               </div>
+
+              {activityStats.totalEvents === 0 ? (
+                <EmptyState
+                  title="No local activity recorded yet"
+                  message="Visit commands, save bookmarks, write notes, or solve practice problems to build your offline streak."
+                  actionLabel="Explore Commands"
+                  href="/categories"
+                />
+              ) : (
+                <div className="overflow-x-auto pb-1">
+                  <div
+                    role="grid"
+                    aria-label="12-week local activity heatmap"
+                    className="inline-grid grid-flow-col gap-1.5"
+                  >
+                    {activityStats.weeks.map((week, wIdx) => (
+                      <div key={wIdx} className="grid grid-rows-7 gap-1.5">
+                        {week.map((cell) => (
+                          <div
+                            key={cell.date}
+                            title={`${cell.date}: ${cell.count} local ${
+                              cell.count === 1 ? 'action' : 'actions'
+                            }`}
+                            aria-label={`${cell.date}: ${cell.count} actions`}
+                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] border ${
+                              LEVEL_CLASSES[cell.level]
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+
+        {/* Account & Sync */}
+        {user ? (
+          <div className="flex flex-col gap-4">
+            <Card className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-[16px] font-medium text-text-primary mb-2">
+                    Account Information
+                  </h2>
+                  <p className="text-[14px] text-text-secondary m-0">
+                    <strong className="text-text-primary">Name:</strong> {user.name || 'User'}
+                  </p>
+                  <p className="text-[14px] text-text-secondary mt-1 mb-0">
+                    <strong className="text-text-primary">Email:</strong> {user.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="ca-press min-h-[40px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-transparent border border-[var(--callout-danger-border)] text-danger text-[13px] font-medium cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </Card>
+
+            {mergedCount > 0 && (
+              <Callout variant="info">
+                Account merge confirmed: {mergedCount} pre-existing local item(s) were merged into
+                your account on first login with zero data loss.
+              </Callout>
             )}
 
-            <div
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '4px',
-                padding: '20px',
-              }}
-            >
-              <h2 style={{ fontSize: '16px', fontWeight: 500, marginBottom: '12px' }}>
-                Cross-Device Sync
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Status: <strong style={{ color: 'var(--text-primary)' }}>{syncStatus}</strong>
-              </p>
+            <Card className="p-5 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h2 className="text-[16px] font-medium text-text-primary m-0">
+                      Cross-Device Sync
+                    </h2>
+                    <Badge variant={syncBadge.variant}>{syncBadge.label}</Badge>
+                  </div>
+                  <p className="text-[12.5px] text-text-muted m-0 font-mono">
+                    {pendingCount} pending local changes
+                    {lastSyncedAt
+                      ? ` · Last synced ${new Date(lastSyncedAt).toLocaleString()}`
+                      : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleManualSync}
+                  disabled={syncStatus === SyncStatus.SYNCING}
+                  className="ca-press ca-btn-primary min-h-[42px] px-4 py-2 rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer disabled:opacity-60"
+                >
+                  {syncStatus === SyncStatus.SYNCING ? 'Syncing...' : 'Sync Now'}
+                </button>
+              </div>
 
               {syncStatus === SyncStatus.AUTH_EXPIRED && (
-                <div
-                  style={{
-                    marginBottom: '16px',
-                    padding: '10px 12px',
-                    backgroundColor: 'rgba(248, 81, 73, 0.1)',
-                    border: '1px solid var(--danger)',
-                    color: 'var(--danger)',
-                    borderRadius: '4px',
-                    fontSize: '13px',
-                  }}
-                >
+                <Callout variant="danger">
                   Your session expired while offline. Local data is preserved. Please{' '}
-                  <Link href="/login" style={{ color: 'var(--accent)' }}>
+                  <Link href="/login" className="text-accent-primary underline">
                     sign in again
                   </Link>{' '}
                   to resume cross-device sync.
-                </div>
+                </Callout>
               )}
 
-              <button
-                onClick={handleManualSync}
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '8px 16px',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                Sync Now
-              </button>
-            </div>
+              {syncStatus === SyncStatus.ERROR && (
+                <EmptyState
+                  variant="error"
+                  title="Sync temporarily unavailable"
+                  message="Your bookmarks and notes remain saved locally in IndexedDB and will sync automatically when reachable."
+                  actionLabel="Retry Sync"
+                  onAction={handleManualSync}
+                />
+              )}
+            </Card>
           </div>
         ) : (
-          <div
-            style={{
-              padding: '32px',
-              textAlign: 'center',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '4px',
-              color: 'var(--text-muted)',
-              fontSize: '14px',
-            }}
-          >
-            You are using CommandAtlas offline with a local profile. Sign in or create an account
-            for cross-device synchronization.
-            <div
-              style={{ marginTop: '16px', display: 'flex', justifyContent: 'center', gap: '12px' }}
-            >
-              <Link
-                href="/login"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: '#fff',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  textDecoration: 'none',
-                  fontSize: '13px',
-                }}
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/signup"
-                style={{
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-subtle)',
-                  padding: '8px 16px',
-                  borderRadius: '4px',
-                  textDecoration: 'none',
-                  fontSize: '13px',
-                }}
-              >
-                Create Account
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            title="Offline Local Profile Active"
+            message="All bookmarks, notes, streaks, and progress are saved locally on this device. Sign in optionally to sync across devices."
+            actionLabel="Sign In"
+            href="/login"
+            secondaryActionLabel="Create Account"
+            secondaryHref="/signup"
+          />
         )}
       </div>
     </AppShell>

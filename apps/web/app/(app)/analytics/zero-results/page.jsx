@@ -1,4 +1,5 @@
 import AppShell from '@/components/layout/AppShell.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { getAllCategories } from '@/lib/content.js';
 
 export const metadata = {
@@ -15,58 +16,21 @@ export default async function ZeroResultsAnalyticsPage() {
 
   return (
     <AppShell sidebarItems={sidebarItems}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <h1
-          style={{
-            fontSize: '24px',
-            fontWeight: 600,
-            color: 'var(--text-primary)',
-            marginBottom: '8px',
-          }}
-        >
+      <div className="w-full max-w-[800px] mx-auto pb-8">
+        <h1 className="font-display text-[26px] font-medium text-text-primary mb-1.5 tracking-tight">
           Zero-Result Search Insights
         </h1>
-        <p style={{ fontSize: '14px', color: 'var(--text-muted)', marginBottom: '24px' }}>
+        <p className="text-[14px] text-text-secondary mb-6">
           Privacy-preserving log of terms users searched for that produced 0 command hits. Used by
           maintainers to prioritize new content additions.
         </p>
 
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '4px',
-            padding: '24px',
-          }}
-        >
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 100px 180px',
-              fontWeight: 600,
-              fontSize: '13px',
-              color: 'var(--text-muted)',
-              borderBottom: '1px solid var(--border-subtle)',
-              paddingBottom: '12px',
-              marginBottom: '12px',
-            }}
-          >
-            <span>Query Term</span>
-            <span>Frequency</span>
-            <span>Last Searched</span>
-          </div>
-
-          <div
-            style={{
-              fontSize: '14px',
-              color: 'var(--text-muted)',
-              textAlign: 'center',
-              padding: '20px 0',
-            }}
-          >
-            No zero-result search queries recorded in current release window.
-          </div>
-        </div>
+        <EmptyState
+          title="No zero-result search queries recorded"
+          message="No unmatched queries have been logged in the current release window."
+          actionLabel="Open Search"
+          href="/search"
+        />
       </div>
     </AppShell>
   );

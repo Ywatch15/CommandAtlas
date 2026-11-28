@@ -1,24 +1,55 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
-import { getPackStatus, downloadAndInstallPack, removePack } from '@/lib/db/packs.js';
+import Card from '@/components/ui/Card.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import { Skeleton } from '@/components/ui/Skeleton.jsx';
+import { showToast } from '@/components/ui/Toast.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import InstallAppButton from '@/components/common/InstallAppButton.jsx';
+import DisplayPrefsControls from '@/components/layout/DisplayPrefsControls.jsx';
+import { getPackStatus, downloadAndInstallPack, removePack } from '@/lib/db/packs.js';
+import { openOnboardingWizard } from '@/lib/onboarding.js';
 
-export default function SettingsPageClient() {
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return '0 KB';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+export default function SettingsPageClient({ staticAllCategories = [] }) {
   const [packs, setPacks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeOp, setActiveOp] = useState(null); // { packId, action, progress }
+  const [manifestError, setManifestError] = useState('');
+  const [activeOp, setActiveOp] = useState(null); // { packId, action, progress, error }
+  const [storageEstimate, setStorageEstimate] = useState(null); // { usage, quota }
+
+  const refreshStorageEstimate = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        if (typeof est?.usage === 'number' && typeof est?.quota === 'number') {
+          setStorageEstimate({ usage: est.usage, quota: est.quota });
+        }
+      } catch {
+        // StorageManager API unavailable
+      }
+    }
+  }, []);
 
   const loadPacks = useCallback(async () => {
+    setLoading(true);
+    setManifestError('');
     try {
       const status = await getPackStatus();
       setPacks(status);
+      await refreshStorageEstimate();
     } catch {
-      // Offline or manifest unavailable
+      setManifestError('Unable to fetch pack manifest (you may be offline).');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [refreshStorageEstimate]);
 
   useEffect(() => {
     loadPacks();
@@ -30,11 +61,16 @@ export default function SettingsPageClient() {
       await downloadAndInstallPack(packId, {
         onProgress: (completed, total) => {
           setActiveOp((prev) =>
-            prev ? { ...prev, progress: Math.round((completed / total) * 100) } : prev
+            prev && total > 0 ? { ...prev, progress: Math.round((completed / total) * 100) } : prev
           );
         },
       });
       await loadPacks();
+      showToast({
+        title: `Installed ${packId} pack`,
+        description: 'Available for offline search and browsing.',
+        variant: 'success',
+      });
     } catch (err) {
       setActiveOp({ packId, action: 'error', error: err.message });
       return;
@@ -47,15 +83,12 @@ export default function SettingsPageClient() {
     try {
       await removePack(packId);
       await loadPacks();
+      showToast({ title: `Removed ${packId} pack` });
     } catch (err) {
       setActiveOp({ packId, action: 'error', error: err.message });
       return;
     }
     setActiveOp(null);
-  };
-
-  const handleUpdate = async (packId) => {
-    await handleInstall(packId);
   };
 
   const handleInstallAll = async () => {
@@ -65,311 +98,237 @@ export default function SettingsPageClient() {
     }
   };
 
-  return (
-    <AppShell>
-      <div
-        style={{
-          maxWidth: '800px',
-          margin: '0 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '24px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <h1
-            style={{
-              fontSize: '24px',
-              fontWeight: 500,
-              color: 'var(--text-primary)',
-            }}
-          >
-            Content Packs
-          </h1>
-          {packs.some((p) => !p.isInstalled) && (
-            <button
-              onClick={handleInstallAll}
-              disabled={!!activeOp}
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: '#000',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '8px 16px',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: activeOp ? 'not-allowed' : 'pointer',
-                opacity: activeOp ? 0.5 : 1,
-              }}
-            >
-              Install All
-            </button>
-          )}
-        </div>
+  const storageSummary = useMemo(() => {
+    const installedPacks = packs.filter((p) => p.isInstalled);
+    const installedBytes = installedPacks.reduce((sum, p) => sum + (p.size || 0), 0);
+    const totalBytes = packs.reduce((sum, p) => sum + (p.size || 0), 0);
+    const pct = totalBytes > 0 ? Math.min(1, installedBytes / totalBytes) : 0;
+    return {
+      installedCount: installedPacks.length,
+      totalCount: packs.length,
+      installedBytes,
+      totalBytes,
+      pct,
+    };
+  }, [packs]);
 
-        {/* PWA Mobile Installation Section */}
-        <div
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '4px',
-            padding: '20px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '16px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ flex: 1, minWidth: '220px' }}>
-            <h2
-              style={{
-                fontSize: '16px',
-                fontWeight: 600,
-                color: 'var(--text-primary)',
-                marginBottom: '4px',
-              }}
-            >
-              Install as Mobile App (PWA)
-            </h2>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'var(--text-muted)',
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              Install CommandAtlas to your home screen on iOS or Android for instant offline access
-              and a native full-screen experience.
+  const sidebarItems = (staticAllCategories || []).map((cat) => ({
+    label: cat.frontmatter?.name || cat.name || cat.slug,
+    href: `/category/${cat.slug}`,
+  }));
+
+  return (
+    <AppShell sidebarItems={sidebarItems}>
+      <div className="w-full max-w-[920px] mx-auto pb-8 flex flex-col gap-6">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+              Workspace Configuration
+            </span>
+            <h1 className="font-display text-[26px] sm:text-[30px] font-medium text-text-primary mt-1 mb-1 tracking-tight">
+              Settings &amp; Offline Packs
+            </h1>
+            <p className="text-[14px] text-text-secondary m-0">
+              Manage reading preferences, welcome onboarding, PWA installation, and local offline
+              command packs.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openOnboardingWizard}
+            className="ca-press self-start sm:self-auto min-h-[40px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-elevated border border-border-subtle hover:border-border-section text-[12.5px] font-medium text-text-primary cursor-pointer"
+          >
+            Re-run Welcome Setup
+          </button>
+        </header>
+
+        {/* Display & Reading Preferences */}
+        <Card className="p-5">
+          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border-subtle">
+            <div>
+              <h2 className="text-[16px] font-medium text-text-primary m-0">
+                Display &amp; Reading Preferences
+              </h2>
+              <p className="text-[12.5px] text-text-muted mt-0.5 mb-0">
+                Persisted locally in IndexedDB and applied before first paint.
+              </p>
+            </div>
+            <Badge>Local Prefs</Badge>
+          </div>
+          <DisplayPrefsControls />
+        </Card>
+
+        {/* PWA Mobile Installation */}
+        <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-[16px] font-medium text-text-primary mb-1">Install as App (PWA)</h2>
+            <p className="text-[13px] text-text-secondary leading-relaxed m-0">
+              Install CommandAtlas to your home screen or desktop for instant offline launch and a
+              full-screen experience.
             </p>
           </div>
           <InstallAppButton variant="settings" />
-        </div>
+        </Card>
 
-        <p
-          style={{
-            fontSize: '14px',
-            color: 'var(--text-muted)',
-            lineHeight: 1.6,
-          }}
-        >
-          Install topic packs to make their commands available offline. Each pack is independently
-          downloadable and removable.
-        </p>
+        {/* Pack Storage Bar + Pack List */}
+        <section aria-label="Offline content packs" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[19px] font-medium text-text-primary m-0">
+                Offline Content Packs
+              </h2>
+              <p className="text-[13px] text-text-secondary mt-0.5 mb-0">
+                Download topic packs to IndexedDB with SHA-256 verification.
+              </p>
+            </div>
+            {packs.some((p) => !p.isInstalled) && (
+              <button
+                type="button"
+                onClick={handleInstallAll}
+                disabled={Boolean(activeOp)}
+                className="ca-press ca-btn-primary min-h-[42px] px-4 py-2 rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer disabled:opacity-50"
+              >
+                Install All Packs
+              </button>
+            )}
+          </div>
 
-        {loading ? (
-          <p style={{ color: 'var(--text-muted)' }}>Loading pack status...</p>
-        ) : packs.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)' }}>
-            No packs available. Run the content pipeline first.
-          </p>
-        ) : (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-            }}
-          >
-            {packs.map((pack) => {
-              const isActive = activeOp?.packId === pack.packId;
-              return (
+          {!loading && !manifestError && packs.length > 0 && (
+            <Card className="p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <span className="font-medium text-text-primary">
+                  Offline Pack Storage ({storageSummary.installedCount} /{' '}
+                  {storageSummary.totalCount} packs installed)
+                </span>
+                <span className="font-mono text-text-secondary">
+                  {formatBytes(storageSummary.installedBytes)} /{' '}
+                  {formatBytes(storageSummary.totalBytes)}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-valuenow={Math.round(storageSummary.pct * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2.5 rounded-full bg-recessed border border-border-subtle overflow-hidden"
+              >
                 <div
-                  key={pack.packId}
-                  className="settings-pack-card"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '4px',
-                    padding: '16px',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        marginBottom: '4px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '15px',
-                          fontWeight: 500,
-                          color: 'var(--text-primary)',
-                          textTransform: 'capitalize',
-                        }}
-                      >
-                        {pack.packId}
+                  className="ca-progress-fill h-full w-full bg-gradient-accent"
+                  style={{ transform: `scaleX(${storageSummary.pct})` }}
+                />
+              </div>
+              {storageEstimate && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono text-text-muted">
+                  <span>Browser Origin Storage Used: {formatBytes(storageEstimate.usage)}</span>
+                  <span>Available Quota: {formatBytes(storageEstimate.quota)}</span>
+                </div>
+              )}
+            </Card>
+          )}
+
+          {loading ? (
+            <div className="flex flex-col gap-3">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-[72px] w-full rounded-[var(--radius-md)]" />
+              ))}
+            </div>
+          ) : manifestError ? (
+            <EmptyState
+              variant="error"
+              title="Pack manifest unavailable"
+              message={manifestError}
+              actionLabel="Retry"
+              onAction={loadPacks}
+              secondaryActionLabel="Browse Offline Docs"
+              secondaryHref="/categories"
+            />
+          ) : packs.length === 0 ? (
+            <EmptyState
+              title="No content packs found"
+              message="No offline pack definitions were found in the manifest."
+              actionLabel="Reload Packs"
+              onAction={loadPacks}
+            />
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {packs.map((pack) => {
+                const isActive = activeOp?.packId === pack.packId;
+                return (
+                  <Card
+                    key={pack.packId}
+                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-mono text-[14.5px] font-semibold text-text-primary capitalize">
+                          {pack.packId}
+                        </span>
+                        {pack.isInstalled && (
+                          <Badge variant="beginner">Installed v{pack.installedVersion}</Badge>
+                        )}
+                        {pack.isUpdateAvailable && (
+                          <Badge variant="intermediate">Update v{pack.availableVersion}</Badge>
+                        )}
+                      </div>
+                      <span className="font-mono text-[12px] text-text-muted">
+                        {pack.size > 0 ? formatBytes(pack.size) : ''}
                       </span>
-                      {pack.isInstalled && (
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            color: 'var(--success)',
-                            backgroundColor: 'rgba(63, 185, 80, 0.1)',
-                            padding: '2px 6px',
-                            borderRadius: '2px',
-                          }}
-                        >
-                          Installed v{pack.installedVersion}
-                        </span>
+
+                      {isActive && activeOp.action === 'installing' && (
+                        <div className="mt-2 h-1.5 rounded-full bg-recessed overflow-hidden">
+                          <div
+                            className="ca-progress-fill h-full w-full bg-accent-primary"
+                            style={{ transform: `scaleX(${activeOp.progress / 100})` }}
+                          />
+                        </div>
                       )}
-                      {pack.isUpdateAvailable && (
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            color: 'var(--warning)',
-                            backgroundColor: 'rgba(210, 153, 34, 0.1)',
-                            padding: '2px 6px',
-                            borderRadius: '2px',
-                          }}
-                        >
-                          Update v{pack.availableVersion}
-                        </span>
+
+                      {isActive && activeOp.action === 'error' && (
+                        <p className="text-[12px] text-danger mt-1.5 mb-0">
+                          Error: {activeOp.error}
+                        </p>
                       )}
                     </div>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      {pack.size > 0 ? `${(pack.size / 1024).toFixed(1)} KB` : ''}
-                    </span>
 
-                    {/* Progress bar */}
-                    {isActive && activeOp.action === 'installing' && (
-                      <div
-                        style={{
-                          marginTop: '8px',
-                          height: '4px',
-                          backgroundColor: 'var(--bg-elevated)',
-                          borderRadius: '2px',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${activeOp.progress}%`,
-                            backgroundColor: 'var(--accent)',
-                            borderRadius: '2px',
-                            transition: 'width 0.2s ease',
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    {isActive && activeOp.action === 'error' && (
-                      <div
-                        style={{
-                          marginTop: '6px',
-                          fontSize: '12px',
-                          color: 'var(--danger)',
-                        }}
-                      >
-                        Error: {activeOp.error}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-                    {!pack.isInstalled && (
-                      <button
-                        onClick={() => handleInstall(pack.packId)}
-                        disabled={!!activeOp}
-                        style={{
-                          backgroundColor: 'var(--accent)',
-                          color: '#000',
-                          border: 'none',
-                          borderRadius: '4px',
-                          padding: '6px 12px',
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          cursor: activeOp ? 'not-allowed' : 'pointer',
-                          opacity: activeOp ? 0.5 : 1,
-                        }}
-                      >
-                        Install
-                      </button>
-                    )}
-                    {pack.isUpdateAvailable && (
-                      <button
-                        onClick={() => handleUpdate(pack.packId)}
-                        disabled={!!activeOp}
-                        style={{
-                          backgroundColor: 'var(--warning)',
-                          color: '#000',
-                          border: 'none',
-                          borderRadius: '4px',
-                          padding: '6px 12px',
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          cursor: activeOp ? 'not-allowed' : 'pointer',
-                          opacity: activeOp ? 0.5 : 1,
-                        }}
-                      >
-                        Update
-                      </button>
-                    )}
-                    {pack.isInstalled && (
-                      <button
-                        onClick={() => handleRemove(pack.packId)}
-                        disabled={!!activeOp}
-                        style={{
-                          backgroundColor: 'transparent',
-                          color: 'var(--danger)',
-                          border: '1px solid var(--danger)',
-                          borderRadius: '4px',
-                          padding: '6px 12px',
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          cursor: activeOp ? 'not-allowed' : 'pointer',
-                          opacity: activeOp ? 0.5 : 1,
-                        }}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {!pack.isInstalled && (
+                        <button
+                          type="button"
+                          onClick={() => handleInstall(pack.packId)}
+                          disabled={Boolean(activeOp)}
+                          className="ca-press ca-btn-primary min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+                        >
+                          Install
+                        </button>
+                      )}
+                      {pack.isUpdateAvailable && (
+                        <button
+                          type="button"
+                          onClick={() => handleInstall(pack.packId)}
+                          disabled={Boolean(activeOp)}
+                          className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--callout-warn-bg)] border border-[var(--callout-warn-border)] text-warning text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+                        >
+                          Update
+                        </button>
+                      )}
+                      {pack.isInstalled && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(pack.packId)}
+                          disabled={Boolean(activeOp)}
+                          className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-transparent border border-[var(--callout-danger-border)] text-danger text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
-
-      <style jsx>{`
-        .settings-pack-card {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 16px;
-        }
-        @media (max-width: 640px) {
-          .settings-pack-card {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-          }
-          .settings-pack-card button {
-            min-height: 44px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-          }
-        }
-      `}</style>
     </AppShell>
   );
 }

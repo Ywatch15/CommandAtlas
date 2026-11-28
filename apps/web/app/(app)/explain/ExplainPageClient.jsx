@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandBreakdownCard from '@/components/explain/CommandBreakdownCard.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { db } from '@/lib/db/index.js';
 import {
   buildCommandLookup,
@@ -219,14 +220,12 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
             ))}
           </div>
         ) : !analysis.hasInput ? (
-          <div className="empty-explain-state">
-            <p className="empty-title">Enter a shell command above to deconstruct it.</p>
-            <p className="empty-sub">
-              Supports pipes (<code>|</code>, <code>|&amp;</code>), chains (<code>&amp;&amp;</code>,{' '}
-              <code>||</code>, <code>;</code>), quoted arguments, bundled flags (<code>-rf</code>),
-              and <code>sudo</code> / <code>xargs</code> delegation.
-            </p>
-          </div>
+          <EmptyState
+            title="Enter a shell command above to deconstruct it"
+            message="Supports pipes (| and |&), chains (&&, ||, ;), quoted arguments, bundled flags (-rf), and sudo / xargs delegation offline."
+            actionLabel="Load Example Command"
+            onAction={() => setInputCmd(EXAMPLE_ONELINERS[0].command)}
+          />
         ) : null}
       </div>
 

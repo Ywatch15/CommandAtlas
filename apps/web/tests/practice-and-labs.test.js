@@ -8,6 +8,7 @@ import { evaluateSandboxCommand } from '../lib/learningSandbox.js';
 import tailwindConfig from '../tailwind.config.js';
 import postcssConfig from '../postcss.config.js';
 import { CATEGORY_GROUPS } from '../lib/categoryGroups.js';
+import { computeActivityStats, toLocalDateKey } from '../lib/activityStats.js';
 
 describe('Practice Problems Parser', () => {
   it('splits multi-problem markdown with **Problem:**, **Hint:**, and **Solution:** cleanly', () => {
@@ -170,5 +171,39 @@ describe('UI Redesign Foundation Tokens & Config', () => {
     ]) {
       assert.ok(commandSlugs.has(slug), `Compare preset command "${slug}" missing from packs`);
     }
+  });
+});
+
+describe('Profile Activity Streak & Heatmap Helpers', () => {
+  it('computes currentStreak, longestStreak, and 12-week heatmap accurately', () => {
+    const now = new Date(2026, 10, 28, 12, 0, 0); // 2026-11-28 local
+    const counts = {
+      '2026-11-10': 2,
+      '2026-11-11': 4,
+      '2026-11-12': 7,
+      '2026-11-13': 1,
+      '2026-11-26': 1,
+      '2026-11-27': 3,
+      '2026-11-28': 2,
+    };
+
+    const stats = computeActivityStats(counts, now);
+    assert.equal(stats.currentStreak, 3);
+    assert.equal(stats.longestStreak, 4);
+    assert.equal(stats.totalActiveDays, 7);
+    assert.equal(stats.totalEvents, 20);
+    assert.equal(stats.weeks.length, 12);
+    assert.equal(stats.weeks[11][6].date, '2026-11-28');
+    assert.equal(stats.weeks[11][6].count, 2);
+    assert.equal(stats.weeks[11][6].level, 2);
+    assert.equal(toLocalDateKey(now), '2026-11-28');
+  });
+
+  it('keeps active streak when activity occurred yesterday and ignores invalid keys', () => {
+    const now = new Date(2026, 10, 28, 12, 0, 0);
+    const stats = computeActivityStats({ '2026-11-27': 5, 'bad-key': 9, '2026-11-26': 1 }, now);
+    assert.equal(stats.currentStreak, 2);
+    assert.equal(stats.longestStreak, 2);
+    assert.equal(stats.totalActiveDays, 2);
   });
 });

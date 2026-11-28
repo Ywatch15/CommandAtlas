@@ -1,3 +1,4 @@
+import { getAllCategories } from '@/lib/content.js';
 import SettingsPageClient from './SettingsPageClient.jsx';
 
 export const metadata = {
@@ -8,6 +9,7 @@ export const metadata = {
   },
 };
 
-export default function SettingsPage() {
-  return <SettingsPageClient />;
+export default async function SettingsPage() {
+  const staticAllCategories = await getAllCategories();
+  return <SettingsPageClient staticAllCategories={staticAllCategories} />;
 }

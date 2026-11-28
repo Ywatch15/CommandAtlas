@@ -8,6 +8,7 @@ import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import {
   parseBodySections,
@@ -366,9 +367,27 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
         />
 
         {practiceItems.length === 0 ? (
-          <Card className="p-8 text-center text-text-secondary text-[14px]">
-            No practice problems found for this topic filter.
-          </Card>
+          <EmptyState
+            title="No practice problems found"
+            message="No coding or CLI practice problems matched this topic and difficulty selection."
+            actionLabel={
+              selectedDifficulties.size > 0
+                ? 'Reset Difficulty Filters'
+                : currentSlug !== 'all'
+                  ? 'Show All Topics'
+                  : 'Browse Categories'
+            }
+            onAction={
+              selectedDifficulties.size > 0 ? () => setSelectedDifficulties(new Set()) : undefined
+            }
+            href={
+              selectedDifficulties.size > 0
+                ? undefined
+                : currentSlug !== 'all'
+                  ? '/practice/all'
+                  : '/categories'
+            }
+          />
         ) : (
           <div>
             {/* Mobile View Toggle Bar: below 768px only */}

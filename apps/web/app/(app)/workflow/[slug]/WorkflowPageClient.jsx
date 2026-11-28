@@ -4,6 +4,7 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import WorkflowStepTimeline from '@/components/workflow/WorkflowStepTimeline.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Card from '@/components/ui/Card.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { useIndexedDBWorkflow } from '@/lib/db/hooks.js';
 import { parseBodySections, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
@@ -95,6 +96,24 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
   }, [record.body]);
 
   const diffKey = String(frontmatter.difficulty || '').toLowerCase();
+
+  if (!workflow && !staticWorkflow) {
+    return (
+      <AppShell sidebarItems={sidebarItems}>
+        <div className="w-full max-w-[720px] mx-auto py-8">
+          <EmptyState
+            variant="error"
+            title={`Workflow "${slug}" not found`}
+            message="This workflow guide could not be loaded from static content or IndexedDB."
+            actionLabel="Browse Workflows"
+            href="/workflows"
+            secondaryActionLabel="Return Home"
+            secondaryHref="/"
+          />
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell sidebarItems={sidebarItems}>

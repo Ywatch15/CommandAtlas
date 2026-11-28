@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import TopNav from './TopNav.jsx';
 import Sidebar from './Sidebar.jsx';
+import OnboardingDialog from '@/components/common/OnboardingDialog.jsx';
 import { ToastViewport } from '@/components/ui/Toast.jsx';
 import { loadDisplayPrefs } from '@/lib/displayPrefs.js';
 import { recordRecentVisit } from '@/lib/recentHistory.js';
@@ -74,6 +75,7 @@ export default function AppShell({ children, sidebarItems = null }) {
           </div>
         </main>
       </div>
+      <OnboardingDialog />
       <ToastViewport />
       <style jsx>{`
         .app-shell-body {

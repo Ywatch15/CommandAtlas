@@ -107,6 +107,24 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
                     ? 'Try checking for typos, searching for broader terms, or removing facet filters.'
                     : 'Type a command name, alias, or intent (e.g. "search text") to start searching.'
                 }
+                actionLabel={
+                  query || facets.category || facets.difficulty || facets.supportedOS
+                    ? 'Reset Search & Filters'
+                    : 'Browse Categories'
+                }
+                onAction={
+                  query || facets.category || facets.difficulty || facets.supportedOS
+                    ? () => {
+                        setFacets({ category: null, difficulty: null, supportedOS: null });
+                        handleQueryChange('');
+                      }
+                    : undefined
+                }
+                href={
+                  query || facets.category || facets.difficulty || facets.supportedOS
+                    ? undefined
+                    : '/categories'
+                }
               />
             )}
           </main>

@@ -7,6 +7,7 @@ import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
+import EmptyState from '@/components/common/EmptyState.jsx';
 import { parseBodySections, parseInterviewQuestions } from '@/lib/markdown.js';
 
 const DIFFICULTY_RANK = { beginner: 1, intermediate: 2, advanced: 3 };
@@ -359,9 +360,27 @@ export default function InterviewPrepClient({
 
         {/* Content Grouped by Topic (with per-topic Mastery Rings) or Flat/Shuffled List */}
         {allMatchingItems.length === 0 ? (
-          <Card className="p-8 text-center text-text-secondary text-[14px]">
-            No interview questions found for this filter.
-          </Card>
+          <EmptyState
+            title="No interview questions found"
+            message="Try clearing active difficulty filters or switching to all interview topics."
+            actionLabel={
+              selectedDifficulties.size > 0
+                ? 'Reset Difficulty Filters'
+                : currentSlug !== 'all'
+                  ? 'Show All Topics'
+                  : 'Browse Categories'
+            }
+            onAction={
+              selectedDifficulties.size > 0 ? () => setSelectedDifficulties(new Set()) : undefined
+            }
+            href={
+              selectedDifficulties.size > 0
+                ? undefined
+                : currentSlug !== 'all'
+                  ? '/interview-prep/all'
+                  : '/categories'
+            }
+          />
         ) : isGroupedByTopic ? (
           Object.entries(grouped).map(([topic, items]) => {
             const topicTotal = items.reduce((sum, it) => sum + it.pairs.length, 0);
