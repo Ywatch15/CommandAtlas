@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandHeader from '@/components/command/CommandHeader.jsx';
@@ -10,6 +10,16 @@ import Card from '@/components/ui/Card.jsx';
 import Callout from '@/components/ui/Callout.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import SectionTOC from '@/components/ui/SectionTOC.jsx';
+import Tabs from '@/components/ui/Tabs.jsx';
+import Kbd from '@/components/ui/Kbd.jsx';
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/Sheet.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
@@ -65,25 +75,54 @@ function splitMarkdownBlocks(markdown) {
   return parts;
 }
 
-export default function CommandPageClient({ slug, staticCommand, staticAllCategories }) {
+/**
+ * Groups parsed markdown/code blocks into paired example entries for Tabs.
+ */
+function groupExamplePairs(blocks) {
+  const pairs = [];
+  for (let i = 0; i < blocks.length; i += 1) {
+    const blk = blocks[i];
+    if (blk.type !== 'code') continue;
+    const prevMd = i > 0 && blocks[i - 1].type === 'markdown' ? blocks[i - 1].content : '';
+    const nextMd =
+      i + 1 < blocks.length && blocks[i + 1].type === 'markdown' ? blocks[i + 1].content : '';
+    pairs.push({
+      code: blk.content,
+      language: blk.language,
+      caption: nextMd || prevMd || '',
+    });
+  }
+  return pairs;
+}
+
+export default function CommandPageClient({
+  slug,
+  staticCommand,
+  staticAllCategories,
+  prevCommand = null,
+  nextCommand = null,
+}) {
   const { command, allCategories } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
+  const [tocSheetOpen, setTocSheetOpen] = useState(false);
 
   const syntaxPreviewCode = command
     ? extractCodeBlock(parseBodySections(command.body || '')['Syntax'] || '')
     : '';
 
+  const triggerSyntaxCopy = () => {
+    if (!syntaxPreviewCode) return;
+    window.dispatchEvent(new CustomEvent('commandatlas:copy-primary-syntax'));
+    showToast({
+      title: 'Copied syntax to clipboard',
+      description: 'Press c anytime on a command page',
+      variant: 'success',
+      duration: 1800,
+    });
+  };
+
   useGlobalKeybindings({
     isEnabled: Boolean(syntaxPreviewCode),
-    onCopySyntax: () => {
-      if (!syntaxPreviewCode) return;
-      window.dispatchEvent(new CustomEvent('commandatlas:copy-primary-syntax'));
-      showToast({
-        title: 'Copied syntax to clipboard',
-        description: 'Press c anytime on a command page',
-        variant: 'success',
-        duration: 1800,
-      });
-    },
+    onCopySyntax: triggerSyntaxCopy,
   });
 
   const sidebarItems = (allCategories || []).map((cat) => ({
@@ -95,6 +134,13 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
   const { frontmatter = {}, body = '' } = command || {};
   const sections = useMemo(() => parseBodySections(body), [body]);
   const syntaxCode = extractCodeBlock(sections['Syntax'] || '');
+  const firstSyntaxLine = useMemo(() => {
+    const first = String(syntaxCode || '')
+      .split('\n')
+      .map((l) => l.trim())
+      .find((l) => l && !l.startsWith('#'));
+    return first || frontmatter.name || slug;
+  }, [syntaxCode, frontmatter.name, slug]);
 
   const orderedSectionNames = useMemo(() => {
     const preferredOrder = [
@@ -128,6 +174,20 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
     return items;
   }, [syntaxCode, sections, orderedSectionNames]);
 
+  const jumpToNotes = () => {
+    const section = document.getElementById('sec-notes');
+    const textarea = document.getElementById('command-note-textarea');
+    if (section) {
+      const reduce =
+        document.documentElement.dataset.reducedMotion === 'reduce' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (textarea) {
+      setTimeout(() => textarea.focus(), 180);
+    }
+  };
+
   if (!command) {
     return (
       <AppShell sidebarItems={sidebarItems}>
@@ -149,6 +209,8 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
         : 'Linux',
   };
 
+  const cmdTitle = frontmatter.name || command.name || slug;
+
   return (
     <AppShell sidebarItems={sidebarItems}>
       <script
@@ -159,31 +221,112 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
       <div className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start">
         {/* Main Documentation Column */}
         <article className="min-w-0 w-full">
-          <div className="flex flex-col-reverse sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
-            <div className="min-w-0 flex-1">
-              <CommandHeader
-                name={frontmatter.name || command.name || slug}
-                aliases={frontmatter.aliases || frontmatter.alias}
-                difficulty={frontmatter.difficulty}
-                supportedOS={frontmatter.supportedOS}
-                shell={frontmatter.shell}
-              />
-            </div>
-            <div className="shrink-0">
+          <CommandHeader
+            name={cmdTitle}
+            aliases={frontmatter.aliases || frontmatter.alias}
+            difficulty={frontmatter.difficulty}
+            supportedOS={frontmatter.supportedOS}
+            shell={frontmatter.shell}
+          />
+
+          {/* Sticky Action Bar (Bookmark, Note, Copy, Explain, Mobile TOC Sheet) */}
+          <div className="sticky top-[56px] z-20 -mx-1 px-2 py-2.5 mb-8 rounded-[var(--radius-md)] bg-canvas/88 backdrop-blur-md border border-border-subtle shadow-[inset_0_1px_0_var(--surface-hi)] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <BookmarkButton commandSlug={slug} />
+              <button
+                type="button"
+                onClick={jumpToNotes}
+                className="ca-press inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-[var(--radius-sm)] bg-elevated border border-border-subtle hover:bg-hover hover:border-border-section text-[13px] font-medium text-text-secondary hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+                <span>Note</span>
+              </button>
+              {syntaxCode && (
+                <button
+                  type="button"
+                  onClick={triggerSyntaxCopy}
+                  className="ca-press hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:bg-hover hover:border-border-section text-[12.5px] font-medium text-text-secondary hover:text-accent-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                >
+                  <span>Copy Syntax</span>
+                  <Kbd>c</Kbd>
+                </button>
+              )}
+              <Link
+                href={`/explain?q=${encodeURIComponent(firstSyntaxLine)}`}
+                className="ca-press inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-[var(--radius-sm)] bg-accent-bg border border-accent-primary/35 text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline hover:border-accent-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+              >
+                <span>Explain</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+
+            {/* Mobile "On this page" Sheet Trigger */}
+            <div className="lg:hidden">
+              <Sheet open={tocSheetOpen} onOpenChange={setTocSheetOpen}>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    className="ca-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-[var(--radius-sm)] bg-elevated border border-border-section text-[13px] font-medium text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <line x1="8" y1="6" x2="21" y2="6" />
+                      <line x1="8" y1="12" x2="21" y2="12" />
+                      <line x1="8" y1="18" x2="21" y2="18" />
+                      <line x1="3" y1="6" x2="3.01" y2="6" />
+                      <line x1="3" y1="12" x2="3.01" y2="12" />
+                      <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                    <span>On this page</span>
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="bottom" className="overflow-y-auto">
+                  <SheetHeader>
+                    <SheetTitle>{cmdTitle} — Sections</SheetTitle>
+                    <SheetDescription>Jump directly to any documentation section.</SheetDescription>
+                  </SheetHeader>
+                  <SectionTOC
+                    items={tocItems}
+                    title="On This Page"
+                    onSelect={() => setTocSheetOpen(false)}
+                  />
+                </SheetContent>
+              </Sheet>
             </div>
           </div>
 
           {/* Syntax Section */}
           {syntaxCode && (
-            <section id="sec-syntax" className="mb-10 scroll-mt-20">
+            <section id="sec-syntax" className="mb-10 scroll-mt-28">
               <div className="flex items-center justify-between gap-3 mb-2">
-                <h2 className="font-display text-[18px] font-medium text-text-primary">Syntax</h2>
+                <h2 className="font-display text-[20px] font-medium text-text-primary">Syntax</h2>
+                <span className="text-[12px] text-text-muted hidden sm:inline">
+                  Click any line in multi-line blocks to highlight
+                </span>
               </div>
               <TerminalBlock
                 code={syntaxCode}
-                title={`${frontmatter.name || slug} — usage`}
+                title={`${cmdTitle} — usage`}
                 isPrimary
+                highlightLines={[1]}
                 className="my-4"
               />
             </section>
@@ -191,8 +334,8 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
 
           {/* Flags Section */}
           {sections['Flags'] && (
-            <section id="sec-flags" className="mb-10 scroll-mt-20">
-              <h2 className="font-display text-[18px] font-medium text-text-primary mb-3">Flags</h2>
+            <section id="sec-flags" className="mb-10 scroll-mt-28">
+              <h2 className="font-display text-[20px] font-medium text-text-primary mb-3">Flags</h2>
               <div
                 className="markdown-body"
                 dangerouslySetInnerHTML={{ __html: parseAndSanitizeMarkdown(sections['Flags']) }}
@@ -200,7 +343,7 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
             </section>
           )}
 
-          {/* Remaining Sections with Callouts & TerminalBlock examples */}
+          {/* Remaining Sections with Callouts & Tabbed TerminalBlock Examples */}
           {orderedSectionNames.map((secName) => {
             const secContent = sections[secName];
             if (!secContent) return null;
@@ -209,7 +352,7 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
 
             if (calloutVariant) {
               return (
-                <section key={secName} id={secId} className="mb-10 scroll-mt-20">
+                <section key={secName} id={secId} className="mb-10 scroll-mt-28 max-w-[72ch]">
                   <Callout variant={calloutVariant} title={secName}>
                     <div
                       className="markdown-body"
@@ -222,9 +365,74 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
 
             if (EXAMPLE_CODE_SECTIONS.has(secName)) {
               const blocks = splitMarkdownBlocks(secContent);
+              const pairs = secName === 'Examples' ? groupExamplePairs(blocks) : [];
+
+              if (secName === 'Examples' && pairs.length >= 2) {
+                const tabItems = [
+                  ...pairs.map((pair, idx) => ({
+                    id: `ex-${idx + 1}`,
+                    label: `Example ${idx + 1}`,
+                    content: (
+                      <div className="flex flex-col gap-3">
+                        <TerminalBlock
+                          code={pair.code}
+                          language={pair.language}
+                          title={`${cmdTitle} — example ${idx + 1}`}
+                          highlightLines={[1]}
+                        />
+                        {pair.caption && (
+                          <div
+                            className="markdown-body max-w-[72ch]"
+                            dangerouslySetInnerHTML={{
+                              __html: parseAndSanitizeMarkdown(pair.caption),
+                            }}
+                          />
+                        )}
+                      </div>
+                    ),
+                  })),
+                  {
+                    id: 'ex-all',
+                    label: 'All',
+                    badge: pairs.length,
+                    content: (
+                      <div className="flex flex-col gap-5">
+                        {blocks.map((blk, idx) =>
+                          blk.type === 'code' ? (
+                            <TerminalBlock
+                              key={idx}
+                              code={blk.content}
+                              language={blk.language}
+                              title={`${cmdTitle} — example`}
+                            />
+                          ) : (
+                            <div
+                              key={idx}
+                              className="markdown-body max-w-[72ch]"
+                              dangerouslySetInnerHTML={{
+                                __html: parseAndSanitizeMarkdown(blk.content),
+                              }}
+                            />
+                          )
+                        )}
+                      </div>
+                    ),
+                  },
+                ];
+
+                return (
+                  <section key={secName} id={secId} className="mb-10 scroll-mt-28">
+                    <h2 className="font-display text-[20px] font-medium text-text-primary mb-3">
+                      {secName}
+                    </h2>
+                    <Tabs items={tabItems} ariaLabel={`${cmdTitle} examples`} />
+                  </section>
+                );
+              }
+
               return (
-                <section key={secName} id={secId} className="mb-10 scroll-mt-20">
-                  <h2 className="font-display text-[18px] font-medium text-text-primary mb-3">
+                <section key={secName} id={secId} className="mb-10 scroll-mt-28">
+                  <h2 className="font-display text-[20px] font-medium text-text-primary mb-3">
                     {secName}
                   </h2>
                   <div className="flex flex-col gap-4">
@@ -234,12 +442,12 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
                           key={idx}
                           code={blk.content}
                           language={blk.language}
-                          title={`${frontmatter.name || slug} — ${secName.toLowerCase()}`}
+                          title={`${cmdTitle} — ${secName.toLowerCase()}`}
                         />
                       ) : (
                         <div
                           key={idx}
-                          className="markdown-body"
+                          className="markdown-body max-w-[72ch]"
                           dangerouslySetInnerHTML={{
                             __html: parseAndSanitizeMarkdown(blk.content),
                           }}
@@ -252,8 +460,8 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
             }
 
             return (
-              <section key={secName} id={secId} className="mb-10 scroll-mt-20">
-                <h2 className="font-display text-[18px] font-medium text-text-primary mb-3">
+              <section key={secName} id={secId} className="mb-10 scroll-mt-28 max-w-[72ch]">
+                <h2 className="font-display text-[20px] font-medium text-text-primary mb-3">
                   {secName}
                 </h2>
                 <div
@@ -264,13 +472,51 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
             );
           })}
 
-          <div id="sec-notes" className="scroll-mt-20">
+          <div id="sec-notes" className="scroll-mt-28">
             <NoteEditor commandSlug={slug} />
           </div>
+
+          {/* Prev / Next Command Navigation within Topic */}
+          {(prevCommand || nextCommand) && (
+            <nav
+              aria-label="Adjacent commands in topic"
+              className="mt-10 pt-6 border-t border-border-subtle grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
+              {prevCommand ? (
+                <Card
+                  href={`/command/${prevCommand.slug}`}
+                  className="ca-press p-4 flex flex-col gap-1"
+                >
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    &larr; Previous in {frontmatter.category}
+                  </span>
+                  <span className="font-mono text-[15px] font-medium text-accent-primary">
+                    {prevCommand.name}
+                  </span>
+                </Card>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+
+              {nextCommand && (
+                <Card
+                  href={`/command/${nextCommand.slug}`}
+                  className="ca-press p-4 flex flex-col gap-1 sm:items-end sm:text-right"
+                >
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    Next in {frontmatter.category} &rarr;
+                  </span>
+                  <span className="font-mono text-[15px] font-medium text-accent-primary">
+                    {nextCommand.name}
+                  </span>
+                </Card>
+              )}
+            </nav>
+          )}
         </article>
 
-        {/* Right Sticky Rail at 1024px+ (stacks cleanly below on mobile/tablet) */}
-        <div className="w-full lg:w-[280px] lg:sticky lg:top-6 lg:self-start min-w-0">
+        {/* Right Sticky Rail at 1024px+ */}
+        <div className="w-full lg:w-[280px] lg:sticky lg:top-[76px] lg:self-start min-w-0">
           <Card className="p-4 flex flex-col gap-5">
             <div className="hidden lg:block pb-4 border-b border-border-subtle">
               <SectionTOC items={tocItems} />

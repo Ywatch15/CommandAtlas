@@ -8,6 +8,8 @@ import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import SegmentedControl from '@/components/ui/SegmentedControl.jsx';
+import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { useIndexedDBCategory } from '@/lib/db/hooks.js';
 import { extractCommandSummary } from '@/lib/markdown.js';
 import { useGlobalKeybindings, nextWrappedIndex } from '@/lib/hooks/useGlobalKeybindings.js';
@@ -44,7 +46,7 @@ export default function CategoryPageClient({
   staticAllCategories,
 }) {
   const router = useRouter();
-  const { category, commands, allCategories } = useIndexedDBCategory(
+  const { category, commands, allCategories, loading } = useIndexedDBCategory(
     slug,
     staticCategory,
     staticCommands,
@@ -52,7 +54,27 @@ export default function CategoryPageClient({
   );
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [sortBy, setSortBy] = useState('name-asc');
+  const [viewMode, setViewMode] = useState('grid');
   const [selectedDifficulties, setSelectedDifficulties] = useState(() => new Set());
+  const showSkeleton = useDelayedSkeleton(loading && (!commands || commands.length === 0), 150);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem('ca_category_view');
+      if (saved === 'grid' || saved === 'list') setViewMode(saved);
+    } catch {
+      // ignore storage unavailable
+    }
+  }, []);
+
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode);
+    try {
+      window.sessionStorage.setItem('ca_category_view', mode);
+    } catch {
+      // ignore
+    }
+  };
 
   const toggleDifficultyFilter = (diff) => {
     setSelectedDifficulties((prev) => {
@@ -185,6 +207,7 @@ export default function CategoryPageClient({
       difficulty={cmd.frontmatter?.difficulty}
       supportedOS={cmd.frontmatter?.supportedOS}
       category={categoryName}
+      variant={viewMode}
       isSelected={cmd.slug === selectedSlug}
     />
   );
@@ -233,17 +256,40 @@ export default function CategoryPageClient({
           )}
         </header>
 
-        {/* Shared Sort & Difficulty Filter Toolbar */}
-        <SortFilterBar
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          selectedDifficulties={selectedDifficulties}
-          onToggleDifficulty={toggleDifficultyFilter}
-        />
+        {/* Shared Sort & Difficulty Filter Toolbar + Grid/List Toggle */}
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <SortFilterBar
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              selectedDifficulties={selectedDifficulties}
+              onToggleDifficulty={toggleDifficultyFilter}
+              className="mb-0"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            <span className="text-[12.5px] font-medium text-text-muted">View:</span>
+            <SegmentedControl
+              value={viewMode}
+              onChange={handleViewModeChange}
+              ariaLabel="Layout view mode"
+              options={[
+                { value: 'grid', label: 'Grid' },
+                { value: 'list', label: 'List' },
+              ]}
+            />
+          </div>
+        </div>
 
-        {/* Commands Grid / Empty State */}
+        {/* Commands Grid / List / Skeleton / Empty State */}
         <section aria-label={`${categoryName} commands`}>
-          {filteredCommands.length === 0 ? (
+          {showSkeleton ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <SkeletonCard key={idx} />
+              ))}
+            </div>
+          ) : filteredCommands.length === 0 ? (
             selectedDifficulties.size > 0 ? (
               <EmptyState
                 title="No commands match selected difficulty"
@@ -274,14 +320,26 @@ export default function CategoryPageClient({
                       {group.items.length} cmds
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+                  <div
+                    className={
+                      viewMode === 'list'
+                        ? 'ca-stagger flex flex-col gap-2.5 w-full'
+                        : 'ca-stagger grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full'
+                    }
+                  >
                     {group.items.map(renderCommandCard)}
                   </div>
                 </section>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+            <div
+              className={
+                viewMode === 'list'
+                  ? 'ca-stagger flex flex-col gap-2.5 w-full'
+                  : 'ca-stagger grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full'
+              }
+            >
               {filteredCommands.map(renderCommandCard)}
             </div>
           )}

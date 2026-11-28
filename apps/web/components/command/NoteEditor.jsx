@@ -65,6 +65,7 @@ export default function NoteEditor({ commandSlug }) {
 
       {/* ADR-010: Plain text textarea only — no HTML/Markdown rendering */}
       <textarea
+        id="command-note-textarea"
         value={noteText}
         onChange={(e) => setNoteText(e.target.value)}
         placeholder="Add personal notes or annotations for this command..."

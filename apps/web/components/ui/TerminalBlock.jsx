@@ -102,9 +102,24 @@ export default function TerminalBlock({
   language = 'bash',
   title = '',
   isPrimary = false,
+  highlightLines = [],
   className = '',
 }) {
   const [copied, setCopied] = useState(false);
+  const [pinnedLines, setPinnedLines] = useState(() => new Set(highlightLines));
+
+  useEffect(() => {
+    setPinnedLines(new Set(highlightLines));
+  }, [highlightLines]);
+
+  const toggleLineHighlight = (lineNumber) => {
+    setPinnedLines((prev) => {
+      const next = new Set(prev);
+      if (next.has(lineNumber)) next.delete(lineNumber);
+      else next.add(lineNumber);
+      return next;
+    });
+  };
 
   const handleCopy = useCallback(() => {
     if (!code) return;
@@ -196,18 +211,43 @@ export default function TerminalBlock({
       </div>
 
       {/* Code Content */}
-      <pre className="m-0 px-4 py-3.5 overflow-x-auto font-mono text-[13.5px] leading-[1.6]">
-        <code className={`language-${language}`}>
-          {lines.map((line, lineIdx) => (
-            <div key={lineIdx} className="whitespace-pre">
-              {tokenizeShellLine(line).map((tok, tokIdx) => (
-                <span key={tokIdx} className={TOKEN_CLASSES[tok.kind] || ''}>
-                  {tok.text}
-                </span>
-              ))}
-              {line.length === 0 ? '\u00A0' : null}
-            </div>
-          ))}
+      <pre className="m-0 py-3.5 overflow-x-auto font-mono text-[13.5px] leading-[1.6]">
+        <code className={`language-${language} block`}>
+          {lines.map((line, lineIdx) => {
+            const lineNum = lineIdx + 1;
+            const isHighlighted = pinnedLines.has(lineNum);
+            return (
+              <div
+                key={lineIdx}
+                onClick={() => (lines.length > 1 ? toggleLineHighlight(lineNum) : undefined)}
+                title={lines.length > 1 ? 'Click to toggle line highlight' : undefined}
+                className={`whitespace-pre px-4 border-l-2 transition-colors duration-fast ${
+                  lines.length > 1 ? 'cursor-pointer hover:bg-white/[0.03]' : ''
+                } ${
+                  isHighlighted
+                    ? 'border-accent-primary bg-accent-primary/10'
+                    : 'border-transparent'
+                }`}
+              >
+                {lines.length > 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block w-6 mr-3 text-right select-none text-[11.5px] ${
+                      isHighlighted ? 'text-accent-primary font-semibold' : 'text-text-muted/60'
+                    }`}
+                  >
+                    {lineNum}
+                  </span>
+                )}
+                {tokenizeShellLine(line).map((tok, tokIdx) => (
+                  <span key={tokIdx} className={TOKEN_CLASSES[tok.kind] || ''}>
+                    {tok.text}
+                  </span>
+                ))}
+                {line.length === 0 ? '\u00A0' : null}
+              </div>
+            );
+          })}
         </code>
       </pre>
     </div>

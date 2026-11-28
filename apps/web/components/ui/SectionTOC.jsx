@@ -4,7 +4,12 @@ import { useState, useEffect } from 'react';
 /**
  * Sticky right-rail SectionTOC with IntersectionObserver scroll-spy.
  */
-export default function SectionTOC({ items = [], title = 'On This Page', className = '' }) {
+export default function SectionTOC({
+  items = [],
+  title = 'On This Page',
+  onSelect = null,
+  className = '',
+}) {
   const [activeId, setActiveId] = useState(items[0]?.id || '');
 
   useEffect(() => {
@@ -54,6 +59,7 @@ export default function SectionTOC({ items = [], title = 'On This Page', classNa
                     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
                     setActiveId(item.id);
                   }
+                  if (onSelect) onSelect(item);
                 }}
                 className={`block -ml-px border-l-2 py-1.5 pl-3 text-[12.5px] leading-snug no-underline hover:no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-r ${
                   isActive

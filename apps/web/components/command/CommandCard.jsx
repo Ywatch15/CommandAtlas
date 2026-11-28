@@ -17,6 +17,7 @@ export default function CommandCard({
   difficulty,
   supportedOS,
   category,
+  variant = 'grid',
   isSelected = false,
 }) {
   const osList = Array.isArray(supportedOS)
@@ -26,12 +27,52 @@ export default function CommandCard({
       : [];
   const diffKey = String(difficulty || '').toLowerCase();
 
+  if (variant === 'list') {
+    return (
+      <Card
+        as="article"
+        interactive
+        data-command-slug={slug}
+        className={`ca-press px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 min-w-0 ${
+          isSelected ? 'border-accent-primary bg-hover' : ''
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0 flex-1">
+          <Link
+            href={`/command/${slug}`}
+            className="font-mono text-[15px] font-medium text-accent-primary hover:underline break-words shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
+          >
+            {name}
+          </Link>
+          {summary && (
+            <p className="text-[13px] text-text-secondary leading-snug break-words line-clamp-2 sm:line-clamp-1">
+              {summary}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+          {difficulty && (
+            <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
+              {difficulty}
+            </Badge>
+          )}
+          {osList.slice(0, 2).map((os) => (
+            <Badge key={os} variant="os">
+              {os}
+            </Badge>
+          ))}
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card
       as="article"
       interactive
       data-command-slug={slug}
-      className={`p-4 flex flex-col justify-between gap-3 h-full min-w-0 ${
+      className={`ca-press p-4 flex flex-col justify-between gap-3 h-full min-w-0 ${
         isSelected ? 'border-accent-primary bg-hover' : ''
       }`}
     >

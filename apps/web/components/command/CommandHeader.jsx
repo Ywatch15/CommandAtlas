@@ -21,8 +21,11 @@ export default function CommandHeader({ name, aliases = [], difficulty, supporte
   return (
     <header className="flex flex-col gap-3.5 mb-6 w-full min-w-0">
       <div className="flex items-baseline gap-3 flex-wrap min-w-0">
-        <h1 className="font-mono text-[clamp(24px,5vw,36px)] font-medium text-text-primary leading-tight break-words">
-          {name}
+        <h1 className="font-mono text-[clamp(24px,5vw,36px)] font-medium text-text-primary leading-tight break-words inline-flex items-baseline gap-2.5">
+          <span className="text-accent-primary select-none" aria-hidden="true">
+            $
+          </span>
+          <span>{name}</span>
         </h1>
         {aliasList.length > 0 && (
           <div className="flex gap-2 flex-wrap">

@@ -1,8 +1,53 @@
 'use client';
+import { useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import WorkflowStepTimeline from '@/components/workflow/WorkflowStepTimeline.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import Card from '@/components/ui/Card.jsx';
+import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { useIndexedDBWorkflow } from '@/lib/db/hooks.js';
-import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+import { parseBodySections, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+
+const DIFF_VARIANT = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  med: 'intermediate',
+  advanced: 'advanced',
+};
+
+/**
+ * Extracts `### Step N: ...` subsections from `## Workflow Execution` so each
+ * timeline step receives its matching TerminalBlock code and explanation prose.
+ */
+function parseWorkflowStepDetails(body) {
+  if (!body || typeof body !== 'string') return [];
+  const normalized = body.replace(/\r\n/g, '\n');
+  const sections = parseBodySections(normalized);
+  const execSection = sections['Workflow Execution'] || normalized;
+
+  const headingRegex = /^###\s+(.+)$/gm;
+  const matches = [];
+  let match;
+  while ((match = headingRegex.exec(execSection)) !== null) {
+    matches.push({ title: match[1].trim(), start: match.index, endOfLine: headingRegex.lastIndex });
+  }
+
+  return matches.map((m, idx) => {
+    const end = idx + 1 < matches.length ? matches[idx + 1].start : execSection.length;
+    const rawBlock = execSection.slice(m.endOfLine, end).trim();
+    const fenceMatch = rawBlock.match(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/);
+    const code = fenceMatch ? fenceMatch[2].trimEnd() : '';
+    const language = fenceMatch?.[1] || 'bash';
+    const prose = fenceMatch ? rawBlock.replace(fenceMatch[0], '').trim() : rawBlock;
+
+    return {
+      title: m.title,
+      code,
+      language,
+      detailsMarkdown: prose,
+    };
+  });
+}
 
 export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCategories }) {
   const { workflow, allCategories } = useIndexedDBWorkflow(
@@ -18,92 +63,83 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
 
   const record = workflow || staticWorkflow || {};
   const frontmatter = record.frontmatter || {};
-  const steps = frontmatter.steps || [];
+  const rawSteps = useMemo(() => frontmatter.steps || [], [frontmatter.steps]);
 
-  // HowTo JSON-LD Structured Data
+  const parsedSteps = useMemo(() => {
+    const details = parseWorkflowStepDetails(record.body);
+    return rawSteps.map((step, idx) => ({
+      ...step,
+      title: details[idx]?.title || `Step ${idx + 1}: ${step.command}`,
+      code: step.code || details[idx]?.code || step.command,
+      language: details[idx]?.language || 'bash',
+      detailsMarkdown: details[idx]?.detailsMarkdown || '',
+    }));
+  }, [rawSteps, record.body]);
+
   const howToSchema = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
     name: frontmatter.title || slug,
     description: frontmatter.description || `Workflow guide for ${slug}`,
-    step: steps.map((s, idx) => ({
+    step: parsedSteps.map((s, idx) => ({
       '@type': 'HowToStep',
       position: idx + 1,
-      name: `Step ${idx + 1}: ${s.command}`,
+      name: s.title || `Step ${idx + 1}: ${s.command}`,
       text: s.note || `Run command ${s.command}`,
     })),
   };
 
-  const bodyHtml = record.body ? parseAndSanitizeMarkdown(record.body) : '';
+  const overviewSection = useMemo(() => {
+    const sections = parseBodySections(record.body || '');
+    return sections['Overview'] ? parseAndSanitizeMarkdown(sections['Overview']) : '';
+  }, [record.body]);
+
+  const diffKey = String(frontmatter.difficulty || '').toLowerCase();
 
   return (
     <AppShell sidebarItems={sidebarItems}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
       />
 
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        <div style={{ marginBottom: '24px' }}>
-          <span
-            style={{
-              fontSize: '12px',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              color: 'var(--accent)',
-            }}
-          >
-            Workflow Guide • {frontmatter.category}
-          </span>
-          <h1
-            style={{
-              fontSize: '28px',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-              marginTop: '4px',
-              marginBottom: '12px',
-            }}
-          >
-            {frontmatter.title || slug}
-          </h1>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: '16px',
-              fontSize: '13px',
-              color: 'var(--text-muted)',
-            }}
-          >
+      <div className="w-full max-w-[1040px] mx-auto flex flex-col gap-6">
+        <header className="pb-5 border-b border-border-subtle">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <Badge variant="accent">Workflow Guide</Badge>
+            {frontmatter.category && <Badge className="capitalize">{frontmatter.category}</Badge>}
             {frontmatter.difficulty && (
-              <span>
-                Difficulty:{' '}
-                <strong style={{ color: 'var(--text-primary)', textTransform: 'capitalize' }}>
-                  {frontmatter.difficulty}
-                </strong>
+              <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
+                {frontmatter.difficulty}
+              </Badge>
+            )}
+            {frontmatter.estimatedTime && (
+              <span className="text-[12px] font-mono text-text-muted ml-1">
+                Est. {frontmatter.estimatedTime}
               </span>
             )}
-            {frontmatter.estimatedTime && <span>Est. Time: {frontmatter.estimatedTime}</span>}
           </div>
-        </div>
 
-        <WorkflowStepTimeline steps={steps} />
+          <h1 className="font-display text-[28px] sm:text-[32px] font-medium tracking-tight text-text-primary leading-tight">
+            {frontmatter.title || slug}
+          </h1>
+          {frontmatter.description && (
+            <p className="text-[15px] text-text-secondary leading-relaxed max-w-[72ch] mt-2">
+              {frontmatter.description}
+            </p>
+          )}
+        </header>
 
-        {bodyHtml && (
-          <div
-            className="markdown-body"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '4px',
-              padding: '24px',
-              lineHeight: 1.6,
-              color: 'var(--text-primary)',
-            }}
-            dangerouslySetInnerHTML={{ __html: bodyHtml }}
-          />
+        {overviewSection && (
+          <Card className="p-5 max-w-[72ch]">
+            <h2 className="text-[12px] font-semibold uppercase tracking-wider text-text-muted mb-2">
+              Overview
+            </h2>
+            <div className="markdown-body" dangerouslySetInnerHTML={{ __html: overviewSection }} />
+          </Card>
         )}
+
+        <WorkflowStepTimeline steps={parsedSteps} />
       </div>
     </AppShell>
   );
