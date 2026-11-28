@@ -8,7 +8,14 @@ import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import InstallAppButton from '@/components/common/InstallAppButton.jsx';
 import DisplayPrefsControls from '@/components/layout/DisplayPrefsControls.jsx';
-import { getPackStatus, downloadAndInstallPack, removePack } from '@/lib/db/packs.js';
+import {
+  getPackStatus,
+  downloadAndInstallPack,
+  removePack,
+  getTaskPackStatus,
+  downloadAndInstallTaskPack,
+  removeTaskPack,
+} from '@/lib/db/packs.js';
 import { openOnboardingWizard } from '@/lib/onboarding.js';
 
 function formatBytes(bytes) {
@@ -19,10 +26,11 @@ function formatBytes(bytes) {
 
 export default function SettingsPageClient({ staticAllCategories = [] }) {
   const [packs, setPacks] = useState([]);
+  const [taskPacks, setTaskPacks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [manifestError, setManifestError] = useState('');
-  const [activeOp, setActiveOp] = useState(null); // { packId, action, progress, error }
-  const [storageEstimate, setStorageEstimate] = useState(null); // { usage, quota }
+  const [activeOp, setActiveOp] = useState(null); // { key, action, progress, error }
+  const [storageEstimate, setStorageEstimate] = useState(null);
 
   const refreshStorageEstimate = useCallback(async () => {
     if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
@@ -41,8 +49,9 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
     setLoading(true);
     setManifestError('');
     try {
-      const status = await getPackStatus();
-      setPacks(status);
+      const [cmdStatus, tStatus] = await Promise.all([getPackStatus(), getTaskPackStatus()]);
+      setPacks(cmdStatus);
+      setTaskPacks(tStatus);
       await refreshStorageEstimate();
     } catch {
       setManifestError('Unable to fetch pack manifest (you may be offline).');
@@ -55,10 +64,12 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
     loadPacks();
   }, [loadPacks]);
 
-  const handleInstall = async (packId) => {
-    setActiveOp({ packId, action: 'installing', progress: 0 });
+  const handleInstall = async (packId, kind = 'command') => {
+    const key = `${kind}:${packId}`;
+    setActiveOp({ key, action: 'installing', progress: 0 });
     try {
-      await downloadAndInstallPack(packId, {
+      const fn = kind === 'task' ? downloadAndInstallTaskPack : downloadAndInstallPack;
+      await fn(packId, {
         onProgress: (completed, total) => {
           setActiveOp((prev) =>
             prev && total > 0 ? { ...prev, progress: Math.round((completed / total) * 100) } : prev
@@ -67,55 +78,138 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
       });
       await loadPacks();
       showToast({
-        title: `Installed ${packId} pack`,
+        title: `Installed ${kind === 'task' ? 'task' : ''} ${packId} pack`.replace(/\s+/g, ' '),
         description: 'Available for offline search and browsing.',
         variant: 'success',
       });
     } catch (err) {
-      setActiveOp({ packId, action: 'error', error: err.message });
+      setActiveOp({ key, action: 'error', error: err.message });
       return;
     }
     setActiveOp(null);
   };
 
-  const handleRemove = async (packId) => {
-    setActiveOp({ packId, action: 'removing', progress: 0 });
+  const handleRemove = async (packId, kind = 'command') => {
+    const key = `${kind}:${packId}`;
+    setActiveOp({ key, action: 'removing', progress: 0 });
     try {
-      await removePack(packId);
+      const fn = kind === 'task' ? removeTaskPack : removePack;
+      await fn(packId);
       await loadPacks();
       showToast({ title: `Removed ${packId} pack` });
     } catch (err) {
-      setActiveOp({ packId, action: 'error', error: err.message });
+      setActiveOp({ key, action: 'error', error: err.message });
       return;
     }
     setActiveOp(null);
   };
 
   const handleInstallAll = async () => {
-    const uninstalled = packs.filter((p) => !p.isInstalled);
-    for (const pack of uninstalled) {
-      await handleInstall(pack.packId);
+    for (const pack of packs.filter((p) => !p.isInstalled)) {
+      await handleInstall(pack.packId, 'command');
+    }
+  };
+
+  const handleInstallAllTasks = async () => {
+    for (const pack of taskPacks.filter((p) => !p.isInstalled)) {
+      await handleInstall(pack.packId, 'task');
     }
   };
 
   const storageSummary = useMemo(() => {
-    const installedPacks = packs.filter((p) => p.isInstalled);
+    const combined = [...packs, ...taskPacks];
+    const installedPacks = combined.filter((p) => p.isInstalled);
     const installedBytes = installedPacks.reduce((sum, p) => sum + (p.size || 0), 0);
-    const totalBytes = packs.reduce((sum, p) => sum + (p.size || 0), 0);
+    const totalBytes = combined.reduce((sum, p) => sum + (p.size || 0), 0);
     const pct = totalBytes > 0 ? Math.min(1, installedBytes / totalBytes) : 0;
     return {
       installedCount: installedPacks.length,
-      totalCount: packs.length,
+      totalCount: combined.length,
       installedBytes,
       totalBytes,
       pct,
     };
-  }, [packs]);
+  }, [packs, taskPacks]);
 
   const sidebarItems = (staticAllCategories || []).map((cat) => ({
     label: cat.frontmatter?.name || cat.name || cat.slug,
     href: `/category/${cat.slug}`,
   }));
+
+  const renderPackRow = (pack, kind) => {
+    const key = `${kind}:${pack.packId}`;
+    const isActive = activeOp?.key === key;
+    return (
+      <Card
+        key={key}
+        className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="font-mono text-[14.5px] font-semibold text-text-primary capitalize">
+              {pack.packId}
+            </span>
+            {kind === 'task' && <Badge variant="accent">Tasks ({pack.count || 0})</Badge>}
+            {pack.isInstalled && (
+              <Badge variant="beginner">Installed v{pack.installedVersion}</Badge>
+            )}
+            {pack.isUpdateAvailable && (
+              <Badge variant="intermediate">Update v{pack.availableVersion}</Badge>
+            )}
+          </div>
+          <span className="font-mono text-[12px] text-text-muted">
+            {pack.size > 0 ? formatBytes(pack.size) : ''}
+          </span>
+
+          {isActive && activeOp.action === 'installing' && (
+            <div className="mt-2 h-1.5 rounded-full bg-recessed overflow-hidden">
+              <div
+                className="ca-progress-fill h-full w-full bg-accent-primary"
+                style={{ transform: `scaleX(${activeOp.progress / 100})` }}
+              />
+            </div>
+          )}
+
+          {isActive && activeOp.action === 'error' && (
+            <p className="text-[12px] text-danger mt-1.5 mb-0">Error: {activeOp.error}</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {!pack.isInstalled && (
+            <button
+              type="button"
+              onClick={() => handleInstall(pack.packId, kind)}
+              disabled={Boolean(activeOp)}
+              className="ca-press ca-btn-primary min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+            >
+              Install
+            </button>
+          )}
+          {pack.isUpdateAvailable && (
+            <button
+              type="button"
+              onClick={() => handleInstall(pack.packId, kind)}
+              disabled={Boolean(activeOp)}
+              className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--callout-warn-bg)] border border-[var(--callout-warn-border)] text-warning text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+            >
+              Update
+            </button>
+          )}
+          {pack.isInstalled && (
+            <button
+              type="button"
+              onClick={() => handleRemove(pack.packId, kind)}
+              disabled={Boolean(activeOp)}
+              className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-transparent border border-[var(--callout-danger-border)] text-danger text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      </Card>
+    );
+  };
 
   return (
     <AppShell sidebarItems={sidebarItems}>
@@ -130,7 +224,7 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
             </h1>
             <p className="text-[14px] text-text-secondary m-0">
               Manage reading preferences, welcome onboarding, PWA installation, and local offline
-              command packs.
+              command &amp; task packs.
             </p>
           </div>
           <button
@@ -170,12 +264,75 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
           <InstallAppButton variant="settings" />
         </Card>
 
-        {/* Pack Storage Bar + Pack List */}
-        <section aria-label="Offline content packs" className="flex flex-col gap-4">
+        {/* Storage Summary */}
+        {!loading && !manifestError && (packs.length > 0 || taskPacks.length > 0) && (
+          <Card className="p-4 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+              <span className="font-medium text-text-primary">
+                Offline Pack Storage ({storageSummary.installedCount} / {storageSummary.totalCount}{' '}
+                packs installed)
+              </span>
+              <span className="font-mono text-text-secondary">
+                {formatBytes(storageSummary.installedBytes)} /{' '}
+                {formatBytes(storageSummary.totalBytes)}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={Math.round(storageSummary.pct * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2.5 rounded-full bg-recessed border border-border-subtle overflow-hidden"
+            >
+              <div
+                className="ca-progress-fill h-full w-full bg-gradient-accent"
+                style={{ transform: `scaleX(${storageSummary.pct})` }}
+              />
+            </div>
+            {storageEstimate && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono text-text-muted">
+                <span>Browser Origin Storage Used: {formatBytes(storageEstimate.usage)}</span>
+                <span>Available Quota: {formatBytes(storageEstimate.quota)}</span>
+              </div>
+            )}
+          </Card>
+        )}
+
+        {/* Task (How-To) Packs */}
+        {!loading && !manifestError && taskPacks.length > 0 && (
+          <section aria-label="Offline task packs" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[19px] font-medium text-text-primary m-0">
+                  Task (How-To) Packs
+                </h2>
+                <p className="text-[13px] text-text-secondary mt-0.5 mb-0">
+                  Download topic how-to guides (`/how/*`) for instant offline answers.
+                </p>
+              </div>
+              {taskPacks.some((p) => !p.isInstalled) && (
+                <button
+                  type="button"
+                  onClick={handleInstallAllTasks}
+                  disabled={Boolean(activeOp)}
+                  className="ca-press ca-btn-primary min-h-[40px] px-4 py-1.5 rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer disabled:opacity-50"
+                >
+                  Install All Task Packs
+                </button>
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {taskPacks.map((tp) => renderPackRow(tp, 'task'))}
+            </div>
+          </section>
+        )}
+
+        {/* Command Packs */}
+        <section aria-label="Offline command packs" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-[19px] font-medium text-text-primary m-0">
-                Offline Content Packs
+                Offline Command Packs
               </h2>
               <p className="text-[13px] text-text-secondary mt-0.5 mb-0">
                 Download topic packs to IndexedDB with SHA-256 verification.
@@ -192,39 +349,6 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
               </button>
             )}
           </div>
-
-          {!loading && !manifestError && packs.length > 0 && (
-            <Card className="p-4 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-                <span className="font-medium text-text-primary">
-                  Offline Pack Storage ({storageSummary.installedCount} /{' '}
-                  {storageSummary.totalCount} packs installed)
-                </span>
-                <span className="font-mono text-text-secondary">
-                  {formatBytes(storageSummary.installedBytes)} /{' '}
-                  {formatBytes(storageSummary.totalBytes)}
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-valuenow={Math.round(storageSummary.pct * 100)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="h-2.5 rounded-full bg-recessed border border-border-subtle overflow-hidden"
-              >
-                <div
-                  className="ca-progress-fill h-full w-full bg-gradient-accent"
-                  style={{ transform: `scaleX(${storageSummary.pct})` }}
-                />
-              </div>
-              {storageEstimate && (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono text-text-muted">
-                  <span>Browser Origin Storage Used: {formatBytes(storageEstimate.usage)}</span>
-                  <span>Available Quota: {formatBytes(storageEstimate.quota)}</span>
-                </div>
-              )}
-            </Card>
-          )}
 
           {loading ? (
             <div className="flex flex-col gap-3">
@@ -251,80 +375,7 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
             />
           ) : (
             <div className="flex flex-col gap-2.5">
-              {packs.map((pack) => {
-                const isActive = activeOp?.packId === pack.packId;
-                return (
-                  <Card
-                    key={pack.packId}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="font-mono text-[14.5px] font-semibold text-text-primary capitalize">
-                          {pack.packId}
-                        </span>
-                        {pack.isInstalled && (
-                          <Badge variant="beginner">Installed v{pack.installedVersion}</Badge>
-                        )}
-                        {pack.isUpdateAvailable && (
-                          <Badge variant="intermediate">Update v{pack.availableVersion}</Badge>
-                        )}
-                      </div>
-                      <span className="font-mono text-[12px] text-text-muted">
-                        {pack.size > 0 ? formatBytes(pack.size) : ''}
-                      </span>
-
-                      {isActive && activeOp.action === 'installing' && (
-                        <div className="mt-2 h-1.5 rounded-full bg-recessed overflow-hidden">
-                          <div
-                            className="ca-progress-fill h-full w-full bg-accent-primary"
-                            style={{ transform: `scaleX(${activeOp.progress / 100})` }}
-                          />
-                        </div>
-                      )}
-
-                      {isActive && activeOp.action === 'error' && (
-                        <p className="text-[12px] text-danger mt-1.5 mb-0">
-                          Error: {activeOp.error}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {!pack.isInstalled && (
-                        <button
-                          type="button"
-                          onClick={() => handleInstall(pack.packId)}
-                          disabled={Boolean(activeOp)}
-                          className="ca-press ca-btn-primary min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
-                        >
-                          Install
-                        </button>
-                      )}
-                      {pack.isUpdateAvailable && (
-                        <button
-                          type="button"
-                          onClick={() => handleInstall(pack.packId)}
-                          disabled={Boolean(activeOp)}
-                          className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--callout-warn-bg)] border border-[var(--callout-warn-border)] text-warning text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
-                        >
-                          Update
-                        </button>
-                      )}
-                      {pack.isInstalled && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemove(pack.packId)}
-                          disabled={Boolean(activeOp)}
-                          className="ca-press min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-transparent border border-[var(--callout-danger-border)] text-danger text-[12.5px] font-medium cursor-pointer disabled:opacity-50"
-                        >
-                          Remove
-                        </button>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
+              {packs.map((p) => renderPackRow(p, 'command'))}
             </div>
           )}
         </section>

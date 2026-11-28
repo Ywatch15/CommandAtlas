@@ -50,8 +50,10 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState([]);
   const [facetsMap, setFacetsMap] = useState({});
+  const [answerHits, setAnswerHits] = useState([]);
   const [commandHits, setCommandHits] = useState([]);
   const [localCommands, setLocalCommands] = useState([]);
+  const [localTasks, setLocalTasks] = useState([]);
   const [recentItems, setRecentItems] = useState([]);
   const [isCurrentBookmarked, setIsCurrentBookmarked] = useState(false);
 
@@ -77,8 +79,12 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
       setRecentItems((recentData.recent || []).slice(0, 5));
 
       try {
-        const cmds = await db.commands.toArray();
+        const [cmds, tks] = await Promise.all([
+          db.commands.toArray(),
+          db.tasks.toArray().catch(() => []),
+        ]);
         if (active && cmds.length > 0) setLocalCommands(cmds);
+        if (active && tks.length > 0) setLocalTasks(tks);
       } catch {
         // IndexedDB optional
       }
@@ -99,6 +105,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     if (!isOpen) return;
     const trimmed = query.trim();
     if (!trimmed) {
+      setAnswerHits([]);
       setCommandHits([]);
       return;
     }
@@ -107,27 +114,45 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     async function runSearch() {
       const hits = await performSearch(trimmed);
       if (!isCurrent) return;
-      const topSlugs = hits.slice(0, 8);
-      const localBySlug = new Map(localCommands.map((c) => [c.slug, c]));
+      const localCmdBySlug = new Map(localCommands.map((c) => [c.slug, c]));
+      const localTaskBySlug = new Map(localTasks.map((t) => [t.slug, t]));
 
-      const enriched = topSlugs.map((hit) => {
-        const local = localBySlug.get(hit.slug);
-        const facet = Object.hasOwn(facetsMap, hit.slug) ? facetsMap[hit.slug] : {};
-        return {
-          slug: hit.slug,
-          name: local?.frontmatter?.name || local?.name || hit.slug,
-          category: local?.frontmatter?.category || facet.category || '',
-          difficulty: local?.frontmatter?.difficulty || facet.difficulty || '',
-        };
-      });
-      setCommandHits(enriched);
+      const rawAnswers = hits.filter((h) => h.type === 'task').slice(0, 5);
+      const rawCommands = hits.filter((h) => h.type !== 'task').slice(0, 8);
+
+      setAnswerHits(
+        rawAnswers.map((hit) => {
+          const local = localTaskBySlug.get(hit.slug);
+          const facet = Object.hasOwn(facetsMap, hit.slug) ? facetsMap[hit.slug] : {};
+          return {
+            slug: hit.slug,
+            question: local?.frontmatter?.question || local?.question || facet.question || hit.slug,
+            matchedPhrase: hit.matchedPhrase,
+            category: local?.frontmatter?.category || facet.category || '',
+          };
+        })
+      );
+
+      setCommandHits(
+        rawCommands.map((hit) => {
+          const local = localCmdBySlug.get(hit.slug);
+          const facet = Object.hasOwn(facetsMap, hit.slug) ? facetsMap[hit.slug] : {};
+          return {
+            slug: hit.slug,
+            name: local?.frontmatter?.name || local?.name || hit.slug,
+            matchedPhrase: hit.matchedPhrase,
+            category: local?.frontmatter?.category || facet.category || '',
+            difficulty: local?.frontmatter?.difficulty || facet.difficulty || '',
+          };
+        })
+      );
     }
 
     runSearch();
     return () => {
       isCurrent = false;
     };
-  }, [query, isOpen, localCommands, facetsMap]);
+  }, [query, isOpen, localCommands, localTasks, facetsMap]);
 
   const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -232,6 +257,26 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
               </CommandItem>
             )}
           </CommandGroup>
+        )}
+
+        {/* Answers (Tasks) */}
+        {answerHits.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Answers">
+              {answerHits.map((ans) => (
+                <CommandItem
+                  key={ans.slug}
+                  value={`task-${ans.slug}`}
+                  onSelect={() => navigateAndClose(`/how/${ans.slug}`)}
+                >
+                  <span className="ca-cmdk-item-icon">?</span>
+                  <span className="ca-cmdk-item-label">{ans.question}</span>
+                  {ans.category && <CommandShortcut>{ans.category}</CommandShortcut>}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
         )}
 
         {/* Commands */}

@@ -18,3 +18,7 @@ db.version(1).stores({
 db.version(2).stores({
   progressLocal: 'key, pathSlug, stepIndex, pendingSync',
 });
+
+db.version(3).stores({
+  tasks: 'slug, category',
+});

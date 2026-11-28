@@ -8,12 +8,14 @@ async function getBasePaths() {
     await fs.access(publicManifest);
     return {
       packsDir: path.resolve(process.cwd(), 'public', 'packs', 'commands'),
+      taskPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'tasks'),
       manifestPath: publicManifest,
     };
   } catch {
     const rootGenerated = path.resolve(process.cwd(), '..', '..', 'generated');
     return {
       packsDir: path.join(rootGenerated, 'packs', 'commands'),
+      taskPacksDir: path.join(rootGenerated, 'packs', 'tasks'),
       manifestPath: path.join(rootGenerated, 'manifests', 'latest.json'),
     };
   }
@@ -24,10 +26,30 @@ async function loadAllPacks() {
     const { packsDir, manifestPath } = await getBasePaths();
     const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
     const packs = [];
-    for (const entry of manifest.packs) {
+    for (const entry of manifest.packs || []) {
       const packPath = path.join(packsDir, `${entry.packId}.json`);
       const packData = JSON.parse(await fs.readFile(packPath, 'utf-8'));
       packs.push(packData);
+    }
+    return packs;
+  } catch {
+    return [];
+  }
+}
+
+async function loadAllTaskPacks() {
+  try {
+    const { taskPacksDir, manifestPath } = await getBasePaths();
+    const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
+    const packs = [];
+    for (const entry of manifest.taskPacks || []) {
+      const packPath = path.join(taskPacksDir, `${entry.packId}.json`);
+      try {
+        const packData = JSON.parse(await fs.readFile(packPath, 'utf-8'));
+        packs.push(packData);
+      } catch {
+        // Task pack missing
+      }
     }
     return packs;
   } catch {
@@ -89,4 +111,24 @@ export async function getAllWorkflows() {
 export async function getWorkflowBySlug(slug) {
   const workflows = await getAllWorkflows();
   return workflows.find((w) => w.slug === slug) || null;
+}
+
+export async function getAllTasks() {
+  const packs = await loadAllTaskPacks();
+  const tasks = [];
+  const seen = new Set();
+  for (const pack of packs) {
+    for (const task of pack.tasks || []) {
+      if (!seen.has(task.slug)) {
+        seen.add(task.slug);
+        tasks.push(task);
+      }
+    }
+  }
+  return tasks.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+export async function getTaskBySlug(slug) {
+  const tasks = await getAllTasks();
+  return tasks.find((t) => t.slug === slug) || null;
 }

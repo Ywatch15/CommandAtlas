@@ -20,6 +20,16 @@ export function describeTrackableRoute(pathname) {
     if (!slug) return null;
     return { href: `/command/${slug}`, kind: 'command', slug, label: slug };
   }
+  if (pathname.startsWith('/how/')) {
+    const slug = pathname.slice('/how/'.length).split('/')[0];
+    if (!slug) return null;
+    return {
+      href: `/how/${slug}`,
+      kind: 'task',
+      slug,
+      label: slug.replace(/^how-/, '').replace(/-/g, ' '),
+    };
+  }
   if (pathname.startsWith('/category/')) {
     const slug = pathname.slice('/category/'.length).split('/')[0];
     if (!slug) return null;

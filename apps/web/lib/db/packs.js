@@ -155,7 +155,7 @@ export async function getPackStatus() {
   const installed = await getInstalledPacks();
   const installedMap = new Map(installed.map((p) => [p.packId, p]));
 
-  return manifest.packs.map((p) => {
+  return (manifest.packs || []).map((p) => {
     const inst = installedMap.get(p.packId);
     return {
       packId: p.packId,
@@ -164,6 +164,90 @@ export async function getPackStatus() {
       isInstalled: !!inst,
       isUpdateAvailable: inst ? inst.version < p.version : false,
       size: p.size || 0,
+    };
+  });
+}
+
+/**
+ * Downloads and installs a Task (how-to) pack into IndexedDB.
+ */
+export async function downloadAndInstallTaskPack(packId, options = {}) {
+  const { onProgress } = options;
+  const manifest = await fetchManifest();
+  const taskMeta = (manifest.taskPacks || []).find((p) => p.packId === packId);
+  if (!taskMeta) {
+    throw new Error(`Task pack ${packId} not found in manifest`);
+  }
+
+  const recordKey = `tasks:${packId}`;
+  const existing = await db.packs.get(recordKey);
+  if (existing && existing.version === taskMeta.version) {
+    return;
+  }
+
+  const res = await fetch(taskMeta.url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch task pack at ${taskMeta.url}`);
+  }
+  const text = await res.text();
+  const isValid = await verifyChecksum(text, taskMeta.checksum);
+  if (!isValid) {
+    throw new Error(`Integrity check failed for task pack ${packId}`);
+  }
+
+  const data = JSON.parse(text);
+  const tasks = data.tasks || [];
+  const total = tasks.length;
+  let completed = 0;
+
+  for (let i = 0; i < tasks.length; i += CHUNK_SIZE) {
+    const batch = tasks.slice(i, i + CHUNK_SIZE);
+    await db.transaction('rw', [db.tasks], async () => {
+      for (const task of batch) await db.tasks.put(task);
+    });
+    completed += batch.length;
+    if (onProgress) onProgress(completed, total);
+  }
+
+  await db.packs.put({
+    packId: recordKey,
+    version: taskMeta.version,
+    installedAt: new Date().toISOString(),
+  });
+
+  if (onProgress) onProgress(total, total);
+}
+
+/**
+ * Removes a Task pack's records from IndexedDB.
+ */
+export async function removeTaskPack(packId) {
+  const tasks = await db.tasks.where('category').startsWith(packId).toArray();
+  const slugs = tasks.map((t) => t.slug);
+  for (let i = 0; i < slugs.length; i += CHUNK_SIZE) {
+    await db.tasks.bulkDelete(slugs.slice(i, i + CHUNK_SIZE));
+  }
+  await db.packs.delete(`tasks:${packId}`);
+}
+
+/**
+ * Checks manifest taskPacks vs installed task packs in IndexedDB.
+ */
+export async function getTaskPackStatus() {
+  const manifest = await fetchManifest();
+  const installed = await getInstalledPacks();
+  const installedMap = new Map(installed.map((p) => [p.packId, p]));
+
+  return (manifest.taskPacks || []).map((p) => {
+    const inst = installedMap.get(`tasks:${p.packId}`);
+    return {
+      packId: p.packId,
+      availableVersion: p.version,
+      installedVersion: inst ? inst.version : null,
+      isInstalled: !!inst,
+      isUpdateAvailable: inst ? inst.version < p.version : false,
+      size: p.size || 0,
+      count: p.count || 0,
     };
   });
 }
