@@ -172,8 +172,8 @@ export const REQUIRED_COMMAND_SECTIONS = Object.freeze([
 ]);
 
 // ── Global search index size budget (ARCHITECTURE.md §6, ADR-011) ─────────────
-// Ceiling increased to 750 KB to accommodate expanding corpus.
-export const GLOBAL_SEARCH_INDEX_BUDGET_BYTES = 750 * 1024;
+// Hard 300 KB compressed (gzip) ceiling enforced by 06-gen-search.js.
+export const GLOBAL_SEARCH_INDEX_BUDGET_BYTES = 300 * 1024;
 
 // ── Search field boost values (ARCHITECTURE.md §9) ────────────────────────────
 // Authoritative reference — never invented ad hoc in lib/search/.

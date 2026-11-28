@@ -5,8 +5,10 @@ export default async function genPacks(context, _options) {
   const packsDir = path.join(context.generatedDir, 'packs');
   await fs.mkdir(path.join(packsDir, 'commands'), { recursive: true });
   await fs.mkdir(path.join(packsDir, 'workflows'), { recursive: true });
+  await fs.mkdir(path.join(packsDir, 'tasks'), { recursive: true });
 
   const packMap = new Map();
+  const taskPackMap = new Map();
 
   const getOrCreatePack = (packId) => {
     if (!packMap.has(packId)) {
@@ -18,6 +20,16 @@ export default async function genPacks(context, _options) {
       });
     }
     return packMap.get(packId);
+  };
+
+  const getOrCreateTaskPack = (packId) => {
+    if (!taskPackMap.has(packId)) {
+      taskPackMap.set(packId, {
+        packId,
+        tasks: [],
+      });
+    }
+    return taskPackMap.get(packId);
   };
 
   // Build reverse "usedInWorkflows" lookup map
@@ -53,6 +65,23 @@ export default async function genPacks(context, _options) {
           ...record.frontmatter,
           usedInWorkflows,
         },
+        body: record.body,
+      });
+    } else if (record.type === 'task') {
+      const topLevel = record.frontmatter.category?.split('/')[0] ?? record.folder ?? 'unknown';
+      const taskPack = getOrCreateTaskPack(topLevel);
+      taskPack.tasks.push({
+        slug: record.slug,
+        question: record.frontmatter.question,
+        alsoAsked: record.frontmatter.alsoAsked || [],
+        category: record.frontmatter.category,
+        difficulty: record.frontmatter.difficulty,
+        supportedOS: record.frontmatter.supportedOS || [],
+        commands: record.frontmatter.commands || [],
+        relatedTasks: record.frontmatter.relatedTasks || [],
+        status: record.frontmatter.status,
+        contentVersion: record.contentVersion,
+        frontmatter: record.frontmatter,
         body: record.body,
       });
     } else if (record.type === 'workflow') {
@@ -95,6 +124,12 @@ export default async function genPacks(context, _options) {
     }
   }
 
+  for (const [packId, taskPackData] of taskPackMap) {
+    const taskPath = path.join(packsDir, 'tasks', `${packId}.json`);
+    await fs.writeFile(taskPath, JSON.stringify(taskPackData, null, 2), 'utf-8');
+  }
+
   context.packs = packMap;
-  process.stdout.write(` → ${packMap.size} pack(s) written`);
+  context.taskPacks = taskPackMap;
+  process.stdout.write(` → ${packMap.size} pack(s), ${taskPackMap.size} task pack(s) written`);
 }

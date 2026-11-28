@@ -25,6 +25,7 @@ export default async function genStats(context, _options) {
   const { records } = context;
 
   const commands = records.filter((r) => r.type === 'command');
+  const tasks = records.filter((r) => r.type === 'task');
   const workflows = records.filter((r) => r.type === 'workflow');
   const categories = records.filter((r) => r.type === 'category');
 
@@ -41,12 +42,13 @@ export default async function genStats(context, _options) {
 
   context.stats = {
     totalCommands: commands.length,
+    totalTasks: tasks.length,
     totalWorkflows: workflows.length,
     totalCategories: categories.length,
     coverageByTopic,
   };
 
   process.stdout.write(
-    ` → ${commands.length} commands, ${workflows.length} workflows, ${categories.length} categories`
+    ` → ${commands.length} commands, ${tasks.length} tasks, ${workflows.length} workflows, ${categories.length} categories`
   );
 }

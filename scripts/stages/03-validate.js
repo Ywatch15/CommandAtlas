@@ -34,7 +34,11 @@ import {
   REQUIRED_COMMAND_FIELDS,
   REQUIRED_WORKFLOW_FIELDS,
   REQUIRED_CATEGORY_FIELDS,
+  REQUIRED_TASK_FIELDS,
   REQUIRED_COMMAND_SECTIONS,
+  REQUIRED_TASK_SECTIONS,
+  TASK_SLUG_PREFIX,
+  MIN_TASK_ALSO_ASKED,
   DIFFICULTY,
   STATUS,
   SUPPORTED_OS,
@@ -51,18 +55,19 @@ export default async function validate(context, _options) {
   const { records } = context;
 
   const failures = [];
+  const warnings = [];
 
   // Build slug → record map for cross-reference checks (R08, R09, R10).
-  // We build it before the per-record loop so every record can check against
-  // the full corpus (not just records seen so far).
   const slugMap = buildSlugMap(records, failures);
   const categorySlugSet = new Set(records.filter((r) => r.type === 'category').map((r) => r.slug));
 
   for (const record of records) {
-    const ctx = { record, slugMap, categorySlugSet, failures };
+    const ctx = { record, slugMap, categorySlugSet, failures, warnings };
 
     if (record.type === 'command') {
       validateCommand(ctx);
+    } else if (record.type === 'task') {
+      validateTask(ctx);
     } else if (record.type === 'workflow') {
       validateWorkflow(ctx);
     } else if (record.type === 'category') {
@@ -74,7 +79,14 @@ export default async function validate(context, _options) {
   validateCategoryParentChains(records, categorySlugSet, failures);
 
   // R15 (Warning): Bidirectionality lint for relatedCommands and alternatives
-  validateBidirectionality(records, slugMap);
+  validateBidirectionality(records, slugMap, warnings);
+
+  if (warnings.length > 0) {
+    for (const w of warnings) {
+      process.stdout.write(`\n  ${w}`);
+    }
+    context.warnings = warnings;
+  }
 
   if (failures.length > 0) {
     const err = new Error('Validation failed.');
@@ -84,10 +96,11 @@ export default async function validate(context, _options) {
   }
 
   const commandCount = records.filter((r) => r.type === 'command').length;
+  const taskCount = records.filter((r) => r.type === 'task').length;
   const workflowCount = records.filter((r) => r.type === 'workflow').length;
   const categoryCount = records.filter((r) => r.type === 'category').length;
   process.stdout.write(
-    ` → ${commandCount} command(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'} — all valid`
+    ` → ${commandCount} command(s), ${taskCount} task(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'} — all valid`
   );
 }
 
@@ -248,7 +261,143 @@ function validateCommand({ record, slugMap, categorySlugSet, failures }) {
   validateCategoryFileExists(fm.category, filePath, categorySlugSet, failures);
 
   // R12 + R13: body section presence and order
-  validateCommandBody(body, filePath, failures);
+  validateBodySections(body, REQUIRED_COMMAND_SECTIONS, filePath, failures, {
+    hintMissing:
+      'If this section is genuinely not applicable, include it with an explicit one-line statement rather than omitting it (CONTENT_GUIDELINES.md §7).',
+  });
+}
+
+// ── Task (how-to) validation ─────────────────────────────────────────────────
+
+function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) {
+  const { frontmatter, body, slug, path: filePath } = record;
+  const fm = frontmatter;
+  const push = (rule, message, hint) => failures.push({ file: filePath, rule, message, hint });
+
+  // R01: slug must match filename
+  if (fm.slug !== slug) {
+    push(
+      'R01-slug-filename-match',
+      `Frontmatter slug "${fm.slug}" does not match filename "${slug}.md".`,
+      'The slug: field must exactly match the filename without the .md extension.'
+    );
+  }
+
+  // R02: slug format — lowercase, hyphen-separated, ASCII only
+  if (fm.slug && !isValidSlugFormat(fm.slug)) {
+    push(
+      'R02-slug-format',
+      `Slug "${fm.slug}" contains invalid characters. Must be lowercase, hyphen-separated, ASCII only.`,
+      'Example: how-find-large-files'
+    );
+  }
+
+  // R03-task: slug must start with "how-"
+  if (fm.slug && !String(fm.slug).startsWith(TASK_SLUG_PREFIX)) {
+    push(
+      'R03-task-slug-prefix',
+      `Task slug "${fm.slug}" must start with "${TASK_SLUG_PREFIX}".`,
+      'CONTENT_GUIDELINES.md §2: Task files use how-<slug>.md and slug: how-<slug>.'
+    );
+  }
+
+  // R05: required fields
+  for (const field of REQUIRED_TASK_FIELDS) {
+    const val = fm[field];
+    const missingArray = Array.isArray(val) && val.length === 0 && field === 'commands';
+    if (val === undefined || val === null || val === '' || missingArray) {
+      push(
+        'R05-required-fields',
+        `Missing required task field: "${field}".`,
+        `Required task fields: ${REQUIRED_TASK_FIELDS.join(', ')}`
+      );
+    }
+  }
+
+  // R06: enum values
+  if (fm.difficulty && !Object.values(DIFFICULTY).includes(fm.difficulty)) {
+    push(
+      'R06-field-enum-values',
+      `Invalid difficulty "${fm.difficulty}". Must be one of: ${Object.values(DIFFICULTY).join(', ')}.`,
+      null
+    );
+  }
+  if (fm.status && !Object.values(STATUS).includes(fm.status)) {
+    push(
+      'R06-field-enum-values',
+      `Invalid status "${fm.status}". Must be one of: ${Object.values(STATUS).join(', ')}.`,
+      null
+    );
+  }
+  if (fm.supportedOS && Array.isArray(fm.supportedOS)) {
+    const validOS = Object.values(SUPPORTED_OS);
+    for (const os of fm.supportedOS) {
+      if (!validOS.includes(os)) {
+        push(
+          'R06-field-enum-values',
+          `Invalid supportedOS value "${os}". Must be one of: ${validOS.join(', ')}.`,
+          null
+        );
+      }
+    }
+  }
+
+  // R07 + folder match + R10: category canonicalized and exists
+  validateCategoryField(fm.category, filePath, failures);
+  if (fm.category && record.folder) {
+    const topLevel = fm.category.split('/')[0];
+    if (topLevel !== record.folder) {
+      push(
+        'R07-category-canonicalized',
+        `Task category "${fm.category}" does not match folder "${record.folder}/".`,
+        `Place this file under content/tasks/${topLevel}/ or update category to match.`
+      );
+    }
+  }
+  validateCategoryFileExists(fm.category, filePath, categorySlugSet, failures);
+
+  // R08: commands must resolve to known command slugs
+  if (fm.commands !== undefined && !Array.isArray(fm.commands)) {
+    push('R05-required-fields', 'Task "commands" field must be an array of command slugs.', null);
+  } else if (Array.isArray(fm.commands)) {
+    for (const cmdSlug of fm.commands) {
+      const target = slugMap.get(cmdSlug);
+      if (!target || target.type !== 'command') {
+        push(
+          'R08-task-commands-exist',
+          `Task references unknown command slug "${cmdSlug}".`,
+          'Every entry in commands must match an existing command slug in content/commands/.'
+        );
+      }
+    }
+  }
+
+  // R08: relatedTasks must resolve to known task slugs
+  if (Array.isArray(fm.relatedTasks)) {
+    for (const relSlug of fm.relatedTasks) {
+      const target = slugMap.get(relSlug);
+      if (!target || target.type !== 'task') {
+        push(
+          'R08-task-related-exist',
+          `relatedTasks references unknown task slug "${relSlug}".`,
+          'Every entry in relatedTasks must match an existing task slug in content/tasks/.'
+        );
+      }
+    }
+  }
+
+  // R12 + R13: body section presence and order
+  validateBodySections(body, REQUIRED_TASK_SECTIONS, filePath, failures, {
+    hintMissing: `Required task sections in order: ${REQUIRED_TASK_SECTIONS.map((s) => `## ${s}`).join(', ')}`,
+  });
+
+  // Warning: fewer than 5 alsoAsked paraphrases
+  if (!Array.isArray(fm.alsoAsked) || fm.alsoAsked.length < MIN_TASK_ALSO_ASKED) {
+    const count = Array.isArray(fm.alsoAsked) ? fm.alsoAsked.length : 0;
+    warnings.push(
+      `⚠ [R16-min-also-asked] ${slug}: alsoAsked has ${count} phrase(s); at least ${MIN_TASK_ALSO_ASKED} recommended.`
+    );
+  }
 }
 
 // ── Workflow validation ───────────────────────────────────────────────────────
@@ -446,14 +595,12 @@ function validateCategoryFileExists(category, filePath, categorySlugSet, failure
 }
 
 /**
- * validateCommandBody — R12 + R13.
+ * validateBodySections — R12 + R13.
  *
- * Checks that all 16 required sections are present (R12) and in the correct
- * order (R13). Sections are identified by '## <SectionName>' headings.
- * (CONTENT_GUIDELINES.md §7)
+ * Checks that all required H2 sections are present (R12) and in the exact
+ * required order (R13) for commands and tasks.
  */
-function validateCommandBody(body, filePath, failures) {
-  // Extract all H2 headings from the body
+function validateBodySections(body, required, filePath, failures, { hintMissing = null } = {}) {
   const headingPattern = /^##\s+(.+)$/gm;
   const foundSections = [];
   let match;
@@ -461,22 +608,17 @@ function validateCommandBody(body, filePath, failures) {
     foundSections.push(match[1].trim());
   }
 
-  const required = REQUIRED_COMMAND_SECTIONS;
-
-  // R12: all required sections must be present
   for (const section of required) {
     if (!foundSections.includes(section)) {
       failures.push({
         file: filePath,
         rule: 'R12-body-sections-present',
         message: `Missing required section: "## ${section}"`,
-        hint: 'If this section is genuinely not applicable, include it with an explicit one-line statement rather than omitting it (CONTENT_GUIDELINES.md §7).',
+        hint: hintMissing,
       });
     }
   }
 
-  // R13: sections must appear in the required order
-  // Filter foundSections to only those in the required list, then check order.
   const foundRequired = foundSections.filter((s) => required.includes(s));
   for (let i = 0; i < foundRequired.length; i++) {
     const expectedIndex = required.indexOf(foundRequired[i]);
@@ -498,8 +640,7 @@ function validateCommandBody(body, filePath, failures) {
  * validateBidirectionality — R15 (Warning).
  * Flags asymmetric relatedCommands or alternatives references.
  */
-function validateBidirectionality(records, slugMap) {
-  const warnings = [];
+function validateBidirectionality(records, slugMap, warnings) {
   const commands = records.filter((r) => r.type === 'command');
 
   for (const cmd of commands) {
@@ -531,12 +672,6 @@ function validateBidirectionality(records, slugMap) {
           );
         }
       }
-    }
-  }
-
-  if (warnings.length > 0) {
-    for (const w of warnings) {
-      process.stdout.write(`\n  ${w}`);
     }
   }
 }

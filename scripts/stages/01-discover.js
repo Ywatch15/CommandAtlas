@@ -1,33 +1,55 @@
 /**
  * 01-discover.js — Stage 01: Discover content files.
  *
- * ARCHITECTURE.md §2: "01-discover → walk content/, classify files"
- *
  * Input:  context.contentDir (string path to content/)
  * Output: context.files — Array<DiscoveredFile>
- *
- * DiscoveredFile {
- *   path:   string  — absolute path to the .md file
- *   type:   'command' | 'workflow' | 'category'
- *   slug:   string  — derived from filename (without .md extension)
- *   folder: string  — subfolder under content/commands/ (e.g. 'linux', 'git'),
- *                     or null for workflows/categories
- * }
- *
- * Design notes:
- * - Uses Node's fs.readdir with recursive:true (Node 20+) to walk the tree.
- *   No third-party dependency needed for a simple glob walk.
- * - Classification is purely by path: content/commands/** = command,
- *   content/workflows/* = workflow, content/categories/* = category.
- *   No file content is read here — that is stage 02's responsibility.
- * - Non-.md files are silently skipped (e.g. .gitkeep).
- * - Files in unexpected sub-paths (e.g. content/commands/linux/nested/foo.md)
- *   are reported as an error, not silently skipped, because the folder rules
- *   (CONTENT_GUIDELINES.md §3) are mechanically enforced.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
+
+/**
+ * Discovers one-level-deep topic folders (<baseDir>/<topic>/<slug>.md).
+ */
+async function discoverTopicScopedFiles(baseDir, type, baseLabel, files, errors) {
+  const topicEntries = await safeReadDir(baseDir);
+  for (const topicFolder of topicEntries) {
+    const topicPath = path.join(baseDir, topicFolder);
+    const stat = await fs.stat(topicPath);
+    if (!stat.isDirectory()) {
+      if (topicFolder !== '.gitkeep') {
+        errors.push({
+          file: topicPath,
+          rule: 'folder-structure',
+          message: `Expected a topic folder, found a file directly under content/${baseLabel}/.`,
+          hint: `Files must live in content/${baseLabel}/<topic>/<slug>.md — never directly under content/${baseLabel}/.`,
+        });
+      }
+      continue;
+    }
+
+    const innerFiles = await safeReadDir(topicPath);
+    for (const filename of innerFiles) {
+      if (filename === '.gitkeep') continue;
+      if (!filename.endsWith('.md')) continue;
+
+      const filePath = path.join(topicPath, filename);
+      const fileStat = await fs.stat(filePath);
+      if (fileStat.isDirectory()) {
+        errors.push({
+          file: filePath,
+          rule: 'folder-structure',
+          message: `Unexpected nested directory inside topic folder '${topicFolder}'.`,
+          hint: `Files must not be nested more than one level below their topic folder in content/${baseLabel}/.`,
+        });
+        continue;
+      }
+
+      const slug = filename.replace(/\.md$/, '');
+      files.push({ path: filePath, type, slug, folder: topicFolder });
+    }
+  }
+}
 
 /**
  * @param {object} context
@@ -38,57 +60,17 @@ export default async function discover(context, _options) {
   const { contentDir } = context;
 
   const commandsDir = path.join(contentDir, 'commands');
+  const tasksDir = path.join(contentDir, 'tasks');
   const workflowsDir = path.join(contentDir, 'workflows');
   const categoriesDir = path.join(contentDir, 'categories');
 
   const files = [];
   const errors = [];
 
-  // ── Discover commands ──────────────────────────────────────────────────────
-  // Expected structure: content/commands/<topic-folder>/<slug>.md
-  // One level of nesting only (CONTENT_GUIDELINES.md §3).
-  const commandEntries = await safeReadDir(commandsDir);
-  for (const topicFolder of commandEntries) {
-    const topicPath = path.join(commandsDir, topicFolder);
-    const stat = await fs.stat(topicPath);
-    if (!stat.isDirectory()) {
-      // Non-directory entries at the topic level are unexpected
-      if (topicFolder !== '.gitkeep') {
-        errors.push({
-          file: topicPath,
-          rule: 'folder-structure',
-          message: `Expected a topic folder, found a file directly under content/commands/.`,
-          hint: 'Commands must live in content/commands/<topic>/<slug>.md — never directly under content/commands/.',
-        });
-      }
-      continue;
-    }
-
-    const commandFiles = await safeReadDir(topicPath);
-    for (const filename of commandFiles) {
-      if (filename === '.gitkeep') continue;
-      if (!filename.endsWith('.md')) continue;
-
-      const filePath = path.join(topicPath, filename);
-      // Check for unexpected nesting (content/commands/<topic>/<subdir>/...)
-      const fileStat = await fs.stat(filePath);
-      if (fileStat.isDirectory()) {
-        errors.push({
-          file: filePath,
-          rule: 'folder-structure',
-          message: `Unexpected nested directory inside topic folder '${topicFolder}'.`,
-          hint: 'Commands must not be nested more than one level below their topic folder.',
-        });
-        continue;
-      }
-
-      const slug = filename.replace(/\.md$/, '');
-      files.push({ path: filePath, type: 'command', slug, folder: topicFolder });
-    }
-  }
+  await discoverTopicScopedFiles(commandsDir, 'command', 'commands', files, errors);
+  await discoverTopicScopedFiles(tasksDir, 'task', 'tasks', files, errors);
 
   // ── Discover workflows ─────────────────────────────────────────────────────
-  // Expected structure: content/workflows/<slug>.md — flat, never sub-foldered.
   const workflowFiles = await safeReadDir(workflowsDir);
   for (const filename of workflowFiles) {
     if (filename === '.gitkeep') continue;
@@ -111,7 +93,6 @@ export default async function discover(context, _options) {
   }
 
   // ── Discover categories ────────────────────────────────────────────────────
-  // Expected structure: content/categories/<slug>.md — flat.
   const categoryFiles = await safeReadDir(categoriesDir);
   for (const filename of categoryFiles) {
     if (filename === '.gitkeep') continue;
@@ -122,7 +103,6 @@ export default async function discover(context, _options) {
     files.push({ path: filePath, type: 'category', slug, folder: null });
   }
 
-  // ── Surface folder-structure errors now (before parse) ────────────────────
   if (errors.length > 0) {
     const err = new Error('Folder structure errors found during discovery.');
     err.isValidationError = true;
@@ -132,27 +112,16 @@ export default async function discover(context, _options) {
 
   context.files = files;
 
-  // Log discovery summary for transparency (suppressed in validate-only mode
-  // to keep CI output clean; always shown in full build mode).
   const commandCount = files.filter((f) => f.type === 'command').length;
+  const taskCount = files.filter((f) => f.type === 'task').length;
   const workflowCount = files.filter((f) => f.type === 'workflow').length;
   const categoryCount = files.filter((f) => f.type === 'category').length;
 
-  // Using process.stdout directly so the main orchestrator's inline "✓" suffix
-  // isn't broken by a premature newline from console.log.
   process.stdout.write(
-    ` → ${commandCount} command(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'}`
+    ` → ${commandCount} command(s), ${taskCount} task(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'}`
   );
 }
 
-/**
- * safeReadDir — reads a directory, returning [] if it doesn't exist.
- * Avoids crashing the pipeline when an optional directory (e.g. workflows/)
- * hasn't been created yet during early development.
- *
- * @param {string} dirPath
- * @returns {Promise<string[]>}
- */
 async function safeReadDir(dirPath) {
   try {
     return await fs.readdir(dirPath);

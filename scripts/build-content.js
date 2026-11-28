@@ -166,6 +166,7 @@ async function main() {
     const elapsed = Date.now() - allStart;
     console.log(`\nBuild complete — ${elapsed}ms total.`);
     console.log(`  Commands: ${context.stats?.totalCommands ?? '?'}`);
+    console.log(`  Tasks: ${context.stats?.totalTasks ?? '?'}`);
     console.log(`  Workflows: ${context.stats?.totalWorkflows ?? '?'}`);
     console.log(`  Categories: ${context.stats?.totalCategories ?? '?'}`);
   } catch (err) {

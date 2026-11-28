@@ -34,7 +34,8 @@ export default async function diff(context, _options) {
   try {
     const latestJson = await fs.readFile(latestPath, 'utf-8');
     const latest = JSON.parse(latestJson);
-    for (const pack of latest.packs || []) {
+    const allPackRefs = [...(latest.packs || []), ...(latest.taskPacks || [])];
+    for (const pack of allPackRefs) {
       const relativeUrl = pack.url.startsWith('/') ? pack.url.slice(1) : pack.url;
       const packPath = path.join(context.generatedDir, relativeUrl);
       try {
@@ -45,6 +46,9 @@ export default async function diff(context, _options) {
         }
         for (const wf of packData.workflows || []) {
           previousSlugs.set(wf.slug, wf.contentVersion);
+        }
+        for (const t of packData.tasks || []) {
+          previousSlugs.set(t.slug, t.contentVersion);
         }
       } catch {
         // Ignored

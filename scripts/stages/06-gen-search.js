@@ -4,6 +4,7 @@
 
 import fs from 'fs/promises';
 import path from 'path';
+import zlib from 'zlib';
 import { GLOBAL_SEARCH_INDEX_BUDGET_BYTES, FIELD_BOOST } from '../../packages/shared/constants.js';
 
 export function tokenizeText(text) {
@@ -34,6 +35,9 @@ function addTokenToIndex(indexObj, token, slug, boost, isPhrase = false, fullPhr
     if (boost > existing.boost) {
       existing.boost = boost;
     }
+    if (isPhrase && fullPhrase && !existing.phrase) {
+      existing.phrase = fullPhrase;
+    }
   } else {
     const entry = { slug, boost };
     if (isPhrase) {
@@ -42,7 +46,6 @@ function addTokenToIndex(indexObj, token, slug, boost, isPhrase = false, fullPhr
     indexObj.tokens[token].push(entry);
   }
 
-  // Trigrams for token
   const trigrams = generateTrigrams(token);
   for (const tri of trigrams) {
     if (!indexObj.trigrams[tri]) {
@@ -73,15 +76,61 @@ export default async function genSearch(context, _options) {
     }
     const packIdx = perPackIndexes.get(packId);
 
-    // Critical fields -> Global & Per-Pack
-    // Name / Title
+    if (record.type === 'task') {
+      // Tasks: question + alsoAsked go into the GLOBAL tier at intent-phrase weight
+      const phrases = [
+        ...(fm.question ? [fm.question] : []),
+        ...(Array.isArray(fm.alsoAsked) ? fm.alsoAsked : []),
+      ];
+
+      for (const phrase of phrases) {
+        const phraseLower = String(phrase).toLowerCase().trim();
+        for (const t of tokenizeText(phraseLower)) {
+          addTokenToIndex(globalIndex, t, slug, FIELD_BOOST.INTENT_PHRASES, true, phraseLower);
+          addTokenToIndex(packIdx, t, slug, FIELD_BOOST.INTENT_PHRASES, true, phraseLower);
+        }
+      }
+
+      // Referenced commands boost task recall when querying command + verb together
+      for (const cmdSlug of fm.commands || []) {
+        for (const t of tokenizeText(cmdSlug)) {
+          addTokenToIndex(packIdx, t, slug, FIELD_BOOST.RELATED_COMMANDS);
+        }
+      }
+
+      const category = fm.category || record.category || '';
+      for (const t of tokenizeText(category)) {
+        addTokenToIndex(packIdx, t, slug, FIELD_BOOST.CATEGORY);
+      }
+
+      for (const t of tokenizeText(record.body || '')) {
+        addTokenToIndex(packIdx, t, slug, FIELD_BOOST.DESCRIPTION);
+      }
+
+      for (const idxOfChoice of [globalIndex, packIdx]) {
+        if (!idxOfChoice.facets[slug]) {
+          idxOfChoice.facets[slug] = {
+            type: 'task',
+            question: fm.question || slug,
+            alsoAsked: Array.isArray(fm.alsoAsked) ? fm.alsoAsked : [],
+            commands: Array.isArray(fm.commands) ? fm.commands : [],
+            category: (fm.category || record.category || '').split('/')[0],
+            difficulty: fm.difficulty,
+            supportedOS: fm.supportedOS || [],
+            tags: fm.tags || [],
+          };
+        }
+      }
+      continue;
+    }
+
+    // Commands & Workflows
     const nameTokens = tokenizeText(fm.title || fm.name || slug);
     for (const t of nameTokens) {
       addTokenToIndex(globalIndex, t, slug, FIELD_BOOST.NAME);
       addTokenToIndex(packIdx, t, slug, FIELD_BOOST.NAME);
     }
 
-    // Aliases
     const aliases = fm.aliases || (fm.alias ? [fm.alias] : []);
     for (const alias of aliases) {
       const aliasTokens = tokenizeText(alias);
@@ -91,7 +140,6 @@ export default async function genSearch(context, _options) {
       }
     }
 
-    // Intent phrases
     const intentPhrases = fm.intentPhrases || [];
     for (const phrase of intentPhrases) {
       const phraseLower = phrase.toLowerCase().trim();
@@ -102,7 +150,6 @@ export default async function genSearch(context, _options) {
       }
     }
 
-    // High tier
     const tags = fm.tags || [];
     for (const tag of tags) {
       for (const t of tokenizeText(tag)) {
@@ -123,7 +170,6 @@ export default async function genSearch(context, _options) {
       }
     }
 
-    // Medium tier
     const related = fm.relatedCommands || [];
     for (const rel of related) {
       for (const t of tokenizeText(rel)) {
@@ -131,7 +177,6 @@ export default async function genSearch(context, _options) {
       }
     }
 
-    // Low tier
     const summary = fm.summary || '';
     for (const t of tokenizeText(summary)) {
       addTokenToIndex(packIdx, t, slug, FIELD_BOOST.SUMMARY);
@@ -142,10 +187,10 @@ export default async function genSearch(context, _options) {
       addTokenToIndex(packIdx, t, slug, FIELD_BOOST.DESCRIPTION);
     }
 
-    // Facets collection
     for (const idxOfChoice of [globalIndex, packIdx]) {
       if (!idxOfChoice.facets[slug]) {
         idxOfChoice.facets[slug] = {
+          type: record.type,
           category: (fm.category || record.category || '').split('/')[0],
           difficulty: fm.difficulty,
           supportedOS: fm.supportedOS || [],
@@ -174,17 +219,17 @@ export default async function genSearch(context, _options) {
     return { tokens: sortedTokens, trigrams: sortedTrigrams, facets: sortedFacets };
   }
 
-  // Write global index
+  // Write global index & enforce 300KB compressed budget (ADR-011)
   const globalPath = path.join(searchDir, 'global.search-index.json');
   const sortedGlobalIndex = sortIndexObject(globalIndex);
   const globalJson = JSON.stringify(sortedGlobalIndex);
   await fs.writeFile(globalPath, globalJson, 'utf-8');
 
-  // Size check
-  const rawSize = Buffer.byteLength(globalJson, 'utf-8');
-  if (rawSize > GLOBAL_SEARCH_INDEX_BUDGET_BYTES) {
+  const rawBytes = Buffer.byteLength(globalJson, 'utf-8');
+  const gzipBytes = zlib.gzipSync(Buffer.from(globalJson, 'utf-8')).length;
+  if (gzipBytes > GLOBAL_SEARCH_INDEX_BUDGET_BYTES) {
     const err = new Error(
-      `Global search index exceeds ${GLOBAL_SEARCH_INDEX_BUDGET_BYTES / 1024}KB budget (raw: ${rawSize} bytes).`
+      `Global search index exceeds ${GLOBAL_SEARCH_INDEX_BUDGET_BYTES / 1024}KB compressed budget (gzip: ${gzipBytes} bytes, raw: ${rawBytes} bytes).`
     );
     err.isValidationError = true;
     err.failures = [{ file: globalPath, rule: 'global-index-budget', message: err.message }];
@@ -202,5 +247,12 @@ export default async function genSearch(context, _options) {
 
   context.searchIndexes = perPackIndexes;
   context.globalSearchIndex = globalIndex;
-  process.stdout.write(` → search indexes generated (${perPackIndexes.size} pack(s))`);
+  context.globalSearchStats = {
+    rawBytes,
+    gzipBytes,
+    budgetBytes: GLOBAL_SEARCH_INDEX_BUDGET_BYTES,
+  };
+  process.stdout.write(
+    ` → search indexes generated (${perPackIndexes.size} pack(s), global ${(gzipBytes / 1024).toFixed(1)}KB gzip / ${(rawBytes / 1024).toFixed(1)}KB raw)`
+  );
 }
