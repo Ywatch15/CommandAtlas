@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { CategoryIcon } from '@/components/command/CategoryTile.jsx';
+import Tooltip from '@/components/ui/Tooltip.jsx';
 
 /**
  * Sidebar — Hierarchical documentation tree explorer.
@@ -24,6 +26,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const activeCommandRef = useRef(null);
+  const activeCategoryRef = useRef(null);
 
   // ── Close mobile drawer on route change or Escape/close-overlays ──
   useEffect(() => {
@@ -134,12 +137,16 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
     }
   }, [pathname, commandsByCategory, loaded]);
 
-  // ── Scroll active command into view ──────────────────────────────
+  // ── Scroll active command or category into view ──────────────────
   useEffect(() => {
-    if (activeCommandRef.current) {
-      activeCommandRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const target = activeCommandRef.current || activeCategoryRef.current;
+    if (target && typeof target.scrollIntoView === 'function') {
+      const reduce =
+        document.documentElement.dataset.reducedMotion === 'reduce' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     }
-  }, [pathname, expandedCategories]);
+  }, [pathname, expandedCategories, collapsed]);
 
   // ── Toggle category expand/collapse ──────────────────────────────
   const toggleCategory = useCallback((catSlug, e) => {
@@ -187,6 +194,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
             >
               <Link
                 href={`/category/${catSlug}`}
+                ref={isCatActive || containsActiveCmd ? activeCategoryRef : undefined}
                 className={'sb-cat-link' + (isCatActive ? ' sb-cat-link-active' : '')}
               >
                 {catName}
@@ -218,28 +226,33 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
               )}
             </div>
 
-            {isExpanded && hasCmds && (
-              <div
-                className="sb-cmd-list"
-                id={sublistId}
-                role="group"
-                aria-label={`${catName} commands`}
-              >
-                {catCmds.map((cmd) => {
-                  const cmdSlug = cmd.slug;
-                  const isCmdActive = pathname === `/command/${cmdSlug}`;
-                  const cmdName = cmd.frontmatter?.name || cmd.name || cmdSlug;
-                  return (
-                    <Link
-                      key={cmdSlug}
-                      href={`/command/${cmdSlug}`}
-                      className={'sb-cmd' + (isCmdActive ? ' sb-cmd-active' : '')}
-                      ref={isCmdActive ? activeCommandRef : undefined}
-                    >
-                      {cmdName}
-                    </Link>
-                  );
-                })}
+            {hasCmds && (
+              <div className="ca-expand" data-open={isExpanded ? 'true' : 'false'}>
+                <div className="ca-expand-inner">
+                  <div
+                    className="sb-cmd-list"
+                    id={sublistId}
+                    role="group"
+                    aria-label={`${catName} commands`}
+                  >
+                    {catCmds.map((cmd) => {
+                      const cmdSlug = cmd.slug;
+                      const isCmdActive = pathname === `/command/${cmdSlug}`;
+                      const cmdName = cmd.frontmatter?.name || cmd.name || cmdSlug;
+                      return (
+                        <Link
+                          key={cmdSlug}
+                          href={`/command/${cmdSlug}`}
+                          tabIndex={isExpanded ? undefined : -1}
+                          className={'sb-cmd' + (isCmdActive ? ' sb-cmd-active' : '')}
+                          ref={isCmdActive ? activeCommandRef : undefined}
+                        >
+                          {cmdName}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -281,24 +294,64 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
       {/* ── Desktop sidebar ──────────────────────────────────────── */}
       <aside className={'sb' + (collapsed ? ' sb-collapsed' : '')}>
         {collapsed ? (
-          /* Collapsed rail — just an expand button */
-          <button
-            type="button"
-            className="sb-rail-expand"
-            onClick={onToggleCollapse}
-            aria-label="Expand documentation sidebar"
-            title="Expand sidebar"
-          >
-            <CollapseIcon pointLeft={false} />
-          </button>
+          /* Collapsed icon rail (default at 1024–1279 or manual collapse) */
+          <div className="ca-reveal flex flex-col items-center h-full py-2 gap-1.5 overflow-hidden">
+            <button
+              type="button"
+              className="sb-rail-expand ca-press"
+              onClick={onToggleCollapse}
+              aria-label="Expand documentation sidebar"
+              title="Expand sidebar"
+            >
+              <CollapseIcon pointLeft={false} />
+            </button>
+            <nav
+              aria-label="Category icon navigation"
+              className="flex-1 w-full overflow-y-auto overflow-x-hidden flex flex-col items-center gap-1 px-1.5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {(categories.length > 0
+                ? categories
+                : items.map((it) => ({
+                    slug: it.href.replace('/category/', ''),
+                    name: it.label,
+                  }))
+              ).map((cat) => {
+                const catSlug = cat.slug;
+                const catName = cat.frontmatter?.name || cat.name || catSlug;
+                const catCmds = commandsByCategory[catSlug] || [];
+                const cmdSlugFromPath = pathname?.startsWith('/command/')
+                  ? pathname.replace('/command/', '')
+                  : null;
+                const isActive =
+                  pathname === `/category/${catSlug}` ||
+                  (cmdSlugFromPath ? catCmds.some((c) => c.slug === cmdSlugFromPath) : false);
+                return (
+                  <Tooltip key={catSlug} side="right" content={catName}>
+                    <Link
+                      href={`/category/${catSlug}`}
+                      ref={isActive ? activeCategoryRef : undefined}
+                      aria-label={catName}
+                      className={`ca-press inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-sm)] border no-underline hover:no-underline transition-colors duration-fast ${
+                        isActive
+                          ? 'bg-accent-bg border-accent-primary/40 text-accent-primary'
+                          : 'bg-transparent border-transparent text-text-muted hover:bg-hover hover:text-text-primary'
+                      }`}
+                    >
+                      <CategoryIcon slug={catSlug} />
+                    </Link>
+                  </Tooltip>
+                );
+              })}
+            </nav>
+          </div>
         ) : (
-          <>
+          <div className="ca-reveal flex flex-col h-full min-h-0">
             {/* Header row */}
             <div className="sb-head">
               <span className="sb-head-label">Documentation Tree</span>
               <button
                 type="button"
-                className="sb-collapse-btn"
+                className="sb-collapse-btn ca-press"
                 onClick={onToggleCollapse}
                 aria-label="Collapse documentation sidebar"
                 title="Collapse sidebar"
@@ -310,7 +363,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
             <nav className="sb-nav" aria-label="Documentation navigation">
               {renderTree()}
             </nav>
-          </>
+          </div>
         )}
       </aside>
 
@@ -385,11 +438,10 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
           flex-shrink: 0;
           z-index: 90;
           overflow: hidden;
-          transition: width 0.15s ease;
         }
 
         .sb-collapsed {
-          width: 40px;
+          width: 56px;
         }
 
         /* ── Header ──────────────────────────────────────────── */

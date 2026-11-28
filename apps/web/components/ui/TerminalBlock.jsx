@@ -153,13 +153,44 @@ export default function TerminalBlock({
             type="button"
             onClick={handleCopy}
             title={isPrimary ? 'Copy command (c)' : 'Copy command'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+            className={`ca-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
               copied
                 ? 'bg-accent-bg border-accent-primary text-accent-primary'
                 : 'bg-surface border-border-subtle text-text-secondary hover:bg-hover hover:text-text-primary hover:border-border-section'
             }`}
           >
-            {copied ? '✓ Copied' : 'Copy'}
+            {copied ? (
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="ca-reveal"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            )}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>

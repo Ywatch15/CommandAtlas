@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Badge from '@/components/ui/Badge.jsx';
+import SegmentedControl from '@/components/ui/SegmentedControl.jsx';
 
 /**
  * Shared SortFilterBar component for /interview-prep, /practice, and /category/[slug].
@@ -57,26 +58,17 @@ export default function SortFilterBar({
           <span className="text-[13px] font-medium text-text-muted whitespace-nowrap">
             Difficulty:
           </span>
-          <div className="inline-flex w-full sm:w-auto rounded-md border border-border-subtle overflow-hidden">
-            {difficulties.map((diff) => {
-              const isActive = selectedDifficulties.has(diff);
-              return (
-                <button
-                  key={diff}
-                  type="button"
-                  className={`diff-chip flex-1 sm:flex-initial px-3 py-1.5 min-h-[44px] md:min-h-[36px] text-[12.5px] font-medium border-0 border-r border-border-subtle last:border-r-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary ${
-                    isActive
-                      ? 'active bg-hover text-accent-primary'
-                      : 'bg-surface text-text-muted hover:bg-hover hover:text-text-primary'
-                  }`}
-                  onClick={() => onToggleDifficulty(diff)}
-                  aria-pressed={isActive}
-                >
-                  {diff.charAt(0).toUpperCase() + diff.slice(1)}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            multiple
+            selectedValues={selectedDifficulties}
+            onChange={onToggleDifficulty}
+            ariaLabel="Difficulty filter"
+            className="w-full sm:w-auto"
+            options={difficulties.map((diff) => ({
+              value: diff,
+              label: diff.charAt(0).toUpperCase() + diff.slice(1),
+            }))}
+          />
         </div>
       </div>
 
@@ -84,14 +76,14 @@ export default function SortFilterBar({
         <div className="flex items-center justify-end gap-2 w-full md:w-auto pt-2.5 md:pt-0 border-t border-border-subtle md:border-t-0 md:ml-auto">
           <button
             type="button"
-            className="flex-1 md:flex-initial px-3 py-1.5 min-h-[44px] md:min-h-[36px] bg-recessed border border-border-subtle rounded-md text-text-primary hover:bg-hover hover:border-border-section hover:text-accent-primary text-[12.5px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40"
+            className="ca-press flex-1 md:flex-initial px-3 py-1.5 min-h-[44px] md:min-h-[36px] bg-recessed border border-border-subtle rounded-sm text-text-primary hover:bg-hover hover:border-border-section hover:text-accent-primary text-[12.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40"
             onClick={onExpandAll}
           >
             Expand All
           </button>
           <button
             type="button"
-            className="flex-1 md:flex-initial px-3 py-1.5 min-h-[44px] md:min-h-[36px] bg-recessed border border-border-subtle rounded-md text-text-primary hover:bg-hover hover:border-border-section hover:text-accent-primary text-[12.5px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40"
+            className="ca-press flex-1 md:flex-initial px-3 py-1.5 min-h-[44px] md:min-h-[36px] bg-recessed border border-border-subtle rounded-sm text-text-primary hover:bg-hover hover:border-border-section hover:text-accent-primary text-[12.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40"
             onClick={onCollapseAll}
           >
             Collapse All

@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isEditableElement,
+  matchChordShortcut,
   matchGlobalShortcut,
   nextWrappedIndex,
 } from '../lib/hooks/useGlobalKeybindings.js';
@@ -128,5 +129,15 @@ describe('Global Keyboard Navigator Helpers', () => {
     assert.equal(nextWrappedIndex(0, -1, 5), 4);
     assert.equal(nextWrappedIndex(-1, -1, 5), 4);
     assert.equal(nextWrappedIndex(0, 1, 0), -1);
+  });
+
+  it('resolves g -> h/c/p/i navigation chords accurately', () => {
+    assert.equal(matchChordShortcut('g', 'h'), '/');
+    assert.equal(matchChordShortcut('g', 'c'), '/categories');
+    assert.equal(matchChordShortcut('g', 'p'), '/practice');
+    assert.equal(matchChordShortcut('g', 'i'), '/interview-prep');
+    assert.equal(matchChordShortcut('G', 'C'), '/categories');
+    assert.equal(matchChordShortcut('g', 'z'), null);
+    assert.equal(matchChordShortcut('x', 'h'), null);
   });
 });

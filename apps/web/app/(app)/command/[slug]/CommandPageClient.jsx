@@ -1,9 +1,8 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandHeader from '@/components/command/CommandHeader.jsx';
-import SyntaxBlock from '@/components/command/SyntaxBlock.jsx';
 import BookmarkButton from '@/components/command/BookmarkButton.jsx';
 import NoteEditor from '@/components/command/NoteEditor.jsx';
 import RelatedCommandsRail from '@/components/command/RelatedCommandsRail.jsx';
@@ -11,6 +10,8 @@ import Card from '@/components/ui/Card.jsx';
 import Callout from '@/components/ui/Callout.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import SectionTOC from '@/components/ui/SectionTOC.jsx';
+import { showToast } from '@/components/ui/Toast.jsx';
+import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 import { useIndexedDBCommand } from '@/lib/db/hooks.js';
 import { useGlobalKeybindings } from '@/lib/hooks/useGlobalKeybindings.js';
@@ -66,7 +67,6 @@ function splitMarkdownBlocks(markdown) {
 
 export default function CommandPageClient({ slug, staticCommand, staticAllCategories }) {
   const { command, allCategories } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
-  const [copyToastVisible, setCopyToastVisible] = useState(false);
 
   const syntaxPreviewCode = command
     ? extractCodeBlock(parseBodySections(command.body || '')['Syntax'] || '')
@@ -77,8 +77,12 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
     onCopySyntax: () => {
       if (!syntaxPreviewCode) return;
       window.dispatchEvent(new CustomEvent('commandatlas:copy-primary-syntax'));
-      setCopyToastVisible(true);
-      setTimeout(() => setCopyToastVisible(false), 1800);
+      showToast({
+        title: 'Copied syntax to clipboard',
+        description: 'Press c anytime on a command page',
+        variant: 'success',
+        duration: 1800,
+      });
     },
   });
 
@@ -149,7 +153,7 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
     <AppShell sidebarItems={sidebarItems}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(techArticleSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(techArticleSchema) }}
       />
 
       <div className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 items-start">
@@ -175,19 +179,12 @@ export default function CommandPageClient({ slug, staticCommand, staticAllCatego
             <section id="sec-syntax" className="mb-10 scroll-mt-20">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <h2 className="font-display text-[18px] font-medium text-text-primary">Syntax</h2>
-                {copyToastVisible && (
-                  <span
-                    role="status"
-                    className="text-[12px] text-accent-primary bg-accent-bg border border-accent-primary/40 rounded px-2 py-0.5"
-                  >
-                    ✓ Copied syntax (c)
-                  </span>
-                )}
               </div>
-              <SyntaxBlock
+              <TerminalBlock
                 code={syntaxCode}
                 title={`${frontmatter.name || slug} — usage`}
                 isPrimary
+                className="my-4"
               />
             </section>
           )}

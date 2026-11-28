@@ -1,23 +1,63 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import CommandPalette from '@/components/search/CommandPalette.jsx';
 import ShortcutsDialog from '@/components/common/ShortcutsDialog.jsx';
 import SyncStatusIndicator from '@/components/layout/SyncStatusIndicator.jsx';
 import InstallAppButton from '@/components/common/InstallAppButton.jsx';
+import DisplayMenu from '@/components/layout/DisplayMenu.jsx';
+import Kbd from '@/components/ui/Kbd.jsx';
 import { useGlobalKeybindings } from '@/lib/hooks/useGlobalKeybindings.js';
+import { navigateWithTransition } from '@/lib/recentHistory.js';
 
 export default function TopNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hiddenOnMobile, setHiddenOnMobile] = useState(false);
+  const lastScrollYRef = useRef(0);
 
-  // Close mobile menu on route change
+  // Close mobile menu & reveal bar on route change
   useEffect(() => {
     setIsMenuOpen(false);
+    setHiddenOnMobile(false);
   }, [pathname]);
+
+  // Hide on scroll-down, reveal on scroll-up on mobile (< 768px)
+  useEffect(() => {
+    let rafId = null;
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        if (window.innerWidth >= 768 || isMenuOpen) {
+          setHiddenOnMobile(false);
+          lastScrollYRef.current = window.scrollY;
+          return;
+        }
+        const currentY = window.scrollY;
+        const delta = currentY - lastScrollYRef.current;
+        if (currentY <= 32) {
+          setHiddenOnMobile(false);
+        } else if (delta > 8 && currentY > 64) {
+          setHiddenOnMobile(true);
+        } else if (delta < -6) {
+          setHiddenOnMobile(false);
+        }
+        lastScrollYRef.current = currentY;
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [isMenuOpen]);
 
   useEffect(() => {
     const onOpenPaletteEvent = () => {
@@ -34,12 +74,23 @@ export default function TopNav() {
       setIsSearchOpen((prev) => !prev);
     },
     onOpenPalette: () => {
+      const searchInput = document.querySelector('[data-search-input="true"]');
+      if (searchInput && typeof searchInput.focus === 'function') {
+        searchInput.focus();
+        return;
+      }
       setIsShortcutsOpen(false);
       setIsSearchOpen(true);
     },
     onOpenShortcuts: () => {
       setIsSearchOpen(false);
       setIsShortcutsOpen((prev) => !prev);
+    },
+    onNavigateChord: (href) => {
+      setIsSearchOpen(false);
+      setIsShortcutsOpen(false);
+      setIsMenuOpen(false);
+      navigateWithTransition(router, href);
     },
     onCloseActive: () => {
       setIsSearchOpen(false);
@@ -64,7 +115,7 @@ export default function TopNav() {
 
   return (
     <>
-      <nav className="topnav">
+      <nav className={`topnav ${hiddenOnMobile ? 'topnav-hidden-mobile' : ''}`}>
         <div className="nav-left">
           <Link href="/" className="logo-link">
             Command<span style={{ color: 'var(--accent)' }}>Atlas</span>
@@ -72,12 +123,12 @@ export default function TopNav() {
 
           {/* Desktop/Tablet Search Trigger Pill */}
           <button
-            className="search-pill-desktop"
+            className="search-pill-desktop ca-press"
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search commands"
           >
             <span className="search-placeholder">Search commands...</span>
-            <kbd className="search-kbd">⌘K</kbd>
+            <Kbd>⌘K</Kbd>
           </button>
         </div>
 
@@ -86,6 +137,7 @@ export default function TopNav() {
           <div className="desktop-nav-content">
             <InstallAppButton variant="pill" />
             <SyncStatusIndicator />
+            <DisplayMenu />
             <div className="desktop-links">
               {navLinks.map((link) => {
                 const isActive =
@@ -195,7 +247,8 @@ export default function TopNav() {
                 );
               })}
             </div>
-            <div className="drawer-install-wrap">
+            <div className="drawer-install-wrap flex flex-col gap-2">
+              <DisplayMenu triggerVariant="drawer" />
               <InstallAppButton variant="drawer" />
             </div>
           </div>
@@ -212,7 +265,9 @@ export default function TopNav() {
       <style jsx>{`
         .topnav {
           height: 56px;
-          background-color: var(--bg-sidebar);
+          background-color: rgba(13, 16, 20, 0.82);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--border-subtle);
           display: flex;
           align-items: center;
@@ -221,6 +276,11 @@ export default function TopNav() {
           position: sticky;
           top: 0;
           z-index: 100;
+          transition: transform var(--duration-normal) var(--ease-out);
+        }
+
+        .topnav-hidden-mobile {
+          transform: translateY(-100%);
         }
 
         .nav-left {
@@ -263,18 +323,6 @@ export default function TopNav() {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-        }
-
-        .search-kbd {
-          font-family: var(--font-sans);
-          font-size: 11px;
-          color: var(--text-muted);
-          background-color: var(--bg-elevated);
-          border: 1px solid var(--border-subtle);
-          border-radius: 3px;
-          padding: 1px 5px;
-          flex-shrink: 0;
-          margin-left: 8px;
         }
 
         .nav-right {

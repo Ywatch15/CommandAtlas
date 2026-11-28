@@ -33,6 +33,20 @@ const config = {
         'gradient-accent': 'var(--gradient-accent)',
         'hero-glow': 'var(--glow)',
       },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+      },
+      transitionDuration: {
+        fast: 'var(--duration-fast)',
+        normal: 'var(--duration-normal)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: {
+        'ca-out': 'var(--ease-out)',
+        'ca-in-out': 'var(--ease-in-out)',
+      },
     },
   },
   plugins: [],

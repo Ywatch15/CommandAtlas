@@ -27,6 +27,7 @@ export default function SearchBar({
     <div style={{ position: 'relative', width: '100%' }}>
       <input
         type="text"
+        data-search-input="true"
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
         placeholder={placeholder}

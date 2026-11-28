@@ -1,6 +1,13 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
+const GO_CHORD_ROUTES = {
+  h: '/',
+  c: '/categories',
+  p: '/practice',
+  i: '/interview-prep',
+};
+
 /**
  * Returns true when focus is inside an editable form field or contenteditable surface.
  * @param {Element | null} el
@@ -18,6 +25,18 @@ export function isEditableElement(el) {
     return true;
   }
   return false;
+}
+
+/**
+ * Resolves a two-key `g -> <key>` navigation chord into a target route path or null.
+ * @param {string} prefixKey
+ * @param {string} nextKey
+ * @returns {string | null}
+ */
+export function matchChordShortcut(prefixKey, nextKey) {
+  if (!prefixKey || !nextKey) return null;
+  if (prefixKey.toLowerCase() !== 'g') return null;
+  return GO_CHORD_ROUTES[nextKey.toLowerCase()] || null;
 }
 
 /**
@@ -87,9 +106,13 @@ export function useGlobalKeybindings({
   onNavNext,
   onNavPrev,
   onCopySyntax,
+  onNavigateChord,
   isEnabled = true,
 } = {}) {
   const handlersRef = useRef({});
+  const chordPrefixRef = useRef(null);
+  const chordTimerRef = useRef(null);
+
   handlersRef.current = {
     onTogglePalette,
     onOpenPalette,
@@ -98,16 +121,60 @@ export function useGlobalKeybindings({
     onNavNext,
     onNavPrev,
     onCopySyntax,
+    onNavigateChord,
   };
 
   useEffect(() => {
     if (!isEnabled) return undefined;
 
+    const clearChord = () => {
+      chordPrefixRef.current = null;
+      if (chordTimerRef.current) {
+        clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = null;
+      }
+    };
+
     const handleKeyDown = (e) => {
+      const h = handlersRef.current;
+
+      // Check active `g` chord second key when handler is registered
+      if (
+        chordPrefixRef.current === 'g' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !isEditableElement(document.activeElement)
+      ) {
+        const chordRoute = matchChordShortcut('g', e.key);
+        clearChord();
+        if (chordRoute && h.onNavigateChord) {
+          e.preventDefault();
+          h.onNavigateChord(chordRoute);
+          return;
+        }
+      }
+
+      if (
+        h.onNavigateChord &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.shiftKey &&
+        e.key?.toLowerCase() === 'g' &&
+        !isEditableElement(document.activeElement)
+      ) {
+        chordPrefixRef.current = 'g';
+        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = setTimeout(clearChord, 1000);
+        return;
+      }
+
       const action = matchGlobalShortcut(e, document.activeElement);
       if (!action) return;
 
-      const h = handlersRef.current;
+      clearChord();
+
       if (action === 'TOGGLE_PALETTE' && h.onTogglePalette) {
         e.preventDefault();
         h.onTogglePalette();
@@ -132,6 +199,9 @@ export function useGlobalKeybindings({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearChord();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isEnabled]);
 }

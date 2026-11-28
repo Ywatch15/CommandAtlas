@@ -11,11 +11,25 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/Command.jsx';
+import Kbd from '@/components/ui/Kbd.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
 import { db } from '@/lib/db/index.js';
 import { isBookmarked, toggleBookmark } from '@/lib/db/user-data.js';
+import { getRecentVisits, navigateWithTransition } from '@/lib/recentHistory.js';
 
 let cachedCategories = null;
+
+const CORE_PAGES = [
+  { label: 'Home', href: '/', shortcut: 'g h', icon: '~' },
+  { label: 'All Categories', href: '/categories', shortcut: 'g c', icon: '#' },
+  { label: 'Explain One-Liner', href: '/explain', shortcut: '/explain', icon: '$' },
+  { label: 'Practice Labs', href: '/practice', shortcut: 'g p', icon: '>_ ' },
+  { label: 'Interview Prep', href: '/interview-prep', shortcut: 'g i', icon: '?' },
+  { label: 'Compare Commands', href: '/compare', shortcut: '/compare', icon: '⇄' },
+  { label: 'Learning Paths', href: '/learning', shortcut: '/learning', icon: '★' },
+  { label: 'Bookmarks & Notes', href: '/bookmarks', shortcut: '/bookmarks', icon: '☆' },
+  { label: 'Settings & Sync', href: '/settings', shortcut: '/settings', icon: '⚙' },
+];
 
 async function fetchCategoriesTree() {
   if (cachedCategories) return cachedCategories;
@@ -38,9 +52,9 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
   const [facetsMap, setFacetsMap] = useState({});
   const [commandHits, setCommandHits] = useState([]);
   const [localCommands, setLocalCommands] = useState([]);
+  const [recentItems, setRecentItems] = useState([]);
   const [isCurrentBookmarked, setIsCurrentBookmarked] = useState(false);
 
-  // Detect active command page for instant bookmark toggle action
   const activeCommandSlug = useMemo(() => {
     if (!pathname || !pathname.startsWith('/command/')) return null;
     return pathname.replace('/command/', '').split('/')[0] || null;
@@ -52,10 +66,15 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
 
     let active = true;
     async function hydratePaletteData() {
-      const [idx, cats] = await Promise.all([loadSearchIndex(), fetchCategoriesTree()]);
+      const [idx, cats, recentData] = await Promise.all([
+        loadSearchIndex(),
+        fetchCategoriesTree(),
+        getRecentVisits(),
+      ]);
       if (!active) return;
       if (idx?.facets) setFacetsMap(idx.facets);
       if (cats.length > 0) setCategories(cats);
+      setRecentItems((recentData.recent || []).slice(0, 5));
 
       try {
         const cmds = await db.commands.toArray();
@@ -76,7 +95,6 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     };
   }, [isOpen, activeCommandSlug]);
 
-  // Run trigram/exact search whenever query changes
   useEffect(() => {
     if (!isOpen) return;
     const trimmed = query.trim();
@@ -94,7 +112,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
 
       const enriched = topSlugs.map((hit) => {
         const local = localBySlug.get(hit.slug);
-        const facet = facetsMap[hit.slug] || {};
+        const facet = Object.hasOwn(facetsMap, hit.slug) ? facetsMap[hit.slug] : {};
         return {
           slug: hit.slug,
           name: local?.frontmatter?.name || local?.name || hit.slug,
@@ -111,7 +129,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     };
   }, [query, isOpen, localCommands, facetsMap]);
 
-  const filteredCategories = useMemo(() => {
+  const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = categories || [];
     if (!q) return list.slice(0, 5);
@@ -125,40 +143,25 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
       .slice(0, 5);
   }, [categories, query]);
 
-  const practiceMatches = useMemo(() => {
+  const filteredPages = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
+    if (!q) return CORE_PAGES;
+    return CORE_PAGES.filter(
+      (p) => p.label.toLowerCase().includes(q) || p.href.toLowerCase().includes(q)
+    );
+  }, [query]);
 
-    // Prefer commands that contain Practice Problems in local IndexedDB, fallback to commandHits
-    if (localCommands.length > 0) {
-      return localCommands
-        .filter((cmd) => {
-          const hasPractice =
-            cmd.body &&
-            cmd.body.includes('## Practice Problems') &&
-            !cmd.body.includes('## Practice Problems\n\nNot applicable');
-          if (!hasPractice) return false;
-          const name = (cmd.frontmatter?.name || cmd.name || cmd.slug).toLowerCase();
-          return name.includes(q) || cmd.slug.toLowerCase().includes(q);
-        })
-        .slice(0, 4)
-        .map((cmd) => ({
-          slug: cmd.slug,
-          name: cmd.frontmatter?.name || cmd.name || cmd.slug,
-          category: (cmd.frontmatter?.category || cmd.category || 'all').split('/')[0],
-        }));
-    }
-
-    return commandHits.slice(0, 3).map((hit) => ({
-      slug: hit.slug,
-      name: hit.name,
-      category: (hit.category || 'all').split('/')[0],
-    }));
-  }, [query, localCommands, commandHits]);
+  const filteredRecent = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return recentItems;
+    return recentItems.filter(
+      (r) => (r.label || '').toLowerCase().includes(q) || (r.slug || '').toLowerCase().includes(q)
+    );
+  }, [recentItems, query]);
 
   const navigateAndClose = (href) => {
     onClose();
-    router.push(href);
+    navigateWithTransition(router, href);
   };
 
   const handleToggleBookmark = async () => {
@@ -181,100 +184,55 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search commands, categories, practice, or paste a one-liner..."
+        placeholder="Search commands, topics, pages, or paste a one-liner..."
       />
       <CommandList>
-        <CommandEmpty>No matching commands or categories found.</CommandEmpty>
+        <CommandEmpty>No matching commands, topics, or pages found.</CommandEmpty>
 
-        {/* Quick Actions */}
-        <CommandGroup heading="Quick Actions">
-          {trimmedQuery && (
-            <CommandItem
-              value={`action-explain-query-${trimmedQuery}`}
-              onSelect={() => navigateAndClose(`/explain?q=${encodeURIComponent(trimmedQuery)}`)}
-            >
-              <span className="ca-cmdk-item-icon">&#9889;</span>
-              <span className="ca-cmdk-item-label">
-                Explain <code className="ca-cmdk-inline-code">{trimmedQuery}</code>
-              </span>
-              <CommandShortcut>Deconstruct</CommandShortcut>
-            </CommandItem>
-          )}
-
-          {activeCommandSlug && (
-            <CommandItem
-              value={`action-bookmark-${activeCommandSlug}`}
-              onSelect={handleToggleBookmark}
-            >
-              <span className="ca-cmdk-item-icon">{isCurrentBookmarked ? '★' : '☆'}</span>
-              <span className="ca-cmdk-item-label">
-                {isCurrentBookmarked ? 'Remove bookmark' : 'Bookmark'}{' '}
-                <code className="ca-cmdk-inline-code">{activeCommandSlug}</code>
-              </span>
-              <CommandShortcut>Action</CommandShortcut>
-            </CommandItem>
-          )}
-
-          {!trimmedQuery && (
-            <CommandItem value="action-explain" onSelect={() => navigateAndClose('/explain')}>
-              <span className="ca-cmdk-item-icon">&#9889;</span>
-              <span className="ca-cmdk-item-label">Explain Command (One-Liner Deconstructor)</span>
-              <CommandShortcut>/explain</CommandShortcut>
-            </CommandItem>
-          )}
-
-          {trimmedQuery && (
-            <CommandItem
-              value={`action-full-search-${trimmedQuery}`}
-              onSelect={() => navigateAndClose(`/search?q=${encodeURIComponent(trimmedQuery)}`)}
-            >
-              <span className="ca-cmdk-item-icon">&#8981;</span>
-              <span className="ca-cmdk-item-label">
-                Search all results for &ldquo;{trimmedQuery}&rdquo;
-              </span>
-              <CommandShortcut>/search</CommandShortcut>
-            </CommandItem>
-          )}
-
-          {!trimmedQuery && (
-            <>
-              <CommandItem value="action-bookmarks" onSelect={() => navigateAndClose('/bookmarks')}>
-                <span className="ca-cmdk-item-icon">★</span>
-                <span className="ca-cmdk-item-label">Open Bookmarks</span>
-                <CommandShortcut>/bookmarks</CommandShortcut>
-              </CommandItem>
-              <CommandItem value="action-practice" onSelect={() => navigateAndClose('/practice')}>
-                <span className="ca-cmdk-item-icon">&gt;_</span>
-                <span className="ca-cmdk-item-label">Open Terminal Practice Lab</span>
-                <CommandShortcut>/practice</CommandShortcut>
-              </CommandItem>
-              <CommandItem value="action-compare" onSelect={() => navigateAndClose('/compare')}>
-                <span className="ca-cmdk-item-icon">&#8644;</span>
-                <span className="ca-cmdk-item-label">Compare Two Commands</span>
-                <CommandShortcut>/compare</CommandShortcut>
-              </CommandItem>
+        {/* Query Actions when typing */}
+        {(trimmedQuery || activeCommandSlug) && (
+          <CommandGroup heading="Quick Actions">
+            {trimmedQuery && (
               <CommandItem
-                value="action-categories"
-                onSelect={() => navigateAndClose('/categories')}
+                value={`action-explain-query-${trimmedQuery}`}
+                onSelect={() => navigateAndClose(`/explain?q=${encodeURIComponent(trimmedQuery)}`)}
               >
-                <span className="ca-cmdk-item-icon">#</span>
-                <span className="ca-cmdk-item-label">Browse All Categories</span>
-                <CommandShortcut>/categories</CommandShortcut>
+                <span className="ca-cmdk-item-icon">&#9889;</span>
+                <span className="ca-cmdk-item-label">
+                  Explain <code className="ca-cmdk-inline-code">{trimmedQuery}</code>
+                </span>
+                <CommandShortcut>Deconstruct</CommandShortcut>
               </CommandItem>
+            )}
+
+            {activeCommandSlug && (
               <CommandItem
-                value="action-shortcuts"
-                onSelect={() => {
-                  onClose();
-                  if (onOpenShortcuts) onOpenShortcuts();
-                }}
+                value={`action-bookmark-${activeCommandSlug}`}
+                onSelect={handleToggleBookmark}
               >
-                <span className="ca-cmdk-item-icon">?</span>
-                <span className="ca-cmdk-item-label">View Keyboard Shortcuts</span>
-                <CommandShortcut>?</CommandShortcut>
+                <span className="ca-cmdk-item-icon">{isCurrentBookmarked ? '★' : '☆'}</span>
+                <span className="ca-cmdk-item-label">
+                  {isCurrentBookmarked ? 'Remove bookmark' : 'Bookmark'}{' '}
+                  <code className="ca-cmdk-inline-code">{activeCommandSlug}</code>
+                </span>
+                <CommandShortcut>Bookmark</CommandShortcut>
               </CommandItem>
-            </>
-          )}
-        </CommandGroup>
+            )}
+
+            {trimmedQuery && (
+              <CommandItem
+                value={`action-full-search-${trimmedQuery}`}
+                onSelect={() => navigateAndClose(`/search?q=${encodeURIComponent(trimmedQuery)}`)}
+              >
+                <span className="ca-cmdk-item-icon">&#8981;</span>
+                <span className="ca-cmdk-item-label">
+                  Search all results for &ldquo;{trimmedQuery}&rdquo;
+                </span>
+                <CommandShortcut>/search</CommandShortcut>
+              </CommandItem>
+            )}
+          </CommandGroup>
+        )}
 
         {/* Commands */}
         {commandHits.length > 0 && (
@@ -296,15 +254,35 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
           </>
         )}
 
-        {/* Categories */}
-        {filteredCategories.length > 0 && (
+        {/* Recent */}
+        {filteredRecent.length > 0 && (
+          <>
+            {(trimmedQuery || activeCommandSlug || commandHits.length > 0) && <CommandSeparator />}
+            <CommandGroup heading="Recent">
+              {filteredRecent.map((item) => (
+                <CommandItem
+                  key={`recent-${item.href}`}
+                  value={`recent-${item.href}`}
+                  onSelect={() => navigateAndClose(item.href)}
+                >
+                  <span className="ca-cmdk-item-icon">&#8634;</span>
+                  <span className="ca-cmdk-item-label font-mono">{item.label}</span>
+                  <CommandShortcut>{item.kind}</CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
+        )}
+
+        {/* Topics */}
+        {filteredTopics.length > 0 && (
           <>
             <CommandSeparator />
-            <CommandGroup heading="Categories">
-              {filteredCategories.map((cat) => (
+            <CommandGroup heading="Topics">
+              {filteredTopics.map((cat) => (
                 <CommandItem
                   key={cat.slug}
-                  value={`cat-${cat.slug}`}
+                  value={`topic-${cat.slug}`}
                   onSelect={() => navigateAndClose(`/category/${cat.slug}`)}
                 >
                   <span className="ca-cmdk-item-label">{cat.name || cat.slug}</span>
@@ -315,28 +293,35 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
           </>
         )}
 
-        {/* Practice Scenarios */}
-        {practiceMatches.length > 0 && (
+        {/* Pages */}
+        {filteredPages.length > 0 && (
           <>
             <CommandSeparator />
-            <CommandGroup heading="Practice Scenarios">
-              {practiceMatches.map((item) => (
+            <CommandGroup heading="Pages">
+              {filteredPages.map((p) => (
                 <CommandItem
-                  key={`practice-${item.slug}`}
-                  value={`practice-${item.slug}`}
-                  onSelect={() =>
-                    navigateAndClose(
-                      `/practice/${item.category}?cmd=${encodeURIComponent(item.slug)}`
-                    )
-                  }
+                  key={p.href}
+                  value={`page-${p.href}`}
+                  onSelect={() => navigateAndClose(p.href)}
                 >
-                  <span className="ca-cmdk-item-icon">&gt;_</span>
-                  <span className="ca-cmdk-item-label">
-                    Practice: <code className="ca-cmdk-inline-code">{item.name}</code>
-                  </span>
-                  <CommandShortcut>{item.category}</CommandShortcut>
+                  <span className="ca-cmdk-item-icon">{p.icon.trim()}</span>
+                  <span className="ca-cmdk-item-label">{p.label}</span>
+                  <CommandShortcut>{p.shortcut}</CommandShortcut>
                 </CommandItem>
               ))}
+              {!trimmedQuery && (
+                <CommandItem
+                  value="page-shortcuts"
+                  onSelect={() => {
+                    onClose();
+                    if (onOpenShortcuts) onOpenShortcuts();
+                  }}
+                >
+                  <span className="ca-cmdk-item-icon">⌨</span>
+                  <span className="ca-cmdk-item-label">Keyboard Shortcuts</span>
+                  <CommandShortcut>?</CommandShortcut>
+                </CommandItem>
+              )}
             </CommandGroup>
           </>
         )}
@@ -344,13 +329,16 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
 
       <div className="ca-cmdk-footer">
         <span>
-          <kbd className="ca-kbd">↑↓</kbd> Navigate
+          <Kbd>↑↓</Kbd> Navigate
         </span>
         <span>
-          <kbd className="ca-kbd">↵</kbd> Open
+          <Kbd>↵</Kbd> Open
         </span>
         <span>
-          <kbd className="ca-kbd">?</kbd> Shortcuts
+          <Kbd>Esc</Kbd> Close
+        </span>
+        <span>
+          <Kbd>?</Kbd> Shortcuts
         </span>
       </div>
     </CommandDialog>

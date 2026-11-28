@@ -3,8 +3,13 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CategoryTile from '@/components/command/CategoryTile.jsx';
+import Card from '@/components/ui/Card.jsx';
 import Chip from '@/components/ui/Chip.jsx';
+import Kbd from '@/components/ui/Kbd.jsx';
+import { Skeleton } from '@/components/ui/Skeleton.jsx';
+import { useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
+import { getRecentVisits } from '@/lib/recentHistory.js';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 
 const TYPED_SNIPPETS = [
@@ -22,6 +27,23 @@ export default function HomePageClient({
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [typedText, setTypedText] = useState(TYPED_SNIPPETS[0]);
+  const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
+  const [recentLoading, setRecentLoading] = useState(true);
+  const showRecentSkeleton = useDelayedSkeleton(recentLoading, 150);
+
+  useEffect(() => {
+    let active = true;
+    getRecentVisits()
+      .then((data) => {
+        if (active) setRecentState(data);
+      })
+      .finally(() => {
+        if (active) setRecentLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Typed-command preview effect inside hero search trigger (respects prefers-reduced-motion)
   useEffect(() => {
@@ -157,7 +179,7 @@ export default function HomePageClient({
                 />
               </span>
               <span className="inline-flex items-center gap-1.5 shrink-0">
-                <kbd className="ca-kbd">⌘K</kbd>
+                <Kbd>⌘K</Kbd>
               </span>
             </button>
           </div>
@@ -193,6 +215,48 @@ export default function HomePageClient({
             </p>
           )}
         </section>
+
+        {/* Continue Where You Left Off + Recently Viewed (Local Only) */}
+        {(showRecentSkeleton || recentState.lastVisited || recentState.recent.length > 0) && (
+          <section aria-label="Continue and recently viewed" className="mb-8 ca-reveal">
+            {showRecentSkeleton ? (
+              <div className="ca-card p-3.5 flex items-center gap-3">
+                <Skeleton className="h-5 w-36" />
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+            ) : (
+              <Card className="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                {recentState.lastVisited && (
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted shrink-0">
+                      Continue
+                    </span>
+                    <Chip href={recentState.lastVisited.href} active mono>
+                      <span>&rarr;</span>
+                      <span className="truncate max-w-[180px]">
+                        {recentState.lastVisited.label}
+                      </span>
+                    </Chip>
+                  </div>
+                )}
+
+                {recentState.recent.length > 0 && (
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted shrink-0">
+                      Recent
+                    </span>
+                    {recentState.recent.slice(0, 5).map((item) => (
+                      <Chip key={item.href} href={item.href} mono>
+                        {item.label}
+                      </Chip>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            )}
+          </section>
+        )}
 
         {/* Most Used Strip */}
         {mostUsedCommands.length > 0 && (

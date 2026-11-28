@@ -1,14 +1,30 @@
 'use client';
 import { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/Dialog.jsx';
+
+const INSTALL_DISMISSED_KEY = 'ca_install_dismissed';
 
 export default function InstallAppButton({ className = '', variant = 'pill' }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [showIOSModal, setShowIOSModal] = useState(false);
 
   useEffect(() => {
-    // Check if already running as standalone PWA
+    try {
+      if (variant === 'pill' && window.localStorage.getItem(INSTALL_DISMISSED_KEY) === '1') {
+        setDismissed(true);
+      }
+    } catch {
+      // ignore storage access issues
+    }
     const checkStandalone = () => {
       const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
       const isNavStandalone = window.navigator.standalone === true;
@@ -19,14 +35,12 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
     const mediaQuery = window.matchMedia('(display-mode: standalone)');
     mediaQuery.addEventListener('change', checkStandalone);
 
-    // Check for iOS
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isAppleDevice = /iphone|ipad|ipod/.test(userAgent);
     const isSafari =
       /safari/.test(userAgent) && !/crios|fxios|edgios|chrome|android/.test(userAgent);
     setIsIOS(isAppleDevice && isSafari);
 
-    // Listen for beforeinstallprompt (Android / Chromium desktop)
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
@@ -38,13 +52,22 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
       mediaQuery.removeEventListener('change', checkStandalone);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, []);
+  }, [variant]);
 
-  if (isStandalone) {
+  if (isStandalone || (variant === 'pill' && dismissed)) {
     return null;
   }
 
-  // If not iOS and no install prompt available yet, do not render unless in settings where instructions are helpful
+  const handleDismissPill = (e) => {
+    e.stopPropagation();
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
   if (!deferredPrompt && !isIOS && variant !== 'settings') {
     return null;
   }
@@ -61,232 +84,92 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
     }
   };
 
+  const variantCls =
+    variant === 'drawer'
+      ? 'w-full justify-center bg-accent-primary text-recessed border-0 px-4 py-2.5 text-[14px] font-semibold min-h-[44px] mt-2 hover:brightness-110'
+      : variant === 'settings'
+        ? 'bg-accent-primary text-recessed border-0 px-4 py-2 text-[13px] font-semibold min-h-[44px] hover:brightness-110'
+        : 'bg-elevated text-accent-primary border border-border-subtle px-3 py-1.5 text-[13px] font-medium min-h-[36px] hover:bg-hover hover:border-accent-primary/60';
+
   return (
     <>
-      <button
-        type="button"
-        onClick={handleInstallClick}
-        className={`install-app-btn ${variant} ${className}`}
-        aria-label="Install CommandAtlas as Mobile App"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="install-icon"
+      <div className="inline-flex items-center">
+        <button
+          type="button"
+          onClick={handleInstallClick}
+          className={`ca-press inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${variantCls} ${
+            variant === 'pill' ? 'rounded-r-none border-r-0' : ''
+          } ${className}`.trim()}
+          aria-label="Install CommandAtlas as Mobile App"
         >
-          <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-          <line x1="12" y1="18" x2="12.01" y2="18" />
-        </svg>
-        <span>Install App</span>
-      </button>
-
-      {/* iOS Safari Add-to-Home-Screen Instructions Modal */}
-      {showIOSModal && (
-        <div className="ios-modal-overlay" onClick={() => setShowIOSModal(false)}>
-          <div
-            className="ios-modal-card"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0"
+            aria-hidden="true"
           >
-            <div className="ios-modal-header">
-              <h3 className="ios-modal-title">Install CommandAtlas</h3>
-              <button
-                type="button"
-                className="ios-modal-close"
-                onClick={() => setShowIOSModal(false)}
-                aria-label="Close"
-              >
-                &times;
-              </button>
-            </div>
-            <p className="ios-modal-desc">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <span>Install</span>
+        </button>
+        {variant === 'pill' && (
+          <button
+            type="button"
+            onClick={handleDismissPill}
+            aria-label="Dismiss install prompt"
+            title="Dismiss install prompt"
+            className="ca-press inline-flex items-center justify-center min-h-[36px] px-1.5 rounded-r-[var(--radius-sm)] bg-elevated border border-border-subtle text-text-muted hover:text-text-primary hover:bg-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          >
+            &times;
+          </button>
+        )}
+      </div>
+
+      <Dialog open={showIOSModal} onOpenChange={setShowIOSModal}>
+        <DialogContent className="max-w-[380px]">
+          <DialogHeader>
+            <DialogTitle>Install CommandAtlas</DialogTitle>
+            <DialogDescription>
               To install CommandAtlas as a standalone app on your iPhone or iPad:
-            </p>
-            <ol className="ios-steps-list">
-              <li>
-                Tap the <strong>Share</strong> button{' '}
-                <span className="ios-share-glyph" aria-hidden="true">
-                  ⎋
-                </span>{' '}
-                in Safari&apos;s toolbar.
-              </li>
-              <li>
-                Scroll down and select <strong>&quot;Add to Home Screen&quot;</strong>{' '}
-                <span className="ios-add-glyph" aria-hidden="true">
-                  ⊕
-                </span>
-                .
-              </li>
-              <li>
-                Tap <strong>&quot;Add&quot;</strong> in the top-right corner.
-              </li>
-            </ol>
-            <button
-              type="button"
-              className="ios-modal-done-btn"
-              onClick={() => setShowIOSModal(false)}
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
+            </DialogDescription>
+          </DialogHeader>
 
-      <style jsx>{`
-        .install-app-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          cursor: pointer;
-          font-family: inherit;
-          font-weight: 500;
-          transition: all 0.15s ease;
-          border-radius: 4px;
-        }
+          <ol className="m-0 mb-4 pl-5 text-[13px] leading-relaxed text-text-primary flex flex-col gap-2">
+            <li>
+              Tap the <strong>Share</strong> button{' '}
+              <span className="font-bold text-accent-primary" aria-hidden="true">
+                ⎋
+              </span>{' '}
+              in Safari&apos;s toolbar.
+            </li>
+            <li>
+              Scroll down and select <strong>&quot;Add to Home Screen&quot;</strong>{' '}
+              <span className="font-bold text-accent-primary" aria-hidden="true">
+                ⊕
+              </span>
+              .
+            </li>
+            <li>
+              Tap <strong>&quot;Add&quot;</strong> in the top-right corner.
+            </li>
+          </ol>
 
-        .install-app-btn.pill {
-          background-color: var(--bg-elevated);
-          color: var(--accent);
-          border: 1px solid var(--border-subtle);
-          padding: 6px 12px;
-          font-size: 13px;
-          min-height: 36px;
-        }
-
-        .install-app-btn.pill:hover {
-          background-color: var(--border-subtle);
-          border-color: var(--accent);
-        }
-
-        .install-app-btn.drawer {
-          width: 100%;
-          background-color: var(--accent);
-          color: #000;
-          border: none;
-          padding: 10px 16px;
-          font-size: 14px;
-          font-weight: 600;
-          min-height: 44px;
-          justify-content: center;
-          margin-top: 8px;
-        }
-
-        .install-app-btn.drawer:hover {
-          opacity: 0.9;
-        }
-
-        .install-app-btn.settings {
-          background-color: var(--accent);
-          color: #000;
-          border: none;
-          padding: 8px 16px;
-          font-size: 13px;
-          font-weight: 600;
-          min-height: 44px;
-        }
-
-        .install-icon {
-          flex-shrink: 0;
-        }
-
-        /* iOS Instructions Modal */
-        .ios-modal-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: rgba(0, 0, 0, 0.7);
-          backdrop-filter: blur(4px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 1000;
-          padding: 16px;
-        }
-
-        .ios-modal-card {
-          background-color: var(--bg-surface);
-          border: 1px solid var(--border-subtle);
-          border-radius: 8px;
-          padding: 20px;
-          max-width: 360px;
-          width: 100%;
-          box-sizing: border-box;
-          color: var(--text-primary);
-        }
-
-        .ios-modal-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 12px;
-        }
-
-        .ios-modal-title {
-          font-size: 17px;
-          font-weight: 600;
-          margin: 0;
-          color: var(--text-primary);
-        }
-
-        .ios-modal-close {
-          background: transparent;
-          border: none;
-          color: var(--text-muted);
-          font-size: 20px;
-          cursor: pointer;
-          padding: 4px;
-          line-height: 1;
-        }
-
-        .ios-modal-desc {
-          font-size: 13px;
-          color: var(--text-muted);
-          line-height: 1.5;
-          margin-bottom: 14px;
-        }
-
-        .ios-steps-list {
-          margin: 0 0 18px 0;
-          padding-left: 20px;
-          font-size: 13px;
-          line-height: 1.6;
-          color: var(--text-primary);
-        }
-
-        .ios-steps-list li {
-          margin-bottom: 8px;
-        }
-
-        .ios-share-glyph,
-        .ios-add-glyph {
-          display: inline-block;
-          font-size: 15px;
-          color: var(--accent);
-          font-weight: bold;
-        }
-
-        .ios-modal-done-btn {
-          width: 100%;
-          background-color: var(--accent);
-          color: #000;
-          border: none;
-          border-radius: 4px;
-          padding: 10px;
-          font-size: 14px;
-          font-weight: 600;
-          cursor: pointer;
-          min-height: 44px;
-        }
-      `}</style>
+          <button
+            type="button"
+            onClick={() => setShowIOSModal(false)}
+            className="ca-press ca-btn-primary w-full rounded-[var(--radius-sm)] py-2.5 text-[14px] font-semibold cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+          >
+            Got it
+          </button>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

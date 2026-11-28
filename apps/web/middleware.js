@@ -13,6 +13,10 @@ const SPOOFABLE_PROXY_HEADERS = [
 ];
 
 export function middleware(request) {
+  if (process.env.NODE_ENV !== 'development' && request.nextUrl.pathname.startsWith('/dev/')) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const trustProxy = process.env.TRUST_PROXY === 'true';
 
   const check = evaluateProxyHeaders((name) => request.headers.get(name), { trustProxy });

@@ -65,6 +65,11 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="CommandAtlas" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var raw=localStorage.getItem('ca_display_prefs');if(!raw)return;var p=JSON.parse(raw);var r=document.documentElement;if(p.textSize)r.dataset.textSize=p.textSize;if(p.density)r.dataset.density=p.density;if(p.reducedMotion)r.dataset.reducedMotion='reduce';if(p.highContrast)r.dataset.contrast='high';}catch(e){}})();`,
+          }}
+        />
       </head>
       <body>
         {children}

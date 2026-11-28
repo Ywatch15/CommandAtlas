@@ -41,10 +41,40 @@
   --callout-info-bg: rgba(56, 189, 248, 0.08);
   --callout-info-border: rgba(56, 189, 248, 0.3);
 
-  /* 5. Spacious Rhythm Tokens */
+  /* 5. Spacious Rhythm Tokens & Canonical Scale (4/8/12/16/24/32/48) */
   --space-section: 3.5rem; /* Gap between major H2 sections (Syntax -> Flags) */
   --space-block: 1.75rem; /* Gap between in-window sub-elements */
   --space-tag-gap: 0.5rem; /* Horizontal/vertical breathing room for tag pills */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* 6. Type Scale & Prose Measure */
+  --text-display-lg: 2.5rem; /* 40px */
+  --text-display-sm: 2rem; /* 32px */
+  --text-h1: 1.75rem; /* 28px */
+  --text-h2: 1.25rem; /* 20px */
+  --text-body-desktop: 0.9375rem; /* 15px */
+  --text-body-mobile: 1rem; /* 16px */
+  --text-small: 0.8125rem; /* 13px */
+  --text-mono: 0.84375rem; /* 13.5px */
+  --prose-max: 72ch;
+
+  /* 7. Radius Scale (6 / 10 / 14) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* 8. Motion Durations & Easings */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Backward Compatibility & Semantic Aliases */
   --bg-base: var(--bg-canvas);
@@ -65,6 +95,59 @@
   --space-page: 32px;
   --space-page-mobile: 16px;
   --space-syntax-block: 24px;
+}
+
+/* Display Preferences (applied before first paint via inline head script) */
+html[data-text-size='sm'] {
+  font-size: 14px;
+}
+html[data-text-size='md'] {
+  font-size: 16px;
+}
+html[data-text-size='lg'] {
+  font-size: 17.5px;
+}
+html[data-text-size='xl'] {
+  font-size: 19px;
+}
+
+html[data-text-size='sm'] .markdown-body {
+  font-size: 13.5px;
+}
+html[data-text-size='lg'] .markdown-body {
+  font-size: 16px;
+}
+html[data-text-size='xl'] .markdown-body {
+  font-size: 17.5px;
+}
+
+html[data-density='compact'] {
+  --space-section: 2.25rem;
+  --space-block: 1.15rem;
+  --space-page: 20px;
+}
+html[data-density='compact'] .markdown-body p,
+html[data-density='compact'] .markdown-body ul,
+html[data-density='compact'] .markdown-body ol {
+  margin-bottom: 10px;
+}
+
+html[data-contrast='high'] {
+  --text-primary: #ffffff;
+  --text-secondary: #d4dde7;
+  --text-muted: #9aa7b6;
+  --border-subtle: #384352;
+  --border-section: #526174;
+  --accent-primary: #5cd0ff;
+}
+
+html[data-reduced-motion='reduce'] *,
+html[data-reduced-motion='reduce'] *::before,
+html[data-reduced-motion='reduce'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 @layer base {
@@ -414,7 +497,7 @@
   inset: 0;
   z-index: 1000;
   background-color: rgba(9, 11, 14, 0.78);
-  animation: ca-fade-in 0.15s ease-out;
+  animation: ca-fade-in var(--duration-fast) var(--ease-out);
 }
 
 .ca-dialog-content {
@@ -544,6 +627,8 @@
   max-width: 640px;
   padding: 0;
   overflow: hidden;
+  border-radius: var(--radius-md);
+  animation: ca-dialog-in var(--duration-fast) var(--ease-out);
 }
 
 .ca-cmdk-root {
@@ -747,7 +832,7 @@
   }
 }
 
-@keyframes ca-dialog-in {
+  @keyframes ca-dialog-in {
   from {
     opacity: 0;
     transform: translate(-50%, -6px);
@@ -755,5 +840,240 @@
   to {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+}
+
+/* ============================================================================
+ * Shared Motion Utilities (GPU-composited transform & opacity only)
+ * ============================================================================ */
+
+@keyframes ca-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ca-reveal {
+  animation: ca-reveal-in var(--duration-normal) var(--ease-out) both;
+}
+
+.ca-stagger > * {
+  animation: ca-reveal-in var(--duration-normal) var(--ease-out) both;
+}
+.ca-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.ca-stagger > *:nth-child(2) { animation-delay: 30ms; }
+.ca-stagger > *:nth-child(3) { animation-delay: 60ms; }
+.ca-stagger > *:nth-child(4) { animation-delay: 90ms; }
+.ca-stagger > *:nth-child(5) { animation-delay: 120ms; }
+.ca-stagger > *:nth-child(6) { animation-delay: 150ms; }
+.ca-stagger > *:nth-child(7) { animation-delay: 180ms; }
+.ca-stagger > *:nth-child(8) { animation-delay: 210ms; }
+.ca-stagger > *:nth-child(n + 9) { animation-delay: 210ms; }
+
+/* Grid-row accordion expand (0fr -> 1fr, no height animation) */
+.ca-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-normal) var(--ease-out);
+}
+.ca-expand[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.ca-expand-inner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-out);
+}
+.ca-expand[data-open='true'] > .ca-expand-inner {
+  opacity: 1;
+}
+
+/* Tactile press feedback */
+.ca-press {
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.ca-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Shimmer skeleton (transform-only sweep) */
+.ca-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+}
+.ca-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 100%
+  );
+  animation: ca-shimmer-sweep 1.4s var(--ease-in-out) infinite;
+}
+@keyframes ca-shimmer-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Progress bar (scaleX only, never width) */
+.ca-progress-fill {
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Route fade + 4px rise fallback & View Transitions API styling */
+@keyframes ca-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ca-route-fade {
+  animation: ca-route-enter var(--duration-slow) var(--ease-out) both;
+}
+
+@supports (view-transition-name: none) {
+  ::view-transition-old(root) {
+    animation: var(--duration-fast) var(--ease-out) both ca-vt-out;
+  }
+  ::view-transition-new(root) {
+    animation: var(--duration-slow) var(--ease-out) both ca-vt-in;
+  }
+}
+@keyframes ca-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ca-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Radix Sheet Drawer slides */
+.ca-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(9, 11, 14, 0.78);
+  animation: ca-fade-in var(--duration-normal) var(--ease-out);
+}
+.ca-sheet-content {
+  position: fixed;
+  z-index: 1001;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-section);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  padding: 20px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.ca-sheet-right {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 92vw);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  animation: ca-sheet-in-right var(--duration-slow) var(--ease-out);
+}
+.ca-sheet-left {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  animation: ca-sheet-in-left var(--duration-slow) var(--ease-out);
+}
+.ca-sheet-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85vh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  animation: ca-sheet-in-bottom var(--duration-slow) var(--ease-out);
+}
+@keyframes ca-sheet-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ca-sheet-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ca-sheet-in-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-reveal,
+  .ca-stagger > *,
+  .ca-route-fade,
+  .ca-sheet-overlay,
+  .ca-sheet-right,
+  .ca-sheet-left,
+  .ca-sheet-bottom {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .ca-shimmer::after {
+    animation: none !important;
+    display: none;
+  }
+  .ca-expand,
+  .ca-expand-inner,
+  .ca-press,
+  .ca-progress-fill {
+    transition: none !important;
+  }
+  .ca-press:active:not(:disabled) {
+    transform: none !important;
   }
 }

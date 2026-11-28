@@ -1,43 +1,53 @@
 'use client';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/Dialog.jsx';
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/Sheet.jsx';
+import Kbd from '@/components/ui/Kbd.jsx';
 
 const SHORTCUT_GROUPS = [
   {
-    title: 'Global Navigation',
+    title: 'Global & Palette',
     items: [
-      { keys: ['⌘K', 'Ctrl+K'], desc: 'Toggle interactive Command Palette' },
-      { keys: ['/'], desc: 'Open Command Palette (when not typing)' },
-      { keys: ['?'], desc: 'Open Keyboard Shortcuts reference' },
-      { keys: ['Esc'], desc: 'Close active palette, dialog, or drawer' },
+      { keys: [['⌘K'], ['Ctrl+K']], desc: 'Toggle Command Palette' },
+      { keys: [['/']], desc: 'Focus search / open Command Palette' },
+      { keys: [['?']], desc: 'Open Keyboard Shortcuts sheet' },
+      { keys: [['Esc']], desc: 'Close active palette, sheet, or drawer' },
+    ],
+  },
+  {
+    title: 'Go To Pages (Chord)',
+    items: [
+      { keys: [['g', 'h']], desc: 'Go to Home' },
+      { keys: [['g', 'c']], desc: 'Go to Categories' },
+      { keys: [['g', 'p']], desc: 'Go to Practice Labs' },
+      { keys: [['g', 'i']], desc: 'Go to Interview Prep' },
     ],
   },
   {
     title: 'List, Grid & Command Detail',
     items: [
-      { keys: ['j', 'k'], desc: 'Move selection down / up in Category grids & Practice list' },
-      { keys: ['Enter'], desc: 'Open highlighted command in Category grid' },
-      { keys: ['c'], desc: 'Copy primary syntax block on Command detail page' },
+      { keys: [['j'], ['k']], desc: 'Move selection down / up in lists & grids' },
+      { keys: [['Enter']], desc: 'Open highlighted command' },
+      { keys: [['c']], desc: 'Copy primary syntax block on Command detail page' },
     ],
   },
 ];
 
 export default function ShortcutsDialog({ open, onOpenChange }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="ca-shortcuts-dialog">
-        <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>Keyboard Shortcuts</SheetTitle>
+          <SheetDescription>
             Navigate CommandAtlas without leaving the keyboard. Single-key shortcuts pause
             automatically inside text inputs.
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <div className="ca-shortcuts-body">
           {SHORTCUT_GROUPS.map((group) => (
@@ -48,10 +58,17 @@ export default function ShortcutsDialog({ open, onOpenChange }) {
                   <div key={item.desc} className="ca-shortcut-row">
                     <span className="ca-shortcut-desc">{item.desc}</span>
                     <div className="ca-shortcut-keys">
-                      {item.keys.map((k, idx) => (
-                        <span key={k} className="ca-shortcut-key-wrap">
+                      {item.keys.map((seq, idx) => (
+                        <span key={seq.join('+')} className="ca-shortcut-key-wrap">
                           {idx > 0 && <span className="ca-shortcut-or">/</span>}
-                          <kbd className="ca-kbd">{k}</kbd>
+                          <span className="inline-flex items-center gap-1">
+                            {seq.map((k, kIdx) => (
+                              <span key={k} className="inline-flex items-center gap-1">
+                                {kIdx > 0 && <span className="ca-shortcut-or">then</span>}
+                                <Kbd>{k}</Kbd>
+                              </span>
+                            ))}
+                          </span>
                         </span>
                       ))}
                     </div>
@@ -61,7 +78,7 @@ export default function ShortcutsDialog({ open, onOpenChange }) {
             </div>
           ))}
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
