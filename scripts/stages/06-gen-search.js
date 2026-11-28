@@ -5,6 +5,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import zlib from 'zlib';
+import { parse as parseYaml } from 'yaml';
 import { GLOBAL_SEARCH_INDEX_BUDGET_BYTES, FIELD_BOOST } from '../../packages/shared/constants.js';
 
 export function tokenizeText(text) {
@@ -61,8 +62,29 @@ export default async function genSearch(context, _options) {
   const searchDir = path.join(context.generatedDir, 'search-index');
   await fs.mkdir(searchDir, { recursive: true });
 
-  const globalIndex = { tokens: {}, trigrams: {}, facets: {} };
+  const globalIndex = { tokens: {}, trigrams: {}, facets: {}, synonyms: {} };
   const perPackIndexes = new Map();
+
+  // Load curated synonyms map if present (validated in stage 03)
+  if (context.contentDir) {
+    const synPath = path.join(context.contentDir, 'search', 'synonyms.yaml');
+    try {
+      const rawSyn = await fs.readFile(synPath, 'utf-8');
+      const parsedSyn = parseYaml(rawSyn);
+      const synMap =
+        parsedSyn?.synonyms && typeof parsedSyn.synonyms === 'object' ? parsedSyn.synonyms : {};
+      for (const [term, targets] of Object.entries(synMap)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(term)) continue;
+        if (Array.isArray(targets)) {
+          globalIndex.synonyms[term.toLowerCase().trim()] = targets.map((t) =>
+            String(t).toLowerCase().trim()
+          );
+        }
+      }
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
+  }
 
   for (const record of context.records) {
     if (record.type === 'category') continue;
@@ -216,7 +238,15 @@ export default async function genSearch(context, _options) {
       sortedFacets[k] = indexObj.facets[k];
     }
 
-    return { tokens: sortedTokens, trigrams: sortedTrigrams, facets: sortedFacets };
+    const result = { tokens: sortedTokens, trigrams: sortedTrigrams, facets: sortedFacets };
+    if (indexObj.synonyms && Object.keys(indexObj.synonyms).length > 0) {
+      const sortedSyn = {};
+      for (const k of Object.keys(indexObj.synonyms).sort()) {
+        sortedSyn[k] = indexObj.synonyms[k];
+      }
+      result.synonyms = sortedSyn;
+    }
+    return result;
   }
 
   // Write global index & enforce 300KB compressed budget (ADR-011)

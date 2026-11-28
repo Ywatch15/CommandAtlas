@@ -30,6 +30,9 @@
  *   R14 min-workflow-steps:      workflows must have at least 2 steps.
  */
 
+import fs from 'fs/promises';
+import path from 'path';
+import { parse as parseYaml } from 'yaml';
 import {
   REQUIRED_COMMAND_FIELDS,
   REQUIRED_WORKFLOW_FIELDS,
@@ -80,6 +83,11 @@ export default async function validate(context, _options) {
 
   // R15 (Warning): Bidirectionality lint for relatedCommands and alternatives
   validateBidirectionality(records, slugMap, warnings);
+
+  // R17: Validate content/search/synonyms.yaml if present
+  if (context.contentDir) {
+    await validateSynonymsFile(context.contentDir, records, slugMap, failures);
+  }
 
   if (warnings.length > 0) {
     for (const w of warnings) {
@@ -671,6 +679,94 @@ function validateBidirectionality(records, slugMap, warnings) {
             `⚠ [R15-bidirectionality] ${cmd.slug} references "${ref}" in alternatives, but "${ref}" does not reference back to ${cmd.slug}`
           );
         }
+      }
+    }
+  }
+}
+
+/**
+ * validateSynonymsFile — R17.
+ * Verifies every target in content/search/synonyms.yaml resolves to a real command slug or tag.
+ */
+async function validateSynonymsFile(contentDir, records, slugMap, failures) {
+  const synPath = path.join(contentDir, 'search', 'synonyms.yaml');
+  let raw;
+  try {
+    raw = await fs.readFile(synPath, 'utf-8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return;
+    failures.push({
+      file: synPath,
+      rule: 'R17-synonym-target-valid',
+      message: `Unable to read synonyms file: ${err.message}`,
+      hint: null,
+    });
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = parseYaml(raw);
+  } catch (err) {
+    failures.push({
+      file: synPath,
+      rule: 'R17-synonym-target-valid',
+      message: `Invalid YAML in synonyms file: ${err.message}`,
+      hint: null,
+    });
+    return;
+  }
+
+  const synMap = parsed?.synonyms;
+  if (!synMap || typeof synMap !== 'object' || Array.isArray(synMap)) {
+    failures.push({
+      file: synPath,
+      rule: 'R17-synonym-target-valid',
+      message: 'synonyms.yaml must define a top-level "synonyms:" mapping.',
+      hint: null,
+    });
+    return;
+  }
+
+  const allTags = new Set();
+  for (const r of records) {
+    if (r.type === 'category') continue;
+    for (const tag of r.frontmatter?.tags || []) {
+      allTags.add(String(tag).toLowerCase());
+    }
+  }
+
+  for (const [term, targets] of Object.entries(synMap)) {
+    if (['__proto__', 'constructor', 'prototype'].includes(term)) {
+      failures.push({
+        file: synPath,
+        rule: 'R17-synonym-target-valid',
+        message: `Forbidden key "${term}" in synonyms.yaml.`,
+        hint: null,
+      });
+      continue;
+    }
+    if (!Array.isArray(targets) || targets.length === 0) {
+      failures.push({
+        file: synPath,
+        rule: 'R17-synonym-target-valid',
+        message: `Synonym "${term}" must map to a non-empty array of command slugs or tags.`,
+        hint: null,
+      });
+      continue;
+    }
+    for (const t of targets) {
+      const targetStr = String(t).toLowerCase().trim();
+      const rec = slugMap.get(targetStr);
+      const isValidCommand = Boolean(rec && rec.type === 'command');
+      const isValidTag = allTags.has(targetStr);
+      if (!isValidCommand && !isValidTag) {
+        failures.push({
+          file: synPath,
+          rule: 'R17-synonym-target-valid',
+          message: `Synonym "${term}" targets unknown command or tag "${targetStr}".`,
+          hint: 'Every synonym target must be an existing command slug or canonical tag.',
+        });
       }
     }
   }
