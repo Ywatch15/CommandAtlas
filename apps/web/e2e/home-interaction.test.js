@@ -93,7 +93,14 @@ describe('Home Page (/) Headless Interaction Regression', () => {
       await page.waitForTimeout(200);
     }
 
-    // Ensure nav links are directly clickable (not covered by an overlay)
+    // Open desktop Explore mega-menu and verify Categories & Compare links are interactive
+    const exploreTrigger = page.locator('button:has-text("Explore")').first();
+    await exploreTrigger.click();
+    await page
+      .locator('a[href="/categories"]')
+      .first()
+      .waitFor({ state: 'visible', timeout: 5000 });
+
     const hitCheck = await page.evaluate(() => {
       const cat = document.querySelector('a[href="/categories"]');
       const cmp = document.querySelector('a[href="/compare"]');
@@ -115,6 +122,8 @@ describe('Home Page (/) Headless Interaction Regression', () => {
 
     // 2. Compare navigation from /
     await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 30000 });
+    await page.locator('button:has-text("Explore")').first().click();
+    await page.locator('a[href="/compare"]').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('a[href="/compare"]').first().click();
     await page.waitForURL('**/compare', { timeout: 10000 });
     assert.match(page.url(), /\/compare$/);
@@ -151,6 +160,11 @@ describe('Home Page (/) Headless Interaction Regression', () => {
 
     // 5. With only Linux pack installed: online /categories still shows all topics;
     //    offline shows ONLY downloaded Linux batch; returning online restores all topics.
+    await page.locator('button:has-text("Explore")').first().click();
+    await page
+      .locator('a[href="/categories"]')
+      .first()
+      .waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('a[href="/categories"]').first().click();
     await page.waitForURL('**/categories', { timeout: 10000 });
     await page.waitForTimeout(300);

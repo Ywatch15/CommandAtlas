@@ -7,6 +7,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/Dialog.jsx';
+import Button from '@/components/ui/Button.jsx';
+import NavIcon from '@/components/ui/NavIcon.jsx';
 
 const INSTALL_DISMISSED_KEY = 'ca_install_dismissed';
 
@@ -86,49 +88,37 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
 
   const variantCls =
     variant === 'drawer'
-      ? 'w-full justify-center bg-accent-primary text-accent-foreground border-0 px-4 py-2.5 text-[14px] font-semibold min-h-[44px] mt-2 hover:brightness-110'
-      : variant === 'settings'
-        ? 'bg-accent-primary text-accent-foreground border-0 px-4 py-2 text-[13px] font-semibold min-h-[44px] hover:brightness-110'
-        : 'bg-elevated text-accent-primary border border-border-subtle px-3 py-1.5 text-[13px] font-medium min-h-[36px] hover:bg-hover hover:border-accent-primary/60';
+      ? 'w-full justify-center bg-[var(--accent-primary)] text-[var(--accent-foreground)] border-0 px-4 py-2.5 text-[14px] font-semibold min-h-[44px] mt-2 hover:brightness-110'
+      : variant === 'dock'
+        ? 'rounded-full border border-[var(--accent-primary)]/50 bg-[var(--bg-elevated)] text-[var(--accent-primary)] px-3.5 py-2 text-[12.5px] font-medium min-h-[40px] hover:bg-[var(--bg-hover)] hover:border-[var(--accent-primary)]'
+        : variant === 'settings'
+          ? 'bg-[var(--accent-primary)] text-[var(--accent-foreground)] border-0 px-4 py-2 text-[13px] font-semibold min-h-[44px] hover:brightness-110'
+          : 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] border border-[var(--border-subtle)] px-3 py-1.5 text-[13px] font-medium min-h-[36px] hover:bg-[var(--bg-hover)] hover:border-[var(--accent-primary)]/60';
 
   return (
     <>
       <div className="inline-flex items-center">
-        <button
+        <Button
           type="button"
+          variant={variant === 'drawer' || variant === 'settings' ? 'default' : 'secondary'}
           onClick={handleInstallClick}
-          className={`ca-press inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${variantCls} ${
-            variant === 'pill' ? 'rounded-r-none border-r-0' : ''
-          } ${className}`.trim()}
+          className={`${variantCls} ${variant === 'pill' ? 'rounded-r-none border-r-0' : ''} ${className}`.trim()}
           aria-label="Install CommandAtlas"
         >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="shrink-0"
-            aria-hidden="true"
-          >
-            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-            <line x1="12" y1="18" x2="12.01" y2="18" />
-          </svg>
-          <span>Install</span>
-        </button>
+          <NavIcon name="install" size={15} />
+          <span>{variant === 'dock' ? 'Install App' : 'Install'}</span>
+        </Button>
         {variant === 'pill' && (
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={handleDismissPill}
             aria-label="Dismiss install prompt"
             title="Dismiss install prompt"
-            className="ca-press inline-flex items-center justify-center min-h-[36px] px-1.5 rounded-r-[var(--radius-sm)] bg-elevated border border-border-subtle text-text-muted hover:text-text-primary hover:bg-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+            className="min-h-[36px] h-9 px-2 rounded-l-none text-[var(--text-muted)] hover:text-white"
           >
             &times;
-          </button>
+          </Button>
         )}
       </div>
 
