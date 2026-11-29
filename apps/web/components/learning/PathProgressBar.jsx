@@ -17,13 +17,14 @@ export default function PathProgressBar({ completedCount, totalCount }) {
       </div>
       <div
         role="progressbar"
+        aria-label="Learning path progress"
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
         className="h-2 bg-elevated border border-border-subtle rounded-full overflow-hidden"
       >
         <div
-          className="ca-progress-fill h-full w-full bg-gradient-accent"
+          className="ca-progress-fill h-full w-full bg-accent-primary"
           style={{ transform: `scaleX(${pct})` }}
         />
       </div>

@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
  * - command head -> accent-primary
  * - flags (-f / --flag) -> warning (amber)
  * - quoted strings / arguments -> success (green)
- * - pipes & chain operators -> accent-2 (violet)
+ * - pipes & chain operators -> monochrome high-contrast (text-secondary)
  */
 function tokenizeShellLine(line) {
   const commentIdx = (() => {
@@ -88,7 +88,7 @@ const TOKEN_CLASSES = {
   flag: 'text-warning',
   string: 'text-success',
   arg: 'text-text-primary',
-  operator: 'text-accent-2 font-medium',
+  operator: 'text-text-secondary font-medium',
   comment: 'text-text-muted italic',
   space: '',
 };
@@ -157,9 +157,9 @@ export default function TerminalBlock({
       <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-elevated/80 border-b border-border-subtle">
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f85149]/75" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#d29922]/75" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3fb950]/75" />
+            <span className="w-2.5 h-2.5 rounded-full bg-danger/75" />
+            <span className="w-2.5 h-2.5 rounded-full bg-warning/75" />
+            <span className="w-2.5 h-2.5 rounded-full bg-success/75" />
           </div>
           {title && (
             <span className="text-[12px] font-mono text-text-secondary truncate ml-1">{title}</span>

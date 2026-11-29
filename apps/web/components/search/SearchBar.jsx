@@ -40,7 +40,7 @@ export default function SearchBar({
           borderRadius: '4px',
           padding: '10px 14px',
           fontSize: '14px',
-          fontFamily: 'var(--font-sans)',
+          fontFamily: 'var(--font-ui)',
           outline: 'none',
           boxSizing: 'border-box',
         }}

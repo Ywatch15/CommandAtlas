@@ -2,12 +2,14 @@
 import { useState, useEffect, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 import { triggerSync } from '@/lib/db/sync.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
+import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import {
@@ -47,6 +49,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
   useEffect(() => {
     let active = true;
     async function loadLocalData() {
+      const offline = isClientOffline();
       try {
         const localCmds = await db.commands.toArray();
         const localCats = await db.categories.toArray();
@@ -55,16 +58,21 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           .toArray();
 
         if (!active) return;
-        if (localCmds.length > 0) setAllCommands(localCmds);
-        if (localCats.length > 0) setAllCategories(localCats);
+        setAllCommands(resolveCatalogItems(staticAllCommands, localCmds, offline));
+        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
 
         const solved = new Set(progressRecords.map((r) => r.key.replace('practice:', '')));
         setSolvedProblems(solved);
       } catch {
-        /* fallback */
+        if (!active) return;
+        if (offline) {
+          setAllCommands([]);
+          setAllCategories([]);
+        }
       }
     }
     loadLocalData();
+    const unsub = subscribeOnlineStatus(loadLocalData);
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -78,8 +86,9 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
     }
     return () => {
       active = false;
+      unsub();
     };
-  }, []);
+  }, [staticAllCommands, staticAllCategories]);
 
   const handleSortChange = (newSort) => {
     setSortBy(newSort);
@@ -319,7 +328,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
               />
               <div className="w-16 h-1.5 rounded-full bg-recessed overflow-hidden hidden sm:block">
                 <div
-                  className="ca-progress-fill h-full w-full bg-gradient-accent"
+                  className="ca-progress-fill h-full w-full bg-accent-primary"
                   style={{ transform: `scaleX(${solvedPct})` }}
                 />
               </div>
@@ -329,7 +338,12 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
 
         {/* Progress Ring Per Topic */}
         {topicProgressList.length > 1 && (
-          <div className="flex items-center gap-3 overflow-x-auto pb-2 mb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Topic progress summary"
+            className="flex items-center gap-3 overflow-x-auto pb-2 mb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-[var(--radius-sm)]"
+          >
             {topicProgressList.map((tp) => (
               <Card key={tp.topic} className="px-3 py-2 shrink-0 flex items-center gap-2.5">
                 <ProgressRing value={tp.solved} max={tp.total} size={30} strokeWidth={3} />
@@ -352,6 +366,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           items={categorySlugs.map((slug) => ({
             key: slug,
             label: slug,
+            iconSlug: slug === 'all' ? null : slug,
             href: `/practice/${slug}`,
             active: slug === currentSlug,
           }))}
@@ -436,7 +451,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                         key={item.cmd.slug}
                         type="button"
                         data-practice-index={idx}
-                        className={`ca-press flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-sm)] border text-left w-full min-h-[44px] min-w-0 cursor-pointer transition-colors duration-fast ${
+                        className={`group ca-press flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-sm)] border text-left w-full min-h-[44px] min-w-0 cursor-pointer transition-colors duration-fast ${
                           isSelected
                             ? 'bg-accent-bg text-text-primary border-accent-primary font-semibold'
                             : 'bg-transparent text-text-secondary border-transparent hover:bg-hover hover:text-text-primary'
@@ -461,7 +476,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                         <span
                           className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 border ${
                             isDone
-                              ? 'bg-success text-recessed border-success'
+                              ? 'bg-success text-accent-foreground border-success'
                               : isSelected
                                 ? 'bg-recessed text-accent-primary border-accent-primary'
                                 : 'bg-recessed text-text-muted border-border-subtle'
@@ -469,6 +484,12 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                         >
                           {isDone ? '✓' : idx + 1}
                         </span>
+                        <CommandIcon
+                          slug={item.cmd.slug}
+                          category={item.topic}
+                          size={14}
+                          active={isSelected}
+                        />
                         <span className="font-mono text-[13px] leading-snug break-words flex-1 min-w-0">
                           {name}
                         </span>

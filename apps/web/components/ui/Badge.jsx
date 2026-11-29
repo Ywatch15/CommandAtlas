@@ -7,7 +7,8 @@ const VARIANT_CLASSES = {
   default: 'bg-elevated text-text-secondary border-border-subtle',
   accent: 'bg-accent-bg text-accent-primary border-accent-primary/30',
   beginner: 'bg-success/10 text-success border-success/30',
-  intermediate: 'bg-[var(--tag-diff-bg)] text-[var(--tag-diff-med)] border-[rgba(227,179,65,0.3)]',
+  intermediate:
+    'bg-[var(--tag-diff-bg)] text-[var(--tag-diff-med)] border-[var(--callout-warn-border)]',
   advanced: 'bg-danger/10 text-danger border-danger/30',
   os: 'bg-elevated text-text-muted border-border-subtle uppercase tracking-wider',
   shell: 'bg-recessed text-text-muted border-border-subtle font-mono',

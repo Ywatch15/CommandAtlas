@@ -24,10 +24,10 @@ export default function RelatedCommandsRail({ relatedCommands = [], alternatives
   );
 
   return (
-    <aside className="flex flex-col gap-5">
+    <aside aria-label="Related commands and alternatives" className="flex flex-col gap-5">
       {relList.length > 0 && (
         <div>
-          <h3 className="text-[11px] font-medium uppercase tracking-wider text-text-muted mb-2">
+          <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-text-muted mb-2">
             Related Commands
           </h3>
           {renderChipList(relList)}
@@ -35,7 +35,7 @@ export default function RelatedCommandsRail({ relatedCommands = [], alternatives
       )}
       {altList.length > 0 && (
         <div>
-          <h3 className="text-[11px] font-medium uppercase tracking-wider text-text-muted mb-2">
+          <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-text-muted mb-2">
             Alternatives
           </h3>
           {renderChipList(altList)}

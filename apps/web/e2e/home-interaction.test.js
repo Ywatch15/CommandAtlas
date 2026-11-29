@@ -149,6 +149,42 @@ describe('Home Page (/) Headless Interaction Regression', () => {
       .locator('text=Linux Pack installed to IndexedDB for offline access.')
       .waitFor({ state: 'visible', timeout: 10000 });
 
+    // 5. With only Linux pack installed: online /categories still shows all topics;
+    //    offline shows ONLY downloaded Linux batch; returning online restores all topics.
+    await page.locator('a[href="/categories"]').first().click();
+    await page.waitForURL('**/categories', { timeout: 10000 });
+    await page.waitForTimeout(300);
+    const onlineText = await page.locator('header').innerText();
+    assert.match(
+      onlineText,
+      /21\s*\/\s*21\s*topics/,
+      `Expected all 21 topics online, got: ${onlineText}`
+    );
+
+    await page.evaluate(() => {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: false });
+      window.dispatchEvent(new Event('offline'));
+    });
+    await page.waitForTimeout(300);
+    const offlineText = await page.locator('header').innerText();
+    assert.match(
+      offlineText,
+      /1\s*\/\s*1\s*topics/,
+      `Expected 1/1 downloaded topic offline, got: ${offlineText}`
+    );
+
+    await page.evaluate(() => {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
+      window.dispatchEvent(new Event('online'));
+    });
+    await page.waitForTimeout(300);
+    const restoredText = await page.locator('header').innerText();
+    assert.match(
+      restoredText,
+      /21\s*\/\s*21\s*topics/,
+      `Expected all 21 topics back online, got: ${restoredText}`
+    );
+
     assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('\n')}`);
     assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('\n')}`);
 

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CategoryIcon } from '@/components/command/CategoryTile.jsx';
 import Tooltip from '@/components/ui/Tooltip.jsx';
+import { db } from '@/lib/db/index.js';
+import { isClientOffline, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
 /**
  * Sidebar — Hierarchical documentation tree explorer.
@@ -39,37 +41,46 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
     return () => window.removeEventListener('commandatlas:close-overlays', handleClose);
   }, []);
 
-  // ── Load tree data from public pack files ────────────────────────
+  // ── Load tree data from public pack files (online) or IndexedDB (offline) ──
   useEffect(() => {
     let active = true;
 
     async function loadTreeData() {
       try {
-        const manifestRes = await fetch('/manifests/latest.json');
-        if (!manifestRes.ok) return;
-        const manifest = await manifestRes.json();
+        let allCats = [];
+        let allCmds = [];
 
-        const allCats = [];
-        const allCmds = [];
-        const catSeen = new Set();
+        if (isClientOffline()) {
+          const [localCats, localCmds] = await Promise.all([
+            db.categories.toArray(),
+            db.commands.toArray(),
+          ]);
+          allCats = localCats;
+          allCmds = localCmds;
+        } else {
+          const manifestRes = await fetch('/manifests/latest.json');
+          if (!manifestRes.ok) return;
+          const manifest = await manifestRes.json();
 
-        const packPromises = (manifest.packs || []).map(async (entry) => {
-          const packRes = await fetch(`/packs/commands/${entry.packId}.json`);
-          if (!packRes.ok) return null;
-          return packRes.json();
-        });
-        const packs = await Promise.all(packPromises);
+          const catSeen = new Set();
+          const packPromises = (manifest.packs || []).map(async (entry) => {
+            const packRes = await fetch(`/packs/commands/${entry.packId}.json`);
+            if (!packRes.ok) return null;
+            return packRes.json();
+          });
+          const packs = await Promise.all(packPromises);
 
-        for (const pack of packs) {
-          if (!pack) continue;
-          for (const cat of pack.categories || []) {
-            if (!catSeen.has(cat.slug)) {
-              catSeen.add(cat.slug);
-              allCats.push(cat);
+          for (const pack of packs) {
+            if (!pack) continue;
+            for (const cat of pack.categories || []) {
+              if (!catSeen.has(cat.slug)) {
+                catSeen.add(cat.slug);
+                allCats.push(cat);
+              }
             }
-          }
-          for (const cmd of pack.commands || []) {
-            allCmds.push(cmd);
+            for (const cmd of pack.commands || []) {
+              allCmds.push(cmd);
+            }
           }
         }
 
@@ -104,8 +115,10 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
     }
 
     loadTreeData();
+    const unsub = subscribeOnlineStatus(loadTreeData);
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 
@@ -195,9 +208,16 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
               <Link
                 href={`/category/${catSlug}`}
                 ref={isCatActive || containsActiveCmd ? activeCategoryRef : undefined}
-                className={'sb-cat-link' + (isCatActive ? ' sb-cat-link-active' : '')}
+                className={'sb-cat-link group' + (isCatActive ? ' sb-cat-link-active' : '')}
               >
-                {catName}
+                <CategoryIcon
+                  slug={catSlug}
+                  size={14}
+                  active={isCatActive || containsActiveCmd}
+                  inheritColor
+                  className="sb-cat-icon"
+                />
+                <span className="sb-cat-label">{catName}</span>
               </Link>
               {hasCmds && <span className="sb-cat-count">{catCmds.length}</span>}
               {hasCmds ? (
@@ -292,7 +312,10 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
   return (
     <>
       {/* ── Desktop sidebar ──────────────────────────────────────── */}
-      <aside className={'sb' + (collapsed ? ' sb-collapsed' : '')}>
+      <aside
+        aria-label="Documentation sidebar"
+        className={'sb hidden min-[769px]:flex' + (collapsed ? ' sb-collapsed' : '')}
+      >
         {collapsed ? (
           /* Collapsed icon rail (default at 1024–1279 or manual collapse) */
           <div className="ca-reveal flex flex-col items-center h-full py-2 gap-1.5 overflow-hidden">
@@ -337,7 +360,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
                           : 'bg-transparent border-transparent text-text-muted hover:bg-hover hover:text-text-primary'
                       }`}
                     >
-                      <CategoryIcon slug={catSlug} />
+                      <CategoryIcon slug={catSlug} size={17} active={isActive} inheritColor />
                     </Link>
                   </Tooltip>
                 );
@@ -368,7 +391,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
       </aside>
 
       {/* ── Mobile bottom-sheet trigger + drawer (≤ 768px) ────────── */}
-      <div className="sb-m-trigger-bar">
+      <div className="sb-m-trigger-bar block min-[769px]:hidden">
         <button
           type="button"
           className="sb-m-trigger"
@@ -394,7 +417,13 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
         <div className="sb-m-backdrop" onClick={() => setIsMobileOpen(false)} aria-hidden="true" />
       )}
 
-      <div className={'sb-m-sheet' + (isMobileOpen ? ' sb-m-sheet-open' : '')}>
+      <div
+        className={'sb-m-sheet' + (isMobileOpen ? ' sb-m-sheet-open' : '')}
+        aria-hidden={!isMobileOpen}
+        role={isMobileOpen ? 'dialog' : undefined}
+        aria-modal={isMobileOpen ? 'true' : undefined}
+        aria-label={isMobileOpen ? 'Documentation tree' : undefined}
+      >
         <div className="sb-m-sheet-handle" />
         <div className="sb-m-sheet-head">
           <span className="sb-head-label">Documentation Tree</span>
@@ -417,8 +446,8 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
             </svg>
           </button>
         </div>
-        <nav className="sb-m-nav" aria-label="Documentation navigation">
-          {renderTree()}
+        <nav className="sb-m-nav" aria-label="Mobile documentation navigation">
+          {isMobileOpen ? renderTree() : null}
         </nav>
       </div>
 
@@ -593,18 +622,35 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
 
         /* ── Category link ───────────────────────────────────── */
         :global(.sb-cat-link) {
+          display: flex;
+          align-items: center;
+          gap: 8px;
           flex: 1;
           min-width: 0;
           font-size: 13.5px;
           font-weight: 500;
           color: var(--text-primary) !important;
           text-decoration: none !important;
+        }
+        :global(.sb-cat-label) {
+          min-width: 0;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
+        :global(.sb-cat-icon) {
+          color: var(--text-muted);
+          transition: color 0.12s ease;
+        }
+        :global(.sb-cat-row:hover .sb-cat-icon),
+        :global(.sb-cat-link:hover .sb-cat-icon),
+        :global(.sb-cat-link.sb-cat-link-active .sb-cat-icon),
+        :global(.sb-cat-row.sb-cat-parent-active .sb-cat-icon) {
+          color: var(--accent-primary);
+        }
         :global(.sb-cat-link:hover) {
           color: var(--accent) !important;
+          text-decoration: none !important;
         }
         :global(.sb-cat-link.sb-cat-link-active) {
           color: var(--accent) !important;
@@ -638,6 +684,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
         :global(.sb-cmd:hover) {
           color: var(--text-primary) !important;
           background-color: var(--bg-hover) !important;
+          text-decoration: none !important;
         }
         :global(.sb-cmd.sb-cmd-active) {
           color: var(--accent-primary) !important;
@@ -660,6 +707,7 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
         :global(.sb-flat-link:hover) {
           color: var(--text-primary) !important;
           background-color: var(--bg-hover) !important;
+          text-decoration: none !important;
         }
         :global(.sb-flat-link.sb-flat-active) {
           color: var(--accent-primary) !important;
@@ -741,12 +789,19 @@ export default function Sidebar({ items = [], collapsed = false, onToggleCollaps
             border-radius: 16px 16px 0 0;
             z-index: 300;
             transform: translateY(100%);
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            visibility: hidden;
+            transition:
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0s linear 0.25s;
             box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
           }
 
           .sb-m-sheet.sb-m-sheet-open {
             transform: translateY(0);
+            visibility: visible;
+            transition:
+              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0s;
           }
 
           .sb-m-sheet-handle {

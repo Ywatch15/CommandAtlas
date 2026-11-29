@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import CommandIcon from '@/components/ui/CommandIcon.jsx';
 
 const DIFF_VARIANT = {
   beginner: 'beginner',
@@ -17,6 +18,7 @@ export default function CommandCard({
   difficulty,
   supportedOS,
   category,
+  categorySlug,
   variant = 'grid',
   isSelected = false,
 }) {
@@ -26,6 +28,7 @@ export default function CommandCard({
       ? [supportedOS]
       : [];
   const diffKey = String(difficulty || '').toLowerCase();
+  const resolvedCategory = categorySlug || category;
 
   if (variant === 'list') {
     return (
@@ -33,16 +36,17 @@ export default function CommandCard({
         as="article"
         interactive
         data-command-slug={slug}
-        className={`ca-press px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 min-w-0 ${
+        className={`group ca-press px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 min-w-0 ${
           isSelected ? 'border-accent-primary bg-hover' : ''
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 min-w-0 flex-1">
           <Link
             href={`/command/${slug}`}
-            className="font-mono text-[15px] font-medium text-accent-primary hover:underline break-words shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
+            className="inline-flex items-center gap-2 font-mono text-[15px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline break-words shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
           >
-            {name}
+            <CommandIcon slug={slug} category={resolvedCategory} size={15} active={isSelected} />
+            <span>{name}</span>
           </Link>
           {summary && (
             <p className="text-[13px] text-text-secondary leading-snug break-words line-clamp-2 sm:line-clamp-1">
@@ -72,16 +76,17 @@ export default function CommandCard({
       as="article"
       interactive
       data-command-slug={slug}
-      className={`ca-press p-4 flex flex-col justify-between gap-3 h-full min-w-0 ${
+      className={`group ca-press p-4 flex flex-col justify-between gap-3 h-full min-w-0 ${
         isSelected ? 'border-accent-primary bg-hover' : ''
       }`}
     >
       <div className="flex flex-col gap-2 min-w-0">
         <Link
           href={`/command/${slug}`}
-          className="font-mono text-[16px] font-medium text-accent-primary hover:underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded self-start"
+          className="inline-flex items-center gap-2 font-mono text-[16px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded self-start"
         >
-          {name}
+          <CommandIcon slug={slug} category={resolvedCategory} size={16} active={isSelected} />
+          <span>{name}</span>
         </Link>
         {summary && (
           <p className="text-[13.5px] text-text-secondary leading-relaxed break-words">{summary}</p>

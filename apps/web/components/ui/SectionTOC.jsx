@@ -39,7 +39,7 @@ export default function SectionTOC({
 
   return (
     <nav aria-label={title} className={className}>
-      <h3 className="text-[11px] font-medium uppercase tracking-wider text-text-muted mb-2.5">
+      <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-text-muted mb-2.5">
         {title}
       </h3>
       <ul className="flex flex-col border-l border-border-subtle list-none m-0 p-0">

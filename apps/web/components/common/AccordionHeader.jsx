@@ -17,30 +17,19 @@ export default function AccordionHeader({
 }) {
   const isInteractive = collapsible && typeof onToggle === 'function';
 
-  const handleKeyDown = (e) => {
-    if (!isInteractive) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onToggle();
-    }
-  };
-
   return (
     <div
-      role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      aria-expanded={isInteractive ? isOpen : undefined}
-      onClick={isInteractive ? onToggle : undefined}
-      onKeyDown={isInteractive ? handleKeyDown : undefined}
-      className={`w-full min-h-[44px] px-4 py-3.5 sm:px-[18px] bg-elevated flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 select-none transition-colors duration-150 ${
-        isInteractive
-          ? 'cursor-pointer hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary'
-          : ''
+      className={`w-full min-h-[44px] bg-elevated flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 select-none transition-colors duration-150 ${
+        isInteractive ? 'hover:bg-hover' : ''
       } ${className}`}
     >
-      {/* Line 1 on mobile, left side on >= 640px */}
-      <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
-        {isInteractive && (
+      {isInteractive ? (
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={onToggle}
+          className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0 px-4 pt-3.5 pb-1 sm:py-3.5 sm:pl-[18px] sm:pr-0 bg-transparent border-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary"
+        >
           <svg
             width="14"
             height="14"
@@ -54,18 +43,25 @@ export default function AccordionHeader({
           >
             <polyline points="9 18 15 12 9 6" />
           </svg>
-        )}
-        {prefix}
-        <span className="font-mono font-bold text-[15px] leading-snug text-text-primary flex-1 min-w-0 [overflow-wrap:anywhere]">
-          {title}
-        </span>
-      </div>
+          {prefix}
+          <span className="font-mono font-bold text-[15px] leading-snug text-text-primary flex-1 min-w-0 [overflow-wrap:anywhere]">
+            {title}
+          </span>
+        </button>
+      ) : (
+        <div className="flex items-start sm:items-center gap-2.5 flex-1 min-w-0 px-4 pt-3.5 pb-1 sm:py-3.5 sm:pl-[18px] sm:pr-0">
+          {prefix}
+          <span className="font-mono font-bold text-[15px] leading-snug text-text-primary flex-1 min-w-0 [overflow-wrap:anywhere]">
+            {title}
+          </span>
+        </div>
+      )}
 
       {/* Line 2 on mobile (aligned under title past 14px chevron + 10px gap), right side on >= 640px */}
       {rightContent && (
         <div
-          className={`flex flex-wrap items-center gap-2 shrink-0 sm:shrink-0 ${
-            isInteractive ? 'pl-6 sm:pl-0' : ''
+          className={`flex flex-wrap items-center gap-2 shrink-0 sm:shrink-0 px-4 pb-3.5 sm:py-3.5 sm:pl-0 sm:pr-[18px] ${
+            isInteractive ? 'pl-10 sm:pl-0' : ''
           }`}
         >
           {rightContent}

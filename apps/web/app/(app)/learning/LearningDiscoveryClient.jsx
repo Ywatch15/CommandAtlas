@@ -8,6 +8,7 @@ import EmptyState from '@/components/common/EmptyState.jsx';
 import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import CategoryIcon from '@/components/ui/CategoryIcon.jsx';
 
 const DIFF_VARIANT = {
   beginner: 'beginner',
@@ -88,6 +89,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
           items={filterCategories.map((cat) => ({
             key: cat,
             label: cat,
+            iconSlug: cat === 'all' ? null : cat,
             onClick: () => setSelectedCategory(cat),
             active: selectedCategory === cat,
           }))}
@@ -132,12 +134,16 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
                 <Card
                   key={path.slug}
                   interactive
-                  className="p-5 flex flex-col justify-between gap-5 min-w-0"
+                  className="group p-5 flex flex-col justify-between gap-5 min-w-0"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <Badge variant="accent" className="uppercase tracking-wider text-[10.5px]">
-                        {path.category || 'Curriculum'}
+                      <Badge
+                        variant="accent"
+                        className="uppercase tracking-wider text-[10.5px] inline-flex items-center gap-1.5"
+                      >
+                        <CategoryIcon slug={path.category} size={12} active inheritColor />
+                        <span>{path.category || 'Curriculum'}</span>
                       </Badge>
                       <Badge variant={DIFF_VARIANT[difficulty] || 'default'} className="capitalize">
                         {difficulty}
@@ -172,6 +178,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
 
                     <div
                       role="progressbar"
+                      aria-label={`${path.title} completion progress`}
                       aria-valuenow={progressPercent}
                       aria-valuemin={0}
                       aria-valuemax={100}
@@ -179,7 +186,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
                     >
                       <div
                         className={`ca-progress-fill h-full w-full ${
-                          isCompleted ? 'bg-success' : 'bg-gradient-accent'
+                          isCompleted ? 'bg-success' : 'bg-accent-primary'
                         }`}
                         style={{ transform: `scaleX(${pct})` }}
                       />

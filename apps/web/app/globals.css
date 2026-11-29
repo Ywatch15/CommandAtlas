@@ -3,43 +3,48 @@
 @tailwind utilities;
 
 :root {
-  /* 1. Stepped Surface Elevations (Replaces harsh borders) */
-  --bg-recessed: #090b0e; /* Code blocks, terminal wells, filter trays */
-  --bg-sidebar: #0d1014; /* Left doc tree & navigation chrome */
-  --bg-canvas: #12161c; /* Primary reading surface */
-  --bg-elevated: #171c24; /* In-window panels, active cards, Q&A answer blocks */
-  --bg-hover: #1f2631; /* Interactive row hover state */
+  /* 1. Stepped Neutral Obsidian/Graphite Surface Elevations (Midnight Black #0b0b0c) */
+  --bg-recessed: #050506; /* Deepest recessed code wells, filter trays */
+  --bg-sidebar: #080809; /* Left doc tree & navigation chrome */
+  --bg-canvas: #0b0b0c; /* Midnight Black primary reading canvas */
+  --bg-base: #0b0b0c; /* Midnight Black root canvas */
+  --bg-surface: #121214; /* Cards, toolbars, modals */
+  --bg-elevated: #18181b; /* Inputs, code blocks, active chips, answer blocks */
+  --bg-hover: #222226; /* Interactive row hover state */
 
-  /* 2. Structural Dividers & Hairlines */
-  --border-subtle: #1e242c; /* Row separators inside tables and lists */
-  --border-section: #2a323d; /* Major section breaks & panel boundaries */
+  /* 2. Structural Graphite Dividers & Hairlines */
+  --border-subtle: #222226; /* Row separators inside tables and lists */
+  --border-section: #2f2f35; /* Major section breaks & panel boundaries */
   --surface-hi: rgba(255, 255, 255, 0.06); /* Subtle inner top highlight */
 
-  /* 3. Typography Contrast Scale */
-  --text-primary: #ecf2f8; /* Headings, command names, Q: prompts */
-  --text-secondary: #9ba7b4; /* Body prose (reduces halation on dark backgrounds) */
-  --text-muted: #636e7b; /* Eyebrows, counts, inactive nav items */
+  /* 3. Pure White + Neutral Zinc Typography Contrast Scale */
+  --text-primary: #ffffff; /* Pure White — headings, primary labels, active nav, command titles */
+  --text-secondary: #d4d4d8; /* Body prose & long technical descriptions */
+  --text-muted: #8b8d94; /* Eyebrows, metadata, placeholders, inactive controls (WCAG AA >=4.5:1) */
 
-  /* 4. Semantic Accents, Gradients & Callouts */
-  --accent-primary: #38bdf8; /* Soft sky cyan for active tags, links, syntax bars */
-  --accent-2: #8b5cf6; /* Secondary violet accent for gradient highlights */
-  --accent-bg: rgba(56, 189, 248, 0.1);
-  --gradient-accent: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
+  /* 4. Lime Green Precision Accent, Dark Ink Foreground & Callouts */
+  --accent-primary: #c6f432; /* Lime Green brand & precision indicator */
+  --accent: #c6f432;
+  --accent-foreground: #0b0b0c; /* Mandatory dark ink inside solid #c6f432 surfaces (~15:1 contrast) */
+  --accent-2: #c6f432;
+  --accent-soft: rgba(198, 244, 50, 0.12); /* Subtle active chip fill & spotlight hover tint */
+  --accent-bg: var(--accent-soft);
+  --gradient-accent: var(--accent-primary);
   --glow: radial-gradient(
     640px circle at 50% 0%,
-    rgba(56, 189, 248, 0.14),
-    rgba(139, 92, 246, 0.08) 45%,
+    rgba(198, 244, 50, 0.09),
+    rgba(255, 255, 255, 0.03) 45%,
     transparent 75%
   );
-  --tag-diff-med: #e3b341; /* Muted amber for Intermediate badge */
-  --tag-diff-bg: rgba(227, 179, 65, 0.12);
+  --tag-diff-med: #f59e0b; /* Amber for Intermediate badge */
+  --tag-diff-bg: rgba(245, 158, 11, 0.12);
 
-  --callout-warn-bg: rgba(210, 153, 34, 0.1);
-  --callout-warn-border: rgba(210, 153, 34, 0.35);
-  --callout-danger-bg: rgba(248, 81, 73, 0.1);
-  --callout-danger-border: rgba(248, 81, 73, 0.35);
-  --callout-info-bg: rgba(56, 189, 248, 0.08);
-  --callout-info-border: rgba(56, 189, 248, 0.3);
+  --callout-warn-bg: rgba(245, 158, 11, 0.1);
+  --callout-warn-border: rgba(245, 158, 11, 0.35);
+  --callout-danger-bg: rgba(239, 68, 68, 0.1);
+  --callout-danger-border: rgba(239, 68, 68, 0.35);
+  --callout-info-bg: rgba(198, 244, 50, 0.08);
+  --callout-info-border: rgba(198, 244, 50, 0.3);
 
   /* 5. Spacious Rhythm Tokens & Canonical Scale (4/8/12/16/24/32/48) */
   --space-section: 3.5rem; /* Gap between major H2 sections (Syntax -> Flags) */
@@ -77,18 +82,15 @@
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Backward Compatibility & Semantic Aliases */
-  --bg-base: var(--bg-canvas);
-  --bg-surface: var(--bg-elevated);
-  --accent: var(--accent-primary);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
 
-  --success: #3fb950;
-  --warning: #d29922;
-  --danger: #f85149;
-
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    var(--font-ui, 'DM Sans'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display:
-    var(--font-inter-tight), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    var(--font-heading, 'Space Grotesk'), var(--font-ui, 'DM Sans'), -apple-system,
+    BlinkMacSystemFont, sans-serif;
 
   --space-micro: 4px;
   --space-component: 16px;
@@ -134,11 +136,13 @@ html[data-density='compact'] .markdown-body ol {
 
 html[data-contrast='high'] {
   --text-primary: #ffffff;
-  --text-secondary: #d4dde7;
-  --text-muted: #9aa7b6;
-  --border-subtle: #384352;
-  --border-section: #526174;
-  --accent-primary: #5cd0ff;
+  --text-secondary: #f4f4f5;
+  --text-muted: #b4b6bd;
+  --border-subtle: #3f3f46;
+  --border-section: #52525b;
+  --accent-primary: #d8ff59;
+  --accent: #d8ff59;
+  --accent-foreground: #050506;
 }
 
 html[data-reduced-motion='reduce'] *,
@@ -159,14 +163,32 @@ html[data-reduced-motion='reduce'] *::after {
 
   body {
     background-color: var(--bg-base);
-    background-image: radial-gradient(rgba(236, 242, 248, 0.045) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
     background-size: 24px 24px;
     color: var(--text-primary);
-    font-family: var(--font-sans);
+    font-family:
+      var(--font-ui, 'DM Sans'),
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family:
+      var(--font-heading, 'Space Grotesk'),
+      system-ui,
+      -apple-system,
+      sans-serif;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
   }
 
   a {
@@ -174,13 +196,13 @@ html[data-reduced-motion='reduce'] *::after {
     text-decoration: none;
   }
 
-  a:hover {
+  .prose a:hover {
     text-decoration: underline;
   }
 
   pre,
   code {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono, 'JetBrains Mono'), ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   table {
@@ -202,7 +224,7 @@ html[data-reduced-motion='reduce'] *::after {
   th {
     background-color: var(--bg-recessed);
     border-bottom: 1px solid var(--border-section);
-    font-family: var(--font-sans);
+    font-family: var(--font-ui, 'DM Sans'), system-ui, sans-serif;
     color: var(--text-primary);
     font-weight: 500;
   }
@@ -212,7 +234,7 @@ html[data-reduced-motion='reduce'] *::after {
   }
 
   td:first-child {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono, 'JetBrains Mono'), ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--accent-primary);
   }
 }
@@ -235,7 +257,7 @@ html[data-reduced-motion='reduce'] *::after {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: var(--gradient-accent);
+  background: linear-gradient(135deg, rgba(198, 244, 50, 0.45), rgba(255, 255, 255, 0.14));
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -257,10 +279,11 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 .ca-btn-primary {
-  background: var(--gradient-accent);
-  color: #090b0e;
+  background: var(--accent-primary);
+  color: var(--accent-foreground);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font-weight: 600;
   transition:
     filter 150ms ease,
     opacity 150ms ease;
@@ -496,7 +519,7 @@ html[data-reduced-motion='reduce'] *::after {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(9, 11, 14, 0.78);
+  background-color: rgba(5, 5, 6, 0.8);
   animation: ca-fade-in var(--duration-fast) var(--ease-out);
 }
 
@@ -667,7 +690,7 @@ html[data-reduced-motion='reduce'] *::after {
 
 .ca-cmdk-input::placeholder {
   color: var(--text-muted);
-  font-family: var(--font-sans);
+  font-family: var(--font-ui, 'DM Sans'), system-ui, sans-serif;
 }
 
 .ca-cmdk-esc-hint {
@@ -695,10 +718,11 @@ html[data-reduced-motion='reduce'] *::after {
 }
 
 .ca-cmdk-group [cmdk-group-heading] {
+  font-family: var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.09em;
   color: var(--text-muted);
   padding: 8px 10px 4px 10px;
 }
@@ -730,6 +754,7 @@ html[data-reduced-motion='reduce'] *::after {
 .ca-cmdk-item[data-selected='true'] {
   background-color: var(--bg-hover);
   border-color: var(--border-section);
+  border-left: 2px solid var(--accent-primary);
   color: var(--text-primary);
 }
 
@@ -738,8 +763,21 @@ html[data-reduced-motion='reduce'] *::after {
   font-family: var(--font-mono);
   font-size: 13px;
   width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   flex-shrink: 0;
+}
+
+.ca-cmdk-tool-icon {
+  color: var(--text-muted);
+  transition: color 0.12s ease;
+}
+
+.ca-cmdk-item:hover .ca-cmdk-tool-icon,
+.ca-cmdk-item[data-selected='true'] .ca-cmdk-tool-icon {
+  color: var(--accent-primary);
 }
 
 .ca-cmdk-item-label {
@@ -813,7 +851,7 @@ html[data-reduced-motion='reduce'] *::after {
     transition: opacity 0.2s ease;
     background: radial-gradient(
       260px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-      rgba(56, 189, 248, 0.08),
+      var(--accent-soft),
       transparent 70%
     );
   }
@@ -959,10 +997,10 @@ html[data-reduced-motion='reduce'] *::after {
 @keyframes ca-pulse-ring {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+    box-shadow: 0 0 0 6px rgba(198, 244, 50, 0);
   }
 }
 .ca-pulse-node {
@@ -1029,7 +1067,7 @@ html[data-reduced-motion='reduce'] *::after {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(9, 11, 14, 0.78);
+  background-color: rgba(5, 5, 6, 0.8);
   animation: ca-fade-in var(--duration-normal) var(--ease-out);
 }
 .ca-sheet-content {

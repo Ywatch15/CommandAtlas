@@ -430,7 +430,7 @@ export default function InteractiveLabVisualizer({
                     y={node.y + 37}
                     fill="var(--text-secondary)"
                     fontSize="9.5"
-                    fontFamily="var(--font-sans)"
+                    fontFamily="var(--font-ui)"
                   >
                     {node.sub}
                   </text>
@@ -456,7 +456,7 @@ export default function InteractiveLabVisualizer({
         }
 
         .lab-visualizer-shell.status-completed {
-          border-color: rgba(63, 185, 80, 0.45);
+          border-color: rgba(16, 185, 129, 0.45);
         }
 
         .lab-vis-header {
@@ -509,8 +509,8 @@ export default function InteractiveLabVisualizer({
 
         .lab-status-pill.pill-completed {
           color: var(--success);
-          border-color: rgba(63, 185, 80, 0.4);
-          background-color: rgba(63, 185, 80, 0.1);
+          border-color: rgba(16, 185, 129, 0.4);
+          background-color: rgba(16, 185, 129, 0.1);
         }
 
         .status-dot {

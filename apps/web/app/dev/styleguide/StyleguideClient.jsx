@@ -90,10 +90,10 @@ export default function StyleguideClient() {
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { name: 'Recessed (L1)', css: 'var(--bg-recessed)', hex: '#090b0e' },
-                { name: 'Canvas / Base (L2)', css: 'var(--bg-canvas)', hex: '#12161c' },
-                { name: 'Elevated (L3)', css: 'var(--bg-elevated)', hex: '#171c24' },
-                { name: 'Hover / Hi (L4)', css: 'var(--bg-hover)', hex: '#1f2631' },
+                { name: 'Recessed (L1)', css: 'var(--bg-recessed)', hex: '#050506' },
+                { name: 'Canvas / Base (L2)', css: 'var(--bg-canvas)', hex: '#0b0b0c' },
+                { name: 'Surface / Elevated (L3)', css: 'var(--bg-elevated)', hex: '#18181b' },
+                { name: 'Hover / Hi (L4)', css: 'var(--bg-hover)', hex: '#222226' },
               ].map((s) => (
                 <Card key={s.name} className="p-3 flex flex-col gap-2">
                   <div

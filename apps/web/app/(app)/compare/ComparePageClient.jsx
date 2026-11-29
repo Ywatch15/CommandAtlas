@@ -5,9 +5,11 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
 const POPULAR_COMPARISONS = [
@@ -69,17 +71,27 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
   const shouldScrollRef = useRef(false);
 
   useEffect(() => {
+    let active = true;
     async function loadLocal() {
+      const offline = isClientOffline();
       try {
-        const localCmds = await db.commands.toArray();
-        const localCats = await db.categories.toArray();
-        if (localCmds.length > 0) setAllCommands(localCmds);
-        if (localCats.length > 0) setAllCategories(localCats);
+        const [localCmds, localCats] = await Promise.all([
+          db.commands.toArray(),
+          db.categories.toArray(),
+        ]);
+        if (!active) return;
+        setAllCommands(resolveCatalogItems(staticAllCommands, localCmds, offline));
+        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
       } catch {
-        /* fallback to static */
+        if (!active) return;
+        if (offline) {
+          setAllCommands([]);
+          setAllCategories([]);
+        }
       }
     }
     loadLocal();
+    const unsub = subscribeOnlineStatus(loadLocal);
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -89,7 +101,12 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
       if (bParam) setSlugB(bParam);
       if (aParam && bParam) setPresetsOpen(false);
     }
-  }, []);
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [staticAllCommands, staticAllCategories]);
 
   const syncUrlParams = (nextA, nextB) => {
     if (typeof window === 'undefined') return;
@@ -319,14 +336,20 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
                   <div className="ca-expand-inner">
                     <div className="p-4 pt-3 border-t border-border-subtle">
                       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-3">
-                        {availablePresets.map((preset) => (
-                          <PresetCard
-                            key={`${preset.a}-${preset.b}`}
-                            preset={preset}
-                            isActive={slugA === preset.a && slugB === preset.b}
-                            onSelect={handleSelectPreset}
-                          />
-                        ))}
+                        {availablePresets.map((preset) => {
+                          const itemA = allCommands.find((c) => c.slug === preset.a);
+                          const itemB = allCommands.find((c) => c.slug === preset.b);
+                          return (
+                            <PresetCard
+                              key={`${preset.a}-${preset.b}`}
+                              preset={preset}
+                              categoryA={itemA?.frontmatter?.category || itemA?.category}
+                              categoryB={itemB?.frontmatter?.category || itemB?.category}
+                              isActive={slugA === preset.a && slugB === preset.b}
+                              onSelect={handleSelectPreset}
+                            />
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -342,14 +365,20 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
                   and use cases side by side.
                 </p>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-3 ca-stagger">
-                  {availablePresets.map((preset) => (
-                    <PresetCard
-                      key={`${preset.a}-${preset.b}`}
-                      preset={preset}
-                      isActive={false}
-                      onSelect={handleSelectPreset}
-                    />
-                  ))}
+                  {availablePresets.map((preset) => {
+                    const itemA = allCommands.find((c) => c.slug === preset.a);
+                    const itemB = allCommands.find((c) => c.slug === preset.b);
+                    return (
+                      <PresetCard
+                        key={`${preset.a}-${preset.b}`}
+                        preset={preset}
+                        categoryA={itemA?.frontmatter?.category || itemA?.category}
+                        categoryB={itemB?.frontmatter?.category || itemB?.category}
+                        isActive={false}
+                        onSelect={handleSelectPreset}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -384,24 +413,26 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
   );
 }
 
-function PresetCard({ preset, isActive, onSelect }) {
+function PresetCard({ preset, categoryA, categoryB, isActive, onSelect }) {
   return (
     <Card
       as="button"
       type="button"
       interactive
       onClick={() => onSelect(preset)}
-      className={`ca-press w-full min-h-[44px] p-4 text-left flex flex-col justify-between gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+      className={`group ca-press w-full min-h-[44px] p-4 text-left flex flex-col justify-between gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
         isActive ? 'border-accent-primary/70 bg-hover' : ''
       }`}
     >
       <div className="flex flex-wrap items-center gap-2 min-w-0">
         <Chip mono className="bg-recessed text-accent-primary border-border-subtle py-0.5 px-2">
-          {preset.nameA || preset.a}
+          <CommandIcon slug={preset.a} category={categoryA} size={13} active={isActive} />
+          <span>{preset.nameA || preset.a}</span>
         </Chip>
         <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted">vs</span>
         <Chip mono className="bg-recessed text-accent-primary border-border-subtle py-0.5 px-2">
-          {preset.nameB || preset.b}
+          <CommandIcon slug={preset.b} category={categoryB} size={13} active={isActive} />
+          <span>{preset.nameB || preset.b}</span>
         </Chip>
       </div>
       <span className="text-[12.5px] text-text-secondary leading-snug break-words">
@@ -480,17 +511,29 @@ function CompareTable({ cmdA, cmdB, diffOnly = false }) {
               <th className="px-4 py-3 border-b border-border-section bg-recessed text-left">
                 <Link
                   href={`/command/${cmdA.slug}`}
-                  className="font-mono text-[15px] font-medium text-accent-primary hover:underline"
+                  className="inline-flex items-center gap-2 font-mono text-[15px] font-medium text-accent-primary no-underline hover:no-underline"
                 >
-                  $ {cmdA.frontmatter?.name || cmdA.slug}
+                  <CommandIcon
+                    slug={cmdA.slug}
+                    category={cmdA.frontmatter?.category || cmdA.category}
+                    size={15}
+                    active
+                  />
+                  <span>$ {cmdA.frontmatter?.name || cmdA.slug}</span>
                 </Link>
               </th>
               <th className="px-4 py-3 border-b border-border-section bg-recessed text-left">
                 <Link
                   href={`/command/${cmdB.slug}`}
-                  className="font-mono text-[15px] font-medium text-accent-primary hover:underline"
+                  className="inline-flex items-center gap-2 font-mono text-[15px] font-medium text-accent-primary no-underline hover:no-underline"
                 >
-                  $ {cmdB.frontmatter?.name || cmdB.slug}
+                  <CommandIcon
+                    slug={cmdB.slug}
+                    category={cmdB.frontmatter?.category || cmdB.category}
+                    size={15}
+                    active
+                  />
+                  <span>$ {cmdB.frontmatter?.name || cmdB.slug}</span>
                 </Link>
               </th>
             </tr>
@@ -514,8 +557,8 @@ function CompareTable({ cmdA, cmdB, diffOnly = false }) {
                 </td>
                 <td
                   className={`align-top px-4 py-3 text-text-primary border-b border-border-subtle leading-relaxed break-words ${
-                    row.mono ? 'font-mono text-[13px]' : 'font-sans text-[14px]'
-                  } ${row.isDiff ? 'bg-accent-primary/[0.04]' : ''}`}
+                    row.mono ? 'font-mono text-[13px]' : 'font-ui text-[14px]'
+                  } ${row.isDiff ? 'bg-accent-soft' : ''}`}
                 >
                   {row.isMarkdown && row.a !== '—' ? (
                     <div
@@ -530,8 +573,8 @@ function CompareTable({ cmdA, cmdB, diffOnly = false }) {
                 </td>
                 <td
                   className={`align-top px-4 py-3 text-text-primary border-b border-border-subtle leading-relaxed break-words ${
-                    row.mono ? 'font-mono text-[13px]' : 'font-sans text-[14px]'
-                  } ${row.isDiff ? 'bg-accent-2/[0.04]' : ''}`}
+                    row.mono ? 'font-mono text-[13px]' : 'font-ui text-[14px]'
+                  } ${row.isDiff ? 'bg-accent-soft' : ''}`}
                 >
                   {row.isMarkdown && row.b !== '—' ? (
                     <div
@@ -566,8 +609,14 @@ function CompareTable({ cmdA, cmdB, diffOnly = false }) {
               {row.isDiff && <Badge variant="accent">Diff</Badge>}
             </div>
             <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-[12px] font-mono font-semibold text-accent-primary">
-                {cmdA.frontmatter?.name || cmdA.slug}
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-mono font-semibold text-accent-primary">
+                <CommandIcon
+                  slug={cmdA.slug}
+                  category={cmdA.frontmatter?.category || cmdA.category}
+                  size={13}
+                  active
+                />
+                <span>{cmdA.frontmatter?.name || cmdA.slug}</span>
               </span>
               {row.isMarkdown && row.a !== '—' ? (
                 <div
@@ -587,8 +636,14 @@ function CompareTable({ cmdA, cmdB, diffOnly = false }) {
               )}
             </div>
             <div className="flex flex-col gap-1 min-w-0 pt-2 border-t border-border-subtle/60">
-              <span className="text-[12px] font-mono font-semibold text-accent-primary">
-                {cmdB.frontmatter?.name || cmdB.slug}
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-mono font-semibold text-accent-primary">
+                <CommandIcon
+                  slug={cmdB.slug}
+                  category={cmdB.frontmatter?.category || cmdB.category}
+                  size={13}
+                  active
+                />
+                <span>{cmdB.frontmatter?.name || cmdB.slug}</span>
               </span>
               {row.isMarkdown && row.b !== '—' ? (
                 <div

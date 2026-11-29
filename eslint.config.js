@@ -16,6 +16,7 @@ export default [
       'node_modules/**',
       '.next/**',
       'apps/web/.next/**',
+      'apps/web/.next-verify/**',
       'apps/server/node_modules/**',
     ],
   },

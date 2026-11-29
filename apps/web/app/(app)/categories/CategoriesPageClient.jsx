@@ -6,39 +6,48 @@ import Badge from '@/components/ui/Badge.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { CATEGORY_GROUPS } from '@/lib/categoryGroups.js';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
 export default function CategoriesPageClient({ staticAllCategories = [], categoryCounts = {} }) {
   const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [counts, setCounts] = useState(categoryCounts);
   const [filterQuery, setFilterQuery] = useState('');
+  const [offlineMode, setOfflineMode] = useState(false);
 
   useEffect(() => {
     let active = true;
     async function loadLocal() {
+      const offline = isClientOffline();
+      if (active) setOfflineMode(offline);
       try {
         const [localCats, localCmds] = await Promise.all([
           db.categories.toArray(),
           db.commands.toArray(),
         ]);
         if (!active) return;
-        if (localCats.length > 0) setAllCategories(localCats);
-        if (localCmds.length > 0) {
-          const map = {};
-          for (const cmd of localCmds) {
-            const k = (cmd.frontmatter?.category || cmd.category || '').split('/')[0];
-            if (k) map[k] = (map[k] || 0) + 1;
-          }
-          setCounts(map);
+        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
+
+        const localMap = {};
+        for (const cmd of localCmds) {
+          const k = (cmd.frontmatter?.category || cmd.category || '').split('/')[0];
+          if (k) localMap[k] = (localMap[k] || 0) + 1;
         }
+        setCounts(offline ? localMap : { ...categoryCounts, ...localMap });
       } catch {
-        /* fallback to static */
+        if (!active) return;
+        if (offline) {
+          setAllCategories([]);
+          setCounts({});
+        }
       }
     }
     loadLocal();
+    const unsub = subscribeOnlineStatus(loadLocal);
     return () => {
       active = false;
+      unsub();
     };
-  }, []);
+  }, [staticAllCategories, categoryCounts]);
 
   const sidebarItems = (allCategories || []).map((cat) => ({
     label: cat.frontmatter?.name || cat.name || cat.slug,
@@ -156,12 +165,21 @@ export default function CategoriesPageClient({ staticAllCategories = [], categor
 
         {/* Grouped Category Tiles */}
         {groupedSections.length === 0 ? (
-          <EmptyState
-            title="No matching topics"
-            message={`No command categories match "${filterQuery.trim()}". Try clearing the filter to browse all ${allCategories.length} topics.`}
-            actionLabel="Clear topic filter"
-            onAction={() => setFilterQuery('')}
-          />
+          offlineMode && allCategories.length === 0 ? (
+            <EmptyState
+              title="No offline packs downloaded"
+              message="You are currently offline and no command packs are saved in IndexedDB yet. Reconnect or open Settings to manage downloaded packs."
+              actionLabel="Open Settings"
+              href="/settings"
+            />
+          ) : (
+            <EmptyState
+              title="No matching topics"
+              message={`No command categories match "${filterQuery.trim()}". Try clearing the filter to browse all ${allCategories.length} topics.`}
+              actionLabel="Clear topic filter"
+              onAction={() => setFilterQuery('')}
+            />
+          )
         ) : (
           <div className="flex flex-col gap-10">
             {groupedSections.map((group) => (

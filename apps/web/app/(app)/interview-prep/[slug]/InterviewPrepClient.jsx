@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 import SortFilterBar from '@/components/common/SortFilterBar.jsx';
 import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
@@ -39,6 +40,7 @@ export default function InterviewPrepClient({
   useEffect(() => {
     let active = true;
     async function loadLocal() {
+      const offline = isClientOffline();
       try {
         const [localCmds, localCats, iqRecords] = await Promise.all([
           db.commands.toArray(),
@@ -48,8 +50,8 @@ export default function InterviewPrepClient({
             .toArray(),
         ]);
         if (!active) return;
-        if (localCmds.length > 0) setAllCommands(localCmds);
-        if (localCats.length > 0) setAllCategories(localCats);
+        setAllCommands(resolveCatalogItems(staticAllCommands, localCmds, offline));
+        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
 
         const confMap = new Map();
         for (const rec of iqRecords) {
@@ -59,10 +61,15 @@ export default function InterviewPrepClient({
         }
         setQuestionConfidence(confMap);
       } catch {
-        /* fallback */
+        if (!active) return;
+        if (offline) {
+          setAllCommands([]);
+          setAllCategories([]);
+        }
       }
     }
     loadLocal();
+    const unsub = subscribeOnlineStatus(loadLocal);
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -76,8 +83,9 @@ export default function InterviewPrepClient({
     }
     return () => {
       active = false;
+      unsub();
     };
-  }, []);
+  }, [staticAllCommands, staticAllCategories]);
 
   const handleSortChange = (newSort) => {
     setSortBy(newSort);
@@ -249,6 +257,7 @@ export default function InterviewPrepClient({
       mode="interview"
       title={cmd.frontmatter?.name || cmd.name || cmd.slug}
       commandSlug={cmd.slug}
+      topic={cmd.frontmatter?.category || cmd.category || ''}
       difficulty={cmd.frontmatter?.difficulty || 'intermediate'}
       isOpen={openItems.has(cmd.slug)}
       onToggle={() => toggleItem(cmd.slug)}
@@ -323,13 +332,14 @@ export default function InterviewPrepClient({
             </div>
             <div
               role="progressbar"
+              aria-label="Session flashcard mastery"
               aria-valuenow={Math.round(sessionPct * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
               className="h-2 rounded-full bg-recessed border border-border-subtle overflow-hidden"
             >
               <div
-                className="ca-progress-fill h-full w-full bg-gradient-accent"
+                className="ca-progress-fill h-full w-full bg-accent-primary"
                 style={{ transform: `scaleX(${sessionPct})` }}
               />
             </div>
@@ -342,6 +352,7 @@ export default function InterviewPrepClient({
           items={categorySlugs.map((slug) => ({
             key: slug,
             label: slug,
+            iconSlug: slug === 'all' ? null : slug,
             href: `/interview-prep/${slug}`,
             active: slug === currentSlug,
           }))}

@@ -207,6 +207,7 @@ export default function CategoryPageClient({
       difficulty={cmd.frontmatter?.difficulty}
       supportedOS={cmd.frontmatter?.supportedOS}
       category={categoryName}
+      categorySlug={slug}
       variant={viewMode}
       isSelected={cmd.slug === selectedSlug}
     />
@@ -228,6 +229,7 @@ export default function CategoryPageClient({
             ...(allCategories || []).map((cat) => ({
               key: cat.slug,
               label: cat.frontmatter?.name || cat.name || cat.slug,
+              iconSlug: cat.slug,
               href: `/category/${cat.slug}`,
               active: cat.slug === slug,
             })),
@@ -238,7 +240,7 @@ export default function CategoryPageClient({
         <header className="pb-6 border-b border-border-subtle">
           <div className="flex flex-wrap items-center gap-3 mb-2">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-accent-bg border border-accent-primary/25 text-accent-primary shrink-0">
-              <CategoryIcon slug={slug} />
+              <CategoryIcon slug={slug} size={18} active />
             </span>
             <h1 className="font-display text-[26px] sm:text-[32px] font-medium text-text-primary tracking-tight break-words">
               {categoryName}

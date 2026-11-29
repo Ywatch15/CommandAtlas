@@ -20,6 +20,7 @@ export default function FacetSidebar({ facets, onFacetChange, categories = [] })
 
   return (
     <aside
+      aria-label="Search filters"
       className="search-facet-sidebar"
       style={{
         display: 'flex',
@@ -34,10 +35,19 @@ export default function FacetSidebar({ facets, onFacetChange, categories = [] })
       }}
     >
       <div>
-        <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px', fontWeight: 500 }}>
+        <label
+          htmlFor="facet-category-select"
+          style={{
+            display: 'block',
+            color: 'var(--text-primary)',
+            marginBottom: '8px',
+            fontWeight: 500,
+          }}
+        >
           Category
-        </h4>
+        </label>
         <select
+          id="facet-category-select"
           value={facets.category || ''}
           onChange={handleCategoryChange}
           style={{
@@ -62,10 +72,19 @@ export default function FacetSidebar({ facets, onFacetChange, categories = [] })
       </div>
 
       <div>
-        <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px', fontWeight: 500 }}>
+        <label
+          htmlFor="facet-difficulty-select"
+          style={{
+            display: 'block',
+            color: 'var(--text-primary)',
+            marginBottom: '8px',
+            fontWeight: 500,
+          }}
+        >
           Difficulty
-        </h4>
+        </label>
         <select
+          id="facet-difficulty-select"
           value={facets.difficulty || ''}
           onChange={handleDifficultyChange}
           style={{
@@ -90,9 +109,9 @@ export default function FacetSidebar({ facets, onFacetChange, categories = [] })
       </div>
 
       <div>
-        <h4 style={{ color: 'var(--text-primary)', marginBottom: '8px', fontWeight: 500 }}>
+        <h2 style={{ color: 'var(--text-primary)', marginBottom: '8px', fontWeight: 500 }}>
           Operating System
-        </h4>
+        </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {Object.values(SUPPORTED_OS).map((os) => {
             const isChecked = (facets.supportedOS || []).includes(os);

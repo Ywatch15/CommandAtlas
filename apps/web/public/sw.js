@@ -53,25 +53,39 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network-first with graceful offline fallback
+  // Navigation requests: network-first (caching 200 basic responses) with graceful offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(async () => {
-        const cachedPage = await caches.match(event.request);
-        if (cachedPage) return cachedPage;
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type === 'basic'
+          ) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cachedPage = await caches.match(event.request);
+          if (cachedPage) return cachedPage;
 
-        const offlinePage = await caches.match('/offline');
-        if (offlinePage) return offlinePage;
+          const offlinePage = await caches.match('/offline');
+          if (offlinePage) return offlinePage;
 
-        const homePage = await caches.match('/');
-        if (homePage) return homePage;
+          const homePage = await caches.match('/');
+          if (homePage) return homePage;
 
-        return new Response('Offline', {
-          status: 503,
-          statusText: 'Offline',
-          headers: { 'Content-Type': 'text/plain' },
-        });
-      })
+          return new Response('Offline', {
+            status: 503,
+            statusText: 'Offline',
+            headers: { 'Content-Type': 'text/plain' },
+          });
+        })
     );
     return;
   }

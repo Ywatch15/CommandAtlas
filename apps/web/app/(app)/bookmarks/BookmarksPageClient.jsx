@@ -18,6 +18,7 @@ import {
   toggleBookmark,
 } from '@/lib/db/user-data.js';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
 export default function BookmarksPageClient({ staticAllCategories }) {
   const [bookmarks, setBookmarks] = useState([]);
@@ -34,6 +35,7 @@ export default function BookmarksPageClient({ staticAllCategories }) {
   const loadData = async () => {
     setLoading(true);
     setLoadError('');
+    const offline = isClientOffline();
     try {
       const [bms, cols, localCmds, localCats] = await Promise.all([
         getLocalBookmarks(),
@@ -44,7 +46,7 @@ export default function BookmarksPageClient({ staticAllCategories }) {
       setBookmarks(bms);
       setCollections(cols);
       setCommands(localCmds);
-      if (localCats.length > 0) setAllCategories(localCats);
+      setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
     } catch {
       setLoadError('Unable to read saved bookmarks from IndexedDB on this browser.');
     } finally {
@@ -54,7 +56,9 @@ export default function BookmarksPageClient({ staticAllCategories }) {
 
   useEffect(() => {
     loadData();
-  }, []);
+    return subscribeOnlineStatus(loadData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staticAllCategories]);
 
   const commandMap = useMemo(() => {
     const map = new Map();

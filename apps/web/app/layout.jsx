@@ -1,25 +1,23 @@
-import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import { Space_Grotesk, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './commandatlas-responsive.css';
 
-const inter = Inter({
+// Variable font loading avoids Google Fonts /l/font extensionless URLs in Next 14 while covering 400/500/600/700.
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-inter',
+  variable: '--font-heading',
   display: 'swap',
 });
 
-const interTight = Inter_Tight({
+const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-inter-tight',
+  variable: '--font-ui',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-jetbrains-mono',
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -44,7 +42,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#0B0D10',
+  themeColor: '#0b0b0c',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -57,7 +55,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <meta name="mobile-web-app-capable" content="yes" />

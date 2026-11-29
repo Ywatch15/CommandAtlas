@@ -280,7 +280,7 @@ export default function OnboardingDialog() {
                   </div>
                   <div className="h-2 rounded-full bg-elevated border border-border-subtle overflow-hidden">
                     <div
-                      className="ca-progress-fill h-full w-full bg-gradient-accent"
+                      className="ca-progress-fill h-full w-full bg-accent-primary"
                       style={{ transform: `scaleX(${installProgress / 100})` }}
                     />
                   </div>

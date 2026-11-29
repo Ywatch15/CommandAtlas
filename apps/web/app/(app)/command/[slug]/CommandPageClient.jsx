@@ -234,6 +234,8 @@ export default function CommandPageClient({
         {/* Main Documentation Column */}
         <article className="min-w-0 w-full">
           <CommandHeader
+            slug={slug}
+            category={frontmatter.category}
             name={cmdTitle}
             aliases={frontmatter.aliases || frontmatter.alias}
             difficulty={frontmatter.difficulty}
@@ -544,7 +546,7 @@ export default function CommandPageClient({
                 Category:{' '}
                 <Link
                   href={`/category/${(frontmatter.category || '').split('/')[0]}`}
-                  className="text-text-primary capitalize hover:text-accent-primary"
+                  className="text-text-primary capitalize underline underline-offset-2 decoration-border-section hover:text-accent-primary hover:decoration-accent-primary"
                 >
                   {frontmatter.category}
                 </Link>

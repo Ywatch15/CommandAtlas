@@ -62,7 +62,7 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
     href: `/category/${cat.slug}`,
   }));
 
-  const record = workflow || staticWorkflow || {};
+  const record = workflow || {};
   const frontmatter = record.frontmatter || {};
   const rawSteps = useMemo(() => frontmatter.steps || [], [frontmatter.steps]);
 
@@ -97,7 +97,7 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
 
   const diffKey = String(frontmatter.difficulty || '').toLowerCase();
 
-  if (!workflow && !staticWorkflow) {
+  if (!workflow) {
     return (
       <AppShell sidebarItems={sidebarItems}>
         <div className="w-full max-w-[720px] mx-auto py-8">

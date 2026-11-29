@@ -123,6 +123,9 @@ describe('UI Redesign Foundation Tokens & Config', () => {
     assert.ok(postcssConfig.plugins?.autoprefixer !== undefined);
     const colors = tailwindConfig.theme?.extend?.colors || {};
     assert.equal(colors['accent-primary'], 'var(--accent-primary)');
+    assert.equal(colors['accent-foreground'], 'var(--accent-foreground)');
+    assert.equal(colors['accent-soft'], 'var(--accent-soft)');
+    assert.equal(colors['text-secondary'], 'var(--text-secondary)');
     assert.equal(colors['accent-2'], 'var(--accent-2)');
     assert.equal(colors['surface-hi'], 'var(--surface-hi)');
     assert.equal(
@@ -130,6 +133,9 @@ describe('UI Redesign Foundation Tokens & Config', () => {
       'var(--gradient-accent)'
     );
     assert.equal(tailwindConfig.theme?.extend?.backgroundImage?.['hero-glow'], 'var(--glow)');
+    assert.deepEqual(tailwindConfig.theme?.extend?.fontFamily?.heading, ['var(--font-heading)']);
+    assert.deepEqual(tailwindConfig.theme?.extend?.fontFamily?.ui, ['var(--font-ui)']);
+    assert.deepEqual(tailwindConfig.theme?.extend?.fontFamily?.mono, ['var(--font-mono)']);
   });
 
   it('covers all 21 manifest categories in CATEGORY_GROUPS and validates Compare preset slugs', () => {

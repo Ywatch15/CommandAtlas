@@ -52,7 +52,7 @@ export default function SearchResultRow({ command, hit = null, onClick }) {
             <Link
               href={`/how/${slug}`}
               onClick={onClick}
-              className="text-[15.5px] font-medium text-text-primary hover:text-accent-primary hover:underline no-underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
+              className="text-[15.5px] font-medium text-text-primary hover:text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
             >
               {questionTitle}
             </Link>
@@ -88,7 +88,7 @@ export default function SearchResultRow({ command, hit = null, onClick }) {
         <Link
           href={`/command/${slug}`}
           onClick={onClick}
-          className="font-mono text-[16px] font-medium text-accent-primary hover:underline no-underline break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
+          className="font-mono text-[16px] font-medium text-accent-primary hover:text-text-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast break-words focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded"
         >
           {name}
         </Link>

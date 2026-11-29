@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import CategoryIcon from '@/components/ui/CategoryIcon.jsx';
 
 /**
  * Shared topic/category filter strip used across Interview, Practice, Learning, and Category pages.
@@ -25,7 +26,7 @@ export default function TopicFilterBar({ label = 'Filter Topic:', items = [], cl
     <div
       className={`-mx-4 md:mx-0 bg-recessed border-y md:border border-border-subtle md:rounded-lg px-4 py-2.5 lg:py-3 mb-5 lg:mb-6 flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-3 min-w-0 overflow-hidden ${className}`}
     >
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted leading-none shrink-0">
+      <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted leading-none shrink-0">
         {label}
       </span>
 
@@ -36,11 +37,14 @@ export default function TopicFilterBar({ label = 'Filter Topic:', items = [], cl
         >
           {items.map((item) => {
             const pillCls = [
-              'snap-start shrink-0 whitespace-nowrap inline-flex items-center justify-center rounded-md border px-3.5 min-h-[44px] lg:min-h-[36px] text-[13px] font-medium capitalize transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary no-underline hover:no-underline',
+              'group snap-start shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-md border px-3.5 min-h-[44px] lg:min-h-[36px] text-[13px] font-medium capitalize transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary no-underline hover:no-underline focus-visible:no-underline',
               item.active
                 ? 'bg-accent-bg text-accent-primary border-accent-primary'
                 : 'bg-elevated text-text-secondary border-border-subtle hover:bg-hover hover:border-border-section hover:text-text-primary',
             ].join(' ');
+            const icon = item.iconSlug ? (
+              <CategoryIcon slug={item.iconSlug} size={13} active={Boolean(item.active)} />
+            ) : null;
 
             if (item.href) {
               return (
@@ -51,7 +55,8 @@ export default function TopicFilterBar({ label = 'Filter Topic:', items = [], cl
                   className={pillCls}
                   aria-current={item.active ? 'page' : undefined}
                 >
-                  {item.label}
+                  {icon}
+                  <span>{item.label}</span>
                 </Link>
               );
             }
@@ -65,7 +70,8 @@ export default function TopicFilterBar({ label = 'Filter Topic:', items = [], cl
                 aria-pressed={Boolean(item.active)}
                 className={`${pillCls} cursor-pointer`}
               >
-                {item.label}
+                {icon}
+                <span>{item.label}</span>
               </button>
             );
           })}

@@ -4,6 +4,7 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import CommandBreakdownCard from '@/components/explain/CommandBreakdownCard.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 import {
   buildCommandLookup,
   deconstructOneLiner,
@@ -26,21 +27,28 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
 
     let active = true;
     async function loadOfflineCommands() {
+      const offline = isClientOffline();
       try {
         const localCmds = await db.commands.toArray();
         const localCats = await db.categories.toArray();
         if (!active) return;
-        if (localCmds.length > 0) setCommandsList(localCmds);
-        if (localCats.length > 0) setAllCategories(localCats);
+        setCommandsList(resolveCatalogItems(staticCommandsIndex, localCmds, offline));
+        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
       } catch {
-        // Fallback silently to SSG index
+        if (!active) return;
+        if (offline) {
+          setCommandsList([]);
+          setAllCategories([]);
+        }
       }
     }
     loadOfflineCommands();
+    const unsub = subscribeOnlineStatus(loadOfflineCommands);
     return () => {
       active = false;
+      unsub();
     };
-  }, []);
+  }, [staticCommandsIndex, staticAllCategories]);
 
   const lookup = useMemo(() => buildCommandLookup(commandsList), [commandsList]);
   const analysis = useMemo(() => deconstructOneLiner(inputCmd, lookup), [inputCmd, lookup]);
@@ -294,7 +302,7 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
           border-color: var(--accent);
           box-shadow:
             0 0 0 1px var(--accent),
-            0 0 18px rgba(56, 189, 248, 0.14);
+            box-shadow: 0 0 18px var(--accent-soft);
         }
 
         .prompt-sigil {
@@ -431,20 +439,20 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
 
         .overall-risk.risk-danger {
           color: var(--danger);
-          background-color: rgba(248, 81, 73, 0.1);
-          border-color: rgba(248, 81, 73, 0.35);
+          background-color: var(--callout-danger-bg);
+          border-color: var(--callout-danger-border);
         }
 
         .overall-risk.risk-warning {
           color: var(--warning);
-          background-color: rgba(210, 153, 34, 0.1);
-          border-color: rgba(210, 153, 34, 0.35);
+          background-color: var(--callout-warn-bg);
+          border-color: var(--callout-warn-border);
         }
 
         .overall-risk.risk-safe {
           color: var(--success);
-          background-color: rgba(63, 185, 80, 0.1);
-          border-color: rgba(63, 185, 80, 0.3);
+          background-color: rgba(16, 185, 129, 0.1);
+          border-color: rgba(16, 185, 129, 0.3);
         }
 
         .syntax-preview-well {
@@ -484,7 +492,7 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
         }
 
         .diag-error {
-          background-color: rgba(248, 81, 73, 0.08);
+          background-color: var(--callout-danger-bg);
           border-left: 3px solid var(--danger);
         }
 
@@ -496,7 +504,7 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
         }
 
         .diag-warning {
-          background-color: rgba(210, 153, 34, 0.08);
+          background-color: var(--callout-warn-bg);
           border-left: 3px solid var(--warning);
         }
 

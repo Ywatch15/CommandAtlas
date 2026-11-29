@@ -86,9 +86,9 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
 
   const variantCls =
     variant === 'drawer'
-      ? 'w-full justify-center bg-accent-primary text-recessed border-0 px-4 py-2.5 text-[14px] font-semibold min-h-[44px] mt-2 hover:brightness-110'
+      ? 'w-full justify-center bg-accent-primary text-accent-foreground border-0 px-4 py-2.5 text-[14px] font-semibold min-h-[44px] mt-2 hover:brightness-110'
       : variant === 'settings'
-        ? 'bg-accent-primary text-recessed border-0 px-4 py-2 text-[13px] font-semibold min-h-[44px] hover:brightness-110'
+        ? 'bg-accent-primary text-accent-foreground border-0 px-4 py-2 text-[13px] font-semibold min-h-[44px] hover:brightness-110'
         : 'bg-elevated text-accent-primary border border-border-subtle px-3 py-1.5 text-[13px] font-medium min-h-[36px] hover:bg-hover hover:border-accent-primary/60';
 
   return (
@@ -100,7 +100,7 @@ export default function InstallAppButton({ className = '', variant = 'pill' }) {
           className={`ca-press inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${variantCls} ${
             variant === 'pill' ? 'rounded-r-none border-r-0' : ''
           } ${className}`.trim()}
-          aria-label="Install CommandAtlas as Mobile App"
+          aria-label="Install CommandAtlas"
         >
           <svg
             width="15"

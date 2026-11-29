@@ -32,7 +32,7 @@ export default function FlagTable({ flags = [] }) {
             <th
               style={{
                 padding: '12px var(--space-component)',
-                fontFamily: 'var(--font-sans)',
+                fontFamily: 'var(--font-ui)',
                 color: 'var(--text-primary)',
               }}
             >
@@ -69,7 +69,7 @@ export default function FlagTable({ flags = [] }) {
               <td
                 style={{
                   padding: '12px var(--space-component)',
-                  fontFamily: 'var(--font-sans)',
+                  fontFamily: 'var(--font-ui)',
                   color: 'var(--text-secondary)',
                 }}
               >

@@ -231,19 +231,18 @@ export default function ProfilePageClient({ staticAllCategories }) {
               ) : (
                 <div className="overflow-x-auto pb-1">
                   <div
-                    role="grid"
-                    aria-label="12-week local activity heatmap"
+                    role="img"
+                    aria-label={`12-week local activity heatmap: ${activityStats.totalEvents} total local actions across ${activityStats.totalActiveDays} active days`}
                     className="inline-grid grid-flow-col gap-1.5"
                   >
                     {activityStats.weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-1.5">
+                      <div key={wIdx} aria-hidden="true" className="grid grid-rows-7 gap-1.5">
                         {week.map((cell) => (
                           <div
                             key={cell.date}
                             title={`${cell.date}: ${cell.count} local ${
                               cell.count === 1 ? 'action' : 'actions'
                             }`}
-                            aria-label={`${cell.date}: ${cell.count} actions`}
                             className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] border ${
                               LEVEL_CLASSES[cell.level]
                             }`}

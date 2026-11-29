@@ -9,6 +9,7 @@ import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { getLocalNotes, saveNote } from '@/lib/db/user-data.js';
 import { db } from '@/lib/db/index.js';
+import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
 export default function NotesPageClient({ staticAllCategories }) {
   const [notes, setNotes] = useState([]);
@@ -23,6 +24,7 @@ export default function NotesPageClient({ staticAllCategories }) {
   const loadData = async () => {
     setLoading(true);
     setLoadError('');
+    const offline = isClientOffline();
     try {
       const [localNotes, localCmds, localCats] = await Promise.all([
         getLocalNotes(),
@@ -31,7 +33,7 @@ export default function NotesPageClient({ staticAllCategories }) {
       ]);
       setNotes(localNotes);
       setCommands(localCmds);
-      if (localCats.length > 0) setAllCategories(localCats);
+      setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
     } catch {
       setLoadError('Unable to read personal notes from IndexedDB on this browser.');
     } finally {
@@ -41,11 +43,14 @@ export default function NotesPageClient({ staticAllCategories }) {
 
   useEffect(() => {
     loadData();
+    const unsub = subscribeOnlineStatus(loadData);
     const timers = timersRef.current;
     return () => {
+      unsub();
       Object.values(timers).forEach((t) => clearTimeout(t));
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staticAllCategories]);
 
   const commandMap = useMemo(() => {
     const map = new Map();

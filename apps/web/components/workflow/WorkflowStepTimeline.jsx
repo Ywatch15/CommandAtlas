@@ -77,7 +77,7 @@ export default function WorkflowStepTimeline({ steps = [] }) {
                 aria-hidden="true"
                 className={`absolute left-0 top-3.5 w-[30px] h-[30px] sm:w-[32px] sm:h-[32px] rounded-full flex items-center justify-center font-mono text-[12.5px] font-semibold border transition-colors duration-fast ${
                   isOpen
-                    ? 'bg-gradient-accent text-recessed border-transparent shadow-[0_0_0_4px_rgba(56,189,248,0.12)]'
+                    ? 'bg-accent-primary text-accent-foreground border-transparent shadow-[0_0_0_4px_var(--accent-soft)]'
                     : 'bg-elevated text-text-primary border-border-section'
                 }`}
               >
@@ -85,21 +85,14 @@ export default function WorkflowStepTimeline({ steps = [] }) {
               </span>
 
               <Card className={`overflow-hidden ${isOpen ? 'border-border-section' : ''}`}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => toggleStep(idx)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      toggleStep(idx);
-                    }
-                  }}
-                  className="w-full min-h-[44px] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 cursor-pointer hover:bg-hover/50 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary"
-                >
-                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="w-full min-h-[44px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 hover:bg-hover/50 transition-colors duration-fast">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleStep(idx)}
+                    className="flex items-start gap-2.5 min-w-0 flex-1 p-4 pb-1 sm:pb-4 sm:pr-0 bg-transparent border-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-primary"
+                  >
                     <svg
                       width="14"
                       height="14"
@@ -123,10 +116,10 @@ export default function WorkflowStepTimeline({ steps = [] }) {
                         </p>
                       )}
                     </div>
-                  </div>
+                  </button>
 
                   {step.command && (
-                    <div className="pl-6 sm:pl-0 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <div className="px-4 pb-4 pl-10 sm:py-4 sm:pl-0 sm:pr-4 shrink-0">
                       <Chip href={`/command/${step.command}`} mono>
                         $ {step.command}
                       </Chip>

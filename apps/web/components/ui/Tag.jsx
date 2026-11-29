@@ -3,7 +3,7 @@
 const VARIANT_CLASSES = {
   default: 'bg-recessed text-text-secondary border-border-subtle',
   accent: 'bg-accent-bg text-accent-primary border-accent-primary/35',
-  violet: 'bg-accent-2/10 text-accent-2 border-accent-2/35',
+  violet: 'bg-accent-soft text-accent-primary border-accent-primary/35',
   success: 'bg-success/10 text-success border-success/35',
   warn: 'bg-[var(--callout-warn-bg)] text-warning border-[var(--callout-warn-border)]',
   danger: 'bg-[var(--callout-danger-bg)] text-danger border-[var(--callout-danger-border)]',

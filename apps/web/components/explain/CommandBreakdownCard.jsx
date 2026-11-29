@@ -251,7 +251,7 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
         }
 
         .breakdown-card:hover {
-          border-color: var(--border-section, #3b434d);
+          border-color: var(--border-section);
         }
 
         .breakdown-card.card-danger {
@@ -313,8 +313,8 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
 
         .prefix-chip.prefix-sudo {
           color: var(--warning);
-          border-color: rgba(210, 153, 34, 0.35);
-          background-color: rgba(210, 153, 34, 0.1);
+          border-color: var(--callout-warn-border);
+          background-color: var(--callout-warn-bg);
         }
 
         :global(.command-title-link) {
@@ -341,7 +341,7 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
           font-size: 12px;
           padding: 2px 8px;
           border-radius: 4px;
-          background-color: var(--accent-bg, rgba(79, 140, 255, 0.1));
+          background-color: var(--accent-soft);
           border: 1px solid var(--accent);
           color: var(--accent) !important;
           text-decoration: none !important;
@@ -367,14 +367,14 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
 
         .risk-danger {
           color: var(--danger);
-          background-color: rgba(248, 81, 73, 0.12);
-          border: 1px solid rgba(248, 81, 73, 0.35);
+          background-color: var(--callout-danger-bg);
+          border: 1px solid var(--callout-danger-border);
         }
 
         .risk-warning {
           color: var(--warning);
-          background-color: rgba(210, 153, 34, 0.12);
-          border: 1px solid rgba(210, 153, 34, 0.35);
+          background-color: var(--callout-warn-bg);
+          border: 1px solid var(--callout-warn-border);
         }
 
         .meta-pill {
@@ -389,17 +389,17 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
 
         .meta-pill.diff-intermediate {
           color: var(--tag-diff-med, var(--warning));
-          background-color: var(--tag-diff-bg, rgba(210, 153, 34, 0.12));
+          background-color: var(--tag-diff-bg);
         }
 
         .meta-pill.diff-beginner {
           color: var(--success);
-          background-color: rgba(63, 185, 80, 0.12);
+          background-color: rgba(16, 185, 129, 0.12);
         }
 
         .meta-pill.diff-advanced {
           color: var(--danger);
-          background-color: rgba(248, 81, 73, 0.12);
+          background-color: var(--callout-danger-bg);
         }
 
         .fallback-pill {
@@ -467,7 +467,7 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
         }
 
         .banner-danger {
-          background-color: rgba(248, 81, 73, 0.08);
+          background-color: var(--callout-danger-bg);
           border-left: 3px solid var(--danger);
         }
 
@@ -477,7 +477,7 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
         }
 
         .banner-warning {
-          background-color: rgba(210, 153, 34, 0.08);
+          background-color: var(--callout-warn-bg);
           border-left: 3px solid var(--warning);
         }
 
@@ -546,14 +546,14 @@ export default function CommandBreakdownCard({ stage, stageNumber, totalStages }
 
         .tag-danger {
           color: var(--danger);
-          background-color: rgba(248, 81, 73, 0.12);
-          border: 1px solid rgba(248, 81, 73, 0.3);
+          background-color: var(--callout-danger-bg);
+          border: 1px solid var(--callout-danger-border);
         }
 
         .tag-warning {
           color: var(--warning);
-          background-color: rgba(210, 153, 34, 0.12);
-          border: 1px solid rgba(210, 153, 34, 0.3);
+          background-color: var(--callout-warn-bg);
+          border: 1px solid var(--callout-warn-border);
         }
 
         .desc-col {

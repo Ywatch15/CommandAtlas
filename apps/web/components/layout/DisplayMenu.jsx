@@ -44,14 +44,16 @@ export default function DisplayMenu({ triggerVariant = 'icon' }) {
         ) : (
           <button
             type="button"
-            aria-label="Reading & display preferences"
             title="Display preferences"
             className="ca-press inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:border-border-section hover:bg-hover text-[12.5px] font-medium text-text-secondary hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
           >
-            <span className="font-serif text-[13px] font-semibold tracking-tight text-accent-primary">
+            <span
+              aria-hidden="true"
+              className="font-serif text-[13px] font-semibold tracking-tight text-accent-primary"
+            >
               Aa
             </span>
-            <span className="hidden xl:inline">Display</span>
+            <span className="sr-only xl:not-sr-only">Display preferences</span>
           </button>
         )}
       </SheetTrigger>

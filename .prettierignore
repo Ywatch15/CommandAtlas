@@ -2,6 +2,7 @@
 generated/
 .next/
 apps/web/.next/
+apps/web/.next-verify/
 apps/web/public/packs/
 apps/web/public/search-index/
 apps/web/public/manifests/

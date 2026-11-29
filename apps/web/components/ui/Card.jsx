@@ -31,7 +31,7 @@ export default function Card({
     return (
       <Link
         href={href}
-        className={`no-underline ${classes}`}
+        className={`no-underline hover:no-underline focus-visible:no-underline ${classes}`}
         onMouseMove={handleMouseMove}
         {...props}
       >

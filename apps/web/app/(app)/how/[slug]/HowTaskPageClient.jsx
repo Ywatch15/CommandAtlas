@@ -70,7 +70,7 @@ export default function HowTaskPageClient({
     href: `/category/${cat.slug}`,
   }));
 
-  const record = task || staticTask;
+  const record = task;
   const fm = record?.frontmatter || {};
   const questionTitle = fm.question || record?.question || slug;
   const primaryCommands = fm.commands || record?.commands || [];

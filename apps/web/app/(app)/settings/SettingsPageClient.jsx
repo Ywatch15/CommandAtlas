@@ -285,7 +285,7 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
               className="h-2.5 rounded-full bg-recessed border border-border-subtle overflow-hidden"
             >
               <div
-                className="ca-progress-fill h-full w-full bg-gradient-accent"
+                className="ca-progress-fill h-full w-full bg-accent-primary"
                 style={{ transform: `scaleX(${storageSummary.pct})` }}
               />
             </div>

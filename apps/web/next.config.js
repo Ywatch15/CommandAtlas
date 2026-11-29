@@ -33,6 +33,9 @@ const securityHeaders = [
 const nextConfig = {
   distDir: process.env.NEXT_BUILD_ISOLATED === '1' ? '.next-verify' : '.next',
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'react-icons'],
+  },
   async headers() {
     return [
       {

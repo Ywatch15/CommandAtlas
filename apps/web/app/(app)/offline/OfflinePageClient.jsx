@@ -48,6 +48,7 @@ export default function OfflinePageClient() {
 
         <EmptyState
           code="LOCAL-FIRST"
+          headingLevel={1}
           title={online ? 'Connection is back online' : 'You are currently offline'}
           message="CommandAtlas runs from your cached app shell and IndexedDB packs. You can continue searching downloaded commands, viewing bookmarks, and editing plain-text notes."
           actionLabel={online ? 'Reload Page' : 'Return Home'}

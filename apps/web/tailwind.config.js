@@ -17,6 +17,8 @@ const config = {
         'text-secondary': 'var(--text-secondary)',
         'text-muted': 'var(--text-muted)',
         'accent-primary': 'var(--accent-primary)',
+        'accent-foreground': 'var(--accent-foreground)',
+        'accent-soft': 'var(--accent-soft)',
         'accent-2': 'var(--accent-2)',
         'accent-bg': 'var(--accent-bg)',
         'surface-hi': 'var(--surface-hi)',
@@ -25,8 +27,10 @@ const config = {
         danger: 'var(--danger)',
       },
       fontFamily: {
-        sans: ['var(--font-sans)'],
-        display: ['var(--font-display)'],
+        heading: ['var(--font-heading)'],
+        ui: ['var(--font-ui)'],
+        sans: ['var(--font-ui)'],
+        display: ['var(--font-heading)'],
         mono: ['var(--font-mono)'],
       },
       backgroundImage: {

@@ -115,30 +115,31 @@ export default function TopNav() {
 
   return (
     <>
-      <nav className={`topnav ${hiddenOnMobile ? 'topnav-hidden-mobile' : ''}`}>
-        <div className="nav-left">
-          <Link href="/" className="logo-link">
+      <nav
+        className={`topnav h-14 flex items-center justify-between px-4 lg:px-8 ${hiddenOnMobile ? 'topnav-hidden-mobile' : ''}`}
+      >
+        <div className="nav-left flex items-center gap-5 flex-1 min-w-0">
+          <Link href="/" className="logo-link shrink-0 whitespace-nowrap">
             Command<span style={{ color: 'var(--accent)' }}>Atlas</span>
           </Link>
 
           {/* Desktop/Tablet Search Trigger Pill */}
           <button
-            className="search-pill-desktop ca-press"
+            className="search-pill-desktop ca-press hidden sm:flex items-center justify-between"
             onClick={() => setIsSearchOpen(true)}
-            aria-label="Search commands"
           >
             <span className="search-placeholder">Search commands...</span>
-            <Kbd>⌘K</Kbd>
+            <Kbd aria-hidden="true">⌘K</Kbd>
           </button>
         </div>
 
-        <div className="nav-right">
+        <div className="nav-right flex items-center gap-4 shrink-0">
           {/* Desktop Navigation */}
-          <div className="desktop-nav-content">
+          <div className="desktop-nav-content hidden lg:flex items-center gap-4">
             <InstallAppButton variant="pill" />
             <SyncStatusIndicator />
             <DisplayMenu />
-            <div className="desktop-links">
+            <div className="desktop-links flex items-center gap-3.5">
               {navLinks.map((link) => {
                 const isActive =
                   pathname === link.href ||
@@ -159,7 +160,7 @@ export default function TopNav() {
 
           {/* Mobile Search Button */}
           <button
-            className="mobile-search-btn"
+            className="mobile-search-btn flex sm:hidden items-center"
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search commands"
           >
@@ -181,7 +182,7 @@ export default function TopNav() {
 
           {/* Mobile/Tablet Hamburger Toggle Button */}
           <button
-            className="hamburger-btn"
+            className="hamburger-btn flex lg:hidden items-center justify-center"
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={isMenuOpen}
@@ -265,7 +266,7 @@ export default function TopNav() {
       <style jsx>{`
         .topnav {
           height: 56px;
-          background-color: rgba(13, 16, 20, 0.82);
+          background-color: rgba(8, 8, 9, 0.85);
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--border-subtle);
@@ -292,7 +293,7 @@ export default function TopNav() {
         }
 
         .logo-link {
-          font-family: var(--font-sans);
+          font-family: var(--font-ui);
           font-size: 18px;
           font-weight: 600;
           color: var(--text-primary);

@@ -114,7 +114,7 @@ export default function Tabs({
         {indicator.ready && indicator.width > 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-px bg-gradient-accent origin-left transition-transform duration-normal ease-ca-out"
+            className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-px bg-accent-primary origin-left transition-transform duration-normal ease-ca-out"
             style={{
               transform: `translateX(${indicator.x}px) scaleX(${indicator.width})`,
             }}

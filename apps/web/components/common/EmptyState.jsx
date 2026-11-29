@@ -15,8 +15,10 @@ export default function EmptyState({
   onSecondaryAction,
   variant = 'default',
   code = null,
+  headingLevel = 2,
 }) {
   const isError = variant === 'error';
+  const HeadingTag = headingLevel === 1 ? 'h1' : headingLevel === 3 ? 'h3' : 'h2';
   const btnPrimaryCls =
     'inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-4 py-1.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:bg-hover hover:border-border-section text-[13px] font-medium text-accent-primary no-underline hover:no-underline cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary';
   const btnSecondaryCls =
@@ -41,7 +43,9 @@ export default function EmptyState({
           !
         </span>
       )}
-      {title && <h3 className="text-[15px] font-medium text-text-primary m-0">{title}</h3>}
+      {title && (
+        <HeadingTag className="text-[15px] font-medium text-text-primary m-0">{title}</HeadingTag>
+      )}
       {message && (
         <p className="text-[13.5px] text-text-secondary leading-relaxed max-w-[460px] break-words m-0">
           {message}

@@ -9,8 +9,6 @@ import Chip from '@/components/ui/Chip.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
-import { Skeleton } from '@/components/ui/Skeleton.jsx';
-import { useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
 import { getRecentVisits } from '@/lib/recentHistory.js';
 import { toLocalDateKey } from '@/lib/activityStats.js';
@@ -42,20 +40,14 @@ export default function HomePageClient({
   const [errorMsg, setErrorMsg] = useState('');
   const [typedText, setTypedText] = useState(TYPED_SNIPPETS[0]);
   const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
-  const [recentLoading, setRecentLoading] = useState(true);
   const [todayKey, setTodayKey] = useState('');
-  const showRecentSkeleton = useDelayedSkeleton(recentLoading, 150);
 
   useEffect(() => {
     setTodayKey(toLocalDateKey(new Date()) || '');
     let active = true;
-    getRecentVisits()
-      .then((data) => {
-        if (active) setRecentState(data);
-      })
-      .finally(() => {
-        if (active) setRecentLoading(false);
-      });
+    getRecentVisits().then((data) => {
+      if (active) setRecentState(data);
+    });
     return () => {
       active = false;
     };
@@ -165,17 +157,15 @@ export default function HomePageClient({
         {/* Hero Section */}
         <section className="relative pt-4 pb-8 md:pt-8 md:pb-10 text-center max-w-[780px] mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated border border-border-subtle shadow-[inset_0_1px_0_var(--surface-hi)] mb-5">
-            <span className="w-2 h-2 rounded-full bg-gradient-accent shrink-0" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-accent-primary shrink-0" aria-hidden="true" />
             <span className="text-[12px] font-medium text-text-secondary">
               Offline-first CLI Knowledge Base &middot; {totalCommandsCount || 366} Commands
             </span>
           </div>
 
-          <h1 className="font-display text-[30px] sm:text-[42px] lg:text-[48px] font-medium tracking-[-0.025em] leading-[1.12] text-text-primary mb-4">
+          <h1 className="font-heading text-[30px] sm:text-[42px] lg:text-[48px] font-semibold tracking-[-0.03em] leading-[1.12] text-text-primary mb-4">
             Every terminal command,{' '}
-            <span className="bg-gradient-accent bg-clip-text text-transparent">
-              crisp as a real shell.
-            </span>
+            <span className="text-accent-primary">crisp as a real shell.</span>
           </h1>
 
           <p className="text-[14px] sm:text-[15px] text-text-secondary leading-relaxed max-w-[580px] mx-auto mb-7">
@@ -188,18 +178,18 @@ export default function HomePageClient({
             <button
               type="button"
               onClick={openCommandPalette}
-              aria-label="Open command search palette"
               className="w-full min-h-[50px] flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-recessed border border-border-section hover:border-accent-primary/60 text-left cursor-pointer shadow-[inset_0_1px_0_var(--surface-hi)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
             >
-              <span className="flex items-center gap-2.5 min-w-0 flex-1 font-mono text-[13px] sm:text-[13.5px]">
+              <span className="sr-only">Open command search palette</span>
+              <span
+                aria-hidden="true"
+                className="flex items-center gap-2.5 min-w-0 flex-1 font-mono text-[13px] sm:text-[13.5px]"
+              >
                 <span className="text-accent-primary font-semibold select-none">$</span>
                 <span className="text-text-primary truncate">{typedText}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-block w-[7px] h-[16px] bg-accent-primary/80 shrink-0"
-                />
+                <span className="inline-block w-[7px] h-[16px] bg-accent-primary/80 shrink-0" />
               </span>
-              <span className="inline-flex items-center gap-1.5 shrink-0">
+              <span aria-hidden="true" className="inline-flex items-center gap-1.5 shrink-0">
                 <Kbd>⌘K</Kbd>
               </span>
             </button>
@@ -246,44 +236,34 @@ export default function HomePageClient({
         </section>
 
         {/* Continue Where You Left Off + Recently Viewed (Local Only) */}
-        {(showRecentSkeleton || recentState.lastVisited || recentState.recent.length > 0) && (
+        {(recentState.lastVisited || recentState.recent.length > 0) && (
           <section aria-label="Continue and recently viewed" className="mb-8 ca-reveal">
-            {showRecentSkeleton ? (
-              <div className="ca-card p-3.5 flex items-center gap-3">
-                <Skeleton className="h-5 w-36" />
-                <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-            ) : (
-              <Card className="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                {recentState.lastVisited && (
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted shrink-0">
-                      Continue
-                    </span>
-                    <Chip href={recentState.lastVisited.href} active mono>
-                      <span>&rarr;</span>
-                      <span className="truncate max-w-[180px]">
-                        {recentState.lastVisited.label}
-                      </span>
-                    </Chip>
-                  </div>
-                )}
+            <Card className="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              {recentState.lastVisited && (
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted shrink-0">
+                    Continue
+                  </span>
+                  <Chip href={recentState.lastVisited.href} active mono>
+                    <span>&rarr;</span>
+                    <span className="truncate max-w-[180px]">{recentState.lastVisited.label}</span>
+                  </Chip>
+                </div>
+              )}
 
-                {recentState.recent.length > 0 && (
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted shrink-0">
-                      Recent
-                    </span>
-                    {recentState.recent.slice(0, 5).map((item) => (
-                      <Chip key={item.href} href={item.href} mono>
-                        {item.label}
-                      </Chip>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            )}
+              {recentState.recent.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted shrink-0">
+                    Recent
+                  </span>
+                  {recentState.recent.slice(0, 5).map((item) => (
+                    <Chip key={item.href} href={item.href} mono>
+                      {item.label}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+            </Card>
           </section>
         )}
 
@@ -344,14 +324,14 @@ export default function HomePageClient({
         {mostUsedCommands.length > 0 && (
           <section aria-label="Most used commands" className="mb-10">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <h2 className="text-[12px] font-medium uppercase tracking-wider text-text-muted">
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
                 Most Used Commands
               </h2>
               <Link
                 href="/search"
-                className="text-[12.5px] font-medium text-accent-primary hover:underline"
+                className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
               >
-                Explore all &rarr;
+                Explore all commands &rarr;
               </Link>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -376,7 +356,7 @@ export default function HomePageClient({
             </h2>
             <Link
               href="/categories"
-              className="text-[12.5px] font-medium text-accent-primary hover:underline"
+              className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
             >
               All {staticAllCategories.length} domains &rarr;
             </Link>

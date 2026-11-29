@@ -30,7 +30,7 @@ export default function ProgressRing({
           <defs>
             <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="var(--accent-primary)" />
-              <stop offset="100%" stopColor="var(--accent-2)" />
+              <stop offset="100%" stopColor="var(--accent-primary)" />
             </linearGradient>
           </defs>
           <circle

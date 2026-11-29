@@ -520,9 +520,9 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
         }
 
         .step-rail-btn.done .step-badge {
-          background-color: #4ade80;
-          color: #000;
-          border-color: #4ade80;
+          background-color: var(--success);
+          color: var(--accent-foreground);
+          border-color: var(--success);
         }
 
         .step-title-text {
@@ -715,11 +715,11 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
           white-space: pre-wrap;
         }
         .sandbox-output.success {
-          border-color: var(--success, #22c55e);
+          border-color: var(--success);
         }
         .sandbox-output.error {
-          border-color: var(--danger, #f85149);
-          color: var(--danger, #f85149);
+          border-color: var(--danger);
+          color: var(--danger);
         }
         @media (max-width: 768px) {
           .step-action-wrap {
@@ -737,9 +737,9 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
         }
 
         .toggle-complete-btn.completed {
-          background-color: #4ade80;
-          color: #000;
-          border-color: #4ade80;
+          background-color: var(--success);
+          color: var(--accent-foreground);
+          border-color: var(--success);
         }
 
         .step-card-body {
@@ -826,18 +826,18 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
         }
 
         .difficulty-beginner {
-          background-color: rgba(34, 197, 94, 0.15);
-          color: #4ade80;
+          background-color: rgba(16, 185, 129, 0.15);
+          color: var(--success);
         }
 
         .difficulty-intermediate {
-          background-color: rgba(234, 179, 8, 0.15);
-          color: #facc15;
+          background-color: var(--callout-warn-bg);
+          color: var(--warning);
         }
 
         .difficulty-advanced {
-          background-color: rgba(239, 68, 68, 0.15);
-          color: #f87171;
+          background-color: var(--callout-danger-bg);
+          color: var(--danger);
         }
 
         @media (max-width: 768px) {

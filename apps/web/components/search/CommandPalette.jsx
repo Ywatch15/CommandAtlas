@@ -12,6 +12,8 @@ import {
   CommandShortcut,
 } from '@/components/ui/Command.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
+import CategoryIcon from '@/components/ui/CategoryIcon.jsx';
+import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
 import { db } from '@/lib/db/index.js';
 import { isBookmarked, toggleBookmark } from '@/lib/db/user-data.js';
@@ -290,6 +292,9 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
                   value={`cmd-${cmd.slug}`}
                   onSelect={() => navigateAndClose(`/command/${cmd.slug}`)}
                 >
+                  <span className="ca-cmdk-item-icon ca-cmdk-tool-icon">
+                    <CommandIcon slug={cmd.slug} category={cmd.category} size={15} inheritColor />
+                  </span>
                   <code className="ca-cmdk-cmd-name">{cmd.name}</code>
                   <span className="ca-cmdk-item-meta">{cmd.category}</span>
                   {cmd.difficulty && <CommandShortcut>{cmd.difficulty}</CommandShortcut>}
@@ -330,6 +335,9 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
                   value={`topic-${cat.slug}`}
                   onSelect={() => navigateAndClose(`/category/${cat.slug}`)}
                 >
+                  <span className="ca-cmdk-item-icon ca-cmdk-tool-icon">
+                    <CategoryIcon slug={cat.slug} size={15} inheritColor />
+                  </span>
                   <span className="ca-cmdk-item-label">{cat.name || cat.slug}</span>
                   <CommandShortcut>{cat.commandCount || 0} cmds</CommandShortcut>
                 </CommandItem>

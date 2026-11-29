@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AccordionHeader from '@/components/common/AccordionHeader.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
 
@@ -106,6 +107,7 @@ export default function QACard({
           title={title || commandSlug}
           isOpen={isOpen}
           onToggle={onToggle}
+          prefix={<CommandIcon slug={commandSlug} category={topic} size={16} active={isOpen} />}
           rightContent={
             <>
               <span className="font-mono text-[11.5px] text-text-muted bg-recessed border border-border-subtle rounded px-2 py-0.5 whitespace-nowrap">
@@ -279,7 +281,7 @@ export default function QACard({
             border: 1px solid var(--border-subtle);
             background-color: var(--bg-recessed);
             color: var(--text-primary);
-            font-family: var(--font-sans);
+            font-family: var(--font-ui);
             font-size: 12px;
             font-weight: 500;
             cursor: pointer;
@@ -427,6 +429,7 @@ export default function QACard({
         <AccordionHeader
           collapsible={false}
           title={title || commandSlug}
+          prefix={<CommandIcon slug={commandSlug} category={topic} size={17} active />}
           className="!p-0 !min-h-0 !bg-transparent"
           rightContent={
             <>
@@ -469,9 +472,9 @@ export default function QACard({
           return (
             <div key={`${commandSlug || 'prob'}-${pIdx}`} className="challenge-block">
               <div className="challenge-header">
-                <h3 className="section-label" style={{ marginBottom: 0 }}>
+                <h2 className="section-label" style={{ marginBottom: 0 }}>
                   {problemList.length > 1 ? `Challenge ${pIdx + 1}` : 'Challenge Scenario'}
-                </h3>
+                </h2>
                 {hasHint && (prob.solutionHtml || prob.solutionCode) && (
                   <span className="text-[11px] font-mono text-text-muted">
                     Ladder: 1. Hint &rarr; 2. Solution
@@ -583,7 +586,7 @@ export default function QACard({
                 <div className="ca-expand" data-open={isHintOpen ? 'true' : 'false'}>
                   <div className="ca-expand-inner">
                     <div className="disclosure-box hint-box">
-                      <h4 className="box-title">Step 1 · Hint</h4>
+                      <h3 className="box-title">Step 1 · Hint</h3>
                       <div
                         className="markdown-body content-scroll"
                         dangerouslySetInnerHTML={{ __html: prob.hintHtml }}
@@ -597,9 +600,9 @@ export default function QACard({
                 <div className="ca-expand" data-open={isSolOpen ? 'true' : 'false'}>
                   <div className="ca-expand-inner">
                     <div className="disclosure-box solution-box flex flex-col gap-3">
-                      <h4 className="box-title" style={{ marginBottom: 0 }}>
+                      <h3 className="box-title" style={{ marginBottom: 0 }}>
                         Step {hasHint ? '2' : '1'} · Terminal Solution Reference
-                      </h4>
+                      </h3>
                       {prob.solutionCode ? (
                         <>
                           <TerminalBlock
@@ -695,9 +698,9 @@ export default function QACard({
         }
 
         .solved-toggle-btn.is-solved {
-          background-color: rgba(63, 185, 80, 0.12);
-          color: #3fb950;
-          border-color: rgba(63, 185, 80, 0.35);
+          background-color: rgba(16, 185, 129, 0.12);
+          color: var(--success);
+          border-color: rgba(16, 185, 129, 0.35);
           font-weight: 600;
         }
 
@@ -817,14 +820,14 @@ export default function QACard({
 
         .try-feedback.match {
           color: var(--success);
-          background-color: rgba(63, 185, 80, 0.1);
-          border-color: rgba(63, 185, 80, 0.3);
+          background-color: rgba(16, 185, 129, 0.1);
+          border-color: rgba(16, 185, 129, 0.3);
         }
 
         .try-feedback.mismatch {
           color: var(--warning);
-          background-color: rgba(210, 153, 34, 0.1);
-          border-color: rgba(210, 153, 34, 0.3);
+          background-color: var(--callout-warn-bg);
+          border-color: var(--callout-warn-border);
         }
 
         .disclosure-btn {
