@@ -12,19 +12,39 @@ const CATEGORY_TREE_PATH = path.resolve(
   import.meta.dirname,
   '../public/packs/categories/category-tree.json'
 );
+const CONTENT_CATEGORIES_DIR = path.resolve(import.meta.dirname, '../../../content/categories');
+
+function getCanonicalRootCategorySlugs() {
+  const fromContent = fs
+    .readdirSync(CONTENT_CATEGORIES_DIR)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => f.replace(/\.md$/, ''))
+    .sort();
+
+  if (fs.existsSync(CATEGORY_TREE_PATH)) {
+    const tree = JSON.parse(fs.readFileSync(CATEGORY_TREE_PATH, 'utf8'));
+    const roots = Array.isArray(tree.roots) ? tree.roots.map((cat) => cat.slug) : [];
+    assert.deepEqual(
+      [...roots].sort(),
+      fromContent,
+      'category-tree.json roots should match content'
+    );
+  }
+
+  return fromContent;
+}
 
 describe('CategoryIcon & CommandIcon resolver', () => {
-  it('maps every root category slug in category-tree.json to an explicit icon key', () => {
-    const tree = JSON.parse(fs.readFileSync(CATEGORY_TREE_PATH, 'utf8'));
-    const roots = Array.isArray(tree.roots) ? tree.roots : [];
-    assert.ok(roots.length >= 21, 'Expected at least 21 root categories');
+  it('maps every canonical root category slug to an explicit icon key', () => {
+    const slugs = getCanonicalRootCategorySlugs();
+    assert.ok(slugs.length >= 21, 'Expected at least 21 root categories');
 
-    for (const cat of roots) {
+    for (const slug of slugs) {
       assert.ok(
-        Object.hasOwn(CATEGORY_ICON_KEYS, cat.slug),
-        `Missing CATEGORY_ICON_KEYS entry for "${cat.slug}"`
+        Object.hasOwn(CATEGORY_ICON_KEYS, slug),
+        `Missing CATEGORY_ICON_KEYS entry for "${slug}"`
       );
-      assert.equal(resolveCategoryIconKey(cat.slug), CATEGORY_ICON_KEYS[cat.slug]);
+      assert.equal(resolveCategoryIconKey(slug), CATEGORY_ICON_KEYS[slug]);
     }
   });
 
