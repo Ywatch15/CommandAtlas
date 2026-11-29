@@ -93,6 +93,8 @@ const TOKEN_CLASSES = {
   space: '',
 };
 
+const EMPTY_HIGHLIGHT_LINES = [];
+
 /**
  * TerminalBlock primitive with window chrome, traffic dots, language label,
  * copy button (plus 'c' shortcut listener when isPrimary), and syntax highlighting.
@@ -102,15 +104,19 @@ export default function TerminalBlock({
   language = 'bash',
   title = '',
   isPrimary = false,
-  highlightLines = [],
+  highlightLines = EMPTY_HIGHLIGHT_LINES,
   className = '',
 }) {
   const [copied, setCopied] = useState(false);
+  const highlightKey = Array.isArray(highlightLines) ? highlightLines.join(',') : '';
   const [pinnedLines, setPinnedLines] = useState(() => new Set(highlightLines));
 
   useEffect(() => {
-    setPinnedLines(new Set(highlightLines));
-  }, [highlightLines]);
+    const nextLines = highlightKey
+      ? highlightKey.split(',').map((n) => Number(n))
+      : EMPTY_HIGHLIGHT_LINES;
+    setPinnedLines(new Set(nextLines));
+  }, [highlightKey]);
 
   const toggleLineHighlight = (lineNumber) => {
     setPinnedLines((prev) => {
