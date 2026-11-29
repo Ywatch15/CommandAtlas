@@ -469,3 +469,136 @@ describe('Stage 03 — validate — broken fixtures', () => {
     }
   });
 });
+
+function makeValidTaskMd(slug, commands = ['grep'], alsoAskedCount = 5) {
+  const phrases = Array.from(
+    { length: alsoAskedCount },
+    (_, i) => `  - "task phrase ${i + 1}"`
+  ).join('\n');
+  return `---
+slug: ${slug}
+question: "How do I test ${slug}?"
+alsoAsked:
+${phrases}
+category: linux
+difficulty: beginner
+supportedOS: [linux]
+commands: [${commands.join(', ')}]
+relatedTasks: []
+status: draft
+---
+
+## Short answer
+
+Run \`${commands[0]}\`.
+
+## Steps
+
+1. Run \`${commands[0]}\`.
+
+## How it works
+
+Executes cleanly.
+
+## Variations
+
+Use flags as needed.
+
+## Common mistakes
+
+- Omitting required flags.
+
+## See also
+
+\`${commands[0]}\` reference page.
+`;
+}
+
+describe('Stage 03 — validate — Task (how-to) & synonyms.yaml', () => {
+  test('broken fixture how-bad-command.md fails with R08-task-commands-exist', async () => {
+    const brokenTask = await fs.readFile(path.join(BROKEN_DIR, 'how-bad-command.md'), 'utf-8');
+    const tmpDir = await makeTempContent({
+      'categories/linux.md': VALID_CATEGORY_MD,
+      'commands/linux/grep.md': makeValidCommandMd('grep'),
+      'tasks/linux/how-bad-command.md': brokenTask,
+    });
+    try {
+      const err = await expectValidationError(tmpDir);
+      const r08 = err.failures.find((f) => f.rule === 'R08-task-commands-exist');
+      assert.ok(
+        r08,
+        `Expected R08-task-commands-exist. Got: ${err.failures.map((f) => f.rule).join(', ')}`
+      );
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('unknown relatedTasks fails with R08-task-related-exist', async () => {
+    const md = makeValidTaskMd('how-test-rel').replace(
+      'relatedTasks: []',
+      'relatedTasks: [how-missing-task]'
+    );
+    const tmpDir = await makeTempContent({
+      'categories/linux.md': VALID_CATEGORY_MD,
+      'commands/linux/grep.md': makeValidCommandMd('grep'),
+      'tasks/linux/how-test-rel.md': md,
+    });
+    try {
+      const err = await expectValidationError(tmpDir);
+      const r08 = err.failures.find((f) => f.rule === 'R08-task-related-exist');
+      assert.ok(r08);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('missing or out-of-order task sections fail R12/R13 and bad prefix fails R03', async () => {
+    const missingSec = makeValidTaskMd('how-no-steps').replace(
+      '## Steps\n\n1. Run `grep`.\n\n',
+      ''
+    );
+    const badPrefix = makeValidTaskMd('find-without-how');
+    const tmpDir = await makeTempContent({
+      'categories/linux.md': VALID_CATEGORY_MD,
+      'commands/linux/grep.md': makeValidCommandMd('grep'),
+      'tasks/linux/how-no-steps.md': missingSec,
+      'tasks/linux/find-without-how.md': badPrefix,
+    });
+    try {
+      const err = await expectValidationError(tmpDir);
+      assert.ok(err.failures.some((f) => f.rule === 'R12-body-sections-present'));
+      assert.ok(err.failures.some((f) => f.rule === 'R03-task-slug-prefix'));
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('fewer than 5 alsoAsked emits warning without failing validation', async () => {
+    const tmpDir = await makeTempContent({
+      'categories/linux.md': VALID_CATEGORY_MD,
+      'commands/linux/grep.md': makeValidCommandMd('grep'),
+      'tasks/linux/how-short-phrases.md': makeValidTaskMd('how-short-phrases', ['grep'], 2),
+    });
+    try {
+      const ctx = await runPipeline(tmpDir);
+      assert.ok(ctx.warnings?.some((w) => w.includes('R16-min-also-asked')));
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('invalid target in content/search/synonyms.yaml fails with R17-synonym-target-valid', async () => {
+    const tmpDir = await makeTempContent({
+      'categories/linux.md': VALID_CATEGORY_MD,
+      'commands/linux/grep.md': makeValidCommandMd('grep'),
+      'search/synonyms.yaml': 'synonyms:\n  boom: [totally-nonexistent-cmd]\n',
+    });
+    try {
+      const err = await expectValidationError(tmpDir);
+      assert.ok(err.failures.some((f) => f.rule === 'R17-synonym-target-valid'));
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
