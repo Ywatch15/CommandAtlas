@@ -1193,35 +1193,6 @@ html[data-reduced-motion='reduce'] *::after {
   }
 }
 
-.ca-radial-backdrop {
-  animation: ca-fade-in 160ms var(--ease-out);
-}
-.ca-radial-dial {
-  animation: ca-radial-in 210ms var(--ease-out);
-}
-.ca-radial-dock {
-  animation: ca-radial-dock-in 220ms var(--ease-out);
-}
-@keyframes ca-radial-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes ca-radial-dock-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes ca-sheet-in-right {
   from {
     opacity: 0;
@@ -1264,10 +1235,7 @@ html[data-reduced-motion='reduce'] *::after {
   .ca-sheet-left,
   .ca-sheet-bottom,
   .ca-navmenu-viewport,
-  .ca-navmenu-content,
-  .ca-radial-backdrop,
-  .ca-radial-dial,
-  .ca-radial-dock {
+  .ca-navmenu-content {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;

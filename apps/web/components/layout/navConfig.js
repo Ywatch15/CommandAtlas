@@ -1,0 +1,92 @@
+export const BROWSE_LINK = {
+  label: 'Browse',
+  href: '/categories',
+  matchPrefixes: ['/categories', '/category/', '/command/'],
+};
+
+export const LEARN_LINKS = [
+  {
+    label: 'Learning paths',
+    href: '/learning',
+    description: 'Guided multi-step CLI tracks with interactive sandboxes.',
+    matchPrefixes: ['/learning', '/learn/'],
+  },
+  {
+    label: 'Workflows',
+    href: '/workflows',
+    description: 'Real-world multi-command pipelines and incident runbooks.',
+    matchPrefixes: ['/workflows', '/workflow/'],
+  },
+  {
+    label: 'Interview prep',
+    href: '/interview-prep/all',
+    description: 'Flashcard drills and topic mastery assessments.',
+    matchPrefixes: ['/interview-prep'],
+  },
+  {
+    label: 'Practice lab',
+    href: '/practice/all',
+    description: 'Hands-on terminal scenarios with progressive hints.',
+    matchPrefixes: ['/practice'],
+  },
+  {
+    label: 'Explain',
+    href: '/explain',
+    description: 'Deconstruct flags, pipes, and destructive options.',
+  },
+];
+
+export const TOOLS_LINKS = [
+  {
+    label: 'Compare',
+    href: '/compare',
+    description: 'Side-by-side flags, syntax, and OS differences.',
+  },
+  {
+    label: 'Search',
+    href: '/search',
+    action: 'open-search',
+    description: 'Instant offline command & task finder (⌘K).',
+  },
+  {
+    label: 'Bookmarks',
+    href: '/bookmarks',
+    description: 'Saved commands, collections, and custom order.',
+  },
+  {
+    label: 'Notes',
+    href: '/notes',
+    description: 'Private Markdown command notes synced offline.',
+  },
+];
+
+export const ACCOUNT_PREFIXES = ['/profile', '/settings', '/login', '/signup'];
+
+export const MOBILE_DRAWER_LINKS = [
+  { label: 'Categories', href: '/categories' },
+  { label: 'Compare', href: '/compare' },
+  { label: 'Explain', href: '/explain' },
+  { label: 'Interview', href: '/interview-prep' },
+  { label: 'Practice', href: '/practice' },
+  { label: 'Learning', href: '/learning' },
+  { label: 'Bookmarks', href: '/bookmarks' },
+  { label: 'Notes', href: '/notes' },
+  { label: 'Profile', href: '/profile' },
+  { label: 'Settings', href: '/settings' },
+];
+
+// Only expose How-to top-level link when a dedicated /how index route exists.
+export const HOW_TO_ROUTE_EXISTS = false;
+
+export function isRouteActive(pathname, item) {
+  if (!pathname || !item) return false;
+  if (Array.isArray(item.matchPrefixes)) {
+    return item.matchPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
+  }
+  if (!item.href) return false;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+export function isAnyRouteActive(pathname, items) {
+  return items.some((item) => isRouteActive(pathname, item));
+}

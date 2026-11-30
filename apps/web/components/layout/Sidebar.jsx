@@ -20,45 +20,26 @@ import { isClientOffline, subscribeOnlineStatus } from '@/lib/db/hooks.js';
  *   collapsed — controlled collapse state from AppShell.
  *   onToggleCollapse — callback to flip collapsed state in AppShell.
  */
-export default function Sidebar({
-  items = [],
-  collapsed = false,
-  onToggleCollapse,
-  mobileOpen,
-  onMobileOpenChange,
-  hideMobileTrigger = false,
-}) {
+export default function Sidebar({ items = [], collapsed = false, onToggleCollapse }) {
   const pathname = usePathname();
   const [categories, setCategories] = useState([]);
   const [commandsByCategory, setCommandsByCategory] = useState({});
   const [expandedCategories, setExpandedCategories] = useState(new Set());
-  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const activeCommandRef = useRef(null);
   const activeCategoryRef = useRef(null);
 
-  const isMobileOpen = typeof mobileOpen === 'boolean' ? mobileOpen : internalMobileOpen;
-  const setIsMobileOpen = useCallback(
-    (nextVal) => {
-      if (onMobileOpenChange) {
-        onMobileOpenChange(typeof nextVal === 'function' ? nextVal(isMobileOpen) : nextVal);
-      } else {
-        setInternalMobileOpen(nextVal);
-      }
-    },
-    [isMobileOpen, onMobileOpenChange]
-  );
-
   // ── Close mobile drawer on route change or Escape/close-overlays ──
   useEffect(() => {
     setIsMobileOpen(false);
-  }, [pathname, setIsMobileOpen]);
+  }, [pathname]);
 
   useEffect(() => {
     const handleClose = () => setIsMobileOpen(false);
     window.addEventListener('commandatlas:close-overlays', handleClose);
     return () => window.removeEventListener('commandatlas:close-overlays', handleClose);
-  }, [setIsMobileOpen]);
+  }, []);
 
   // ── Load tree data from public pack files (online) or IndexedDB (offline) ──
   useEffect(() => {
@@ -410,29 +391,27 @@ export default function Sidebar({
       </aside>
 
       {/* ── Mobile bottom-sheet trigger + drawer (≤ 768px) ────────── */}
-      {!hideMobileTrigger && (
-        <div className="sb-m-trigger-bar block min-[769px]:hidden">
-          <button
-            type="button"
-            className="sb-m-trigger"
-            onClick={() => setIsMobileOpen((v) => !v)}
-            aria-expanded={isMobileOpen}
-            aria-label="Open documentation tree"
+      <div className="sb-m-trigger-bar block min-[769px]:hidden">
+        <button
+          type="button"
+          className="sb-m-trigger"
+          onClick={() => setIsMobileOpen((v) => !v)}
+          aria-expanded={isMobileOpen}
+          aria-label="Open documentation tree"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
           >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-            <span>Documentation Tree</span>
-          </button>
-        </div>
-      )}
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+          <span>Documentation Tree</span>
+        </button>
+      </div>
 
       {isMobileOpen && (
         <div className="sb-m-backdrop" onClick={() => setIsMobileOpen(false)} aria-hidden="true" />

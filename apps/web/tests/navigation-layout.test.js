@@ -2,14 +2,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getRadialItemOffset, isRouteActive } from '../components/ui/navigationLayout.js';
 import {
-  EXPLORE_CORE_TOOLS,
-  EXPLORE_TOP_TECH,
-  MOBILE_DOCK_ITEMS,
-  MOBILE_WHEEL_ITEMS,
-  WORKSPACE_LINKS,
-} from '../components/navigation/navigationConfig.js';
+  ACCOUNT_PREFIXES,
+  BROWSE_LINK,
+  HOW_TO_ROUTE_EXISTS,
+  LEARN_LINKS,
+  MOBILE_DRAWER_LINKS,
+  TOOLS_LINKS,
+  isAnyRouteActive,
+  isRouteActive,
+} from '../components/layout/navConfig.js';
+import { loadNavCatalog } from '../lib/navCatalog.js';
 import { cn } from '../lib/utils.js';
 
 const WEB_DIR = path.resolve(import.meta.dirname, '..');
@@ -27,45 +30,57 @@ function walkFiles(dir, files = []) {
   return files;
 }
 
-describe('Navigation primitives & layout helpers', () => {
+describe('Desktop Mega-Menu & Navigation Primitives', () => {
   it('merges Tailwind utility classes cleanly via cn()', () => {
     const isHidden = false;
     assert.equal(cn('px-2 py-1', 'px-4', isHidden && 'hidden'), 'py-1 px-4');
   });
 
-  it('positions 7 mobile radial wheel nodes starting at -90deg (12 o-clock) with responsive offset', () => {
-    assert.equal(MOBILE_WHEEL_ITEMS.length, 7);
+  it('defines Browse, Learn, Tools, and mobile drawer items with accurate active-route matching', () => {
+    assert.equal(isRouteActive('/categories', BROWSE_LINK), true);
+    assert.equal(isRouteActive('/category/linux', BROWSE_LINK), true);
+    assert.equal(isRouteActive('/command/grep', BROWSE_LINK), true);
+    assert.equal(isRouteActive('/compare', BROWSE_LINK), false);
 
-    const first = getRadialItemOffset(0, MOBILE_WHEEL_ITEMS.length);
-    assert.equal(first.angleDeg, -90);
-    assert.equal(first.ux, 0);
-    assert.equal(first.uy, -1);
-    assert.match(first.transform, /min\(122px,\s*33vw\)/);
-
-    const angles = MOBILE_WHEEL_ITEMS.map(
-      (_, idx) => getRadialItemOffset(idx, MOBILE_WHEEL_ITEMS.length).angleDeg
+    assert.deepEqual(
+      LEARN_LINKS.map((i) => i.label),
+      ['Learning paths', 'Workflows', 'Interview prep', 'Practice lab', 'Explain']
     );
-    for (let i = 1; i < angles.length; i += 1) {
-      assert.ok(Math.abs(angles[i] - angles[i - 1] - 360 / 7) < 1e-9);
-    }
+    assert.equal(isAnyRouteActive('/learning', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/learn/git-mastery', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/workflows', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/interview-prep/linux', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/practice/bash', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/explain', LEARN_LINKS), true);
+
+    assert.deepEqual(
+      TOOLS_LINKS.map((i) => i.label),
+      ['Compare', 'Search', 'Bookmarks', 'Notes']
+    );
+    assert.equal(isAnyRouteActive('/compare', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/bookmarks', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/notes', TOOLS_LINKS), true);
+
+    assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
+    assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
+    assert.equal(MOBILE_DRAWER_LINKS.length, 10);
   });
 
-  it('matches active routes for radial nodes and mega-menu links', () => {
-    const categoriesItem = EXPLORE_CORE_TOOLS.find((t) => t.href === '/categories');
-    assert.equal(isRouteActive('/categories', categoriesItem), true);
-    assert.equal(isRouteActive('/category/linux', categoriesItem), true);
-    assert.equal(isRouteActive('/compare', categoriesItem), false);
+  it('omits How-to when no /how index route exists', () => {
+    const hasHowPage = fs.existsSync(path.join(WEB_DIR, 'app', '(app)', 'how', 'page.jsx'));
+    assert.equal(HOW_TO_ROUTE_EXISTS, hasHowPage);
+    assert.equal(HOW_TO_ROUTE_EXISTS, false);
+  });
 
-    const practiceItem = MOBILE_WHEEL_ITEMS.find((t) => t.href === '/practice/all');
-    assert.equal(isRouteActive('/practice/all', practiceItem), true);
-    assert.equal(isRouteActive('/practice/git', practiceItem), true);
-
-    assert.equal(EXPLORE_TOP_TECH.length, 4);
-    assert.equal(WORKSPACE_LINKS.length, 4);
-    assert.deepEqual(
-      MOBILE_DOCK_ITEMS.map((i) => i.href),
-      ['/notes', '/profile', '/settings']
-    );
+  it('loads all 21 generated category topics offline via loadNavCatalog()', async () => {
+    const catalog = await loadNavCatalog();
+    assert.ok(catalog.totalTopics >= 21, `Expected >= 21 topics, got ${catalog.totalTopics}`);
+    assert.equal(catalog.categories.length, catalog.totalTopics);
+    for (const cat of catalog.categories) {
+      assert.ok(cat.slug);
+      assert.ok(cat.name);
+      assert.equal(typeof cat.commandCount, 'number');
+    }
   });
 
   it('keeps all @radix-ui, lucide-react, and react-icons imports inside components/ui/', () => {

@@ -11,11 +11,6 @@ import { recordRecentVisit } from '@/lib/recentHistory.js';
 export default function AppShell({ children, sidebarItems = null }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    setIsMobileSidebarOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     loadDisplayPrefs();
@@ -69,21 +64,10 @@ export default function AppShell({ children, sidebarItems = null }) {
         backgroundColor: 'var(--bg-base)',
       }}
     >
-      <TopNav
-        hasSidebar={Boolean(sidebarItems)}
-        isSidebarOpen={isMobileSidebarOpen}
-        onToggleSidebar={() => setIsMobileSidebarOpen((v) => !v)}
-      />
+      <TopNav />
       <div className="app-shell-body">
         {sidebarItems && (
-          <Sidebar
-            items={sidebarItems}
-            collapsed={collapsed}
-            onToggleCollapse={toggleCollapsed}
-            mobileOpen={isMobileSidebarOpen}
-            onMobileOpenChange={setIsMobileSidebarOpen}
-            hideMobileTrigger={true}
-          />
+          <Sidebar items={sidebarItems} collapsed={collapsed} onToggleCollapse={toggleCollapsed} />
         )}
         <main className="app-shell-main">
           <div key={pathname} className="ca-route-fade">
