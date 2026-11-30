@@ -103,7 +103,7 @@ export default function CommandPageClient({
   prevCommand = null,
   nextCommand = null,
 }) {
-  const { command, allCategories } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
+  const { command } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
   const [tocSheetOpen, setTocSheetOpen] = useState(false);
 
   const syntaxPreviewCode = command
@@ -125,12 +125,6 @@ export default function CommandPageClient({
     isEnabled: Boolean(syntaxPreviewCode),
     onCopySyntax: triggerSyntaxCopy,
   });
-
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-    active: cat.slug === command?.frontmatter?.category,
-  }));
 
   const { frontmatter = {}, body = '' } = command || {};
   const sections = useMemo(() => parseBodySections(body), [body]);
@@ -191,7 +185,7 @@ export default function CommandPageClient({
 
   if (!command) {
     return (
-      <AppShell sidebarItems={sidebarItems}>
+      <AppShell>
         <div className="w-full max-w-[720px] mx-auto py-8">
           <EmptyState
             variant="error"
@@ -224,7 +218,7 @@ export default function CommandPageClient({
   const cmdTitle = frontmatter.name || command.name || slug;
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(techArticleSchema) }}

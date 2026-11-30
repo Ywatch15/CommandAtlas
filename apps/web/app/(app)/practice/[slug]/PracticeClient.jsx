@@ -108,11 +108,6 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
     });
   };
 
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const filteredCommands =
     currentSlug === 'all'
       ? allCommands
@@ -271,7 +266,7 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
   const solvedPct = totalCount > 0 ? solvedCount / totalCount : 0;
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1440px] mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
           <div>

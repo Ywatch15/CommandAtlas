@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { db } from '@/lib/db/index.js';
 import { triggerSync } from '@/lib/db/sync.js';
 
-export default function LearnPathClient({ pathSlug, pathData, staticAllCategories }) {
+export default function LearnPathClient({ pathSlug, pathData }) {
   const [completedSteps, setCompletedSteps] = useState(new Set());
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [sandboxInput, setSandboxInput] = useState(pathData?.steps?.[0]?.sandboxCommand || '');
@@ -97,11 +97,6 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
     triggerSync();
   }
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const steps = pathData?.steps || [];
   const activeStep = steps[activeStepIndex] || null;
   const isCurrentDone = completedSteps.has(activeStepIndex);
@@ -163,7 +158,7 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
 
   if (!pathData) {
     return (
-      <AppShell sidebarItems={sidebarItems}>
+      <AppShell>
         <div className="w-full max-w-[720px] mx-auto py-8">
           <EmptyState
             variant="error"
@@ -180,7 +175,7 @@ export default function LearnPathClient({ pathSlug, pathData, staticAllCategorie
   }
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
         {/* Header Section */}
         <div className="path-detail-header">

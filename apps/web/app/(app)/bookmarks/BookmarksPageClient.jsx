@@ -18,15 +18,14 @@ import {
   toggleBookmark,
 } from '@/lib/db/user-data.js';
 import { db } from '@/lib/db/index.js';
-import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
+import { subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
-export default function BookmarksPageClient({ staticAllCategories }) {
+export default function BookmarksPageClient() {
   const [bookmarks, setBookmarks] = useState([]);
   const [collections, setCollections] = useState([DEFAULT_COLLECTION]);
   const [activeCollection, setActiveCollection] = useState('All');
   const [newCollectionName, setNewCollectionName] = useState('');
   const [commands, setCommands] = useState([]);
-  const [allCategories, setAllCategories] = useState(staticAllCategories || []);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [draggedSlug, setDraggedSlug] = useState(null);
@@ -35,18 +34,15 @@ export default function BookmarksPageClient({ staticAllCategories }) {
   const loadData = async () => {
     setLoading(true);
     setLoadError('');
-    const offline = isClientOffline();
     try {
-      const [bms, cols, localCmds, localCats] = await Promise.all([
+      const [bms, cols, localCmds] = await Promise.all([
         getLocalBookmarks(),
         getBookmarkCollections(),
         db.commands.toArray(),
-        db.categories.toArray(),
       ]);
       setBookmarks(bms);
       setCollections(cols);
       setCommands(localCmds);
-      setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
     } catch {
       setLoadError('Unable to read saved bookmarks from IndexedDB on this browser.');
     } finally {
@@ -57,8 +53,7 @@ export default function BookmarksPageClient({ staticAllCategories }) {
   useEffect(() => {
     loadData();
     return subscribeOnlineStatus(loadData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [staticAllCategories]);
+  }, []);
 
   const commandMap = useMemo(() => {
     const map = new Map();
@@ -147,13 +142,8 @@ export default function BookmarksPageClient({ staticAllCategories }) {
     await commitReorder(slug, target.commandSlug);
   };
 
-  const sidebarItems = allCategories.map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[960px] mx-auto pb-8">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>

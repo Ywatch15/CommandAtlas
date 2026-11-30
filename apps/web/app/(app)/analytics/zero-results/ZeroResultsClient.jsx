@@ -6,7 +6,7 @@ import Badge from '@/components/ui/Badge.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { getLocalZeroResultQueries } from '@/lib/analytics/zeroResults.js';
 
-export default function ZeroResultsClient({ staticAllCategories = [], dbQueries = [] }) {
+export default function ZeroResultsClient({ dbQueries = [] }) {
   const [queries, setQueries] = useState(dbQueries);
 
   useEffect(() => {
@@ -25,13 +25,8 @@ export default function ZeroResultsClient({ staticAllCategories = [], dbQueries 
     });
   }, []);
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[840px] mx-auto pb-8">
         <header className="mb-6">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">

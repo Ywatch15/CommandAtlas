@@ -9,12 +9,11 @@ import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { getLocalNotes, saveNote } from '@/lib/db/user-data.js';
 import { db } from '@/lib/db/index.js';
-import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
+import { subscribeOnlineStatus } from '@/lib/db/hooks.js';
 
-export default function NotesPageClient({ staticAllCategories }) {
+export default function NotesPageClient() {
   const [notes, setNotes] = useState([]);
   const [commands, setCommands] = useState([]);
-  const [allCategories, setAllCategories] = useState(staticAllCategories || []);
   const [searchQuery, setSearchQuery] = useState('');
   const [saveStates, setSaveStates] = useState({}); // { [slug]: 'saving' | 'saved' | 'dirty' | 'error' }
   const [loading, setLoading] = useState(true);
@@ -24,16 +23,10 @@ export default function NotesPageClient({ staticAllCategories }) {
   const loadData = async () => {
     setLoading(true);
     setLoadError('');
-    const offline = isClientOffline();
     try {
-      const [localNotes, localCmds, localCats] = await Promise.all([
-        getLocalNotes(),
-        db.commands.toArray(),
-        db.categories.toArray(),
-      ]);
+      const [localNotes, localCmds] = await Promise.all([getLocalNotes(), db.commands.toArray()]);
       setNotes(localNotes);
       setCommands(localCmds);
-      setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
     } catch {
       setLoadError('Unable to read personal notes from IndexedDB on this browser.');
     } finally {
@@ -49,8 +42,7 @@ export default function NotesPageClient({ staticAllCategories }) {
       unsub();
       Object.values(timers).forEach((t) => clearTimeout(t));
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [staticAllCategories]);
+  }, []);
 
   const commandMap = useMemo(() => {
     const map = new Map();
@@ -93,13 +85,8 @@ export default function NotesPageClient({ staticAllCategories }) {
     showToast({ title: 'Note deleted', description: slug });
   };
 
-  const sidebarItems = allCategories.map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[960px] mx-auto pb-8">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>

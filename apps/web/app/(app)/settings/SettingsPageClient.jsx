@@ -24,7 +24,7 @@ function formatBytes(bytes) {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-export default function SettingsPageClient({ staticAllCategories = [] }) {
+export default function SettingsPageClient() {
   const [packs, setPacks] = useState([]);
   const [taskPacks, setTaskPacks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -131,11 +131,6 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
     };
   }, [packs, taskPacks]);
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const renderPackRow = (pack, kind) => {
     const key = `${kind}:${pack.packId}`;
     const isActive = activeOp?.key === key;
@@ -212,7 +207,7 @@ export default function SettingsPageClient({ staticAllCategories = [] }) {
   };
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[920px] mx-auto pb-8 flex flex-col gap-6">
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>

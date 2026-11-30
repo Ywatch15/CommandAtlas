@@ -30,7 +30,7 @@ const SYNC_META = {
   [SyncStatus.ERROR]: { label: 'Sync Error', variant: 'advanced' },
 };
 
-export default function ProfilePageClient({ staticAllCategories }) {
+export default function ProfilePageClient() {
   const [user, setUser] = useState(null);
   const [syncStatus, setSyncStatusState] = useState(SyncStatus.IDLE);
   const [mergedCount, setMergedCount] = useState(0);
@@ -132,15 +132,10 @@ export default function ProfilePageClient({ staticAllCategories }) {
     }
   }
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const syncBadge = SYNC_META[syncStatus] || SYNC_META[SyncStatus.IDLE];
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[960px] mx-auto pb-8 flex flex-col gap-6">
         <header>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">

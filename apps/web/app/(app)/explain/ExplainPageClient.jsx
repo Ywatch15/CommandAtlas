@@ -11,9 +11,8 @@ import {
   EXAMPLE_ONELINERS,
 } from '@/lib/explain/deconstructor.js';
 
-export default function ExplainPageClient({ staticCommandsIndex = [], staticAllCategories = [] }) {
+export default function ExplainPageClient({ staticCommandsIndex = [] }) {
   const [commandsList, setCommandsList] = useState(staticCommandsIndex);
-  const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [inputCmd, setInputCmd] = useState(EXAMPLE_ONELINERS[0].command);
 
   // Hydrate initial ?q= query parameter and merge offline IndexedDB commands
@@ -30,15 +29,12 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
       const offline = isClientOffline();
       try {
         const localCmds = await db.commands.toArray();
-        const localCats = await db.categories.toArray();
         if (!active) return;
         setCommandsList(resolveCatalogItems(staticCommandsIndex, localCmds, offline));
-        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
       } catch {
         if (!active) return;
         if (offline) {
           setCommandsList([]);
-          setAllCategories([]);
         }
       }
     }
@@ -48,15 +44,10 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
       active = false;
       unsub();
     };
-  }, [staticCommandsIndex, staticAllCategories]);
+  }, [staticCommandsIndex]);
 
   const lookup = useMemo(() => buildCommandLookup(commandsList), [commandsList]);
   const analysis = useMemo(() => deconstructOneLiner(inputCmd, lookup), [inputCmd, lookup]);
-
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
 
   const getPreviewTokenColor = (tok) => {
     if (tok.severity === 'danger') return 'var(--danger)';
@@ -68,7 +59,7 @@ export default function ExplainPageClient({ staticCommandsIndex = [], staticAllC
   };
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="explain-container">
         <header className="explain-header">
           <span className="explain-eyebrow">One-Liner Deconstructor</span>

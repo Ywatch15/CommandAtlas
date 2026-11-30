@@ -49,11 +49,6 @@ export default function CategoriesPageClient({ staticAllCategories = [], categor
     };
   }, [staticAllCategories, categoryCounts]);
 
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const normalizedQuery = filterQuery.trim().toLowerCase();
 
   const filteredCategories = useMemo(() => {
@@ -98,7 +93,7 @@ export default function CategoriesPageClient({ staticAllCategories = [], categor
   }, [filteredCategories]);
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-8">
         {/* Header + Filter Topics Input */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-border-subtle">

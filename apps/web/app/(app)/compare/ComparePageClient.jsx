@@ -59,9 +59,8 @@ const POPULAR_COMPARISONS = [
 
 const SELECT_CHEVRON_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239BA7B4' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`;
 
-export default function ComparePageClient({ staticAllCommands, staticAllCategories }) {
+export default function ComparePageClient({ staticAllCommands }) {
   const [allCommands, setAllCommands] = useState(staticAllCommands);
-  const [allCategories, setAllCategories] = useState(staticAllCategories);
   const [slugA, setSlugA] = useState('');
   const [slugB, setSlugB] = useState('');
   const [presetsOpen, setPresetsOpen] = useState(true);
@@ -75,18 +74,13 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
     async function loadLocal() {
       const offline = isClientOffline();
       try {
-        const [localCmds, localCats] = await Promise.all([
-          db.commands.toArray(),
-          db.categories.toArray(),
-        ]);
+        const localCmds = await db.commands.toArray();
         if (!active) return;
         setAllCommands(resolveCatalogItems(staticAllCommands, localCmds, offline));
-        setAllCategories(resolveCatalogItems(staticAllCategories, localCats, offline));
       } catch {
         if (!active) return;
         if (offline) {
           setAllCommands([]);
-          setAllCategories([]);
         }
       }
     }
@@ -106,7 +100,7 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
       active = false;
       unsub();
     };
-  }, [staticAllCommands, staticAllCategories]);
+  }, [staticAllCommands]);
 
   const syncUrlParams = (nextA, nextB) => {
     if (typeof window === 'undefined') return;
@@ -176,16 +170,11 @@ export default function ComparePageClient({ staticAllCommands, staticAllCategori
     }
   };
 
-  const sidebarItems = allCategories.map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const selectClass =
     'w-full min-w-0 h-11 pl-3.5 pr-9 bg-elevated text-text-primary border border-border-subtle hover:border-border-section focus-visible:border-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary rounded-lg text-[14px] cursor-pointer appearance-none transition-colors duration-150';
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1440px] mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>

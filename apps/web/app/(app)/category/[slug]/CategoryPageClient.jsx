@@ -174,15 +174,9 @@ export default function CategoryPageClient({
     return () => window.removeEventListener('keydown', handleEnter);
   }, [selectedSlug, router]);
 
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-    active: cat.slug === slug,
-  }));
-
   if (!category) {
     return (
-      <AppShell sidebarItems={sidebarItems}>
+      <AppShell>
         <div className="w-full max-w-[1440px] mx-auto">
           <EmptyState
             title="Category not found"
@@ -214,7 +208,7 @@ export default function CategoryPageClient({
   );
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-6 min-w-0">
         {/* Shared Topic Filter Strip */}
         <TopicFilterBar

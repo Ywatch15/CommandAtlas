@@ -51,16 +51,7 @@ function parseWorkflowStepDetails(body) {
 }
 
 export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCategories }) {
-  const { workflow, allCategories } = useIndexedDBWorkflow(
-    slug,
-    staticWorkflow,
-    staticAllCategories
-  );
-
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
+  const { workflow } = useIndexedDBWorkflow(slug, staticWorkflow, staticAllCategories);
 
   const record = workflow || {};
   const frontmatter = record.frontmatter || {};
@@ -99,7 +90,7 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
 
   if (!workflow) {
     return (
-      <AppShell sidebarItems={sidebarItems}>
+      <AppShell>
         <div className="w-full max-w-[720px] mx-auto py-8">
           <EmptyState
             variant="error"
@@ -116,7 +107,7 @@ export default function WorkflowPageClient({ slug, staticWorkflow, staticAllCate
   }
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}

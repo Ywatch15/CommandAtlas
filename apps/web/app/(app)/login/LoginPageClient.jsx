@@ -51,7 +51,7 @@ export default function LoginPageClient() {
   }
 
   return (
-    <AppShell sidebarItems={[]}>
+    <AppShell>
       <div className="w-full max-w-[420px] mx-auto py-8 sm:py-12">
         <Card className="p-6 sm:p-7">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">

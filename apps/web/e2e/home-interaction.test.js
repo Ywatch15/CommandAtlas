@@ -329,7 +329,7 @@ describe('Desktop Mega-Menu & Home Interaction Regression', () => {
     await context.close();
   });
 
-  it('at 768px and 375px: old mobile hamburger drawer & sidebar bottom-sheet work unchanged with zero overflow', async () => {
+  it('at 768px and 375px: mobile hamburger drawer works with zero Documentation Tree sidebar and zero overflow', async () => {
     for (const width of [768, 375]) {
       const context = await browser.newContext({ viewport: { width, height: 812 } });
       const page = await context.newPage();
@@ -356,11 +356,15 @@ describe('Desktop Mega-Menu & Home Interaction Regression', () => {
       });
       await hamburger.click();
 
-      const sheetTrigger = page.locator('button[aria-label="Open documentation tree"]');
       assert.equal(
-        await sheetTrigger.isVisible(),
-        true,
-        `Sidebar bottom-sheet trigger should remain visible at ${width}px`
+        await page.locator('button[aria-label="Open documentation tree"]').count(),
+        0,
+        'Documentation tree bottom-sheet trigger should not exist'
+      );
+      assert.equal(
+        await page.locator('aside[aria-label="Documentation sidebar"]').count(),
+        0,
+        'Documentation sidebar should not exist'
       );
 
       const overflow = await page.evaluate(

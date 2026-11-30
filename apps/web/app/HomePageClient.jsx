@@ -132,15 +132,10 @@ export default function HomePageClient({
     },
   };
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const totalCommandsCount = Object.values(categoryCounts).reduce((acc, n) => acc + n, 0);
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}

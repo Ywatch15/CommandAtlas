@@ -5,12 +5,7 @@ import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 
-export default function WorkflowsIndexClient({ staticWorkflows, staticAllCategories }) {
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
+export default function WorkflowsIndexClient({ staticWorkflows }) {
   const workflows = staticWorkflows || [];
 
   // Group by category
@@ -22,7 +17,7 @@ export default function WorkflowsIndexClient({ staticWorkflows, staticAllCategor
   }
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1040px] mx-auto pb-8">
         <header className="mb-8">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">

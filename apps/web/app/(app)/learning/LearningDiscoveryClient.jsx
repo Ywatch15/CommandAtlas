@@ -17,7 +17,7 @@ const DIFF_VARIANT = {
   advanced: 'advanced',
 };
 
-export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
+export default function LearningDiscoveryClient() {
   const [pathProgressMap, setPathProgressMap] = useState({});
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -46,11 +46,6 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
     };
   }, []);
 
-  const sidebarItems = (staticAllCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
-
   const allPathsList = Object.values(STATIC_PATHS);
 
   const filterCategories = [
@@ -68,7 +63,7 @@ export default function LearningDiscoveryClient({ staticAllCategories = [] }) {
         );
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <div className="w-full max-w-[1440px] mx-auto">
         <div className="mb-6">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">

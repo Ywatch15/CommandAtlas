@@ -63,12 +63,7 @@ export default function HowTaskPageClient({
   staticAllCategories = [],
   relatedTasksMeta = {},
 }) {
-  const { task, allCategories } = useIndexedDBTask(slug, staticTask, staticAllCategories);
-
-  const sidebarItems = (allCategories || []).map((cat) => ({
-    label: cat.frontmatter?.name || cat.name || cat.slug,
-    href: `/category/${cat.slug}`,
-  }));
+  const { task } = useIndexedDBTask(slug, staticTask, staticAllCategories);
 
   const record = task;
   const fm = record?.frontmatter || {};
@@ -96,7 +91,7 @@ export default function HowTaskPageClient({
 
   if (!record) {
     return (
-      <AppShell sidebarItems={sidebarItems}>
+      <AppShell>
         <div className="w-full max-w-[760px] mx-auto py-8">
           <EmptyState
             variant="error"
@@ -134,7 +129,7 @@ export default function HowTaskPageClient({
   };
 
   return (
-    <AppShell sidebarItems={sidebarItems}>
+    <AppShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(howToSchema) }}
