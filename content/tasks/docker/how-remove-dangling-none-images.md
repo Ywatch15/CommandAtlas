@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-image, docker-images]
+commands: [docker-images, docker-images]
 relatedTasks: [how-list-and-delete-local-images, how-build-image-from-dockerfile, how-check-docker-disk-usage-and-prune]
 status: draft
 ---
@@ -57,7 +57,7 @@ A "dangling" image is an image whose previous tag was overwritten during a rebui
 - Worrying that `<none>` multi-stage build intermediate layers in a fresh build are lost; BuildKit/Docker manages build cache separately from final tagged images, and `docker image prune` only targets unreferenced image entries.
 
 ## See also
-- [docker-image](/command/docker-image)
+- [docker-images](/command/docker-images)
 - [docker-images](/command/docker-images)
 - [How do I list all downloaded Docker images on my machine and remove unused ones?](/how/how-list-and-delete-local-images)
 - [Docker is eating gigabytes of disk space—how do I see what is using it and clean up safely?](/how/how-check-docker-disk-usage-and-prune)

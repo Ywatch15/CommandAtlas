@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 supportedOS: [linux, macos, windows]
-commands: [docker-version, docker-info]
+commands: [docker-ps, docker-ps]
 relatedTasks: [how-monitor-container-cpu-and-ram-usage, how-check-docker-disk-usage-and-prune, how-switch-remote-docker-hosts-with-context]
 status: draft
 ---
@@ -57,8 +57,8 @@ docker version && docker info --format '{{.ServerVersion}} | Driver: {{.Driver}}
 - Assuming `Total Memory` and `CPUs` in `docker info` match your physical laptop hardware when using Docker Desktop or a VM; Docker Desktop runs inside a VM whose CPU and memory allocation you configure in Docker Desktop settings.
 
 ## See also
-- [docker-version](/command/docker-version)
-- [docker-info](/command/docker-info)
+- [docker-ps](/command/docker-ps)
+- [docker-ps](/command/docker-ps)
 - [How do I check live CPU, memory, and network usage across all running containers?](/how/how-monitor-container-cpu-and-ram-usage)
 - [Docker is eating gigabytes of disk space—how do I see what is using it and clean up safely?](/how/how-check-docker-disk-usage-and-prune)
 - [How do I manage a remote server's Docker daemon over SSH from my local terminal using contexts?](/how/how-switch-remote-docker-hosts-with-context)

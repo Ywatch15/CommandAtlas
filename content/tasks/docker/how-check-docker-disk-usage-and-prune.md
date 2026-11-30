@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-system]
+commands: [docker-ps]
 relatedTasks: [how-list-and-delete-local-images, how-remove-all-stopped-containers, how-remove-dangling-none-images, how-clean-up-buildx-builder-cache]
 status: draft
 ---
@@ -63,7 +63,7 @@ Docker stores image layers, container writable layers, named/anonymous volumes, 
 - Pruning on a live host while expecting running containers' writable layers or active build caches to shrink; only *stopped* containers and *unreferenced* layers/cache entries are eligible for pruning.
 
 ## See also
-- [docker-system](/command/docker-system)
+- [docker-ps](/command/docker-ps)
 - [How do I list all downloaded Docker images on my machine and remove unused ones?](/how/how-list-and-delete-local-images)
 - [How do I preview and delete all exited containers at once without touching running ones?](/how/how-remove-all-stopped-containers)
 - [How do I inspect and prune gigabytes of BuildKit build cache without deleting my local images?](/how/how-clean-up-buildx-builder-cache)

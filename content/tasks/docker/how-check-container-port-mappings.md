@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 supportedOS: [linux, macos, windows]
-commands: [docker-port, docker-ps]
+commands: [docker-ps, docker-ps]
 relatedTasks: [how-run-container-in-background, how-list-running-and-stopped-containers, how-inspect-container-ip-and-config]
 status: draft
 ---
@@ -56,7 +56,7 @@ docker port web-server
 - Seeing `127.0.0.1:8080` in `docker port` and wondering why another machine on your LAN cannot reach port `8080`; binding to `127.0.0.1` restricts host access strictly to loopback connections on the host machine itself.
 
 ## See also
-- [docker-port](/command/docker-port)
+- [docker-ps](/command/docker-ps)
 - [docker-ps](/command/docker-ps)
 - [How do I start a Docker container in the background with a custom name and port mapping?](/how/how-run-container-in-background)
 - [How do I find a container's internal IP address, mounts, and full JSON configuration?](/how/how-inspect-container-ip-and-config)

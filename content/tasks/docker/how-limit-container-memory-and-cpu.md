@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-update]
+commands: [docker-run, docker-run]
 relatedTasks: [how-monitor-container-cpu-and-ram-usage, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info]
 status: draft
 ---
@@ -58,6 +58,6 @@ Docker translates `--memory` and `--cpus` into Linux kernel control group (`cgro
 
 ## See also
 - [docker-run](/command/docker-run)
-- [docker-update](/command/docker-update)
+- [docker-run](/command/docker-run)
 - [How do I check live CPU, memory, and network usage across all running containers?](/how/how-monitor-container-cpu-and-ram-usage)
 - [My container exited with code 137—how do I confirm whether it was OOM-killed and inspect its memory limit?](/how/how-diagnose-container-oom-killed-exit-137)

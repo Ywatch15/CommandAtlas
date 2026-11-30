@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 supportedOS: [linux, macos, windows]
-commands: [docker-system-prune, docker-build, docker-images]
+commands: [docker-ps, docker-build, docker-images]
 relatedTasks:
   [
     how-remove-dangling-none-images,
@@ -42,7 +42,7 @@ docker builder prune --filter "until=168h"
    ```
    > Prompts `[y/N]`, deletes stale BuildKit cache records while leaving all tagged images, containers, and volumes intact, and prints `Total reclaimed space`.
 
-3. If you also use a custom `docker-container` Buildx builder (for multi-platform builds), prune that builder's isolated cache separately:
+3. If you also use a custom `docker-ps` Buildx builder (for multi-platform builds), prune that builder's isolated cache separately:
    ```bash
    docker buildx prune --builder multiarch --filter "until=168h"
    ```
@@ -58,11 +58,11 @@ BuildKit stores intermediate build steps, downloaded layer caches, and `--mount=
 
 ## Common mistakes
 - Running `docker system prune -a --volumes` to clear build cache—**warning:** `-a --volumes` deletes unused tagged images and *every* unused volume (potentially wiping local databases). Use `docker builder prune` when you only want to free build cache!
-- Pruning the default builder (`docker builder prune`) and wondering why disk space stays full when a custom `docker-container` Buildx builder holds 20 GB inside its own state; check `docker buildx ls` and pass `--builder <name>` to `docker buildx prune`.
+- Pruning the default builder (`docker builder prune`) and wondering why disk space stays full when a custom `docker-ps` Buildx builder holds 20 GB inside its own state; check `docker buildx ls` and pass `--builder <name>` to `docker buildx prune`.
 - Running `docker builder prune -a` right before an offline flight or demo, wiping local `npm`/`apt`/`pip` BuildKit cache mounts needed for fast rebuilds.
 
 ## See also
-- [docker-system-prune](/command/docker-system-prune)
+- [docker-ps](/command/docker-ps)
 - [docker-build](/command/docker-build)
 - [docker-images](/command/docker-images)
 - [How do I clean up untagged <none> images left behind by repeated builds?](/how/how-remove-dangling-none-images)

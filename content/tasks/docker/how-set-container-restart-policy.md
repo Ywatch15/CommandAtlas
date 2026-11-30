@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-update]
+commands: [docker-run, docker-run]
 relatedTasks: [how-restart-container-without-recreating, how-stop-and-remove-container, how-diagnose-container-oom-killed-exit-137]
 status: draft
 ---
@@ -58,6 +58,6 @@ The Docker daemon (`dockerd`) monitors container exits and daemon startup. With 
 
 ## See also
 - [docker-run](/command/docker-run)
-- [docker-update](/command/docker-update)
+- [docker-run](/command/docker-run)
 - [How do I restart a stuck container without losing its filesystem or configuration?](/how/how-restart-container-without-recreating)
 - [My container exited with code 137—how do I confirm whether it was OOM-killed and inspect its memory limit?](/how/how-diagnose-container-oom-killed-exit-137)

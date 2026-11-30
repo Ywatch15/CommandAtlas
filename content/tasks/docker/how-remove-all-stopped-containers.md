@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-container, docker-ps]
+commands: [docker-ps, docker-ps]
 relatedTasks: [how-list-running-and-stopped-containers, how-stop-and-remove-container, how-check-docker-disk-usage-and-prune]
 status: draft
 ---
@@ -57,7 +57,7 @@ docker ps -a --filter "status=exited" && docker container prune --dry-run
 - Confusing `docker container prune` with `docker rm -f $(docker ps -aq)`; `docker container prune` never touches *running* containers, whereas `docker rm -f` on all IDs kills live workloads too.
 
 ## See also
-- [docker-container](/command/docker-container)
+- [docker-ps](/command/docker-ps)
 - [docker-ps](/command/docker-ps)
 - [How do I see all currently running containers as well as stopped ones?](/how/how-list-running-and-stopped-containers)
 - [Docker is eating gigabytes of disk space—how do I see what is using it and clean up safely?](/how/how-check-docker-disk-usage-and-prune)

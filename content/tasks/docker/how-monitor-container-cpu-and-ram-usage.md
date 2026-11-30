@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-stats]
+commands: [docker-ps]
 relatedTasks: [how-limit-container-memory-and-cpu, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info]
 status: draft
 ---
@@ -57,7 +57,7 @@ docker stats --no-stream
 - Forgetting `--no-stream` when piping `docker stats` into another command or script; without `--no-stream`, `docker stats` streams continuously until interrupted.
 
 ## See also
-- [docker-stats](/command/docker-stats)
+- [docker-ps](/command/docker-ps)
 - [How do I cap how much RAM and CPU a container is allowed to consume?](/how/how-limit-container-memory-and-cpu)
 - [My container exited with code 137—how do I confirm whether it was OOM-killed and inspect its memory limit?](/how/how-diagnose-container-oom-killed-exit-137)
 - [How do I check my Docker version, storage driver, and whether the Docker daemon is running?](/how/how-check-docker-version-and-daemon-info)

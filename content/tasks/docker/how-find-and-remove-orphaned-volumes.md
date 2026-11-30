@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 supportedOS: [linux, macos, windows]
-commands: [docker-volume, docker-system-prune]
+commands: [docker-volume, docker-ps]
 relatedTasks:
   [
     how-backup-and-restore-docker-volume,
@@ -63,6 +63,6 @@ Docker volumes persist data outside container lifecycles. An *anonymous* volume 
 
 ## See also
 - [docker-volume](/command/docker-volume)
-- [docker-system-prune](/command/docker-system-prune)
+- [docker-ps](/command/docker-ps)
 - [How do I back up a named Docker volume to a .tar.gz file and restore it later?](/how/how-backup-and-restore-docker-volume)
 - [How do I preview and delete all exited containers at once without touching running ones?](/how/how-remove-all-stopped-containers)

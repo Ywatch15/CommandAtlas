@@ -23,16 +23,16 @@ status: draft
 ---
 
 ## Short answer
-Create a `docker-container` Buildx builder once (`docker buildx create --use`), then run `docker buildx build --platform linux/amd64,linux/arm64 -t <repo/image:tag> --push .` to publish a multi-architecture manifest list.
+Create a `docker-ps` Buildx builder once (`docker buildx create --use`), then run `docker buildx build --platform linux/amd64,linux/arm64 -t <repo/image:tag> --push .` to publish a multi-architecture manifest list.
 
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/org/my-app:1.0.0 --push .
 ```
 
 ## Steps
-1. Create and activate a Buildx builder backed by the `docker-container` driver (required for multi-platform manifest lists):
+1. Create and activate a Buildx builder backed by the `docker-ps` driver (required for multi-platform manifest lists):
    ```bash
-   docker buildx create --name multiarch --driver docker-container --use && docker buildx inspect --bootstrap
+   docker buildx create --name multiarch --driver docker-ps --use && docker buildx inspect --bootstrap
    ```
    > Starts a BuildKit builder container capable of building and assembling multi-arch manifests.
 
@@ -58,7 +58,7 @@ A multi-platform Docker tag is actually an OCI Image Index (manifest list) point
 
 ## Common mistakes
 - Passing `--load` together with `--platform linux/amd64,linux/arm64`—the classic local Docker image store (`--load`) cannot hold a multi-platform manifest list directly on older engines, so push multi-platform builds directly to a registry with `--push` (or pass `--load` with a single platform).
-- Using the default `docker` driver without creating a `docker-container` builder, causing `ERROR: Multi-platform build is not supported for the docker driver`.
+- Using the default `docker` driver without creating a `docker-ps` builder, causing `ERROR: Multi-platform build is not supported for the docker driver`.
 - Relying on QEMU emulation for heavy C/C++ or Rust builds across architectures without cross-compilation, which can make `amd64` builds on ARM (or vice versa) 5–10x slower.
 
 ## See also
