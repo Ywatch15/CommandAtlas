@@ -2,68 +2,62 @@
 slug: how-remove-all-stopped-containers
 question: How do I preview and delete all exited containers at once without touching running ones?
 alsoAsked:
-  - remove all exited docker containers
-  - preview stopped containers before deleting
-  - docker container prune vs docker rm
-  - clean up dead containers without affecting running services
-  - delete containers with exited status docker
-  - remove old stopped docker containers safely
-  - free space from stopped docker containers
+- delete all stopped containers in docker
+- docker container prune dry run preview
+- remove all exited containers command line
+- clean up old stopped containers without affecting running apps
+- list exited containers before removing them docker
+- why does docker container prune not remove running containers
+- prune stopped containers older than 24 hours docker
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-rm, docker-system-prune]
-relatedTasks:
-  [
-    how-remove-dangling-none-images,
-    how-find-and-remove-orphaned-volumes,
-    how-view-running-containers,
-  ]
+commands: [docker-container, docker-ps]
+relatedTasks: [how-list-running-and-stopped-containers, how-stop-and-remove-container, how-check-docker-disk-usage-and-prune]
 status: draft
 ---
 
 ## Short answer
-Preview stopped containers first with `docker ps -a --filter status=exited --filter status=created`, then remove them cleanly with `docker container prune`.
+Inspect stopped containers with `docker ps -a --filter "status=exited"`, preview removal with `docker container prune --dry-run`, and remove them with `docker container prune`.
 
 ```bash
-docker container prune
+docker ps -a --filter "status=exited" && docker container prune --dry-run
 ```
 
 ## Steps
-1. List all non-running containers (`exited`, `created`, or `dead`) so you can verify none hold needed logs or state:
+1. List all exited/stopped containers so you can verify whether any should be kept for log inspection:
    ```bash
-   docker ps -a --filter "status=exited" --filter "status=created"
+   docker ps -a --filter "status=exited"
    ```
-   > Displays every stopped or failed container with its name, image, exit status, and age.
+   > Shows every container in `Exited` state along with its `CONTAINER ID`, `IMAGE`, `STATUS`, and `NAMES`.
 
-2. Remove all stopped containers with an interactive confirmation prompt:
+2. Preview which stopped containers would be removed without deleting anything yet:
+   ```bash
+   docker container prune --dry-run
+   ```
+   > Prints the container IDs/names that match the prune filter and estimates reclaimed space without modifying any container.
+
+3. Remove all stopped containers (running and paused containers remain untouched):
    ```bash
    docker container prune
    ```
-   > Prompts `Are you sure you want to continue? [y/N]` and deletes all stopped containers without touching running or paused ones.
-
-3. Confirm only active containers remain:
-   ```bash
-   docker ps -a
-   ```
-   > Shows only running (or intentionally kept) containers.
+   > Prompts `Are you sure you want to continue? [y/N]` and deletes all stopped containers on confirmation, printing their IDs and total reclaimed space.
 
 ## How it works
-`docker container prune` queries the Docker daemon for containers whose state is not `running` or `paused` and removes their container metadata and writable upper layers. Named or anonymous volumes attached to those containers are **not** deleted unless you also prune volumes separately.
+`docker container prune` targets only containers that are *not* currently running (such as `created`, `exited`, or `dead` containers). It removes each stopped container's writable layer and metadata while leaving running containers, images, networks, and named volumes intact.
 
 ## Variations
-- Skip the confirmation prompt in cleanup scripts (verify first with `docker ps -a`): `docker container prune -f`
-- Remove only stopped containers older than 24 hours: `docker container prune --filter "until=24h"`
-- Remove strictly containers with `exited` status using `docker ps -q` and `docker rm` on Linux/macOS: `docker rm $(docker ps -aq -f status=exited)`
+- Prune only stopped containers that exited more than 24 hours ago (safer on shared dev or CI hosts): `docker container prune --filter "until=24h"`
+- Skip the interactive prompt in scripts after checking `--dry-run`: `docker container prune -f`
+- Remove specific stopped containers by name or ID instead of pruning all of them: `docker rm old-test-1 old-test-2`
 
 ## Common mistakes
-- Running `docker rm -f $(docker ps -aq)` without `-f status=exited`—**warning:** without the status filter, `docker rm -f` force-kills and deletes *all* containers, including live production and database containers. Always preview with `docker ps -a` and use `docker container prune` (which never touches running containers).
-- Pruning an exited container before reading its crash logs (`docker logs <container>`) or copying out a generated file (`docker cp`).
-- Expecting `docker container prune` to reclaim space from leftover named volumes; volumes persist independently and must be inspected with `docker volume ls`.
+- Running `docker container prune -f` before checking `docker ps -a --filter "status=exited"` when a container just crashed—**warning:** pruning a stopped container also deletes its container log history and writable layer; inspect `docker logs <name>` on any unexpected `Exited (1)` or `Exited (137)` container before pruning it.
+- Assuming `docker container prune` deletes named volumes attached to stopped containers; it does not—named volumes remain on disk until explicitly pruned or removed.
+- Confusing `docker container prune` with `docker rm -f $(docker ps -aq)`; `docker container prune` never touches *running* containers, whereas `docker rm -f` on all IDs kills live workloads too.
 
 ## See also
+- [docker-container](/command/docker-container)
 - [docker-ps](/command/docker-ps)
-- [docker-rm](/command/docker-rm)
-- [docker-system-prune](/command/docker-system-prune)
-- [How do I clean up untagged <none> images left behind by repeated builds?](/how/how-remove-dangling-none-images)
-- [How do I find unused dangling Docker volumes safely and remove them without deleting active database volumes?](/how/how-find-and-remove-orphaned-volumes)
+- [How do I see all currently running containers as well as stopped ones?](/how/how-list-running-and-stopped-containers)
+- [Docker is eating gigabytes of disk space—how do I see what is using it and clean up safely?](/how/how-check-docker-disk-usage-and-prune)

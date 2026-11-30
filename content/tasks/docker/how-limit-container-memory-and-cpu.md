@@ -2,67 +2,62 @@
 slug: how-limit-container-memory-and-cpu
 question: How do I cap how much RAM and CPU a container is allowed to consume?
 alsoAsked:
-  - limit docker container memory and cpu usage
-  - docker run memory limit MB GB
-  - cap cpu cores for running docker container
-  - update memory limit on already running container
-  - prevent docker container from crashing host with OOM
-  - docker run --memory vs --memory-reservation
-  - throttle container CPU with --cpus flag
+- limit memory and cpu of docker container
+- docker run --memory and --cpus explained
+- update memory or cpu limit on running container docker update
+- prevent docker container from using all host RAM
+- set CPU quota to 1.5 cores in docker run
+- check memory and cpu limits set on container
+- docker --memory-swap explained
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-inspect]
-relatedTasks:
-  [
-    how-diagnose-container-oom-killed-exit-137,
-    how-check-container-processes-from-host,
-    how-view-running-containers,
-  ]
+commands: [docker-run, docker-update]
+relatedTasks: [how-monitor-container-cpu-and-ram-usage, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info]
 status: draft
 ---
 
 ## Short answer
-Pass `--memory` and `--cpus` to `docker run` when starting a container, or adjust an already-running container live with `docker update --memory <limit> --cpus <count> <container>`.
+Set a hard RAM cap with `--memory <size>` (such as `512m` or `2g`) and a CPU core budget with `--cpus <number>` (such as `1.5`) when starting a container—or adjust limits on an existing container with `docker update`.
 
 ```bash
-docker run -d --name api --memory=512m --cpus=1.5 my-api:latest
+docker run -d --name api --memory 512m --cpus 1.5 my-api:latest
 ```
 
 ## Steps
-1. Start a container with hard RAM (`512m`) and CPU (`1.5` cores) limits:
+1. Start a container capped at 512 MiB of memory and 1.5 CPU cores:
    ```bash
-   docker run -d --name api --memory=512m --memory-swap=512m --cpus=1.5 my-api:latest
+   docker run -d --name api --memory 512m --cpus 1.5 my-api:latest
    ```
-   > Launches `api` capped at 512 MiB of RAM (with zero extra swap) and 1.5 CPU cores, printing the container ID.
+   > Enforces cgroup memory and CPU bandwidth limits on `api` from creation.
 
-2. Update limits on an already-running container without recreating it:
+2. Update memory and CPU limits on an existing container without recreating it:
    ```bash
-   docker update --memory=1g --memory-swap=1g --cpus=2.0 api
+   docker update --memory 768m --cpus 2.0 api
    ```
-   > Applies the new limits to `api`'s cgroup immediately and prints `api`.
+   > Updates the container's cgroup memory and CPU limits in place and prints `api`.
 
-3. Verify the active kernel limits applied to the container:
+3. Verify the configured limits and live usage side by side:
    ```bash
-   docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}' api
+   docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}" api
    ```
-   > Prints the configured memory limit in bytes and CPU quota in nanocpus (for example, `1073741824 2000000000`).
+   > Shows the configured memory ceiling under `LIMIT` (`768MiB`) and live usage against it.
 
 ## How it works
-Docker configures Linux kernel cgroups (`memory.max` and `cpu.max` on cgroup v2) for each container. When a container exceeds `--cpus`, the kernel CFS scheduler throttles its CPU time; when it exceeds `--memory` plus `--memory-swap`, the kernel OOM killer terminates the offending process with exit code `137`.
+Docker translates `--memory` and `--cpus` into Linux kernel control group (`cgroup`) parameters (`memory.max` / `memory.limit_in_bytes` and CFS CPU quota/period). If a process inside the container exceeds its `--memory` cap and cannot reclaim memory, the kernel cgroup OOM killer terminates the process (or container) with exit code `137`.
 
 ## Variations
-- Set a soft memory reservation alongside a hard limit (triggers reclamation under host pressure): `docker run -d --memory=1g --memory-reservation=512m my-api:latest`
-- Disable swap for a container completely on Linux by setting `--memory-swap` equal to `--memory`: `docker run -d --memory=512m --memory-swap=512m my-api:latest`
-- Set resource limits declaratively in Docker Compose v2+: add `mem_limit: 512m` and `cpus: 1.5` (or `deploy.resources.limits`) under the service definition.
+- Prevent a container from using extra swap beyond its RAM cap (set swap total equal to `--memory`): `docker run -d --name worker --memory 512m --memory-swap 512m my-worker:latest`
+- Set relative CPU share weight instead of a hard core cap when containers compete during bursts: `docker run -d --name web --cpus 2.0 my-web:latest`
+- On Linux, verify swap/cgroup support if `docker run --memory` prints a warning: check `docker info` for cgroup version and swap limit support.
 
 ## Common mistakes
-- Passing `--memory=512m` without `--memory-swap=512m`—by default Docker allows an extra `512m` of swap (`1g` total), which can mask memory leaks while slowing the container down with heavy disk swapping.
-- Setting `--memory` too low on JVM or Node.js apps without matching runtime flags (such as `NODE_OPTIONS="--max-old-space-size=384"`), causing sudden exit `137` OOM kills.
-- Trying to raise `--memory` via `docker update` above `--memory-swap` without updating both flags together, which fails unless `--memory-swap` is specified alongside `--memory`.
+- Setting a `--memory` cap below what your runtime or JVM/Node heap baseline needs without testing, causing frequent OOM kills (`exit code 137`) under normal traffic; monitor real peak `MEM USAGE` in `docker stats` and leave headroom above baseline working set.
+- Assuming `--cpus 1.5` pins the container to 1.5 physical cores; rather than pinning to specific cores (`--cpuset-cpus`), `--cpus 1.5` grants up to 1.5 cores' worth of CPU time across available cores within each scheduling period.
+- Forgetting that on Docker Desktop (macOS/Windows), containers run inside a single VM whose total memory and CPU count must also be large enough to host all running containers and the VM itself.
 
 ## See also
 - [docker-run](/command/docker-run)
-- [docker-inspect](/command/docker-inspect)
+- [docker-update](/command/docker-update)
+- [How do I check live CPU, memory, and network usage across all running containers?](/how/how-monitor-container-cpu-and-ram-usage)
 - [My container exited with code 137—how do I confirm whether it was OOM-killed and inspect its memory limit?](/how/how-diagnose-container-oom-killed-exit-137)
-- [How do I see the processes running inside a container directly from the host without execing in?](/how/how-check-container-processes-from-host)

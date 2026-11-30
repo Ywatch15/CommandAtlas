@@ -2,67 +2,60 @@
 slug: how-run-command-as-root-inside-container
 question: My container runs as a non-root user—how do I exec in as root to debug or install a tool?
 alsoAsked:
-  - docker exec as root user -u 0
-  - open root shell in running docker container
-  - permission denied inside docker exec fix
-  - install debugging tools inside non-root container
-  - docker exec -u root -it container sh
-  - check which user docker container is running as
-  - run temporary root command in running container
+- docker exec as root user -u 0
+- permission denied inside docker container how to become root
+- run command as root inside running container docker
+- docker exec -u root sh or bash
+- check current user inside docker container id
+- install package inside running container as root
+- switch back to non-root user in docker exec
 category: docker
 difficulty: intermediate
 supportedOS: [linux, macos, windows]
-commands: [docker-exec, docker-ps]
-relatedTasks:
-  [
-    how-override-container-entrypoint-for-debugging,
-    how-debug-distroless-or-minimal-container,
-    how-view-running-containers,
-  ]
+commands: [docker-exec]
+relatedTasks: [how-open-shell-inside-running-container, how-override-container-entrypoint-for-debugging, how-run-container-in-background]
 status: draft
 ---
 
 ## Short answer
-Pass `-u 0` (or `--user root`) to `docker exec -it` to open a shell or run a command as `root` inside an already-running container.
+Pass `-u 0` (or `-u root`) to `docker exec` (`docker exec -it -u 0 <container> sh`) to open an interactive shell or run a diagnostic command as `root` inside a running container.
 
 ```bash
-docker exec -u 0 -it my-app sh
+docker exec -it -u 0 api-service sh
 ```
 
 ## Steps
-1. Find the exact container name or ID:
+1. Open a shell inside the running container as `root` (`UID 0`):
    ```bash
-   docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
+   docker exec -it -u 0 api-service sh
    ```
-   > Lists all running containers so you copy the target container name.
+   > Starts an interactive `sh` session with root privileges inside `api-service` (`id` inside the prompt will report `uid=0(root)`).
 
-2. Open an interactive root shell inside the container (use `sh` if `bash` is not installed):
+2. Run a single root-level inspection or diagnostic command without opening a shell:
    ```bash
-   docker exec -u 0 -it my-app sh
+   docker exec -u 0 api-service id && docker exec -u 0 api-service ls -la /root
    ```
-   > Drops you into a `#` root prompt inside `my-app` while the container's main process continues running as its configured non-root user.
+   > Executes the commands as `root` and exits immediately.
 
-3. Confirm your effective user inside the exec session:
+3. Exit the root shell when done:
    ```bash
-   id
+   exit
    ```
-   > Prints `uid=0(root) gid=0(root) groups=0(root)`.
+   > Closes the `exec` session while keeping the container and its normal non-root application process running.
 
 ## How it works
-`docker exec` spawns a new process inside the target container's existing Linux namespaces (PID, network, mount, IPC) without restarting the container. Passing `-u 0` overrides the image's default `USER` instruction only for that exec process, using numeric UID `0` so it works even if `/etc/passwd` lacks a named `root` entry.
+By default, `docker exec` runs processes using the user (`USER` / `UID:GID`) configured on the container (unless overridden). Passing `-u 0` (or `-u root`) sets the new `exec` process's user ID to `0` (`root`) inside the container's namespaces—assuming the container is not running in a restricted user-namespace mapping or read-only rootfs where writes fail.
 
 ## Variations
-- Run a single root command without opening an interactive shell: `docker exec -u 0 my-app apt-get update`
-- Open a `bash` shell instead of `sh` in Debian/Ubuntu-based containers: `docker exec -u 0 -it my-app bash`
-- Run as a specific non-root UID and GID inside the container: `docker exec -u 1000:1000 -it my-app sh`
+- Run a command as a specific numeric UID and GID instead (useful for matching host or volume ownership): `docker exec -u 1000:1000 api-service id`
+- Use `bash` instead of `sh` when available in the image: `docker exec -it -u 0 api-service bash`
 
 ## Common mistakes
-- Installing packages (`apt-get install curl`) inside a running container and expecting them to survive a container recreate; container filesystem changes vanish when the container is replaced, so bake permanent tools into your `Dockerfile` or use an ephemeral sidecar debug container.
-- Running `docker exec -it my-app bash` on Alpine or minimal images and hitting `executable file not found`; fall back to `sh` (or use a sidecar container if the image is distroless).
-- Using `docker exec -u 0` when the container was launched with `--security-opt=no-new-privileges` or user-namespace remapping, or when a read-only root filesystem (`--read-only`) blocks package installation.
+- Installing packages or editing files as `root` inside a running container (`apt-get install` or `apk add`) and expecting them to survive container recreation or appear in your image; changes inside a container are temporary—add packages to your `Dockerfile` instead.
+- Running the *main application* itself as `root` in production because it is convenient; running container workloads as a non-root user (`USER`) limits the blast radius if an application process is compromised.
+- Trying `docker exec -u 0` on a *stopped* container; `docker exec` only attaches to running containers.
 
 ## See also
 - [docker-exec](/command/docker-exec)
-- [docker-ps](/command/docker-ps)
+- [How do I open an interactive bash or sh shell inside a running container?](/how/how-open-shell-inside-running-container)
 - [A container crashes immediately on startup—how do I override its entrypoint to open a shell and debug it?](/how/how-override-container-entrypoint-for-debugging)
-- [My container has no bash, sh, or curl installed—how do I debug its network or filesystem from another container?](/how/how-debug-distroless-or-minimal-container)
