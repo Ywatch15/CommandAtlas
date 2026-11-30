@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 supportedOS: [linux, macos]
-commands: [id, whoami, groups]
+commands: [whoami]
 relatedTasks: [how-add-user-to-sudo-or-docker-group, how-change-file-owner-and-group, how-fix-permission-denied-script]
 status: draft
 ---
@@ -58,8 +58,6 @@ Linux tracks process identity numerically via user IDs (`UID`) and group IDs (`G
 - Confusing `whoami` with `$USER`; under `su` or misconfigured environments `$USER` can remain stale, whereas `whoami` (and `id -un`) always reads the real effective UID from the kernel.
 
 ## See also
-- [id](/command/id)
 - [whoami](/command/whoami)
-- [groups](/command/groups)
 - [How do I add an existing user to the sudo or docker group without wiping out their other groups?](/how/how-add-user-to-sudo-or-docker-group)
 - [Files created with sudo belong to root—how do I change ownership of a folder back to my user?](/how/how-change-file-owner-and-group)

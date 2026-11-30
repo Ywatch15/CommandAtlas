@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [nice, renice, ionice, ps]
+commands: [nice, renice, ps]
 relatedTasks: [how-benchmark-or-inspect-disk-io, how-find-what-is-eating-cpu-or-ram, how-check-running-processes, how-schedule-recurring-job-with-cron]
 status: draft
 ---
@@ -67,6 +67,5 @@ Linux CPU niceness runs from `-20` (highest priority, requires `root`) to `+19` 
 ## See also
 - [nice](/command/nice)
 - [renice](/command/renice)
-- [ionice](/command/ionice)
 - [The server feels frozen even though CPU is low—how do I check which process is saturating disk I/O?](/how/how-benchmark-or-inspect-disk-io)
 - [My server is sluggish—how do I find which process is eating all my CPU or RAM right now?](/how/how-find-what-is-eating-cpu-or-ram)

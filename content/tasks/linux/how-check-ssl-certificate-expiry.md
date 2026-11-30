@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [openssl]
+commands: [curl]
 relatedTasks: [how-download-file-from-url, how-test-network-and-port-connectivity, how-lookup-dns-records]
 status: draft
 ---
@@ -58,7 +58,6 @@ echo | openssl s_client -servername example.com -connect example.com:443 2>/dev/
 - Checking only `notAfter` while ignoring chain verification errors hidden by `2>/dev/null`; run `echo | openssl s_client -servername example.com -connect example.com:443 -brief` (without suppressing stderr) to verify `Verification: OK` and confirm no intermediate cert is missing.
 
 ## See also
-- [openssl](/command/openssl)
 - [How do I download a file or test an HTTP endpoint right from the terminal?](/how/how-download-file-from-url)
 - [How do I check if a remote server is reachable and whether a specific TCP port is open?](/how/how-test-network-and-port-connectivity)
 - [How do I check A, CNAME, MX, or TXT DNS records for a domain and verify propagation?](/how/how-lookup-dns-records)

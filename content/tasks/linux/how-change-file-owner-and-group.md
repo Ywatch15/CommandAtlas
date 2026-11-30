@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 supportedOS: [linux, macos]
-commands: [chown, ls, id]
+commands: [chown, ls, whoami]
 relatedTasks:
   [
     how-check-who-am-i-and-groups,
@@ -64,6 +64,5 @@ Every file and directory stores a numeric owner UID and group GID in its inode m
 
 ## See also
 - [chown](/command/chown)
-- [id](/command/id)
 - [How do I check my current username, user ID, and which permission groups I belong to?](/how/how-check-who-am-i-and-groups)
 - [How do I recursively set 755 on directories and 644 on files without breaking folder traversal?](/how/how-set-permissions-files-vs-folders)

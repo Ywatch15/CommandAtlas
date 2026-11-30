@@ -108,8 +108,8 @@ export default async function genSearch(context, _options) {
       for (const phrase of phrases) {
         const phraseLower = String(phrase).toLowerCase().trim();
         for (const t of tokenizeText(phraseLower)) {
-          addTokenToIndex(globalIndex, t, slug, FIELD_BOOST.INTENT_PHRASES, true, phraseLower);
-          addTokenToIndex(packIdx, t, slug, FIELD_BOOST.INTENT_PHRASES, true, phraseLower);
+          addTokenToIndex(globalIndex, t, slug, FIELD_BOOST.INTENT_PHRASES);
+          addTokenToIndex(packIdx, t, slug, FIELD_BOOST.INTENT_PHRASES);
         }
       }
 

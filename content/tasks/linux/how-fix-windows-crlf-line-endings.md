@@ -1,6 +1,6 @@
 ---
 slug: how-fix-windows-crlf-line-endings
-question: My shell script fails with \r: command not found after editing on Windows—how do I detect and strip CRLF line endings?
+question: 'My shell script fails with \r: command not found after editing on Windows—how do I detect and strip CRLF line endings?'
 alsoAsked:
 - fix bash script \r command not found error
 - bad interpreter /bin/bash^M no such file or directory fix
@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [file, sed, tr]
+commands: [ls, sed, tr]
 relatedTasks: [how-fix-permission-denied-script, how-check-what-file-type-or-metadata, how-find-and-replace-text-in-files]
 status: draft
 ---
@@ -58,7 +58,6 @@ Windows text editors terminate lines with two bytes—carriage return (`\r`, ASC
 - Running `tr -d '\r'` blindly across an entire directory containing binary files (images, zips, compiled binaries)—**warning:** stripping `0x0D` bytes from binary files corrupts them permanently. Always filter text files with `file` or restrict to explicit extensions like `*.sh` first.
 
 ## See also
-- [file](/command/file)
 - [sed](/command/sed)
 - [tr](/command/tr)
 - [Linux says "Permission denied" when I try to run my script—how do I make it executable?](/how/how-fix-permission-denied-script)

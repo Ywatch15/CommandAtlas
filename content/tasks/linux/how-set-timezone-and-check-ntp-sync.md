@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux]
-commands: [timedatectl]
+commands: [date]
 relatedTasks: [how-read-systemd-service-logs, how-check-and-restart-systemd-service, how-schedule-recurring-job-with-cron]
 status: draft
 ---
@@ -65,6 +65,5 @@ Linux keeps the kernel system clock internally in UTC and formats local timestam
 - Leaving firewall UDP port `123` outbound blocked while wondering why `System clock synchronized` stays `no`; check `timedatectl timesync-status` or `chronyc sources` to confirm NTP packets can reach upstream time servers.
 
 ## See also
-- [timedatectl](/command/timedatectl)
 - [How do I schedule a script to run automatically every day or hour and verify my cron jobs?](/how/how-schedule-recurring-job-with-cron)
 - [A service crashed or refused to start—how do I inspect its recent logs and follow new errors?](/how/how-read-systemd-service-logs)

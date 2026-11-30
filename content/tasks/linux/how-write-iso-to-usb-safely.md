@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux]
-commands: [lsblk, dd, umount, sha256sum]
+commands: [lsblk, dd, umount, find]
 relatedTasks: [how-list-disks-and-mount-usb-drive, how-fix-device-is-busy-when-unmounting, how-check-disk-space-left]
 status: draft
 ---

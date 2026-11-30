@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 supportedOS: [linux, macos]
-commands: [scp, rsync]
+commands: [scp]
 relatedTasks:
   [
     how-sync-folders-incrementally,
@@ -71,6 +71,5 @@ Both `scp` (using the SFTP subsystem in OpenSSH 9+ or the legacy SCP protocol on
 
 ## See also
 - [scp](/command/scp)
-- [rsync](/command/rsync)
 - [How do I mirror a folder locally or over SSH while transferring only changed files and previewing deletions?](/how/how-sync-folders-incrementally)
 - [How do I generate an SSH key pair and install it on a remote server for passwordless login?](/how/how-generate-and-copy-ssh-key)

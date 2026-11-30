@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 supportedOS: [linux, macos]
-commands: [ln, ls, rm]
+commands: [ls, rm]
 relatedTasks: [how-find-and-remove-broken-symlinks, how-delete-files-and-folders-safely, how-find-which-binary-runs]
 status: draft
 ---
@@ -64,7 +64,6 @@ A symbolic link (`-s`) is a lightweight filesystem entry storing a path string p
 - Using a relative path from the wrong working directory (`cd /tmp && ln -s ./file /var/www/link`), which creates a broken link because relative symlink targets are resolved relative to the *symlink's own directory* (`/var/www`), not your current shell directory.
 
 ## See also
-- [ln](/command/ln)
 - [rm](/command/rm)
 - [How do I locate broken symbolic links in a directory tree and preview them before removing them?](/how/how-find-and-remove-broken-symlinks)
 - [How do I delete a file or a non-empty folder without accidentally wiping the wrong thing?](/how/how-delete-files-and-folders-safely)

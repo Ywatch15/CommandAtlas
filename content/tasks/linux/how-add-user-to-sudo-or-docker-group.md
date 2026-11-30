@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 supportedOS: [linux]
-commands: [usermod, groups, id]
+commands: [sudo, whoami]
 relatedTasks: [how-check-who-am-i-and-groups, how-change-file-owner-and-group, how-fix-permission-denied-script]
 status: draft
 ---
@@ -63,8 +63,5 @@ Linux stores supplementary group memberships in `/etc/group`. `usermod -G <group
 - Adding untrusted users to the `docker` group assuming it is sandboxed—**warning:** `docker` group membership grants full root-equivalent access to the host (anyone in `docker` can mount `/` into a privileged container); only grant `docker` access to trusted admins, or use Rootless Docker.
 
 ## See also
-- [usermod](/command/usermod)
-- [groups](/command/groups)
-- [id](/command/id)
 - [How do I check my current username, user ID, and which permission groups I belong to?](/how/how-check-who-am-i-and-groups)
 - [Files created with sudo belong to root—how do I change ownership of a folder back to my user?](/how/how-change-file-owner-and-group)

@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 supportedOS: [linux]
-commands: [uname, cat]
+commands: [sysctl, cat]
 relatedTasks: [how-check-system-uptime-and-load, how-check-ram-and-swap-usage, how-check-ip-address-and-interfaces]
 status: draft
 ---
@@ -58,7 +58,6 @@ cat /etc/os-release && uname -srm
 - Confusing the kernel version shown by `uname -r` with a newly installed kernel package before rebooting; `uname -r` reports the *currently running* kernel until the machine reboots.
 
 ## See also
-- [uname](/command/uname)
 - [cat](/command/cat)
 - [How do I check how long the server has been running and whether CPU load average is overloaded?](/how/how-check-system-uptime-and-load)
 - [How do I check how much memory (RAM) and swap space my system is using?](/how/how-check-ram-and-swap-usage)

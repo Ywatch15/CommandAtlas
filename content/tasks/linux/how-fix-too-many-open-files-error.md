@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [ulimit, lsof, ps]
+commands: [lsof, ps]
 relatedTasks:
   [
     how-check-which-process-keeps-file-open,
@@ -69,7 +69,6 @@ Every open file, TCP socket, pipe, and eventfd consumes one file descriptor slot
 - Trying to raise a soft limit above the hard limit (`ulimit -Hn`) as a non-root user, which fails with `cannot modify limit: Operation not permitted`; a non-root user can only raise `-S` up to `-H` (and can never raise `-H` once lowered).
 
 ## See also
-- [ulimit](/command/ulimit)
 - [lsof](/command/lsof)
 - [How do I find which running process is holding a specific file or directory open?](/how/how-check-which-process-keeps-file-open)
 - [How do I check if a background service like nginx is running, restart it, or enable it on boot?](/how/how-check-and-restart-systemd-service)

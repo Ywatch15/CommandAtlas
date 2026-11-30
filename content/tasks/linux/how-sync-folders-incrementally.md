@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 supportedOS: [linux, macos]
-commands: [rsync]
+commands: [scp]
 relatedTasks: [how-copy-files-over-ssh, how-copy-files-and-folders, how-compress-and-extract-tar-gz]
 status: draft
 ---
@@ -58,6 +58,5 @@ rsync -avzn --delete ./src/ ./dest/
 - Enabling `-z` (compression) for local disk-to-disk copies or already-compressed media (`.mp4`, `.zip`, `.jpg`), which wastes CPU without speeding up transfers; reserve `-z` for network transfers of text, code, or SQL dumps.
 
 ## See also
-- [rsync](/command/rsync)
 - [How do I securely copy files or folders between my machine and a remote Linux server?](/how/how-copy-files-over-ssh)
 - [How do I copy a file or an entire folder with everything inside it?](/how/how-copy-files-and-folders)

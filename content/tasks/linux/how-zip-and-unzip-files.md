@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 supportedOS: [linux, macos]
-commands: [unzip, zip]
+commands: [tar, gzip]
 relatedTasks: [how-compress-and-extract-tar-gz, how-copy-files-and-folders, how-download-file-from-url]
 status: draft
 ---
@@ -59,7 +59,5 @@ Unlike `tar` (which bundles files first and compresses the whole stream), the ZI
 - Seeing `unzip: command not found` on minimal Linux servers or Docker containers; install `zip` and `unzip` via your package manager (`apt install zip unzip`), or extract `.zip` files with `python3 -m zipfile -e release.zip ./release-files` when Python is available.
 
 ## See also
-- [unzip](/command/unzip)
-- [zip](/command/zip)
 - [How do I create a .tar.gz archive of a folder and extract one later?](/how/how-compress-and-extract-tar-gz)
 - [How do I download a file or test an HTTP endpoint right from the terminal?](/how/how-download-file-from-url)

@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux]
-commands: [iotop, iostat, ps]
+commands: [iostat, ps]
 relatedTasks: [how-find-what-is-eating-cpu-or-ram, how-check-system-uptime-and-load, how-limit-cpu-priority-of-heavy-job, how-diagnose-oom-killer-and-kernel-errors]
 status: draft
 ---
@@ -58,7 +58,6 @@ sudo iotop -oPa
 - Seeing `iotop: command not found` or `iostat: command not found` on a fresh server; install `iotop` (or `iotop-c`) and `sysstat` via your package manager, or check `/proc/<PID>/io` and `vmstat 2 5` immediately without installing anything.
 
 ## See also
-- [iotop](/command/iotop)
 - [iostat](/command/iostat)
 - [ps](/command/ps)
 - [My server is sluggish—how do I find which process is eating all my CPU or RAM right now?](/how/how-find-what-is-eating-cpu-or-ram)

@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 supportedOS: [linux, macos]
-commands: [touch, ls]
+commands: [ls]
 relatedTasks:
   [
     how-create-nested-folders,
@@ -63,7 +63,6 @@ touch notes.txt
 - Using `touch -d "yesterday"` in scripts intended for macOS; human-readable `-d` strings are a GNU `touch` feature, whereas `-t` works identically on both GNU/Linux and macOS/BSD.
 
 ## See also
-- [touch](/command/touch)
 - [How do I create a new directory along with any missing parent folders in one command?](/how/how-create-nested-folders)
 - [A file has no extension or looks corrupted—how do I check its real file type, size, and exact timestamps?](/how/how-check-what-file-type-or-metadata)
 - [Something changed on the server in the last hour—how do I find all files modified recently?](/how/how-find-files-modified-recently)

@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 supportedOS: [linux, macos]
-commands: [file, stat]
+commands: [ls]
 relatedTasks: [how-fix-windows-crlf-line-endings, how-view-file-contents, how-find-files-modified-recently, how-list-files-including-hidden]
 status: draft
 ---
@@ -58,7 +58,5 @@ file download.bin && stat download.bin
 - Running `file` on a symlink without `-L` and seeing only `symbolic link to ...`; add `-L` whenever you want to inspect the underlying file itself.
 
 ## See also
-- [file](/command/file)
-- [stat](/command/stat)
 - [My shell script fails with \r: command not found after editing on Windows—how do I detect and strip CRLF line endings?](/how/how-fix-windows-crlf-line-endings)
 - [How do I read a short text file or scroll through a large file without flooding my terminal?](/how/how-view-file-contents)

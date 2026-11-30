@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [sha256sum, find, sort, uniq]
+commands: [find, sort, uniq]
 relatedTasks: [how-compare-two-files, how-find-biggest-folders-eating-disk, how-delete-files-and-folders-safely, how-run-command-on-many-found-files]
 status: draft
 ---
@@ -57,7 +57,6 @@ SHA-256 maps a file's exact byte contents to a fixed 64-character hexadecimal di
 - Forgetting that `sha256sum` prefixes filenames containing newlines or backslashes with a leading `\` (making the hash start at column 2); avoid piping raw `sha256sum` output into blind automated deletion scripts.
 
 ## See also
-- [sha256sum](/command/sha256sum)
 - [find](/command/find)
 - [sort](/command/sort)
 - [uniq](/command/uniq)

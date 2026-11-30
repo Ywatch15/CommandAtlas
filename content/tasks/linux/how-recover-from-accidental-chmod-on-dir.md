@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 supportedOS: [linux, macos]
-commands: [chmod, stat, find, ls]
+commands: [chmod, ls, find]
 relatedTasks: [how-set-permissions-files-vs-folders, how-fix-permission-denied-script, how-change-file-owner-and-group, how-check-what-file-type-or-metadata]
 status: draft
 ---
@@ -65,7 +65,6 @@ On Unix filesystems, changing a directory's mode with `chmod` requires owning th
 
 ## See also
 - [chmod](/command/chmod)
-- [stat](/command/stat)
 - [find](/command/find)
 - [How do I recursively set 755 on directories and 644 on files without breaking folder traversal?](/how/how-set-permissions-files-vs-folders)
 - [Linux says "Permission denied" when I try to run my script—how do I make it executable?](/how/how-fix-permission-denied-script)
