@@ -150,8 +150,24 @@ export function searchIndex(rawQuery, indexData, facetsFilter = null) {
       }
     }
 
-    // For tasks with multiple alsoAsked paraphrases, check exact normalized phrase match
+    // For tasks with multiple alsoAsked paraphrases, check exact phrase match and question token overlap
     if (meta.type === 'task' && scores.has(slug)) {
+      if (meta.question) {
+        const qTokens = new Set(tokenizeRaw(meta.question));
+        let qHits = 0;
+        for (const qt of queryTokens) {
+          if (qTokens.has(qt)) qHits += 1;
+        }
+        if (qHits > 0) {
+          const coverage = qHits / Math.max(1, queryTokens.length);
+          scores.set(
+            slug,
+            (scores.get(slug) || 0) +
+              qHits * FIELD_BOOST.NAME +
+              coverage * FIELD_BOOST.INTENT_PHRASES
+          );
+        }
+      }
       const taskPhrases = [
         ...(meta.question ? [meta.question] : []),
         ...(Array.isArray(meta.alsoAsked) ? meta.alsoAsked : []),

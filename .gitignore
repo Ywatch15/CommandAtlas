@@ -154,3 +154,4 @@ build/
 #   scripts/        — committed build pipeline source
 #   packages/shared — committed schema/constants source
 # ---------------------------------------------------------------------------
+.next-verify/
