@@ -1,4 +1,6 @@
 import { Space_Grotesk, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { NavCatalogProvider } from '@/components/layout/NavCatalogContext.jsx';
+import { loadNavCatalog } from '@/lib/navCatalog.js';
 import './globals.css';
 import './commandatlas-responsive.css';
 
@@ -49,8 +51,9 @@ export const viewport = {
   viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   const enableSW = process.env.NEXT_PUBLIC_ENABLE_SW !== 'false';
+  const navCatalog = await loadNavCatalog();
 
   return (
     <html
@@ -70,7 +73,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        {children}
+        <NavCatalogProvider catalog={navCatalog}>{children}</NavCatalogProvider>
         {enableSW && (
           <script
             dangerouslySetInnerHTML={{
