@@ -45,12 +45,23 @@ export const NavigationMenuList = forwardRef(function NavigationMenuList(
 export const NavigationMenuItem = NavigationMenuPrimitive.Item;
 
 export const NavigationMenuTrigger = forwardRef(function NavigationMenuTrigger(
-  { className, children, ...props },
+  { className, children, onKeyDown, ...props },
   ref
 ) {
   return (
     <NavigationMenuPrimitive.Trigger
       ref={ref}
+      onKeyDown={(e) => {
+        if (onKeyDown) onKeyDown(e);
+        if (
+          !e.defaultPrevented &&
+          e.key === 'ArrowDown' &&
+          e.currentTarget.getAttribute('data-state') !== 'open'
+        ) {
+          e.preventDefault();
+          e.currentTarget.click();
+        }
+      }}
       className={cn(navigationMenuTriggerStyle(), 'group cursor-pointer', className)}
       {...props}
     >

@@ -39,7 +39,18 @@ async function waitForServer(url, timeoutMs = 20000) {
   throw new Error(`Timed out waiting for Next.js server at ${url}`);
 }
 
-describe('Home Page (/) Headless Interaction Regression', () => {
+async function dismissOnboardingIfOpen(page) {
+  const skipBtn = page.locator('button:has-text("Skip setup")');
+  try {
+    await skipBtn.waitFor({ state: 'visible', timeout: 2500 });
+    await skipBtn.click();
+    await page.locator('.ca-dialog-overlay').waitFor({ state: 'hidden', timeout: 3000 });
+  } catch {
+    // Onboarding already completed/suppressed in this context
+  }
+}
+
+describe('Desktop Mega-Menu & Home Interaction Regression', () => {
   let serverProc = null;
   let browser = null;
   let baseUrl = process.env.E2E_BASE_URL || '';
@@ -71,8 +82,8 @@ describe('Home Page (/) Headless Interaction Regression', () => {
     if (serverProc && !serverProc.killed) serverProc.kill();
   });
 
-  it('navigates Categories & Compare, opens Cmd/Ctrl+K palette, triggers Install App, with 0 console errors', async () => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  it('at 1280px: hover Browse, topic navigation, Learn/Tools panels, keyboard nav, active states, Search, Install App, offline gating, 0 console errors', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
 
     const consoleErrors = [];
@@ -85,59 +96,152 @@ describe('Home Page (/) Headless Interaction Regression', () => {
     });
 
     await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 30000 });
-    // Allow OnboardingDialog 500ms timer to run, then skip setup if shown
-    await page.waitForTimeout(700);
-    const skipBtn = page.locator('button:has-text("Skip setup")');
-    if (await skipBtn.isVisible().catch(() => false)) {
-      await skipBtn.click();
-      await page.waitForTimeout(200);
-    }
+    await dismissOnboardingIfOpen(page);
 
-    // Open desktop Explore mega-menu and verify Categories & Compare links are interactive
-    const exploreTrigger = page.locator('button:has-text("Explore")').first();
-    await exploreTrigger.click();
-    await page
-      .locator('a[href="/categories"]')
-      .first()
-      .waitFor({ state: 'visible', timeout: 5000 });
+    // How-to top-level link omitted because /how index route does not exist
+    assert.equal(await page.locator('nav[aria-label="Global header"] a[href="/how"]').count(), 0);
 
-    const hitCheck = await page.evaluate(() => {
-      const cat = document.querySelector('a[href="/categories"]');
-      const cmp = document.querySelector('a[href="/compare"]');
-      if (!cat || !cmp) return { ok: false };
-      const cr = cat.getBoundingClientRect();
-      const mr = cmp.getBoundingClientRect();
-      const topCat = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
-      const topCmp = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
+    // 1. Hover Browse opens featured tile + 21 offline topics
+    const browseBtn = page.locator(
+      'nav[aria-label="Primary navigation"] button:has-text("Browse")'
+    );
+    await browseBtn.hover();
+    await page.locator('text=21 topics, 366 commands, works offline').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+    await page.locator('a[href="/categories"]:has-text("Open all topics")').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+
+    const browseMetrics = await page.evaluate(() => {
+      const vp = document.querySelector('.ca-navmenu-viewport');
+      const topicLinks = document.querySelectorAll('.ca-navmenu-viewport a[href^="/category/"]');
+      const rect = vp ? vp.getBoundingClientRect() : null;
       return {
-        ok: (topCat === cat || cat.contains(topCat)) && (topCmp === cmp || cmp.contains(topCmp)),
+        topicCount: topicLinks.length,
+        width: rect ? rect.width : 0,
       };
     });
-    assert.equal(hitCheck.ok, true, 'Categories/Compare nav links must not be occluded');
+    assert.equal(browseMetrics.topicCount, 21, 'Browse panel should list all 21 generated topics');
+    assert.ok(browseMetrics.width <= 725, `Browse width ${browseMetrics.width} should be <= 720px`);
 
-    // 1. Categories navigation
-    await page.locator('a[href="/categories"]').first().click();
-    await page.waitForURL('**/categories', { timeout: 10000 });
-    assert.match(page.url(), /\/categories$/);
+    // Click a topic in Browse -> navigates to /category/linux and closes panel
+    await page.locator('.ca-navmenu-viewport a[href="/category/linux"]').click();
+    await page.waitForURL('**/category/linux', { timeout: 10000 });
+    assert.match(page.url(), /\/category\/linux$/);
+    await page.waitForTimeout(250);
+    assert.equal(
+      await browseBtn.getAttribute('data-active'),
+      'true',
+      'Browse trigger should highlight on /category/linux'
+    );
 
-    // 2. Compare navigation from /
-    await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 30000 });
-    await page.locator('button:has-text("Explore")').first().click();
-    await page.locator('a[href="/compare"]').first().waitFor({ state: 'visible', timeout: 5000 });
-    await page.locator('a[href="/compare"]').first().click();
+    // 2. Open Learn & Tools panels + verify width 320-420px + Tools -> Compare & Search
+    const learnBtn = page.locator('nav[aria-label="Primary navigation"] button:has-text("Learn")');
+    await learnBtn.hover();
+    await page.locator('.ca-navmenu-viewport a[href="/learning"]').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+    const learnWidth = await page.evaluate(
+      () => document.querySelector('.ca-navmenu-viewport')?.getBoundingClientRect().width || 0
+    );
+    assert.ok(
+      learnWidth >= 320 && learnWidth <= 420,
+      `Learn panel width ${learnWidth} should be in 320-420px`
+    );
+
+    const toolsBtn = page.locator('nav[aria-label="Primary navigation"] button:has-text("Tools")');
+    await toolsBtn.hover();
+    await page.locator('.ca-navmenu-viewport a[href="/compare"]').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+    const toolsWidth = await page.evaluate(
+      () => document.querySelector('.ca-navmenu-viewport')?.getBoundingClientRect().width || 0
+    );
+    assert.ok(
+      toolsWidth >= 320 && toolsWidth <= 420,
+      `Tools panel width ${toolsWidth} should be in 320-420px`
+    );
+
+    await page.locator('.ca-navmenu-viewport a[href="/compare"]').click();
     await page.waitForURL('**/compare', { timeout: 10000 });
     assert.match(page.url(), /\/compare$/);
+    assert.equal(await toolsBtn.getAttribute('data-active'), 'true');
 
-    // 3. Cmd/Ctrl+K Command Palette opens and closes cleanly
-    await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 30000 });
+    // Active highlight on /learning and /command/grep
+    await page.goto(`${baseUrl}/learning`, { waitUntil: 'load', timeout: 30000 });
+    assert.equal(await learnBtn.getAttribute('data-active'), 'true');
+    await page.goto(`${baseUrl}/command/grep`, { waitUntil: 'load', timeout: 30000 });
+    assert.equal(await browseBtn.getAttribute('data-active'), 'true');
+
+    // 3. Keyboard navigation: focus Browse -> ArrowRight -> ArrowDown opens Learn -> Tab -> Esc restores focus
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 30000 });
+    await browseBtn.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.activeElement?.textContent?.includes('Learn'), null, {
+      timeout: 3000,
+    });
+
+    await page.keyboard.press('ArrowDown');
+    await page.locator('.ca-navmenu-viewport a[href="/learning"]').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(
+      () => Boolean(document.activeElement?.closest('.ca-navmenu-viewport')),
+      null,
+      { timeout: 3000 }
+    );
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    const closedCheck = await page.evaluate(() => ({
+      openState: document.querySelector(
+        'nav[aria-label="Primary navigation"] button[aria-expanded="true"]'
+      ),
+      activeText: document.activeElement?.textContent || '',
+    }));
+    assert.equal(closedCheck.openState, null, 'Escape should close open mega-menu panel');
+    assert.match(closedCheck.activeText, /Learn/, 'Escape should return focus to Learn trigger');
+
+    // 4. AccountMenu avatar trigger opens Profile, Settings, Sign in and closes on Escape
+    const accountBtn = page.locator('button[aria-label="Account and settings"]');
+    await accountBtn.click();
+    await page.locator('[role="menu"][aria-label="Account menu"]').waitFor({
+      state: 'visible',
+      timeout: 5000,
+    });
+    await page.locator('[role="menu"] a[href="/profile"]').waitFor({ state: 'visible' });
+    await page.locator('[role="menu"] a[href="/settings"]').waitFor({ state: 'visible' });
+    await page.locator('[role="menu"] a[href="/login"]').waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    await page.locator('[role="menu"][aria-label="Account menu"]').waitFor({
+      state: 'hidden',
+      timeout: 5000,
+    });
+
+    // 5. Cmd/Ctrl+K Command Palette & Tools -> Search item both open palette
     await page.keyboard.press('Control+k');
     const paletteDialog = page.locator('[role="dialog"]');
     await paletteDialog.waitFor({ state: 'visible', timeout: 5000 });
-    assert.equal(await paletteDialog.isVisible(), true);
     await page.keyboard.press('Escape');
     await paletteDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 4. Install App button (beforeinstallprompt) & Install Linux Offline Pack button work
+    await toolsBtn.click();
+    await page
+      .locator('.ca-navmenu-viewport button:has-text("Search")')
+      .waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('.ca-navmenu-viewport button:has-text("Search")').click();
+    await paletteDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await paletteDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 6. Install App button & Install Linux Offline Pack + offline /categories gating
     await page.evaluate(() => {
       window.__installPromptCalled = false;
       const evt = new CustomEvent('beforeinstallprompt', { cancelable: true });
@@ -158,22 +262,12 @@ describe('Home Page (/) Headless Interaction Regression', () => {
       .locator('text=Linux Pack installed to IndexedDB for offline access.')
       .waitFor({ state: 'visible', timeout: 10000 });
 
-    // 5. With only Linux pack installed: online /categories still shows all topics;
-    //    offline shows ONLY downloaded Linux batch; returning online restores all topics.
-    await page.locator('button:has-text("Explore")').first().click();
-    await page
-      .locator('a[href="/categories"]')
-      .first()
-      .waitFor({ state: 'visible', timeout: 5000 });
-    await page.locator('a[href="/categories"]').first().click();
+    await browseBtn.click();
+    await page.locator('.ca-navmenu-viewport a[href="/categories"]').click();
     await page.waitForURL('**/categories', { timeout: 10000 });
     await page.waitForTimeout(300);
     const onlineText = await page.locator('header').innerText();
-    assert.match(
-      onlineText,
-      /21\s*\/\s*21\s*topics/,
-      `Expected all 21 topics online, got: ${onlineText}`
-    );
+    assert.match(onlineText, /21\s*\/\s*21\s*topics/);
 
     await page.evaluate(() => {
       Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: false });
@@ -181,11 +275,7 @@ describe('Home Page (/) Headless Interaction Regression', () => {
     });
     await page.waitForTimeout(300);
     const offlineText = await page.locator('header').innerText();
-    assert.match(
-      offlineText,
-      /1\s*\/\s*1\s*topics/,
-      `Expected 1/1 downloaded topic offline, got: ${offlineText}`
-    );
+    assert.match(offlineText, /1\s*\/\s*1\s*topics/);
 
     await page.evaluate(() => {
       Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
@@ -193,15 +283,93 @@ describe('Home Page (/) Headless Interaction Regression', () => {
     });
     await page.waitForTimeout(300);
     const restoredText = await page.locator('header').innerText();
-    assert.match(
-      restoredText,
-      /21\s*\/\s*21\s*topics/,
-      `Expected all 21 topics back online, got: ${restoredText}`
-    );
+    assert.match(restoredText, /21\s*\/\s*21\s*topics/);
 
     assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('\n')}`);
     assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('\n')}`);
 
     await context.close();
+  });
+
+  it('at 1024px: zero horizontal overflow and Browse/Learn/Tools panels stay inside viewport bounds', async () => {
+    const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const page = await context.newPage();
+
+    const consoleErrors = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.goto(`${baseUrl}/`, { waitUntil: 'load', timeout: 30000 });
+    await dismissOnboardingIfOpen(page);
+
+    for (const label of ['Browse', 'Learn', 'Tools']) {
+      await page
+        .locator(`nav[aria-label="Primary navigation"] button:has-text("${label}")`)
+        .click();
+      await page.waitForTimeout(250);
+      const bounds = await page.evaluate(() => {
+        const vp = document.querySelector('.ca-navmenu-viewport');
+        const r = vp ? vp.getBoundingClientRect() : null;
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          left: r ? r.left : -1,
+          right: r ? r.right : 9999,
+        };
+      });
+      assert.ok(
+        bounds.scrollWidth <= bounds.innerWidth,
+        `1024px overflow on ${label}: ${bounds.scrollWidth} > ${bounds.innerWidth}`
+      );
+      assert.ok(bounds.left >= 0 && bounds.right <= bounds.innerWidth, `${label} panel clipped`);
+    }
+
+    assert.deepEqual(consoleErrors, []);
+    await context.close();
+  });
+
+  it('at 768px and 375px: old mobile hamburger drawer & sidebar bottom-sheet work unchanged with zero overflow', async () => {
+    for (const width of [768, 375]) {
+      const context = await browser.newContext({ viewport: { width, height: 812 } });
+      const page = await context.newPage();
+      const consoleErrors = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+
+      await page.goto(`${baseUrl}/command/grep`, { waitUntil: 'load', timeout: 30000 });
+      await dismissOnboardingIfOpen(page);
+
+      const browseVisible = await page
+        .locator('nav[aria-label="Primary navigation"] button:has-text("Browse")')
+        .isVisible()
+        .catch(() => false);
+      assert.equal(browseVisible, false, `Desktop mega-menu should be hidden at ${width}px`);
+
+      const hamburger = page.locator('button[aria-label="Toggle navigation menu"]');
+      assert.equal(await hamburger.isVisible(), true, `Hamburger should be visible at ${width}px`);
+      await hamburger.click();
+      await page.locator('[role="dialog"][aria-label="Mobile Navigation"]').waitFor({
+        state: 'visible',
+        timeout: 5000,
+      });
+      await hamburger.click();
+
+      const sheetTrigger = page.locator('button[aria-label="Open documentation tree"]');
+      assert.equal(
+        await sheetTrigger.isVisible(),
+        true,
+        `Sidebar bottom-sheet trigger should remain visible at ${width}px`
+      );
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      assert.equal(overflow, false, `No horizontal overflow expected at ${width}px`);
+      assert.deepEqual(consoleErrors, []);
+
+      await context.close();
+    }
   });
 });
