@@ -178,7 +178,7 @@ export function searchIndex(rawQuery, indexData, facetsFilter = null) {
           scores.set(
             slug,
             (scores.get(slug) || 0) +
-              FIELD_BOOST.INTENT_PHRASES * (MATCH_TYPE_MULTIPLIER.INTENT_PHRASE_EXACT - 1)
+              FIELD_BOOST.INTENT_PHRASES * MATCH_TYPE_MULTIPLIER.INTENT_PHRASE_EXACT * 2
           );
         }
       }

@@ -2,6 +2,7 @@
 slug: how-copy-files-between-servers
 question: "How do I copy files between two servers over SSH?"
 alsoAsked:
+  - "transfer folder to another vps"
   - "upload file to remote server"
   - "transfer directory from local machine to linux server"
   - "download file from ssh server"

@@ -2,6 +2,7 @@
 slug: how-find-large-files
 question: "How do I find large files on Linux?"
 alsoAsked:
+  - "find big files"
   - "find biggest files in a directory"
   - "which files are taking up disk space"
   - "locate files larger than 100MB"

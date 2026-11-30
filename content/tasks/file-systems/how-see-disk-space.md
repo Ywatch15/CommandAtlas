@@ -2,6 +2,7 @@
 slug: how-see-disk-space
 question: "How do I check free disk space in the terminal?"
 alsoAsked:
+  - "is my storage full on linux"
   - "see disk space left on linux"
   - "check storage usage on server"
   - "is my hard drive full"
