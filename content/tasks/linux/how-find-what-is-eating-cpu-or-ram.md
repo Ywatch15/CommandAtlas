@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ top, ps, sort ]
+commands: [top, ps, sort]
 relatedTasks: [ how-check-ram-and-swap-usage, how-check-system-uptime-and-load, how-stop-frozen-or-runaway-process, how-benchmark-or-inspect-disk-io ]
 status: draft
 ---

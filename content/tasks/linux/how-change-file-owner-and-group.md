@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ chown, ls, whoami ]
+commands: [chown, ls, whoami]
 relatedTasks: [ how-check-who-am-i-and-groups, how-set-permissions-files-vs-folders, how-fix-permission-denied-script ]
 status: draft
 ---

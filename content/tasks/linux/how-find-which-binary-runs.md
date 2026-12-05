@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: beginner
 platforms: [ unix ]
-commands: [ which, type ]
+commands: [which, type]
 relatedTasks: [ how-set-and-inspect-environment-variables, how-create-command-alias, how-create-symbolic-link, how-read-command-manual-help ]
 status: draft
 ---

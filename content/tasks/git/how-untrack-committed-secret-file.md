@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-rm, git-commit, git-add, git-status ]
+commands: [git-rm, git-commit, git-add, git-status]
 relatedTasks: [ how-unstage-file-keep-edits ]
 status: draft
 ---

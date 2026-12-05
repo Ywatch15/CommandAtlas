@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-cherry-pick, git-switch, git-log, git-status ]
+commands: [git-cherry-pick, git-switch, git-log, git-status]
 relatedTasks: [ how-move-commits-off-main, how-see-details-of-one-commit, how-transplant-branch-onto-new-base ]
 status: draft
 ---

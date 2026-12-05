@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-stash, git-status ]
+commands: [git-stash, git-status]
 relatedTasks: [ how-bring-back-stashed-work, how-stash-untracked-new-files, how-switch-to-existing-branch, how-work-on-two-branches-simultaneously ]
 status: draft
 ---

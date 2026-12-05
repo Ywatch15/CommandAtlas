@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-subtree, git-init, git-pull, git-push, git-remote, git-log, git-rm, git-commit ]
+commands: [git-subtree, git-init, git-pull, git-push, git-remote, git-log, git-rm, git-commit]
 relatedTasks: [ how-embed-external-repo-as-subfolder, how-connect-local-repo-to-remote ]
 status: draft
 ---

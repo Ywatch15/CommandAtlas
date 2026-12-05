@@ -12,7 +12,7 @@ alsoAsked:
 category: kernel
 difficulty: beginner
 platforms: [unix, powershell, cmd]
-commands: [uname]
+commands: [cat]
 relatedTasks: [how-inspect-cpu-and-hardware-details-from-kernel, how-check-kernel-boot-parameters-and-cmdline, how-list-loaded-kernel-modules-and-drivers]
 status: draft
 ---

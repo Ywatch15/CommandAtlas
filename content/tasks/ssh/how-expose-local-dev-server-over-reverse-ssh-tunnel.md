@@ -7,7 +7,7 @@ alsoAsked:
 - share local dev server via ssh tunnel
 - reverse ssh tunnel bind public interface
 - forward remote port to localhost ssh
-category: shell-networking-kernel
+category: ssh
 difficulty: advanced
 platforms: [any]
 commands: [ssh]

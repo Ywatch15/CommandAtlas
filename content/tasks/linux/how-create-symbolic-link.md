@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ls, rm ]
+commands: [ls, rm]
 relatedTasks: [ how-find-and-remove-broken-symlinks, how-delete-files-and-folders-safely, how-find-which-binary-runs ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-stop, docker-rm, docker-ps ]
+commands: [docker-stop, docker-rm, docker-ps]
 relatedTasks: [ how-run-container-in-background, how-list-running-and-stopped-containers ]
 status: draft
 ---

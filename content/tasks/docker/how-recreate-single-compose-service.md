@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-compose, docker-ps ]
+commands: [docker-compose, docker-ps]
 relatedTasks: [ how-run-one-off-command-in-compose-service, how-view-running-containers, how-check-container-healthcheck-status ]
 status: draft
 ---

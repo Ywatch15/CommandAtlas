@@ -7,11 +7,11 @@ alsoAsked:
 - check current inotify max_user_watches
 - enospc file watchers limit dev server
 - raise inotify watches permanently sysctl
-category: shell-networking-kernel
+category: kernel
 difficulty: intermediate
 platforms: [unix]
 commands: [sysctl]
-relatedTasks: [how-inspect-kernel-parameters-with-sysctl, how-change-kernel-parameter-temporarily-and-permanently, how-check-and-raise-open-file-limits]
+relatedTasks: [how-inspect-kernel-parameters-with-sysctl, how-change-kernel-parameter-temporarily-and-permanently]
 status: draft
 ---
 

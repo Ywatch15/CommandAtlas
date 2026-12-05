@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ mount, mkdir, lsblk ]
+commands: [mount, mkdir, lsblk]
 relatedTasks: [ how-unmount-drive-safely, how-list-block-devices-and-partitions, how-find-what-process-locks-mount, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

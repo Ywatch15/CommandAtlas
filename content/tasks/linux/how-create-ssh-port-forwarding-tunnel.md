@@ -12,7 +12,7 @@ alsoAsked:
 category: ssh
 difficulty: advanced
 platforms: [ unix ]
-commands: [ ssh ]
+commands: [ssh]
 relatedTasks: [ how-generate-and-copy-ssh-key, how-copy-files-over-ssh, how-find-what-is-using-a-port, how-test-network-and-port-connectivity ]
 status: draft
 ---

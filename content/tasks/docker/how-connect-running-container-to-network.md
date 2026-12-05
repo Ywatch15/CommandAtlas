@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-network, docker-inspect ]
+commands: [docker-network, docker-inspect]
 relatedTasks: [ how-debug-container-dns-and-networking, how-view-running-containers ]
 status: draft
 ---

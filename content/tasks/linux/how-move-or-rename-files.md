@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ mv, ls ]
+commands: [mv, ls]
 relatedTasks: [ how-copy-files-and-folders, how-delete-files-and-folders-safely, how-list-files-including-hidden ]
 status: draft
 ---

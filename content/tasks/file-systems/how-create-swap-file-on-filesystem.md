@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ df, free ]
+commands: [df, free]
 relatedTasks: [ how-remove-or-resize-swap-file, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

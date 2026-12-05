@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, chmod, ls ]
+commands: [find, chmod, ls]
 relatedTasks: [ how-fix-permission-denied-script, how-change-file-owner-and-group, how-recover-from-accidental-chmod-on-dir, how-run-command-on-many-found-files ]
 status: draft
 ---

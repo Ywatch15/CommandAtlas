@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ du, sort, find ]
+commands: [du, sort, find]
 relatedTasks: [ how-check-free-disk-space-and-inodes, how-find-files-by-size-and-type, how-reclaim-space-from-deleted-open-files ]
 status: draft
 ---

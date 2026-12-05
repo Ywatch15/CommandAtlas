@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-restore, git-reset, git-status, git-rm ]
+commands: [git-restore, git-reset, git-status, git-rm]
 relatedTasks: [ how-discard-unsaved-file-changes, how-undo-last-git-commit, how-fix-last-commit-message-or-forgotten-file ]
 status: draft
 ---

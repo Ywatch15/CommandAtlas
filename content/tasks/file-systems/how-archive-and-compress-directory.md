@@ -10,7 +10,7 @@ alsoAsked:
 category: unix
 difficulty: beginner
 platforms: [ unix ]
-commands: [ tar, mkdir ]
+commands: [tar, mkdir]
 relatedTasks: [ how-throttle-io-of-heavy-filesystem-job, how-split-and-rejoin-large-files ]
 status: draft
 ---

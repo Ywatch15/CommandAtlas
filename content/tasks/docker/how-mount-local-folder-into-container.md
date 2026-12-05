@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-run ]
+commands: [docker-run]
 relatedTasks: [ how-run-container-in-background ]
 status: draft
 ---

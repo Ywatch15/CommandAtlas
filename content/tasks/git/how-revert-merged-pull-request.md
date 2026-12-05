@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-revert, git-log, git-show, git-push ]
+commands: [git-revert, git-log, git-show, git-push]
 relatedTasks: [ how-safely-undo-pushed-commit, how-merge-feature-into-main, how-cancel-messy-merge ]
 status: draft
 ---

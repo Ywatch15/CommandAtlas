@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-build ]
+commands: [docker-build]
 relatedTasks: [ how-list-and-delete-local-images, how-inspect-image-layers-and-size ]
 status: draft
 ---

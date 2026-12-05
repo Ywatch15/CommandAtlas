@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: intermediate
 platforms: [unix, powershell]
-commands: [bash]
+commands: [echo]
 relatedTasks: [how-use-default-value-for-empty-variable, how-make-bash-script-stop-on-error, how-loop-over-files-safely-with-spaces]
 status: draft
 ---

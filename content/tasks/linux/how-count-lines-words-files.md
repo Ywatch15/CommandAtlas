@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: beginner
 platforms: [ unix ]
-commands: [ wc, ls, find ]
+commands: [wc, ls, find]
 relatedTasks: [ how-list-files-including-hidden, how-view-first-or-last-lines, how-find-files-by-name, how-sort-and-deduplicate-lines ]
 status: draft
 ---

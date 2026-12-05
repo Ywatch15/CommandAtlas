@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ blkid ]
+commands: [blkid]
 relatedTasks: [ how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

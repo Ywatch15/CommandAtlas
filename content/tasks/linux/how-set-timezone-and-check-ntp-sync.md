@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 platforms: [ unix ]
-commands: [ date ]
+commands: [date]
 relatedTasks: [ how-read-systemd-service-logs, how-check-and-restart-systemd-service, how-schedule-recurring-job-with-cron ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-images, docker-inspect, docker-build ]
+commands: [docker-images, docker-inspect, docker-build]
 relatedTasks: [ how-remove-dangling-none-images, how-clean-up-buildx-builder-cache, how-export-and-load-image-offline ]
 status: draft
 ---

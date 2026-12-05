@@ -7,7 +7,7 @@ alsoAsked:
 - network interface speed and packet errors powershell
 - debug flaky network interface packet loss
 - ethtool interface link status linux
-category: shell-networking-kernel
+category: networking
 difficulty: advanced
 platforms: [unix, powershell]
 commands: [ip, ethtool]

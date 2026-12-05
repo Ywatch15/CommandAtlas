@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: advanced
 platforms: [ unix ]
-commands: [ setfacl, getfacl ]
+commands: [setfacl, getfacl]
 relatedTasks: [ how-change-owner-and-group-recursively, how-inspect-inode-and-file-metadata ]
 status: draft
 ---

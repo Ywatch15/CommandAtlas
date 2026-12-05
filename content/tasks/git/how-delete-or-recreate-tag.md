@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-tag, git-push, git-show ]
+commands: [git-tag, git-push, git-show]
 relatedTasks: [ how-tag-release-version, how-delete-remote-branch, how-export-repo-zip-without-git-metadata ]
 status: draft
 ---

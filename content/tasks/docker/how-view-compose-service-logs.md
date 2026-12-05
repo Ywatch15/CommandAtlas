@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-compose ]
+commands: [docker-compose]
 relatedTasks: [ how-start-multi-container-app-with-compose, how-view-and-follow-container-logs, how-recreate-single-compose-service ]
 status: draft
 ---

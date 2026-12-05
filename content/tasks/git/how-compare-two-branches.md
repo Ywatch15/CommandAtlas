@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-diff, git-log, git-fetch ]
+commands: [git-diff, git-log, git-fetch]
 relatedTasks: [ how-fetch-updates-without-merging, how-update-feature-branch-from-main, how-merge-feature-into-main ]
 status: draft
 ---

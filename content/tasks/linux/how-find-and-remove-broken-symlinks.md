@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ find, rm ]
+commands: [find, rm]
 relatedTasks: [ how-create-symbolic-link, how-delete-files-and-folders-safely, how-find-files-by-name, how-run-command-on-many-found-files ]
 status: draft
 ---

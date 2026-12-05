@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ls ]
+commands: [ls]
 relatedTasks: [ how-create-nested-folders, how-check-what-file-type-or-metadata, how-find-files-modified-recently ]
 status: draft
 ---

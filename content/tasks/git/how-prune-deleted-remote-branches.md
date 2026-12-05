@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-fetch, git-remote, git-branch ]
+commands: [git-fetch, git-remote, git-branch]
 relatedTasks: [ how-delete-remote-branch, how-delete-local-branch, how-list-all-branches, how-fetch-updates-without-merging ]
 status: draft
 ---

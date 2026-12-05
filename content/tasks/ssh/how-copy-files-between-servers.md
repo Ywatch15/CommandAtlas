@@ -12,7 +12,7 @@ alsoAsked:
 category: ssh
 difficulty: beginner
 platforms: [ unix ]
-commands: [ scp, sftp, ssh ]
+commands: [scp, sftp, ssh]
 relatedTasks: [ how-make-a-script-executable ]
 status: draft
 ---

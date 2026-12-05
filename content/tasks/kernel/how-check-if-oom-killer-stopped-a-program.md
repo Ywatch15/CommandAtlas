@@ -7,7 +7,7 @@ alsoAsked:
 - killed process exit code 137 oom killer
 - find out of memory killer logs
 - why did linux kill my process without logs
-category: shell-networking-kernel
+category: kernel
 difficulty: intermediate
 platforms: [unix]
 commands: [dmesg, journalctl]

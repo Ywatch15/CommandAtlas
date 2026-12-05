@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ jobs, bg, fg, kill ]
+commands: [jobs, bg, fg, kill]
 relatedTasks: [ how-keep-command-running-after-ssh-disconnect, how-stop-frozen-or-runaway-process, how-check-running-processes ]
 status: draft
 ---

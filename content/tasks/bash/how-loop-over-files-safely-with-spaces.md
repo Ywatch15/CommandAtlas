@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: intermediate
 platforms: [unix, powershell]
-commands: [bash]
+commands: [find, echo]
 relatedTasks: [how-pass-arguments-into-shell-script, how-make-bash-script-stop-on-error, how-run-commands-in-parallel-in-bash]
 status: draft
 ---

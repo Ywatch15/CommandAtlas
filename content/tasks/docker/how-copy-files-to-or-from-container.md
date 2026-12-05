@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-cp ]
+commands: [docker-cp]
 relatedTasks: [ how-mount-local-folder-into-container, how-run-container-in-background, how-list-running-and-stopped-containers ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: beginner
 platforms: [unix, powershell, cmd]
-commands: [bash, tee]
+commands: [tee]
 relatedTasks: [how-check-exit-code-of-last-command, how-chain-commands-only-if-previous-succeeds, how-make-bash-script-stop-on-error]
 status: draft
 ---

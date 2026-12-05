@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-run, docker-ps, docker-logs ]
+commands: [docker-run, docker-ps, docker-logs]
 relatedTasks: [ how-run-command-as-root-inside-container, how-override-container-entrypoint-for-debugging, how-check-container-processes-from-host, how-debug-container-dns-and-networking ]
 status: draft
 ---

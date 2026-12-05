@@ -7,7 +7,7 @@ alsoAsked:
 - check arp cache in powershell
 - arp -a command prompt lan devices
 - find mac address of ip on local network
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [ip, arp]

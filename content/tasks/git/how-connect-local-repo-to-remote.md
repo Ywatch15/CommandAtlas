@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-remote, git-push, git-branch ]
+commands: [git-remote, git-push, git-branch]
 relatedTasks: [ how-create-and-switch-branch, how-merge-feature-into-main ]
 status: draft
 ---

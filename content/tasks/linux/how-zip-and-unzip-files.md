@@ -12,7 +12,7 @@ alsoAsked:
 category: unix
 difficulty: beginner
 platforms: [ unix ]
-commands: [ tar, gzip ]
+commands: [tar, gzip]
 relatedTasks: [ how-compress-and-extract-tar-gz, how-copy-files-and-folders, how-download-file-from-url ]
 status: draft
 ---

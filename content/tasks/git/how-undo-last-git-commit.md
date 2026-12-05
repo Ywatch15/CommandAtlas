@@ -11,7 +11,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-reset, git-revert, git-log ]
+commands: [git-reset, git-revert, git-log]
 relatedTasks: []
 status: draft
 ---

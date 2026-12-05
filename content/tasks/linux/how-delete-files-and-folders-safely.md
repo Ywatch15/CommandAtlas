@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ rm, ls ]
+commands: [rm, ls]
 relatedTasks: [ how-find-and-delete-old-logs-safely, how-find-and-remove-broken-symlinks, how-move-or-rename-files ]
 status: draft
 ---

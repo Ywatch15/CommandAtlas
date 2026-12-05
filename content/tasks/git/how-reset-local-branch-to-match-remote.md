@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-fetch, git-reset, git-status, git-log, git-branch, git-reflog ]
+commands: [git-fetch, git-reset, git-status, git-log, git-branch, git-reflog]
 relatedTasks: [ how-recover-lost-commits-after-reset, how-wipe-untracked-junk-files, how-fetch-updates-without-merging ]
 status: draft
 ---

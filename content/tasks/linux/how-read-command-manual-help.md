@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ man ]
+commands: [man]
 relatedTasks: [ how-find-which-binary-runs, how-view-file-contents, how-search-and-reuse-command-history ]
 status: draft
 ---

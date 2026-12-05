@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ lsblk, df ]
+commands: [lsblk, df]
 relatedTasks: [ how-check-disk-io-bottlenecks, how-inspect-disk-partition-table ]
 status: draft
 ---

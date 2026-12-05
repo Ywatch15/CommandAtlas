@@ -7,10 +7,10 @@ alsoAsked:
 - iperf3 tcp and udp throughput test
 - check gigabit network speed command line
 - iperf3 server and client example
-category: shell-networking-kernel
+category: networking
 difficulty: advanced
 platforms: [any]
-commands: [iperf3]
+commands: [nc]
 relatedTasks: [how-check-network-interface-speed-and-packet-drops, how-check-and-allow-ports-in-firewall]
 status: draft
 ---

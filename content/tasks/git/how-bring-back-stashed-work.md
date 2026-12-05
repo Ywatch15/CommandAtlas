@@ -13,7 +13,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-stash, git-status ]
+commands: [git-stash, git-status]
 relatedTasks: []
 status: draft
 ---

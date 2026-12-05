@@ -7,7 +7,7 @@ alsoAsked:
 - ssh dynamic port forwarding proxy
 - use remote server as socks proxy over ssh
 - ssh -D 1080 socks5 tunnel
-category: shell-networking-kernel
+category: ssh
 difficulty: advanced
 platforms: [any]
 commands: [ssh]

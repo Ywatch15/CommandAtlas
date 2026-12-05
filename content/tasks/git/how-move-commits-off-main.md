@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-branch, git-reset, git-switch, git-log, git-status ]
+commands: [git-branch, git-reset, git-switch, git-log, git-status]
 relatedTasks: [ how-move-uncommitted-changes-to-new-branch, how-undo-last-commit-keep-code, how-copy-single-commit-to-branch, how-recover-lost-commits-after-reset ]
 status: draft
 ---

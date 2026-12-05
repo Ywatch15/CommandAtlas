@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-stash, git-status ]
+commands: [git-stash, git-status]
 relatedTasks: [ how-bring-back-stashed-work, how-move-uncommitted-changes-to-new-branch ]
 status: draft
 ---

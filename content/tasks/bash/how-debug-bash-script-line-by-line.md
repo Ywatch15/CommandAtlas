@@ -7,10 +7,10 @@ alsoAsked:
 - debug shell script xtrace
 - run bash script with -x flag
 - see expanded variables in bash script
-category: shell-networking-kernel
+category: bash
 difficulty: intermediate
 platforms: [unix]
-commands: [bash, set]
+commands: [set]
 relatedTasks: [how-make-bash-script-stop-on-error, how-use-default-value-for-empty-variable, how-clean-up-temp-files-on-script-exit]
 status: draft
 ---

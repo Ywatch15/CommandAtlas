@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ls ]
+commands: [ls]
 relatedTasks: [ how-create-hard-link-vs-symlink, how-check-free-disk-space-and-inodes, how-find-files-by-age-mtime-ctime ]
 status: draft
 ---

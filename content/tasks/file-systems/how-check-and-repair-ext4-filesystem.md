@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ fsck, umount, lsblk ]
+commands: [fsck, umount, lsblk]
 relatedTasks: [ how-check-xfs-filesystem-health, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

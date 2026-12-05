@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-remote, git-fetch ]
+commands: [git-remote, git-fetch]
 relatedTasks: [ how-connect-local-repo-to-remote ]
 status: draft
 ---

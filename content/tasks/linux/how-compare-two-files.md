@@ -12,7 +12,7 @@ alsoAsked:
 category: unix
 difficulty: beginner
 platforms: [ unix ]
-commands: [ diff ]
+commands: [diff]
 relatedTasks: [ how-view-file-contents, how-find-duplicate-files-by-checksum, how-filter-out-comments-and-blank-lines ]
 status: draft
 ---

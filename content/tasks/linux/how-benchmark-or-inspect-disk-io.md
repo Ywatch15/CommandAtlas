@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: advanced
 platforms: [ unix ]
-commands: [ iostat, ps ]
+commands: [iostat, ps]
 relatedTasks: [ how-find-what-is-eating-cpu-or-ram, how-check-system-uptime-and-load, how-limit-cpu-priority-of-heavy-job, how-diagnose-oom-killer-and-kernel-errors ]
 status: draft
 ---

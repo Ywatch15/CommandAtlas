@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ umount, umount ]
+commands: [umount, umount]
 relatedTasks: [ how-mount-partition-or-usb-drive, how-find-what-process-locks-mount, how-list-block-devices-and-partitions ]
 status: draft
 ---

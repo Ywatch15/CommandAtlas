@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ alias, type ]
+commands: [alias, type]
 relatedTasks: [ how-set-and-inspect-environment-variables, how-find-which-binary-runs, how-search-and-reuse-command-history ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-add, git-rebase, git-status, git-diff ]
+commands: [git-add, git-rebase, git-status, git-diff]
 relatedTasks: [ how-update-feature-branch-from-main, how-squash-wip-commits, how-cancel-messy-merge, how-recover-lost-commits-after-reset ]
 status: draft
 ---

@@ -7,7 +7,7 @@ alsoAsked:
 - sysctl -a grep parameter linux
 - check live kernel sysctl value
 - inspect tunable kernel variables
-category: shell-networking-kernel
+category: kernel
 difficulty: intermediate
 platforms: [unix]
 commands: [sysctl]

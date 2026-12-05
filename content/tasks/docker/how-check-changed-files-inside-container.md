@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-ps, docker-cp, docker-commit ]
+commands: [docker-ps, docker-cp, docker-commit]
 relatedTasks: [ how-create-image-from-modified-container, how-run-container-with-read-only-filesystem, how-view-running-containers ]
 status: draft
 ---

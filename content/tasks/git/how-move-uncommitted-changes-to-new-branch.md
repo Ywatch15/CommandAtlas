@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-switch, git-stash, git-status ]
+commands: [git-switch, git-stash, git-status]
 relatedTasks: [ how-move-commits-off-main, how-stash-untracked-new-files, how-create-and-switch-branch ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-restart, docker-ps ]
+commands: [docker-restart, docker-ps]
 relatedTasks: [ how-stop-and-remove-container, how-set-container-restart-policy, how-run-container-in-background ]
 status: draft
 ---

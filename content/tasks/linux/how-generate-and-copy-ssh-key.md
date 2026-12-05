@@ -12,7 +12,7 @@ alsoAsked:
 category: ssh
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ ssh-keygen, ssh-copy-id, ssh ]
+commands: [ssh-keygen, ssh-copy-id, ssh]
 relatedTasks: [ how-copy-files-over-ssh, how-create-ssh-port-forwarding-tunnel, how-sync-folders-incrementally, how-set-permissions-files-vs-folders ]
 status: draft
 ---

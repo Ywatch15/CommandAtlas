@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-images, docker-images ]
+commands: [docker-images, docker-images]
 relatedTasks: [ how-list-and-delete-local-images, how-build-image-from-dockerfile, how-check-docker-disk-usage-and-prune ]
 status: draft
 ---

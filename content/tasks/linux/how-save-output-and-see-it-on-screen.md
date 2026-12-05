@@ -12,7 +12,7 @@ alsoAsked:
 category: unix
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ tee ]
+commands: [tee]
 relatedTasks: [ how-watch-live-log-file, how-keep-command-running-after-ssh-disconnect, how-view-file-contents ]
 status: draft
 ---

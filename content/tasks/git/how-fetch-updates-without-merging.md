@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-fetch, git-log, git-diff, git-merge ]
+commands: [git-fetch, git-log, git-diff, git-merge]
 relatedTasks: []
 status: draft
 ---

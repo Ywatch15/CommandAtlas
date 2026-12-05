@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ blkid, lsblk ]
+commands: [blkid, lsblk]
 relatedTasks: [ how-list-block-devices-and-partitions, how-check-mounted-filesystems, how-configure-persistent-mount-in-fstab, how-set-filesystem-label-and-uuid ]
 status: draft
 ---

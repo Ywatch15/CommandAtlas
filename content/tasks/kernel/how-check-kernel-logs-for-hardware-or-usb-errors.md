@@ -7,7 +7,7 @@ alsoAsked:
 - journalctl -k hardware error logs
 - see kernel ring buffer errors linux
 - debug disconnecting usb drive in kernel log
-category: shell-networking-kernel
+category: kernel
 difficulty: intermediate
 platforms: [unix]
 commands: [dmesg, journalctl]

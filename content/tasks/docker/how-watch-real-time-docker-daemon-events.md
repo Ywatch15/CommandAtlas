@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-ps, docker-logs, docker-inspect ]
+commands: [docker-ps, docker-logs, docker-inspect]
 relatedTasks: [ how-diagnose-container-oom-killed-exit-137, how-check-container-healthcheck-status, how-view-running-containers ]
 status: draft
 ---

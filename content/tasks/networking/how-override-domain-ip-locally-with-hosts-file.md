@@ -7,7 +7,7 @@ alsoAsked:
 - /etc/hosts override dns linux macos
 - edit windows hosts file powershell cmd
 - local dns override without changing dns server
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [ping]

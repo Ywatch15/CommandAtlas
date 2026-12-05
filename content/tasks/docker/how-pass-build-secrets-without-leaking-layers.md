@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-build, docker-inspect ]
+commands: [docker-build, docker-inspect]
 relatedTasks: [ how-build-multi-platform-image-arm-amd64, how-inspect-image-layers-and-size, how-clean-up-buildx-builder-cache ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-network, docker-run ]
+commands: [docker-network, docker-run]
 relatedTasks: [ how-connect-running-container-to-network, how-debug-container-dns-and-networking, how-run-container-in-background ]
 status: draft
 ---

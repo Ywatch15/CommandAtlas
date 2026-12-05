@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-ps ]
+commands: [docker-ps]
 relatedTasks: [ how-run-container-in-background, how-stop-and-remove-container, how-view-and-follow-container-logs ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: advanced
 platforms: [ unix ]
-commands: [ nice, renice, ps ]
+commands: [nice, renice, ps]
 relatedTasks: [ how-benchmark-or-inspect-disk-io, how-find-what-is-eating-cpu-or-ram, how-check-running-processes, how-schedule-recurring-job-with-cron ]
 status: draft
 ---

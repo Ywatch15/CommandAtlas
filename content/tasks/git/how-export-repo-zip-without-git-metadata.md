@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-archive, git-tag ]
+commands: [git-archive, git-tag]
 relatedTasks: [ how-tag-release-version, how-shallow-clone-huge-repo, how-delete-or-recreate-tag ]
 status: draft
 ---

@@ -11,7 +11,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ grep, find, awk ]
+commands: [grep, find, awk]
 relatedTasks: [ how-find-large-files ]
 status: draft
 ---

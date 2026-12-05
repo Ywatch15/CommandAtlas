@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-diff, git-status ]
+commands: [git-diff, git-status]
 relatedTasks: [ how-unstage-file-keep-edits ]
 status: draft
 ---

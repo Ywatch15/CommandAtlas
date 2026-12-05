@@ -7,7 +7,7 @@ alsoAsked:
 - check ipv4 and ipv6 forwarding status
 - enable packet forwarding for vpn or router
 - sysctl net.ipv4.ip_forward=1
-category: shell-networking-kernel
+category: kernel
 difficulty: advanced
 platforms: [unix]
 commands: [sysctl]

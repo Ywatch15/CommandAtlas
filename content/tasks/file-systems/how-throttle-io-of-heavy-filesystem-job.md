@@ -10,7 +10,7 @@ alsoAsked:
 category: processes
 difficulty: advanced
 platforms: [ unix ]
-commands: [ nice, cp, tar ]
+commands: [nice, cp, tar]
 relatedTasks: [ how-check-disk-io-bottlenecks, how-archive-and-compress-directory, how-sync-directories-with-rsync ]
 status: draft
 ---

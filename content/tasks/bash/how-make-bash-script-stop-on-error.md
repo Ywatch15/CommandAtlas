@@ -7,10 +7,10 @@ alsoAsked:
 - set -euo pipefail explained
 - script continues after failed command
 - fail fast in bash script
-category: shell-networking-kernel
+category: bash
 difficulty: intermediate
 platforms: [unix]
-commands: [bash, set]
+commands: [set]
 relatedTasks: [how-use-default-value-for-empty-variable, how-debug-bash-script-line-by-line, how-clean-up-temp-files-on-script-exit]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-blame, git-show, git-log ]
+commands: [git-blame, git-show, git-log]
 relatedTasks: [ how-see-details-of-one-commit, how-search-history-for-deleted-code ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: beginner
 platforms: [ unix ]
-commands: [ chmod, ls ]
+commands: [chmod, ls]
 relatedTasks: [ how-set-permissions-files-vs-folders, how-change-file-owner-and-group, how-fix-windows-crlf-line-endings, how-recover-from-accidental-chmod-on-dir ]
 status: draft
 ---

@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ ls, chmod ]
+commands: [ls, chmod]
 relatedTasks: [ how-check-and-change-umask, how-watch-filesystem-events-live ]
 status: draft
 ---

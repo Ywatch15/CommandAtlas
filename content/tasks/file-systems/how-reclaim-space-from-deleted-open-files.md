@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ lsof, df ]
+commands: [lsof, df]
 relatedTasks: [ how-check-free-disk-space-and-inodes, how-find-large-folders-and-files, how-find-what-process-locks-mount ]
 status: draft
 ---

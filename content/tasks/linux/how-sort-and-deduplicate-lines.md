@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ sort, uniq, head ]
+commands: [sort, uniq, head]
 relatedTasks: [ how-extract-columns-from-text-or-csv, how-count-lines-words-files, how-compare-two-files ]
 status: draft
 ---

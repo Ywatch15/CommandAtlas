@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-run, docker-inspect ]
+commands: [docker-run, docker-inspect]
 relatedTasks: [ how-check-changed-files-inside-container, how-limit-container-memory-and-cpu, how-run-command-as-root-inside-container ]
 status: draft
 ---

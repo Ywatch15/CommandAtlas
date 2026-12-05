@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-ps, docker-ps ]
+commands: [docker-ps, docker-ps]
 relatedTasks: [ how-monitor-container-cpu-and-ram-usage, how-check-docker-disk-usage-and-prune, how-switch-remote-docker-hosts-with-context ]
 status: draft
 ---

@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ lsblk ]
+commands: [lsblk]
 relatedTasks: [ how-check-disk-io-bottlenecks, how-create-filesystem-on-partition, how-check-btrfs-or-lvm-layout ]
 status: draft
 ---

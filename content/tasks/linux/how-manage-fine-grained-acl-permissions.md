@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: advanced
 platforms: [ unix ]
-commands: [ setfacl, getfacl, ls ]
+commands: [setfacl, getfacl, ls]
 relatedTasks: [ how-change-file-owner-and-group, how-set-permissions-files-vs-folders, how-add-user-to-sudo-or-docker-group, how-check-who-am-i-and-groups ]
 status: draft
 ---

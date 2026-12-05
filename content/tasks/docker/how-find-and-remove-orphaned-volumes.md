@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-volume, docker-ps ]
+commands: [docker-volume, docker-ps]
 relatedTasks: [ how-backup-and-restore-docker-volume, how-remove-all-stopped-containers, how-remove-dangling-none-images ]
 status: draft
 ---

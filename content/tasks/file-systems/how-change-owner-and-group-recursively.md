@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ chown, ls, whoami ]
+commands: [chown, ls, whoami]
 relatedTasks: [ how-recover-locked-directory-permissions, how-manage-posix-acls-on-folder ]
 status: draft
 ---

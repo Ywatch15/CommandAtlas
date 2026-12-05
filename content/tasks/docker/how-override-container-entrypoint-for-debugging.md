@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-run ]
+commands: [docker-run]
 relatedTasks: [ how-open-shell-inside-running-container, how-run-one-off-container-and-auto-remove, how-view-and-follow-container-logs ]
 status: draft
 ---

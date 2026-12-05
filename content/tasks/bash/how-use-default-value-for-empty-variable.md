@@ -7,10 +7,10 @@ alsoAsked:
 - bash parameter expansion :- default value
 - set default if variable is empty
 - shell variable fallback value
-category: shell-networking-kernel
+category: bash
 difficulty: intermediate
 platforms: [unix]
-commands: [bash]
+commands: [echo]
 relatedTasks: [how-make-bash-script-stop-on-error, how-debug-bash-script-line-by-line, how-clean-up-temp-files-on-script-exit]
 status: draft
 ---

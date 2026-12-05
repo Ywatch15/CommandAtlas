@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-revert, git-push, git-log, git-status ]
+commands: [git-revert, git-push, git-log, git-status]
 relatedTasks: [ how-revert-merged-pull-request, how-undo-last-commit-keep-code, how-erase-last-commit-and-changes ]
 status: draft
 ---

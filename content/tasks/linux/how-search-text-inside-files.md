@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ grep ]
+commands: [grep]
 relatedTasks: [ how-find-files-by-name, how-find-and-replace-text-in-files, how-filter-out-comments-and-blank-lines, how-run-command-on-many-found-files ]
 status: draft
 ---

@@ -7,10 +7,10 @@ alsoAsked:
 - openssl s_client check cert expiration
 - inspect https certificate from command line
 - when does ssl cert expire for domain
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [any]
-commands: [openssl]
+commands: [curl]
 relatedTasks: [how-inspect-http-response-headers-and-redirects]
 status: draft
 ---

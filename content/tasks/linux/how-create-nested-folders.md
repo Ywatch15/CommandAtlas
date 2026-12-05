@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ mkdir, ls ]
+commands: [mkdir, ls]
 relatedTasks: [ how-check-current-directory-and-move, how-create-empty-file, how-set-permissions-files-vs-folders ]
 status: draft
 ---

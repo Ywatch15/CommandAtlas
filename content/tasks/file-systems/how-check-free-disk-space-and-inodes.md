@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ df ]
+commands: [df]
 relatedTasks: [ how-check-mounted-filesystems, how-find-large-folders-and-files, how-reclaim-space-from-deleted-open-files, how-inspect-inode-and-file-metadata ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-ps ]
+commands: [docker-ps]
 relatedTasks: [ how-list-and-delete-local-images, how-remove-all-stopped-containers, how-remove-dangling-none-images, how-clean-up-buildx-builder-cache ]
 status: draft
 ---

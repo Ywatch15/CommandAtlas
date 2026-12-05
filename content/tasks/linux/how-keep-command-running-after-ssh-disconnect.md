@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ nohup, tmux, ps, tail ]
+commands: [nohup, tmux, ps, tail]
 relatedTasks: [ how-pause-and-background-running-command, how-watch-live-log-file, how-check-running-processes, how-stop-frozen-or-runaway-process ]
 status: draft
 ---

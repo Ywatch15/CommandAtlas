@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ history, grep ]
+commands: [history, grep]
 relatedTasks: [ how-create-command-alias, how-search-text-inside-files, how-set-and-inspect-environment-variables ]
 status: draft
 ---

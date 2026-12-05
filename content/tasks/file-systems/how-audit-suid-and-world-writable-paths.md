@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ find ]
+commands: [find]
 relatedTasks: [ how-recover-locked-directory-permissions, how-find-files-by-size-and-type ]
 status: draft
 ---

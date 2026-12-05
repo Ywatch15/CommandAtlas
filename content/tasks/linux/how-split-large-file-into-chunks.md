@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ split, cat ]
+commands: [split, cat]
 relatedTasks: [ how-compress-and-extract-tar-gz, how-view-first-or-last-lines, how-count-lines-words-files, how-find-duplicate-files-by-checksum ]
 status: draft
 ---

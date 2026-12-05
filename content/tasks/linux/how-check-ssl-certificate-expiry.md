@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: advanced
 platforms: [ unix ]
-commands: [ curl ]
+commands: [curl]
 relatedTasks: [ how-download-file-from-url, how-test-network-and-port-connectivity, how-lookup-dns-records ]
 status: draft
 ---

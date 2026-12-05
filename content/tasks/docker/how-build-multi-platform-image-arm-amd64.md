@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-build, docker-push, docker-inspect ]
+commands: [docker-build, docker-push, docker-inspect]
 relatedTasks: [ how-pass-build-secrets-without-leaking-layers, how-clean-up-buildx-builder-cache, how-export-and-load-image-offline ]
 status: draft
 ---

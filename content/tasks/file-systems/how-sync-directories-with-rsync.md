@@ -10,7 +10,7 @@ alsoAsked:
 category: ssh
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ scp ]
+commands: [scp]
 relatedTasks: [ how-throttle-io-of-heavy-filesystem-job, how-watch-filesystem-events-live ]
 status: draft
 ---

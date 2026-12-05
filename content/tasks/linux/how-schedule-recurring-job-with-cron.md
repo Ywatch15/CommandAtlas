@@ -12,7 +12,7 @@ alsoAsked:
 category: cron
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ crontab ]
+commands: [crontab]
 relatedTasks: [ how-set-and-inspect-environment-variables, how-fix-permission-denied-script, how-save-output-and-see-it-on-screen ]
 status: draft
 ---

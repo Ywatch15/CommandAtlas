@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-ps ]
+commands: [docker-ps]
 relatedTasks: [ how-limit-container-memory-and-cpu, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info ]
 status: draft
 ---

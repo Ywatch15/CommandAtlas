@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-shortlog, git-log, git-tag ]
+commands: [git-shortlog, git-log, git-tag]
 relatedTasks: [ how-tag-release-version, how-compare-two-branches ]
 status: draft
 ---

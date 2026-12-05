@@ -7,10 +7,10 @@ alsoAsked:
 - clear dns cache powershell
 - stale dns entry hitting old ip
 - flush dns cache macos dscacheutil
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
-commands: [resolvectl]
+commands: [dig]
 relatedTasks: [how-override-domain-ip-locally-with-hosts-file, how-check-arp-table-and-mac-addresses-on-lan]
 status: draft
 ---

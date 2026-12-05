@@ -7,10 +7,10 @@ alsoAsked:
 - process substitution diff <(cmd1) <(cmd2)
 - diff two sorted lists without saving files
 - compare command output in terminal
-category: shell-networking-kernel
+category: bash
 difficulty: intermediate
 platforms: [unix]
-commands: [bash, diff]
+commands: [diff]
 relatedTasks: [how-run-commands-in-parallel-in-bash, how-clean-up-temp-files-on-script-exit]
 status: draft
 ---

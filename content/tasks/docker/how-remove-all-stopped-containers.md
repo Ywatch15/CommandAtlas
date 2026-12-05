@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-ps, docker-ps ]
+commands: [docker-ps, docker-ps]
 relatedTasks: [ how-list-running-and-stopped-containers, how-stop-and-remove-container, how-check-docker-disk-usage-and-prune ]
 status: draft
 ---

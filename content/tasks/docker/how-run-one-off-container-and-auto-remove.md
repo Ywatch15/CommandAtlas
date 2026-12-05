@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-run ]
+commands: [docker-run]
 relatedTasks: [ how-run-container-in-background, how-stop-and-remove-container, how-list-running-and-stopped-containers, how-override-container-entrypoint-for-debugging ]
 status: draft
 ---

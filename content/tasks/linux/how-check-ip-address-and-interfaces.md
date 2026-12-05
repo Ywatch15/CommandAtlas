@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ ip ]
+commands: [ip]
 relatedTasks: [ how-inspect-socket-and-routing-path, how-test-network-and-port-connectivity, how-check-and-open-firewall-ports, how-find-what-is-using-a-port ]
 status: draft
 ---

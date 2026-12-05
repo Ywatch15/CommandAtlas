@@ -7,7 +7,7 @@ alsoAsked:
 - tracert command in cmd and powershell
 - test-netconnection trace route powershell
 - trace network path hop by hop
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [traceroute]

@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ sudo, whoami ]
+commands: [sudo, whoami]
 relatedTasks: [ how-check-who-am-i-and-groups, how-change-file-owner-and-group, how-fix-permission-denied-script ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ ss, lsof, kill, ps ]
+commands: [ss, lsof, kill, ps]
 relatedTasks: [ how-stop-frozen-or-runaway-process, how-check-running-processes, how-check-and-open-firewall-ports, how-test-network-and-port-connectivity ]
 status: draft
 ---

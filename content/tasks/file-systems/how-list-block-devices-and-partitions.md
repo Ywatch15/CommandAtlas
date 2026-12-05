@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ lsblk ]
+commands: [lsblk]
 relatedTasks: [ how-check-filesystem-type-of-device, how-mount-partition-or-usb-drive, how-inspect-disk-partition-table, how-write-iso-to-usb-safely ]
 status: draft
 ---

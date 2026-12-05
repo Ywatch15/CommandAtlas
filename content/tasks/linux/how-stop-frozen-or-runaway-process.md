@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: beginner
 platforms: [ unix ]
-commands: [ kill, pkill, ps ]
+commands: [kill, pkill, ps]
 relatedTasks: [ how-check-running-processes, how-find-what-is-using-a-port, how-find-what-is-eating-cpu-or-ram, how-pause-and-background-running-command ]
 status: draft
 ---

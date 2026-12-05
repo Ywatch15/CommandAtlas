@@ -7,7 +7,7 @@ alsoAsked:
 - view time_wait and established sockets powershell
 - netstat -ano active connections cmd
 - check all active network sockets
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [ss]

@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ mount, mount, df ]
+commands: [mount, mount, df]
 relatedTasks: [ how-check-free-disk-space-and-inodes, how-list-block-devices-and-partitions, how-mount-partition-or-usb-drive, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

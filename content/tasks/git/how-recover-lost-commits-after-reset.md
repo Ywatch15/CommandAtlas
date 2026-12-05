@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-reflog, git-reset, git-switch, git-show ]
+commands: [git-reflog, git-reset, git-switch, git-show]
 relatedTasks: [ how-erase-last-commit-and-changes, how-reset-local-branch-to-match-remote, how-delete-local-branch, how-fix-detached-head ]
 status: draft
 ---

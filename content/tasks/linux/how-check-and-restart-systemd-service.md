@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ systemctl ]
+commands: [systemctl]
 relatedTasks: [ how-read-systemd-service-logs, how-find-what-is-using-a-port, how-diagnose-oom-killer-and-kernel-errors ]
 status: draft
 ---

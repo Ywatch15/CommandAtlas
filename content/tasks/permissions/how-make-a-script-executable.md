@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: beginner
 platforms: [ unix ]
-commands: [ chmod, ls ]
+commands: [chmod, ls]
 relatedTasks: [ how-copy-files-between-servers ]
 status: draft
 ---

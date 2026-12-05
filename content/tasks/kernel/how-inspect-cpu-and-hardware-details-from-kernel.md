@@ -12,7 +12,7 @@ alsoAsked:
 category: kernel
 difficulty: beginner
 platforms: [unix, powershell, cmd]
-commands: [lscpu, lspci, lsusb]
+commands: [dmesg, cat]
 relatedTasks: [how-check-os-and-kernel-version, how-list-loaded-kernel-modules-and-drivers, how-check-kernel-logs-for-hardware-or-usb-errors]
 status: draft
 ---

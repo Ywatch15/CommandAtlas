@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-exec ]
+commands: [docker-exec]
 relatedTasks: [ how-run-container-in-background, how-run-command-as-root-inside-container, how-override-container-entrypoint-for-debugging, how-view-and-follow-container-logs ]
 status: draft
 ---

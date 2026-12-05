@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-push, git-fetch, git-branch ]
+commands: [git-push, git-fetch, git-branch]
 relatedTasks: [ how-delete-local-branch, how-list-all-branches, how-rename-local-branch ]
 status: draft
 ---

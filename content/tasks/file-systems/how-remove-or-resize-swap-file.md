@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ rm, free ]
+commands: [rm, free]
 relatedTasks: [ how-create-swap-file-on-filesystem, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

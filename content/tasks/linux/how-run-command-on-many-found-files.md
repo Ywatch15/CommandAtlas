@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, xargs, grep, chmod ]
+commands: [find, xargs, grep, chmod]
 relatedTasks: [ how-find-files-by-name, how-set-permissions-files-vs-folders, how-find-and-replace-text-in-files, how-find-and-delete-old-logs-safely ]
 status: draft
 ---

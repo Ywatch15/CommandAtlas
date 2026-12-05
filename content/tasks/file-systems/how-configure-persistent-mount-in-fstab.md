@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ mount, blkid ]
+commands: [mount, blkid]
 relatedTasks: [ how-create-filesystem-on-partition, how-set-filesystem-label-and-uuid, how-check-and-repair-ext4-filesystem ]
 status: draft
 ---

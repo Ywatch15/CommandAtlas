@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ find, sort, uniq ]
+commands: [find, sort, uniq]
 relatedTasks: [ how-compare-two-files, how-find-biggest-folders-eating-disk, how-delete-files-and-folders-safely, how-run-command-on-many-found-files ]
 status: draft
 ---

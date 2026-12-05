@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-worktree, git-branch, git-status ]
+commands: [git-worktree, git-branch, git-status]
 relatedTasks: [ how-switch-to-existing-branch, how-delete-local-branch ]
 status: draft
 ---

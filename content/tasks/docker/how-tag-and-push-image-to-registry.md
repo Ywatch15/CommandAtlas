@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-login, docker-tag, docker-push ]
+commands: [docker-login, docker-tag, docker-push]
 relatedTasks: [ how-build-image-from-dockerfile, how-pull-specific-image-tag, how-list-and-delete-local-images ]
 status: draft
 ---

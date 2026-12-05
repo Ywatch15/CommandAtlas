@@ -10,7 +10,7 @@ alsoAsked:
 category: text-processing
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ split, cat, find ]
+commands: [split, cat, find]
 relatedTasks: [ how-archive-and-compress-directory ]
 status: draft
 ---

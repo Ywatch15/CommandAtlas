@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-merge, git-status, git-reset ]
+commands: [git-merge, git-status, git-reset]
 relatedTasks: [ how-merge-feature-into-main, how-continue-or-abort-stuck-rebase ]
 status: draft
 ---

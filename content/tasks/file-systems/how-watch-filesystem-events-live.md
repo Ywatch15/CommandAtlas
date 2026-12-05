@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ find, ls ]
+commands: [find, ls]
 relatedTasks: [ how-check-extended-attributes-and-chattr, how-sync-directories-with-rsync ]
 status: draft
 ---

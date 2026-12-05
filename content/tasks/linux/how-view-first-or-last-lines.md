@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: beginner
 platforms: [ unix ]
-commands: [ head, tail ]
+commands: [head, tail]
 relatedTasks: [ how-watch-live-log-file, how-view-file-contents, how-count-lines-words-files, how-split-large-file-into-chunks ]
 status: draft
 ---

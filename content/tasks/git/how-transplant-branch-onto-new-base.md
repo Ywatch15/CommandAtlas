@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-rebase, git-fetch, git-log, git-branch, git-push ]
+commands: [git-rebase, git-fetch, git-log, git-branch, git-push]
 relatedTasks: [ how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-copy-single-commit-to-branch ]
 status: draft
 ---

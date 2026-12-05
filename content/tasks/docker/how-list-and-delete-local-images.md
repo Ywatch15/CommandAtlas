@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-images, docker-rmi ]
+commands: [docker-images, docker-rmi]
 relatedTasks: [ how-build-image-from-dockerfile, how-pull-specific-image-tag, how-remove-dangling-none-images ]
 status: draft
 ---

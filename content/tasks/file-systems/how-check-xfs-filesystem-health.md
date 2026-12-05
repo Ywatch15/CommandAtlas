@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ fsck, umount, blkid ]
+commands: [fsck, umount, blkid]
 relatedTasks: [ how-check-and-repair-ext4-filesystem, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-branch, git-switch, git-log, git-reflog ]
+commands: [git-branch, git-switch, git-log, git-reflog]
 relatedTasks: [ how-delete-remote-branch, how-list-all-branches, how-merge-feature-into-main ]
 status: draft
 ---

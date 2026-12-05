@@ -10,7 +10,7 @@ alsoAsked:
 category: permissions
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ chmod, ls, mkdir ]
+commands: [chmod, ls, mkdir]
 relatedTasks: [ how-check-extended-attributes-and-chattr ]
 status: draft
 ---

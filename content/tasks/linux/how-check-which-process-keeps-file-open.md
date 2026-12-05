@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ lsof, ps ]
+commands: [lsof, ps]
 relatedTasks: [ how-fix-device-is-busy-when-unmounting, how-fix-disk-full-but-du-shows-space, how-find-what-is-using-a-port, how-fix-too-many-open-files-error ]
 status: draft
 ---

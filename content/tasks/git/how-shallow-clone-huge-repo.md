@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-clone, git-fetch, git-log ]
+commands: [git-clone, git-fetch, git-log]
 relatedTasks: [ how-fetch-updates-without-merging, how-export-repo-zip-without-git-metadata ]
 status: draft
 ---

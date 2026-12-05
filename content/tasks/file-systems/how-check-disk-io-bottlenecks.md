@@ -10,7 +10,7 @@ alsoAsked:
 category: processes
 difficulty: advanced
 platforms: [ unix ]
-commands: [ iostat, df ]
+commands: [iostat, df]
 relatedTasks: [ how-throttle-io-of-heavy-filesystem-job, how-inspect-disk-partition-table, how-check-btrfs-or-lvm-layout ]
 status: draft
 ---

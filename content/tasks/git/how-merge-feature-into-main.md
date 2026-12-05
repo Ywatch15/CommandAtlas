@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-switch, git-merge, git-pull, git-status ]
+commands: [git-switch, git-merge, git-pull, git-status]
 relatedTasks: [ how-create-and-switch-branch, how-switch-to-existing-branch, how-undo-last-git-commit ]
 status: draft
 ---

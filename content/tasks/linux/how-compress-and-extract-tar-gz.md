@@ -12,7 +12,7 @@ alsoAsked:
 category: unix
 difficulty: beginner
 platforms: [ unix ]
-commands: [ tar, mkdir ]
+commands: [tar, mkdir]
 relatedTasks: [ how-zip-and-unzip-files, how-copy-files-and-folders, how-split-large-file-into-chunks ]
 status: draft
 ---

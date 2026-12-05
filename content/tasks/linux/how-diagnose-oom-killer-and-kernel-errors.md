@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 platforms: [ unix ]
-commands: [ dmesg, journalctl ]
+commands: [dmesg, journalctl]
 relatedTasks: [ how-check-ram-and-swap-usage, how-read-systemd-service-logs, how-find-what-is-eating-cpu-or-ram, how-check-and-restart-systemd-service ]
 status: draft
 ---

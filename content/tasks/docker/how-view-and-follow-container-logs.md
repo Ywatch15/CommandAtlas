@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-logs ]
+commands: [docker-logs]
 relatedTasks: [ how-run-container-in-background, how-list-running-and-stopped-containers, how-open-shell-inside-running-container ]
 status: draft
 ---

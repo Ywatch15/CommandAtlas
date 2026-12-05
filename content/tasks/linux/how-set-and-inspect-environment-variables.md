@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ env, export ]
+commands: [env, export]
 relatedTasks: [ how-find-which-binary-runs, how-create-command-alias, how-schedule-recurring-job-with-cron ]
 status: draft
 ---

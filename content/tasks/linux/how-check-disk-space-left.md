@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ df ]
+commands: [df]
 relatedTasks: [ how-find-biggest-folders-eating-disk, how-fix-disk-full-but-du-shows-space, how-list-disks-and-mount-usb-drive, how-find-and-delete-old-logs-safely ]
 status: draft
 ---

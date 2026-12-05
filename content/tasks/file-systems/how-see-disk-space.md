@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ df, du, lsblk ]
+commands: [df, du, lsblk]
 relatedTasks: [ how-find-large-files ]
 status: draft
 ---

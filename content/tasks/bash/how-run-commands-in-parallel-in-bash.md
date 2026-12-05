@@ -7,10 +7,10 @@ alsoAsked:
 - limit concurrency in shell loop
 - parallel processing in bash and powershell
 - foreach-object -parallel powershell
-category: shell-networking-kernel
+category: bash
 difficulty: advanced
 platforms: [unix, powershell]
-commands: [bash, xargs]
+commands: [xargs]
 relatedTasks: [how-compare-output-of-two-commands-without-temp-files, how-clean-up-temp-files-on-script-exit]
 status: draft
 ---

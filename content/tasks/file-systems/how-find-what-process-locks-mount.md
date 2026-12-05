@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ lsof, fuser, umount ]
+commands: [lsof, fuser, umount]
 relatedTasks: [ how-unmount-drive-safely, how-reclaim-space-from-deleted-open-files, how-mount-partition-or-usb-drive ]
 status: draft
 ---

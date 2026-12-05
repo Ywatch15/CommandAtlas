@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ls ]
+commands: [ls]
 relatedTasks: [ how-check-current-directory-and-move, how-find-biggest-folders-eating-disk, how-count-lines-words-files, how-check-what-file-type-or-metadata ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-run, docker-run ]
+commands: [docker-run, docker-run]
 relatedTasks: [ how-restart-container-without-recreating, how-stop-and-remove-container, how-diagnose-container-oom-killed-exit-137 ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-run ]
+commands: [docker-run]
 relatedTasks: [ how-run-container-in-background, how-mount-local-folder-into-container, how-open-shell-inside-running-container ]
 status: draft
 ---

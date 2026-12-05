@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-ps, docker-exec, docker-inspect ]
+commands: [docker-ps, docker-exec, docker-inspect]
 relatedTasks: [ how-debug-distroless-or-minimal-container, how-limit-container-memory-and-cpu, how-view-running-containers ]
 status: draft
 ---

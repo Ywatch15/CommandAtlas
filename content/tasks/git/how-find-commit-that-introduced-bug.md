@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-bisect, git-log, git-show, git-status ]
+commands: [git-bisect, git-log, git-show, git-status]
 relatedTasks: [ how-search-history-for-deleted-code, how-see-details-of-one-commit, how-safely-undo-pushed-commit ]
 status: draft
 ---

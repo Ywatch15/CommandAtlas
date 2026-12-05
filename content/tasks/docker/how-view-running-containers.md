@@ -11,7 +11,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-ps, docker-logs, docker-exec ]
+commands: [docker-ps, docker-logs, docker-exec]
 relatedTasks: [ how-check-open-ports ]
 status: draft
 ---

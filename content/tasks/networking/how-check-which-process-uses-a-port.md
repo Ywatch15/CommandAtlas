@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ lsof, ss, netstat ]
+commands: [lsof, ss, netstat]
 relatedTasks: [ how-check-open-ports, how-kill-a-process ]
 status: draft
 ---

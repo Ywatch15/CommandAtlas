@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-branch, git-fetch, git-status ]
+commands: [git-branch, git-fetch, git-status]
 relatedTasks: [ how-create-and-switch-branch, how-switch-to-existing-branch ]
 status: draft
 ---

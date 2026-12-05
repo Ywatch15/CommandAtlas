@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: advanced
 platforms: [ unix ]
-commands: [ strace ]
+commands: [strace]
 relatedTasks: [ how-fix-too-many-open-files-error, how-diagnose-oom-killer-and-kernel-errors, how-read-systemd-service-logs, how-check-which-process-keeps-file-open ]
 status: draft
 ---

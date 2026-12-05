@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ lsof, fuser, umount, ps ]
+commands: [lsof, fuser, umount, ps]
 relatedTasks: [ how-list-disks-and-mount-usb-drive, how-check-which-process-keeps-file-open, how-stop-frozen-or-runaway-process ]
 status: draft
 ---

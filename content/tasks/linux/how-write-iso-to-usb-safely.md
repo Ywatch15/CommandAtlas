@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ lsblk, dd, umount, find ]
+commands: [lsblk, dd, umount, find]
 relatedTasks: [ how-list-disks-and-mount-usb-drive, how-fix-device-is-busy-when-unmounting, how-check-disk-space-left ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ dig, nslookup ]
+commands: [dig, nslookup]
 relatedTasks: [ how-test-network-and-port-connectivity, how-check-ssl-certificate-expiry, how-inspect-socket-and-routing-path ]
 status: draft
 ---

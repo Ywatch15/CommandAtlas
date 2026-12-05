@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-build, docker-compose ]
+commands: [docker-build, docker-compose]
 relatedTasks: [ how-build-image-from-dockerfile, how-clean-up-buildx-builder-cache, how-start-multi-container-app-with-compose ]
 status: draft
 ---

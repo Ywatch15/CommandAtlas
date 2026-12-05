@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-volume, docker-run ]
+commands: [docker-volume, docker-run]
 relatedTasks: [ how-backup-and-restore-docker-volume, how-find-and-remove-orphaned-volumes, how-mount-local-folder-into-container, how-stop-and-remove-container ]
 status: draft
 ---

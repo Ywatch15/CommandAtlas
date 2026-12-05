@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: beginner
 platforms: [ unix ]
-commands: [ curl, wget ]
+commands: [curl, wget]
 relatedTasks: [ how-test-network-and-port-connectivity, how-check-ssl-certificate-expiry, how-compress-and-extract-tar-gz, how-zip-and-unzip-files ]
 status: draft
 ---

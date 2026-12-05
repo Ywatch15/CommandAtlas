@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ ping, nc, curl ]
+commands: [ping, nc, curl]
 relatedTasks: [ how-lookup-dns-records, how-check-and-open-firewall-ports, how-download-file-from-url, how-check-ssl-certificate-expiry ]
 status: draft
 ---

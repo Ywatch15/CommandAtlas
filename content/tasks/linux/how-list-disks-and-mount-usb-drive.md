@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ lsblk, mount, umount, mkdir, df ]
+commands: [lsblk, mount, umount, mkdir, df]
 relatedTasks: [ how-fix-device-is-busy-when-unmounting, how-check-disk-space-left, how-write-iso-to-usb-safely ]
 status: draft
 ---

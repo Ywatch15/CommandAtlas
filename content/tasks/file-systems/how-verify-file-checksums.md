@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ find ]
+commands: [find]
 relatedTasks: [ how-find-duplicate-files-by-hash, how-inspect-inode-and-file-metadata ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-tag, git-push, git-show, git-log ]
+commands: [git-tag, git-push, git-show, git-log]
 relatedTasks: [ how-delete-or-recreate-tag, how-export-repo-zip-without-git-metadata ]
 status: draft
 ---

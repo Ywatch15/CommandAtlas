@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-exec ]
+commands: [docker-exec]
 relatedTasks: [ how-open-shell-inside-running-container, how-override-container-entrypoint-for-debugging, how-run-container-in-background ]
 status: draft
 ---

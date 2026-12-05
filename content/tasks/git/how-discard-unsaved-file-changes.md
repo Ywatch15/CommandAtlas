@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-restore, git-checkout, git-diff, git-status, git-stash ]
+commands: [git-restore, git-checkout, git-diff, git-status, git-stash]
 relatedTasks: [ how-unstage-file-keep-edits, how-undo-last-git-commit ]
 status: draft
 ---

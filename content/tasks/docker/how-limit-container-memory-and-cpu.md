@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-run, docker-run ]
+commands: [docker-run, docker-run]
 relatedTasks: [ how-monitor-container-cpu-and-ram-usage, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info ]
 status: draft
 ---

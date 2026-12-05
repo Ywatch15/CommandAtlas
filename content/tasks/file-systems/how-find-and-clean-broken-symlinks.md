@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, rm ]
+commands: [find, rm]
 relatedTasks: [ how-create-hard-link-vs-symlink ]
 status: draft
 ---

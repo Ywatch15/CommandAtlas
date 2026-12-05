@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: advanced
 platforms: [ unix ]
-commands: [ chmod, ls, find ]
+commands: [chmod, ls, find]
 relatedTasks: [ how-set-permissions-files-vs-folders, how-fix-permission-denied-script, how-change-file-owner-and-group, how-check-what-file-type-or-metadata ]
 status: draft
 ---

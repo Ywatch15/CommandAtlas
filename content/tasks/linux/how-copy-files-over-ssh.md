@@ -12,7 +12,7 @@ alsoAsked:
 category: ssh
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ scp ]
+commands: [scp]
 relatedTasks: [ how-sync-folders-incrementally, how-generate-and-copy-ssh-key, how-copy-files-and-folders, how-create-ssh-port-forwarding-tunnel ]
 status: draft
 ---

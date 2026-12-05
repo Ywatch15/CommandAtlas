@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ uptime, top ]
+commands: [uptime, top]
 relatedTasks: [ how-find-what-is-eating-cpu-or-ram, how-check-ram-and-swap-usage, how-benchmark-or-inspect-disk-io, how-check-linux-os-and-kernel-version ]
 status: draft
 ---

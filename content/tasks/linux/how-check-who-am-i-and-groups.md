@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: beginner
 platforms: [ unix ]
-commands: [ whoami ]
+commands: [whoami]
 relatedTasks: [ how-add-user-to-sudo-or-docker-group, how-change-file-owner-and-group, how-fix-permission-denied-script ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-clean, git-status ]
+commands: [git-clean, git-status]
 relatedTasks: [ how-discard-unsaved-file-changes, how-stash-untracked-new-files, how-reset-local-branch-to-match-remote ]
 status: draft
 ---

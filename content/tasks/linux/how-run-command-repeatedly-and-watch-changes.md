@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ watch ]
+commands: [watch]
 relatedTasks: [ how-check-ram-and-swap-usage, how-check-disk-space-left, how-watch-live-log-file, how-check-running-processes ]
 status: draft
 ---

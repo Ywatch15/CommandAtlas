@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ grep ]
+commands: [grep]
 relatedTasks: [ how-search-text-inside-files, how-view-file-contents, how-compare-two-files, how-extract-columns-from-text-or-csv ]
 status: draft
 ---

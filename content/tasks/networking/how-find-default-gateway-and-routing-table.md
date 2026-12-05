@@ -7,7 +7,7 @@ alsoAsked:
 - view routing table in powershell
 - route print default gateway cmd
 - wrong network traffic check routes
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [ip]

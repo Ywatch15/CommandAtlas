@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: beginner
 platforms: [ unix ]
-commands: [ tail, grep ]
+commands: [tail, grep]
 relatedTasks: [ how-view-first-or-last-lines, how-view-file-contents, how-read-systemd-service-logs, how-save-output-and-see-it-on-screen ]
 status: draft
 ---

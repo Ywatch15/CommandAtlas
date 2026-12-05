@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-commit, docker-images, docker-run ]
+commands: [docker-commit, docker-images, docker-run]
 relatedTasks: [ how-check-changed-files-inside-container, how-override-container-entrypoint-for-debugging, how-inspect-image-layers-and-size ]
 status: draft
 ---

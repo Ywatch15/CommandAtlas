@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-rebase, git-log, git-reset, git-commit ]
+commands: [git-rebase, git-log, git-reset, git-commit]
 relatedTasks: [ how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-fix-last-commit-message-or-forgotten-file ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ find ]
+commands: [find]
 relatedTasks: [ how-search-text-inside-files, how-find-files-modified-recently, how-find-and-delete-old-logs-safely, how-run-command-on-many-found-files ]
 status: draft
 ---

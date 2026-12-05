@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-reset, git-log, git-status ]
+commands: [git-reset, git-log, git-status]
 relatedTasks: [ how-fix-last-commit-message-or-forgotten-file, how-undo-last-git-commit ]
 status: draft
 ---

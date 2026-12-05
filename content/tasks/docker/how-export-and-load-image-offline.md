@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-save-load, docker-load, docker-images ]
+commands: [docker-save-load, docker-load, docker-images]
 relatedTasks: [ how-backup-and-restore-docker-volume, how-build-multi-platform-image-arm-amd64, how-inspect-image-layers-and-size ]
 status: draft
 ---

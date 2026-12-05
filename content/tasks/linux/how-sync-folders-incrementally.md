@@ -12,7 +12,7 @@ alsoAsked:
 category: ssh
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ scp ]
+commands: [scp]
 relatedTasks: [ how-copy-files-over-ssh, how-copy-files-and-folders, how-compress-and-extract-tar-gz ]
 status: draft
 ---

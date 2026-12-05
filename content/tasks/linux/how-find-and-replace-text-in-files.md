@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ sed, grep, diff ]
+commands: [sed, grep, diff]
 relatedTasks: [ how-search-text-inside-files, how-compare-two-files, how-run-command-on-many-found-files, how-fix-windows-crlf-line-endings ]
 status: draft
 ---

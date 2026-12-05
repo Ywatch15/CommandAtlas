@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ lsof, ps ]
+commands: [lsof, ps]
 relatedTasks: [ how-check-which-process-keeps-file-open, how-check-and-restart-systemd-service, how-trace-why-program-fails-silently ]
 status: draft
 ---

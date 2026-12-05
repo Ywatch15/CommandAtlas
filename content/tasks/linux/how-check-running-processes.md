@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ps, grep ]
+commands: [ps, grep]
 relatedTasks: [ how-stop-frozen-or-runaway-process, how-find-what-is-eating-cpu-or-ram, how-find-what-is-using-a-port, how-pause-and-background-running-command ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: kernel
 difficulty: beginner
 platforms: [ unix ]
-commands: [ sysctl, cat ]
+commands: [sysctl, cat]
 relatedTasks: [ how-check-system-uptime-and-load, how-check-ram-and-swap-usage, how-check-ip-address-and-interfaces ]
 status: draft
 ---

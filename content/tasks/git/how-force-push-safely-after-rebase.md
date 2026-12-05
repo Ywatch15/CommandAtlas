@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-push, git-fetch, git-status ]
+commands: [git-push, git-fetch, git-status]
 relatedTasks: [ how-update-feature-branch-from-main, how-squash-wip-commits, how-fix-last-commit-message-or-forgotten-file ]
 status: draft
 ---

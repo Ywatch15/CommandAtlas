@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-compose, docker-exec ]
+commands: [docker-compose, docker-exec]
 relatedTasks: [ how-recreate-single-compose-service, how-remove-all-stopped-containers, how-debug-container-dns-and-networking ]
 status: draft
 ---

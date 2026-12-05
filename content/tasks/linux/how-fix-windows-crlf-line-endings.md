@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ ls, sed, tr ]
+commands: [ls, sed, tr]
 relatedTasks: [ how-fix-permission-denied-script, how-check-what-file-type-or-metadata, how-find-and-replace-text-in-files ]
 status: draft
 ---

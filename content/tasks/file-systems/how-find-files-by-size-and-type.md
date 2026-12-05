@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ find, du ]
+commands: [find, du]
 relatedTasks: [ how-find-large-folders-and-files, how-run-action-safely-on-found-files, how-check-free-disk-space-and-inodes ]
 status: draft
 ---

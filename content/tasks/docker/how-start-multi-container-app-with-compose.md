@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-compose ]
+commands: [docker-compose]
 relatedTasks: [ how-view-compose-service-logs, how-recreate-single-compose-service, how-run-one-off-command-in-compose-service, how-rebuild-image-without-cache ]
 status: draft
 ---

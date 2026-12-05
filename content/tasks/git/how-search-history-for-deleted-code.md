@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-log, git-show ]
+commands: [git-log, git-show]
 relatedTasks: [ how-find-who-wrote-line, how-restore-file-from-older-commit, how-see-details-of-one-commit, how-find-commit-that-introduced-bug ]
 status: draft
 ---

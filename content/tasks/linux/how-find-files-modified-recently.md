@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, ls, sort ]
+commands: [find, ls, sort]
 relatedTasks: [ how-find-files-by-name, how-find-and-delete-old-logs-safely, how-check-what-file-type-or-metadata ]
 status: draft
 ---

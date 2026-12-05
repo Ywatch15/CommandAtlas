@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-inspect, docker-logs, docker-ps ]
+commands: [docker-inspect, docker-logs, docker-ps]
 relatedTasks: [ how-limit-container-memory-and-cpu, how-watch-real-time-docker-daemon-events, how-view-running-containers ]
 status: draft
 ---

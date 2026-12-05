@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: advanced
 platforms: [ any ]
-commands: [ git-subtree, git-remote, git-status, git-log ]
+commands: [git-subtree, git-remote, git-status, git-log]
 relatedTasks: [ how-extract-subfolder-into-new-repo, how-connect-local-repo-to-remote, how-merge-feature-into-main ]
 status: draft
 ---

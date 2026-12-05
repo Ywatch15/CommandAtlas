@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-inspect ]
+commands: [docker-inspect]
 relatedTasks: [ how-check-container-port-mappings, how-diagnose-container-oom-killed-exit-137, how-check-container-healthcheck-status, how-debug-container-dns-and-networking ]
 status: draft
 ---

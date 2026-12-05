@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ df, lsof, find, sort, uniq, head ]
+commands: [df, lsof, find, sort, uniq, head]
 relatedTasks: [ how-check-disk-space-left, how-find-biggest-folders-eating-disk, how-check-which-process-keeps-file-open, how-check-and-restart-systemd-service ]
 status: draft
 ---

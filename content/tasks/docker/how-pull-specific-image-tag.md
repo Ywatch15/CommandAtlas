@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: beginner
 platforms: [ any ]
-commands: [ docker-pull ]
+commands: [docker-pull]
 relatedTasks: [ how-run-container-in-background, how-list-and-delete-local-images ]
 status: draft
 ---

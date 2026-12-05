@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-show, git-log ]
+commands: [git-show, git-log]
 relatedTasks: [ how-find-who-wrote-line, how-search-history-for-deleted-code ]
 status: draft
 ---

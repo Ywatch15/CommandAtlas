@@ -12,7 +12,7 @@ alsoAsked:
 category: processes
 difficulty: beginner
 platforms: [ unix ]
-commands: [ kill, pkill, ps ]
+commands: [kill, pkill, ps]
 relatedTasks: [ how-check-which-process-uses-a-port ]
 status: draft
 ---

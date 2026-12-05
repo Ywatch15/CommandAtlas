@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: beginner
 platforms: [unix, powershell, cmd]
-commands: [bash]
+commands: [echo]
 relatedTasks: [how-chain-commands-only-if-previous-succeeds, how-make-bash-script-stop-on-error, how-redirect-output-and-errors-to-file]
 status: draft
 ---

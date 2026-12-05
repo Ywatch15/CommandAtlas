@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, rm, ls ]
+commands: [find, rm, ls]
 relatedTasks: [ how-delete-files-and-folders-safely, how-find-biggest-folders-eating-disk, how-check-disk-space-left, how-fix-disk-full-but-du-shows-space ]
 status: draft
 ---

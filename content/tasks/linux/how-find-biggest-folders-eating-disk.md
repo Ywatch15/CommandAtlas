@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ du, sort, head, find ]
+commands: [du, sort, head, find]
 relatedTasks: [ how-check-disk-space-left, how-fix-disk-full-but-du-shows-space, how-find-and-delete-old-logs-safely, how-delete-files-and-folders-safely ]
 status: draft
 ---

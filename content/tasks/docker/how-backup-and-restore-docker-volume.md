@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: intermediate
 platforms: [ any ]
-commands: [ docker-run, docker-volume ]
+commands: [docker-run, docker-volume]
 relatedTasks: [ how-find-and-remove-orphaned-volumes, how-export-and-load-image-offline ]
 status: draft
 ---

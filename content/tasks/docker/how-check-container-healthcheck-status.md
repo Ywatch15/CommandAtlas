@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-inspect, docker-ps, docker-logs ]
+commands: [docker-inspect, docker-ps, docker-logs]
 relatedTasks: [ how-watch-real-time-docker-daemon-events, how-recreate-single-compose-service, how-view-running-containers ]
 status: draft
 ---

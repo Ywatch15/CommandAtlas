@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-pull, git-rebase, git-status, git-log ]
+commands: [git-pull, git-rebase, git-status, git-log]
 relatedTasks: [ how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-fetch-updates-without-merging ]
 status: draft
 ---

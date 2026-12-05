@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: advanced
 platforms: [ unix ]
-commands: [ ufw, ss ]
+commands: [ufw, ss]
 relatedTasks: [ how-find-what-is-using-a-port, how-test-network-and-port-connectivity, how-check-ip-address-and-interfaces, how-inspect-socket-and-routing-path ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, xargs ]
+commands: [find, xargs]
 relatedTasks: [ how-find-files-by-size-and-type, how-find-files-by-age-mtime-ctime ]
 status: draft
 ---

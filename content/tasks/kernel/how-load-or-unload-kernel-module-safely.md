@@ -7,7 +7,7 @@ alsoAsked:
 - modprobe -r remove kernel module safely
 - check module dependencies before unloading lsmod
 - prevent kernel module from loading at boot
-category: shell-networking-kernel
+category: kernel
 difficulty: advanced
 platforms: [unix]
 commands: [modprobe, lsmod]

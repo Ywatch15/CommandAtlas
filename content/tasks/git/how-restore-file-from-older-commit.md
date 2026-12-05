@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-restore, git-checkout, git-log, git-show, git-diff ]
+commands: [git-restore, git-checkout, git-log, git-show, git-diff]
 relatedTasks: [ how-discard-unsaved-file-changes, how-see-details-of-one-commit, how-search-history-for-deleted-code ]
 status: draft
 ---

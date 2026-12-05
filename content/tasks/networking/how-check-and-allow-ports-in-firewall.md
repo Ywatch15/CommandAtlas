@@ -7,7 +7,7 @@ alsoAsked:
 - allow port in windows firewall powershell
 - netsh advfirewall allow port cmd
 - service blocked externally firewall port
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [ufw, ss]

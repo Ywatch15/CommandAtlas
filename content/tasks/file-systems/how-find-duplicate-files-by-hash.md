@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, find, sort, uniq ]
+commands: [find, find, sort, uniq]
 relatedTasks: [ how-verify-file-checksums, how-create-hard-link-vs-symlink, how-find-large-folders-and-files ]
 status: draft
 ---

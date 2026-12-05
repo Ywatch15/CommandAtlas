@@ -7,7 +7,7 @@ alsoAsked:
 - sysctl -w vs sysctl --system
 - tune kernel parameter across reboots linux
 - apply sysctl.conf changes safely
-category: shell-networking-kernel
+category: kernel
 difficulty: advanced
 platforms: [unix]
 commands: [sysctl]

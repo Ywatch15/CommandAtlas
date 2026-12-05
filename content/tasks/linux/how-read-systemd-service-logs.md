@@ -12,7 +12,7 @@ alsoAsked:
 category: linux
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ journalctl, systemctl ]
+commands: [journalctl, systemctl]
 relatedTasks: [ how-check-and-restart-systemd-service, how-watch-live-log-file, how-diagnose-oom-killer-and-kernel-errors ]
 status: draft
 ---

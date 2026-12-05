@@ -7,7 +7,7 @@ alsoAsked:
 - inspect http response headers from command line
 - see 301 302 redirect chain for url
 - curl headers only without body
-category: shell-networking-kernel
+category: networking
 difficulty: intermediate
 platforms: [any]
 commands: [curl]

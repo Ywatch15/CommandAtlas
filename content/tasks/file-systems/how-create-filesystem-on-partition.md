@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ mkfs, lsblk, blkid ]
+commands: [mkfs, lsblk, blkid]
 relatedTasks: [ how-set-filesystem-label-and-uuid, how-configure-persistent-mount-in-fstab, how-check-and-repair-ext4-filesystem ]
 status: draft
 ---

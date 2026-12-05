@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: beginner
 platforms: [ any ]
-commands: [ git-add, git-commit, git-log, git-status ]
+commands: [git-add, git-commit, git-log, git-status]
 relatedTasks: [ how-undo-last-git-commit, how-unstage-file-keep-edits ]
 status: draft
 ---

@@ -7,7 +7,7 @@ alsoAsked:
 - sniff network traffic on linux macos
 - save tcpdump capture to pcap file
 - inspect tcp packets on port 8080
-category: shell-networking-kernel
+category: networking
 difficulty: advanced
 platforms: [unix]
 commands: [tcpdump]

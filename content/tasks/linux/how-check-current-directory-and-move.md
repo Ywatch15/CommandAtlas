@@ -12,7 +12,7 @@ alsoAsked:
 category: bash
 difficulty: beginner
 platforms: [ unix ]
-commands: [ pwd, cd, ls ]
+commands: [pwd, cd, ls]
 relatedTasks: [ how-list-files-including-hidden, how-create-nested-folders, how-create-symbolic-link ]
 status: draft
 ---

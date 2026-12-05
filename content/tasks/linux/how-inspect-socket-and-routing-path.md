@@ -12,7 +12,7 @@ alsoAsked:
 category: networking
 difficulty: advanced
 platforms: [ unix ]
-commands: [ ip, traceroute ]
+commands: [ip, traceroute]
 relatedTasks: [ how-check-ip-address-and-interfaces, how-test-network-and-port-connectivity, how-check-and-open-firewall-ports, how-lookup-dns-records ]
 status: draft
 ---

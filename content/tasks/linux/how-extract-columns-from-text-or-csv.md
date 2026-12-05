@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ awk, cut ]
+commands: [awk, cut]
 relatedTasks: [ how-sort-and-deduplicate-lines, how-filter-out-comments-and-blank-lines, how-find-and-replace-text-in-files ]
 status: draft
 ---

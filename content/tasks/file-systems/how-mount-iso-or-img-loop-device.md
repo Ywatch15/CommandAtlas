@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ mount, mkdir, umount ]
+commands: [mount, mkdir, umount]
 relatedTasks: [ how-create-hard-link-vs-symlink, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---

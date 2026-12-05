@@ -7,10 +7,10 @@ alsoAsked:
 - clean up temporary directory on ctrl c in script
 - shell script cleanup handler trap
 - remove temp file when script fails
-category: shell-networking-kernel
+category: bash
 difficulty: advanced
 platforms: [unix]
-commands: [bash, trap]
+commands: [trap]
 relatedTasks: [how-make-bash-script-stop-on-error, how-debug-bash-script-line-by-line, how-use-default-value-for-empty-variable]
 status: draft
 ---

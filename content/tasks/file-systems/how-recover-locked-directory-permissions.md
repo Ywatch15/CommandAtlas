@@ -12,7 +12,7 @@ alsoAsked:
 category: permissions
 difficulty: advanced
 platforms: [ unix ]
-commands: [ chmod, ls, find ]
+commands: [chmod, ls, find]
 relatedTasks: [ how-change-owner-and-group-recursively, how-audit-suid-and-world-writable-paths ]
 status: draft
 ---

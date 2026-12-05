@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-ps, docker-build, docker-images ]
+commands: [docker-ps, docker-build, docker-images]
 relatedTasks: [ how-remove-dangling-none-images, how-build-multi-platform-image-arm-amd64, how-inspect-image-layers-and-size ]
 status: draft
 ---

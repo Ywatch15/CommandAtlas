@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ find, du, ls ]
+commands: [find, du, ls]
 relatedTasks: [ how-see-disk-space ]
 status: draft
 ---

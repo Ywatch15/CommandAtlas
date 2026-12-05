@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ cp, ls ]
+commands: [cp, ls]
 relatedTasks: [ how-move-or-rename-files, how-sync-folders-incrementally, how-copy-files-over-ssh, how-delete-files-and-folders-safely ]
 status: draft
 ---

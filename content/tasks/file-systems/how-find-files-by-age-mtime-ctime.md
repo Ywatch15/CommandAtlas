@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, ls ]
+commands: [find, ls]
 relatedTasks: [ how-inspect-inode-and-file-metadata, how-find-large-folders-and-files, how-run-action-safely-on-found-files ]
 status: draft
 ---

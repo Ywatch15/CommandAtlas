@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: advanced
 platforms: [ unix ]
-commands: [ find ]
+commands: [find]
 relatedTasks: [ how-set-permissions-files-vs-folders, how-change-file-owner-and-group, how-recover-from-accidental-chmod-on-dir, how-find-files-by-name ]
 status: draft
 ---

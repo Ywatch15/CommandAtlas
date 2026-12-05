@@ -11,7 +11,7 @@ alsoAsked:
 category: networking
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ss, netstat, lsof ]
+commands: [ss, netstat, lsof]
 relatedTasks: [ how-check-which-process-uses-a-port ]
 status: draft
 ---

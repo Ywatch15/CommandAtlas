@@ -12,7 +12,7 @@ alsoAsked:
 category: docker
 difficulty: advanced
 platforms: [ any ]
-commands: [ docker-network, docker-exec, docker-inspect ]
+commands: [docker-network, docker-exec, docker-inspect]
 relatedTasks: [ how-connect-running-container-to-network, how-debug-distroless-or-minimal-container, how-run-one-off-command-in-compose-service ]
 status: draft
 ---

@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ find, chmod ]
+commands: [find, chmod]
 relatedTasks: [ how-recover-locked-directory-permissions, how-change-owner-and-group-recursively, how-manage-posix-acls-on-folder, how-run-action-safely-on-found-files ]
 status: draft
 ---

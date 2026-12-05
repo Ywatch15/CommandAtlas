@@ -12,7 +12,7 @@ alsoAsked:
 category: text-processing
 difficulty: beginner
 platforms: [ unix ]
-commands: [ cat, less ]
+commands: [cat, less]
 relatedTasks: [ how-view-first-or-last-lines, how-watch-live-log-file, how-filter-out-comments-and-blank-lines, how-check-what-file-type-or-metadata ]
 status: draft
 ---

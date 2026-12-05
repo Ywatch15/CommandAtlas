@@ -7,7 +7,7 @@ alsoAsked:
 - check loaded drivers in powershell
 - driverquery command prompt windows
 - see active kernel drivers on my computer
-category: shell-networking-kernel
+category: kernel
 difficulty: intermediate
 platforms: [unix, powershell, cmd]
 commands: [lsmod, modinfo]

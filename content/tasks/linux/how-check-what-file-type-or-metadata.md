@@ -12,7 +12,7 @@ alsoAsked:
 category: file-systems
 difficulty: intermediate
 platforms: [ unix ]
-commands: [ ls ]
+commands: [ls]
 relatedTasks: [ how-fix-windows-crlf-line-endings, how-view-file-contents, how-find-files-modified-recently, how-list-files-including-hidden ]
 status: draft
 ---

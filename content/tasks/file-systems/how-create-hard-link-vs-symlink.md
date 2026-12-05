@@ -10,7 +10,7 @@ alsoAsked:
 category: file-systems
 difficulty: beginner
 platforms: [ unix ]
-commands: [ ls ]
+commands: [ls]
 relatedTasks: [ how-find-and-clean-broken-symlinks, how-mount-iso-or-img-loop-device ]
 status: draft
 ---

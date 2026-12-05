@@ -7,7 +7,7 @@ alsoAsked:
 - see kernel boot flags grub
 - check current boot arguments linux
 - dmesg command line kernel boot options
-category: shell-networking-kernel
+category: kernel
 difficulty: advanced
 platforms: [unix]
 commands: [dmesg]

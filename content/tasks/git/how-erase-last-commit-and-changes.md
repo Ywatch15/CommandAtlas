@@ -12,7 +12,7 @@ alsoAsked:
 category: git
 difficulty: intermediate
 platforms: [ any ]
-commands: [ git-reset, git-show, git-status, git-reflog ]
+commands: [git-reset, git-show, git-status, git-reflog]
 relatedTasks: [ how-undo-last-commit-keep-code, how-recover-lost-commits-after-reset, how-safely-undo-pushed-commit, how-reset-local-branch-to-match-remote ]
 status: draft
 ---
