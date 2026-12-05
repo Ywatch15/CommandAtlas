@@ -2,6 +2,7 @@
 slug: how-check-which-process-uses-a-port
 question: "How do I check which process is using a port?"
 alsoAsked:
+  - "find pid blocking port 3000"
   - "what is running on port 8080"
   - "find process listening on port 3000"
   - "address already in use find pid"

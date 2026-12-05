@@ -2,6 +2,7 @@
 slug: how-make-a-script-executable
 question: "How do I make a shell script executable?"
 alsoAsked:
+  - "fix permission denied running bash script"
   - "chmod permission denied running script"
   - "add execute permission to sh file"
   - "fix permission denied when running script"

@@ -309,15 +309,16 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
     );
   }
 
-  // R05: required fields
+  // R05: required fields (accept either platforms or legacy supportedOS)
   for (const field of REQUIRED_TASK_FIELDS) {
-    const val = fm[field];
-    const missingArray = Array.isArray(val) && val.length === 0 && field === 'commands';
+    const val = field === 'supportedOS' ? (fm.platforms ?? fm.supportedOS) : fm[field];
+    const missingArray =
+      Array.isArray(val) && val.length === 0 && (field === 'commands' || field === 'supportedOS');
     if (val === undefined || val === null || val === '' || missingArray) {
       push(
         'R05-required-fields',
-        `Missing required task field: "${field}".`,
-        `Required task fields: ${REQUIRED_TASK_FIELDS.join(', ')}`
+        `Missing required task field: "${field === 'supportedOS' ? 'platforms' : field}".`,
+        `Required task fields: ${REQUIRED_TASK_FIELDS.map((f) => (f === 'supportedOS' ? 'platforms' : f)).join(', ')}`
       );
     }
   }
@@ -337,6 +338,18 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
       null
     );
   }
+  if (fm.platforms && Array.isArray(fm.platforms)) {
+    const validPlatforms = ['any', 'unix', 'powershell', 'cmd'];
+    for (const p of fm.platforms) {
+      if (!validPlatforms.includes(p)) {
+        push(
+          'R06-field-enum-values',
+          `Invalid platforms value "${p}". Must be one of: ${validPlatforms.join(', ')}.`,
+          null
+        );
+      }
+    }
+  }
   if (fm.supportedOS && Array.isArray(fm.supportedOS)) {
     const validOS = Object.values(SUPPORTED_OS);
     for (const os of fm.supportedOS) {
@@ -350,9 +363,9 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
     }
   }
 
-  // R07 + folder match + R10: category canonicalized and exists
+  // R07 + R10: category canonicalized and exists
   validateCategoryField(fm.category, filePath, failures);
-  if (fm.category && record.folder) {
+  if (!fm.platforms && fm.category && record.folder) {
     const topLevel = fm.category.split('/')[0];
     if (topLevel !== record.folder) {
       push(
@@ -395,8 +408,11 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
   }
 
   // R12 + R13: body section presence and order
-  validateBodySections(body, REQUIRED_TASK_SECTIONS, filePath, failures, {
-    hintMissing: `Required task sections in order: ${REQUIRED_TASK_SECTIONS.map((s) => `## ${s}`).join(', ')}`,
+  const taskSections = fm.platforms
+    ? ['Short answer', 'Platforms', 'How it works', 'Common mistakes', 'See also']
+    : REQUIRED_TASK_SECTIONS;
+  validateBodySections(body, taskSections, filePath, failures, {
+    hintMissing: `Required task sections in order: ${taskSections.map((s) => `## ${s}`).join(', ')}`,
   });
 
   // Warning: fewer than 5 alsoAsked paraphrases

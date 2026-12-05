@@ -2,6 +2,7 @@
 slug: how-kill-a-process
 question: "How do I kill a running or unresponsive process?"
 alsoAsked:
+  - "force quit a frozen program"
   - "stop a hung program terminal"
   - "terminate process by pid or name"
   - "force quit frozen app linux"
