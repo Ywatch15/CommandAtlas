@@ -10,6 +10,7 @@ import Kbd from '@/components/ui/Kbd.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import HeroReveal from '@/components/home/HeroReveal.jsx';
+import RiftBoundary from '@/components/home/RiftBoundary.jsx';
 import {
   DISPLAY_PREFS_EVENT,
   loadDisplayPrefs,
@@ -49,6 +50,7 @@ export default function HomePageClient({
   const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
   const [todayKey, setTodayKey] = useState('');
   const [effectiveEffects, setEffectiveEffects] = useState(null);
+  const [isDesktopWidth, setIsDesktopWidth] = useState(false);
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -77,12 +79,19 @@ export default function HomePageClient({
       }
     };
 
+    const checkDesktop = () => {
+      if (typeof window !== 'undefined') setIsDesktopWidth(window.innerWidth >= 1024);
+    };
+    checkDesktop();
+
     window.addEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
+    window.addEventListener('resize', checkDesktop, { passive: true });
     document.addEventListener('visibilitychange', recomputeEffects);
 
     return () => {
       active = false;
       window.removeEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
+      window.removeEventListener('resize', checkDesktop);
       document.removeEventListener('visibilitychange', recomputeEffects);
     };
   }, []);
@@ -351,68 +360,75 @@ export default function HomePageClient({
           </section>
         )}
 
-        {/* Most Used Strip */}
+        {/* Most Used Strip (Boundary 1: Hero/Upper -> Most Used) */}
         {mostUsedCommands.length > 0 && (
-          <section aria-label="Most used commands" className="mb-10">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
-                Most Used Commands
-              </h2>
-              <Link
-                href="/search"
-                className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
-              >
-                Explore all commands &rarr;
-              </Link>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {mostUsedCommands.map((cmd) => (
-                <Chip key={cmd.slug} href={`/command/${cmd.slug}`} mono>
-                  <span className="text-accent-primary">$</span>
-                  <span className="text-text-primary">{cmd.name}</span>
-                  <span className="text-[11px] font-sans text-text-muted capitalize">
-                    {cmd.category}
-                  </span>
-                </Chip>
-              ))}
-            </div>
-          </section>
+          <RiftBoundary
+            active={effectiveEffects === 'full' && isDesktopWidth}
+            testId="ca-rift-most-used"
+          >
+            <section aria-label="Most used commands" className="mb-10">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-text-muted">
+                  Most Used Commands
+                </h2>
+                <Link
+                  href="/search"
+                  className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
+                >
+                  Explore all commands &rarr;
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {mostUsedCommands.map((cmd) => (
+                  <Chip key={cmd.slug} href={`/command/${cmd.slug}`} mono>
+                    <span className="text-accent-primary">$</span>
+                    <span className="text-text-primary">{cmd.name}</span>
+                    <span className="text-[11px] font-sans text-text-muted capitalize">
+                      {cmd.category}
+                    </span>
+                  </Chip>
+                ))}
+              </div>
+            </section>
+          </RiftBoundary>
         )}
 
-        {/* Bento Grid of Categories */}
-        <section aria-label="Command categories">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="font-display text-[18px] font-medium text-text-primary tracking-tight">
-              Browse Categories
-            </h2>
-            <Link
-              href="/categories"
-              className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
-            >
-              All {staticAllCategories.length} domains &rarr;
-            </Link>
-          </div>
-
-          {staticAllCategories.length === 0 ? (
-            <EmptyState
-              title="No categories loaded"
-              message="Download an offline pack in Settings to populate your command index."
-              actionLabel="Open Settings"
-              href="/settings"
-            />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {staticAllCategories.map((cat, idx) => (
-                <CategoryTile
-                  key={cat.slug}
-                  category={cat}
-                  count={categoryCounts[cat.slug] || 0}
-                  className={idx < 2 ? 'lg:col-span-2' : ''}
-                />
-              ))}
+        {/* Bento Grid of Categories (Boundary 2: Most Used -> Bento Grid) */}
+        <RiftBoundary active={effectiveEffects === 'full' && isDesktopWidth} testId="ca-rift-bento">
+          <section aria-label="Command categories">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="font-display text-[18px] font-medium text-text-primary tracking-tight">
+                Browse Categories
+              </h2>
+              <Link
+                href="/categories"
+                className="text-[12.5px] font-medium text-accent-primary no-underline hover:no-underline focus-visible:no-underline transition-colors duration-fast hover:text-text-primary"
+              >
+                All {staticAllCategories.length} domains &rarr;
+              </Link>
             </div>
-          )}
-        </section>
+
+            {staticAllCategories.length === 0 ? (
+              <EmptyState
+                title="No categories loaded"
+                message="Download an offline pack in Settings to populate your command index."
+                actionLabel="Open Settings"
+                href="/settings"
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {staticAllCategories.map((cat, idx) => (
+                  <CategoryTile
+                    key={cat.slug}
+                    category={cat}
+                    count={categoryCounts[cat.slug] || 0}
+                    className={idx < 2 ? 'lg:col-span-2' : ''}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </RiftBoundary>
       </div>
     </AppShell>
   );

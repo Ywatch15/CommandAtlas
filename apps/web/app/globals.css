@@ -1342,3 +1342,87 @@ html[data-reduced-motion='reduce'] *::after {
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
 }
+
+/* ── Stage 2: #2 Rift Transition (desktop 1024px+ scroll-linked boundary) ──── */
+.ca-rift-wrap {
+  position: relative;
+  overflow-x: clip;
+  --rift-p: 1;
+}
+
+.ca-rift-strips {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 28px;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ca-rift-strip {
+  background: var(--bg-base);
+  border-right: 1px solid var(--border-subtle);
+  opacity: calc(1 - var(--rift-p, 1));
+  transform: translateY(calc((1 - var(--rift-p, 1)) * var(--rift-stagger, 12px)))
+    scaleX(calc(1 - var(--rift-p, 1) * 0.85));
+  will-change: transform, opacity;
+}
+
+.ca-rift-incoming {
+  clip-path: inset(0 calc((1 - var(--rift-p, 1)) * 6%) 0 calc((1 - var(--rift-p, 1)) * 6%));
+  opacity: calc(0.25 + var(--rift-p, 1) * 0.75);
+  will-change: clip-path, opacity;
+}
+
+@supports (animation-timeline: view()) {
+  .ca-rift-wrap {
+    view-timeline-name: --ca-rift;
+    view-timeline-axis: block;
+  }
+
+  .ca-rift-strip {
+    animation: ca-rift-strip-open linear both;
+    animation-timeline: --ca-rift;
+    animation-range: entry 0% entry 60%;
+  }
+
+  .ca-rift-incoming {
+    animation: ca-rift-in-open linear both;
+    animation-timeline: --ca-rift;
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+@keyframes ca-rift-strip-open {
+  from {
+    opacity: 0.9;
+    transform: translateY(var(--rift-stagger, 12px)) scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0) scaleX(0.15);
+  }
+}
+
+@keyframes ca-rift-in-open {
+  from {
+    opacity: 0.25;
+    clip-path: inset(0 6% 0 6%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-rift-strips {
+    display: none;
+  }
+  .ca-rift-incoming {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+}
