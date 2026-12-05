@@ -10,6 +10,8 @@ import FacetSidebar from '@/components/search/FacetSidebar.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
+import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
 import { getEmptyResultSuggestions } from '@/lib/search/fallbackTasks.js';
 import { logZeroResultQuery } from '@/lib/analytics/zeroResults.js';
@@ -29,6 +31,8 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
 
   const [results, setResults] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const showSkeleton = useDelayedSkeleton(isSearching, 150);
   const [searchIndexData, setSearchIndexData] = useState(null);
   const [commandsMap, setCommandsMap] = useState(new Map());
   const [tasksMap, setTasksMap] = useState(new Map());
@@ -66,29 +70,34 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
 
     let isCurrent = true;
     async function runSearch() {
-      const hits = await performSearch(trimmed, facets);
-      if (!isCurrent) return;
-      setResults(hits);
-      setHasSearched(true);
+      setIsSearching(true);
+      try {
+        const hits = await performSearch(trimmed, facets);
+        if (!isCurrent) return;
+        setResults(hits);
+        setHasSearched(true);
 
-      const cmdSlugs = hits.filter((h) => h.type !== 'task').map((h) => h.slug);
-      const taskSlugs = hits.filter((h) => h.type === 'task').map((h) => h.slug);
+        const cmdSlugs = hits.filter((h) => h.type !== 'task').map((h) => h.slug);
+        const taskSlugs = hits.filter((h) => h.type === 'task').map((h) => h.slug);
 
-      if (cmdSlugs.length > 0) {
-        const localCmds = await db.commands.where('slug').anyOf(cmdSlugs).toArray();
-        const map = new Map();
-        for (const c of localCmds) map.set(c.slug, c);
-        if (isCurrent) setCommandsMap(map);
-      }
-      if (taskSlugs.length > 0) {
-        try {
-          const localTasks = await db.tasks.where('slug').anyOf(taskSlugs).toArray();
-          const tMap = new Map();
-          for (const t of localTasks) tMap.set(t.slug, t);
-          if (isCurrent) setTasksMap(tMap);
-        } catch {
-          // db.tasks fallback
+        if (cmdSlugs.length > 0) {
+          const localCmds = await db.commands.where('slug').anyOf(cmdSlugs).toArray();
+          const map = new Map();
+          for (const c of localCmds) map.set(c.slug, c);
+          if (isCurrent) setCommandsMap(map);
         }
+        if (taskSlugs.length > 0) {
+          try {
+            const localTasks = await db.tasks.where('slug').anyOf(taskSlugs).toArray();
+            const tMap = new Map();
+            for (const t of localTasks) tMap.set(t.slug, t);
+            if (isCurrent) setTasksMap(tMap);
+          } catch {
+            // db.tasks fallback
+          }
+        }
+      } finally {
+        if (isCurrent) setIsSearching(false);
       }
     }
 
@@ -141,8 +150,12 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             Answers ({answerHits.length})
           </h2>
         </div>
-        <div className="ca-stagger flex flex-col gap-3">
-          {answerHits.map((hit) => {
+        <InfiniteFeed
+          items={answerHits}
+          getKey={(hit) => hit.slug}
+          storageKey={`search-ans:${query.trim()}`}
+          className="ca-stagger flex flex-col gap-3"
+          renderItem={(hit) => {
             const meta = Object.hasOwn(indexFacets, hit.slug) ? indexFacets[hit.slug] : {};
             const taskData = tasksMap.get(hit.slug) || {
               slug: hit.slug,
@@ -152,9 +165,9 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
               difficulty: meta.difficulty || '',
               supportedOS: meta.supportedOS || [],
             };
-            return <SearchResultRow key={hit.slug} command={taskData} hit={hit} />;
-          })}
-        </div>
+            return <SearchResultRow command={taskData} hit={hit} />;
+          }}
+        />
       </section>
     );
 
@@ -168,8 +181,12 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             </h2>
           </div>
         )}
-        <div className="ca-stagger flex flex-col gap-3">
-          {commandHits.map((hit) => {
+        <InfiniteFeed
+          items={commandHits}
+          getKey={(hit) => hit.slug}
+          storageKey={`search-cmd:${query.trim()}`}
+          className="ca-stagger flex flex-col gap-3"
+          renderItem={(hit) => {
             const meta = Object.hasOwn(indexFacets, hit.slug) ? indexFacets[hit.slug] : {};
             const cmdData = commandsMap.get(hit.slug) || {
               slug: hit.slug,
@@ -178,9 +195,9 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
               difficulty: meta.difficulty || '',
               supportedOS: meta.supportedOS || [],
             };
-            return <SearchResultRow key={hit.slug} command={cmdData} hit={hit} />;
-          })}
-        </div>
+            return <SearchResultRow command={cmdData} hit={hit} />;
+          }}
+        />
       </section>
     );
 
@@ -208,7 +225,13 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
           />
 
           <main className="flex-1 min-w-0 flex flex-col gap-6">
-            {results.length > 0 ? (
+            {showSkeleton ? (
+              <div className="flex flex-col gap-3">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <SkeletonCard key={idx} />
+                ))}
+              </div>
+            ) : results.length > 0 ? (
               answersFirst ? (
                 <>
                   {renderAnswerSection()}

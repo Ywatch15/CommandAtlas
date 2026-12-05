@@ -4,7 +4,8 @@ import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
-import { Skeleton } from '@/components/ui/Skeleton.jsx';
+import { Skeleton, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
+import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import {
@@ -27,6 +28,7 @@ export default function BookmarksPageClient() {
   const [newCollectionName, setNewCollectionName] = useState('');
   const [commands, setCommands] = useState([]);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [loadError, setLoadError] = useState('');
   const [draggedSlug, setDraggedSlug] = useState(null);
   const [dragOverSlug, setDragOverSlug] = useState(null);
@@ -222,13 +224,13 @@ export default function BookmarksPageClient() {
           </Card>
         )}
 
-        {loading ? (
+        {showSkeleton ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-[72px] w-full rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : loadError ? (
+        ) : loading ? null : loadError ? (
           <EmptyState
             variant="error"
             title="Could not load bookmarks"
@@ -253,8 +255,12 @@ export default function BookmarksPageClient() {
             onAction={() => setActiveCollection('All')}
           />
         ) : (
-          <div className="flex flex-col gap-3">
-            {visibleBookmarks.map((bm, idx) => {
+          <InfiniteFeed
+            items={visibleBookmarks}
+            getKey={(bm) => bm.commandSlug}
+            storageKey="bookmarks"
+            className="flex flex-col gap-3"
+            renderItem={(bm, idx) => {
               const cmd = commandMap.get(bm.commandSlug);
               const bmCollection = bm.collection || DEFAULT_COLLECTION;
               const isDragging = draggedSlug === bm.commandSlug;
@@ -365,8 +371,8 @@ export default function BookmarksPageClient() {
                   </div>
                 </Card>
               );
-            })}
-          </div>
+            }}
+          />
         )}
       </div>
     </AppShell>

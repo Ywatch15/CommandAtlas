@@ -4,7 +4,7 @@ import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
-import { Skeleton } from '@/components/ui/Skeleton.jsx';
+import { Skeleton, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { getLocalNotes, saveNote } from '@/lib/db/user-data.js';
@@ -17,6 +17,7 @@ export default function NotesPageClient() {
   const [searchQuery, setSearchQuery] = useState('');
   const [saveStates, setSaveStates] = useState({}); // { [slug]: 'saving' | 'saved' | 'dirty' | 'error' }
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedSkeleton(loading, 150);
   const [loadError, setLoadError] = useState('');
   const timersRef = useRef({});
 
@@ -118,13 +119,13 @@ export default function NotesPageClient() {
           </div>
         )}
 
-        {loading ? (
+        {showSkeleton ? (
           <div className="flex flex-col gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-[140px] w-full rounded-[var(--radius-md)]" />
             ))}
           </div>
-        ) : loadError ? (
+        ) : loading ? null : loadError ? (
           <EmptyState
             variant="error"
             title="Could not load notes"

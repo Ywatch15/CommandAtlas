@@ -1,7 +1,9 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import TopNav from './TopNav.jsx';
+import RouteProgressBar from './RouteProgressBar.jsx';
+import PullToRefresh from './PullToRefresh.jsx';
 import OnboardingDialog from '@/components/common/OnboardingDialog.jsx';
 import { ToastViewport } from '@/components/ui/Toast.jsx';
 import { initWarpedGrid } from '@/lib/effects/warpedGrid.js';
@@ -19,6 +21,7 @@ export default function AppShell({ children }) {
   const [desktopGridEligible, setDesktopGridEligible] = useState(false);
   const bgRef = useRef(null);
   const gridCanvasRef = useRef(null);
+  const mainRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -100,10 +103,14 @@ export default function AppShell({ children }) {
           />
         )}
       </div>
+      <Suspense fallback={null}>
+        <RouteProgressBar />
+      </Suspense>
       <div className="relative z-[1] flex flex-col flex-1 min-h-0">
         <TopNav />
         <div className="app-shell-body">
-          <main className="app-shell-main">
+          <main ref={mainRef} className="app-shell-main">
+            <PullToRefresh scrollContainerRef={mainRef} />
             <div key={pathname} className="ca-route-fade">
               {children}
             </div>
@@ -123,6 +130,7 @@ export default function AppShell({ children }) {
           padding: var(--space-page);
           padding-bottom: max(var(--space-page), env(safe-area-inset-bottom));
           overflow-y: auto;
+          overscroll-behavior-y: contain;
           min-width: 0;
         }
         @media (max-width: 768px) {

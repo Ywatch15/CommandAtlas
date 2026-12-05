@@ -9,6 +9,7 @@ import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import SegmentedControl from '@/components/ui/SegmentedControl.jsx';
+import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
 import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { useIndexedDBCategory } from '@/lib/db/hooks.js';
 import { extractCommandSummary } from '@/lib/markdown.js';
@@ -329,15 +330,17 @@ export default function CategoryPageClient({
               ))}
             </div>
           ) : (
-            <div
+            <InfiniteFeed
+              items={filteredCommands}
+              getKey={(cmd) => cmd.slug}
+              storageKey={`cat:${slug}`}
               className={
                 viewMode === 'list'
                   ? 'ca-stagger flex flex-col gap-2.5 w-full'
                   : 'ca-stagger grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full'
               }
-            >
-              {filteredCommands.map(renderCommandCard)}
-            </div>
+              renderItem={(cmd, idx) => renderCommandCard(cmd, idx)}
+            />
           )}
         </section>
       </div>

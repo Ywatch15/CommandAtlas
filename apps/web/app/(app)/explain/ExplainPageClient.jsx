@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandBreakdownCard from '@/components/explain/CommandBreakdownCard.jsx';
+import ReadingProgressBar from '@/components/ui/ReadingProgressBar.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { db } from '@/lib/db/index.js';
 import { isClientOffline, resolveCatalogItems, subscribeOnlineStatus } from '@/lib/db/hooks.js';
@@ -60,6 +61,7 @@ export default function ExplainPageClient({ staticCommandsIndex = [] }) {
 
   return (
     <AppShell>
+      <ReadingProgressBar />
       <div className="explain-container">
         <header className="explain-header">
           <span className="explain-eyebrow">One-Liner Deconstructor</span>

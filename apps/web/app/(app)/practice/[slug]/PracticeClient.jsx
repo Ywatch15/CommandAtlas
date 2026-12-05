@@ -10,6 +10,8 @@ import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
 import CommandIcon from '@/components/ui/CommandIcon.jsx';
+import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
+import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import {
@@ -39,6 +41,8 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
   const [mobileTab, setMobileTab] = useState('list');
   const [timerActive, setTimerActive] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedSkeleton(loading && allCommands.length === 0, 150);
 
   useEffect(() => {
     if (!timerActive) return undefined;
@@ -69,6 +73,8 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           setAllCommands([]);
           setAllCategories([]);
         }
+      } finally {
+        if (active) setLoading(false);
       }
     }
     loadLocalData();
@@ -376,7 +382,13 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
           collapsibleMobile
         />
 
-        {practiceItems.length === 0 ? (
+        {showSkeleton ? (
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <SkeletonCard key={idx} />
+            ))}
+          </div>
+        ) : practiceItems.length === 0 ? (
           <EmptyState
             title="No practice problems found"
             message="No coding or CLI practice problems matched this topic and difficulty selection."
@@ -436,8 +448,12 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-text-muted pb-2 mb-2 border-b border-border-subtle">
                   Problem Set ({practiceItems.length})
                 </div>
-                <div className="flex flex-col gap-1">
-                  {practiceItems.map((item, idx) => {
+                <InfiniteFeed
+                  items={practiceItems}
+                  getKey={(item) => item.cmd.slug}
+                  storageKey={`practice:${currentSlug}`}
+                  className="flex flex-col gap-1"
+                  renderItem={(item, idx) => {
                     const isSelected = idx === selectedIndex;
                     const isDone = solvedProblems.has(item.cmd.slug);
                     const name = item.cmd.frontmatter?.name || item.cmd.slug;
@@ -490,8 +506,8 @@ export default function PracticeClient({ currentSlug, staticAllCommands, staticA
                         </span>
                       </button>
                     );
-                  })}
-                </div>
+                  }}
+                />
               </div>
 
               {/* Main Focused Problem Area */}

@@ -55,6 +55,7 @@ export default function SyncStatusIndicator() {
       }}
     >
       <span
+        className={status === SyncStatus.SYNCING ? 'ca-pulse-node' : undefined}
         style={{
           width: '6px',
           height: '6px',

@@ -39,9 +39,11 @@ export function subscribeOnlineStatus(onChange) {
   if (typeof window === 'undefined') return () => {};
   window.addEventListener('online', onChange);
   window.addEventListener('offline', onChange);
+  window.addEventListener('commandatlas:refresh', onChange);
   return () => {
     window.removeEventListener('online', onChange);
     window.removeEventListener('offline', onChange);
+    window.removeEventListener('commandatlas:refresh', onChange);
   };
 }
 

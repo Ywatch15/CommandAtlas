@@ -8,6 +8,8 @@ import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
+import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
+import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { parseBodySections, parseInterviewQuestions } from '@/lib/markdown.js';
 
@@ -36,6 +38,8 @@ export default function InterviewPrepClient({
   const [isShuffled, setIsShuffled] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [selectedDifficulties, setSelectedDifficulties] = useState(new Set());
+  const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedSkeleton(loading && allCommands.length === 0, 150);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +70,8 @@ export default function InterviewPrepClient({
           setAllCommands([]);
           setAllCategories([]);
         }
+      } finally {
+        if (active) setLoading(false);
       }
     }
     loadLocal();
@@ -365,7 +371,13 @@ export default function InterviewPrepClient({
         />
 
         {/* Content Grouped by Topic (with per-topic Mastery Rings) or Flat/Shuffled List */}
-        {allMatchingItems.length === 0 ? (
+        {showSkeleton ? (
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <SkeletonCard key={idx} />
+            ))}
+          </div>
+        ) : allMatchingItems.length === 0 ? (
           <EmptyState
             title="No interview questions found"
             message="Try clearing active difficulty filters or switching to all interview topics."
@@ -412,12 +424,24 @@ export default function InterviewPrepClient({
                     label={`${topicMastered}/${topicTotal}`}
                   />
                 </div>
-                <div className="flex flex-col gap-3">{items.map(renderCard)}</div>
+                <InfiniteFeed
+                  items={items}
+                  getKey={(item) => item.cmd.slug}
+                  storageKey={`iq:${currentSlug}:${topic}`}
+                  className="flex flex-col gap-3"
+                  renderItem={(item) => renderCard(item)}
+                />
               </div>
             );
           })
         ) : (
-          <div className="flex flex-col gap-3 mb-10">{sortedFlatItems.map(renderCard)}</div>
+          <InfiniteFeed
+            items={sortedFlatItems}
+            getKey={(item) => item.cmd.slug}
+            storageKey={`iq:${currentSlug}:flat`}
+            className="flex flex-col gap-3 mb-10"
+            renderItem={(item) => renderCard(item)}
+          />
         )}
       </div>
     </AppShell>

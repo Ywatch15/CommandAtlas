@@ -66,13 +66,28 @@ export default function SettingsPageClient() {
 
   const handleInstall = async (packId, kind = 'command') => {
     const key = `${kind}:${packId}`;
-    setActiveOp({ key, action: 'installing', progress: 0 });
+    setActiveOp({ key, action: 'installing', progress: 0, receivedBytes: 0, totalBytes: 0 });
     try {
       const fn = kind === 'task' ? downloadAndInstallTaskPack : downloadAndInstallPack;
       await fn(packId, {
+        onByteProgress: (receivedBytes, totalBytes) => {
+          setActiveOp((prev) => {
+            if (!prev) return prev;
+            const pct =
+              totalBytes > 0
+                ? Math.min(70, Math.round((receivedBytes / totalBytes) * 70))
+                : prev.progress;
+            return { ...prev, receivedBytes, totalBytes, progress: Math.max(prev.progress, pct) };
+          });
+        },
         onProgress: (completed, total) => {
           setActiveOp((prev) =>
-            prev && total > 0 ? { ...prev, progress: Math.round((completed / total) * 100) } : prev
+            prev && total > 0
+              ? {
+                  ...prev,
+                  progress: Math.max(prev.progress, 70 + Math.round((completed / total) * 30)),
+                }
+              : prev
           );
         },
       });
@@ -157,11 +172,19 @@ export default function SettingsPageClient() {
           </span>
 
           {isActive && activeOp.action === 'installing' && (
-            <div className="mt-2 h-1.5 rounded-full bg-recessed overflow-hidden">
-              <div
-                className="ca-progress-fill h-full w-full bg-accent-primary"
-                style={{ transform: `scaleX(${activeOp.progress / 100})` }}
-              />
+            <div className="mt-2">
+              <div className="h-1.5 rounded-full bg-recessed overflow-hidden">
+                <div
+                  className="ca-progress-fill h-full w-full bg-accent-primary"
+                  style={{ transform: `scaleX(${activeOp.progress / 100})` }}
+                />
+              </div>
+              {activeOp.receivedBytes > 0 && (
+                <div className="mt-1 text-[11px] font-mono text-text-muted">
+                  {formatBytes(activeOp.receivedBytes)}
+                  {activeOp.totalBytes > 0 ? ` / ${formatBytes(activeOp.totalBytes)}` : ''}
+                </div>
+              )}
             </div>
           )}
 

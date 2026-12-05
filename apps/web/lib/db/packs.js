@@ -48,7 +48,7 @@ export async function getInstalledPacks() {
  * @returns {Promise<void>}
  */
 export async function downloadAndInstallPack(packId, options = {}) {
-  const { onProgress } = options;
+  const { onProgress, onByteProgress } = options;
 
   // 1. Fetch manifest
   const manifest = await fetchManifest();
@@ -63,12 +63,42 @@ export async function downloadAndInstallPack(packId, options = {}) {
     return; // Already up to date
   }
 
-  // 3. Fetch pack JSON
+  // 3. Fetch pack JSON with real byte-count progress when ReadableStream is available
   const packRes = await fetch(packMeta.url);
   if (!packRes.ok) {
     throw new Error(`Failed to fetch pack at ${packMeta.url}`);
   }
-  const packText = await packRes.text();
+  const contentLengthHeader = packRes.headers?.get?.('content-length');
+  const totalBytes = contentLengthHeader ? Number.parseInt(contentLengthHeader, 10) || 0 : 0;
+  let packText;
+  if (packRes.body && typeof packRes.body.getReader === 'function') {
+    const reader = packRes.body.getReader();
+    const decoder = new TextDecoder();
+    const chunks = [];
+    let receivedBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        receivedBytes += value.byteLength;
+        chunks.push(decoder.decode(value, { stream: true }));
+        if (onByteProgress) {
+          onByteProgress(receivedBytes, totalBytes);
+        }
+      }
+    }
+    chunks.push(decoder.decode());
+    packText = chunks.join('');
+    if (onByteProgress) {
+      onByteProgress(receivedBytes, totalBytes || receivedBytes);
+    }
+  } else {
+    packText = await packRes.text();
+    if (onByteProgress) {
+      const len = packText.length;
+      onByteProgress(len, totalBytes || len);
+    }
+  }
 
   // 4. Verify SHA-256 checksum
   const isValid = await verifyChecksum(packText, packMeta.checksum);

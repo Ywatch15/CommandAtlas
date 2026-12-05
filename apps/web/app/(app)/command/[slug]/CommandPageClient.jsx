@@ -21,6 +21,13 @@ import {
   SheetDescription,
 } from '@/components/ui/Sheet.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
+import ReadingProgressBar from '@/components/ui/ReadingProgressBar.jsx';
+import {
+  Skeleton,
+  SkeletonText,
+  SkeletonCard,
+  useDelayedSkeleton,
+} from '@/components/ui/Skeleton.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { safeJsonLd } from '@commandatlas/shared/security.js';
 import { parseBodySections, extractCodeBlock, parseAndSanitizeMarkdown } from '@/lib/markdown.js';
@@ -103,7 +110,8 @@ export default function CommandPageClient({
   prevCommand = null,
   nextCommand = null,
 }) {
-  const { command } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
+  const { command, loading } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
+  const showSkeleton = useDelayedSkeleton(loading && !command, 150);
   const [tocSheetOpen, setTocSheetOpen] = useState(false);
 
   const syntaxPreviewCode = command
@@ -184,6 +192,25 @@ export default function CommandPageClient({
   };
 
   if (!command) {
+    if (showSkeleton) {
+      return (
+        <AppShell>
+          <div className="w-full max-w-[960px] mx-auto py-6 flex flex-col gap-5">
+            <Skeleton height="36px" width="42%" />
+            <SkeletonText lines={3} />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        </AppShell>
+      );
+    }
+    if (loading) {
+      return (
+        <AppShell>
+          <div className="w-full max-w-[960px] mx-auto py-6" />
+        </AppShell>
+      );
+    }
     return (
       <AppShell>
         <div className="w-full max-w-[720px] mx-auto py-8">
@@ -219,6 +246,7 @@ export default function CommandPageClient({
 
   return (
     <AppShell>
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(techArticleSchema) }}
