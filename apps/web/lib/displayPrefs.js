@@ -8,21 +8,52 @@ export const DISPLAY_PREFS_EVENT = 'commandatlas:display-prefs';
 export const DEFAULT_DISPLAY_PREFS = {
   textSize: 'md', // 'sm' | 'md' | 'lg' | 'xl'
   density: 'comfortable', // 'comfortable' | 'compact'
+  effects: 'full', // 'full' | 'reduced' | 'off'
   reducedMotion: false,
   highContrast: false,
 };
 
 const VALID_SIZES = new Set(['sm', 'md', 'lg', 'xl']);
 const VALID_DENSITIES = new Set(['comfortable', 'compact']);
+const VALID_EFFECTS = new Set(['full', 'reduced', 'off']);
 
 export function normalizeDisplayPrefs(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
   return {
     textSize: VALID_SIZES.has(obj.textSize) ? obj.textSize : DEFAULT_DISPLAY_PREFS.textSize,
     density: VALID_DENSITIES.has(obj.density) ? obj.density : DEFAULT_DISPLAY_PREFS.density,
+    effects: VALID_EFFECTS.has(obj.effects) ? obj.effects : DEFAULT_DISPLAY_PREFS.effects,
     reducedMotion: Boolean(obj.reducedMotion),
     highContrast: Boolean(obj.highContrast),
   };
+}
+
+export function resolveEffectiveEffects(prefs) {
+  const normalized = normalizeDisplayPrefs(prefs);
+  if (normalized.effects === 'off') return 'off';
+
+  if (typeof document !== 'undefined' && document.hidden) return 'off';
+  if (typeof navigator !== 'undefined') {
+    if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2) {
+      return 'off';
+    }
+    if (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) {
+      return 'off';
+    }
+    if (navigator.connection && navigator.connection.saveData) {
+      return 'off';
+    }
+  }
+
+  if (normalized.effects === 'reduced' || normalized.reducedMotion) return 'reduced';
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 'reduced';
+  }
+  return 'full';
 }
 
 export function applyDisplayPrefsToDocument(prefs) {
@@ -31,6 +62,7 @@ export function applyDisplayPrefsToDocument(prefs) {
   const root = document.documentElement;
   root.dataset.textSize = normalized.textSize;
   root.dataset.density = normalized.density;
+  root.dataset.effects = normalized.effects;
   if (normalized.reducedMotion) {
     root.dataset.reducedMotion = 'reduce';
   } else {

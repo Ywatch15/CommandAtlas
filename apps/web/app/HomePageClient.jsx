@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CategoryTile from '@/components/command/CategoryTile.jsx';
@@ -9,6 +9,14 @@ import Chip from '@/components/ui/Chip.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
+import HeroReveal from '@/components/home/HeroReveal.jsx';
+import { initWarpedGrid } from '@/lib/effects/warpedGrid.js';
+import {
+  DISPLAY_PREFS_EVENT,
+  loadDisplayPrefs,
+  readDisplayPrefsSync,
+  resolveEffectiveEffects,
+} from '@/lib/displayPrefs.js';
 import { downloadAndInstallPack } from '@/lib/db/packs.js';
 import { getRecentVisits } from '@/lib/recentHistory.js';
 import { toLocalDateKey } from '@/lib/activityStats.js';
@@ -41,6 +49,10 @@ export default function HomePageClient({
   const [typedText, setTypedText] = useState(TYPED_SNIPPETS[0]);
   const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
   const [todayKey, setTodayKey] = useState('');
+  const [effectiveEffects, setEffectiveEffects] = useState(null);
+  const [desktopGridEligible, setDesktopGridEligible] = useState(false);
+  const heroRef = useRef(null);
+  const gridCanvasRef = useRef(null);
 
   useEffect(() => {
     setTodayKey(toLocalDateKey(new Date()) || '');
@@ -48,17 +60,60 @@ export default function HomePageClient({
     getRecentVisits().then((data) => {
       if (active) setRecentState(data);
     });
+
+    let latestPrefs = readDisplayPrefsSync();
+    const recomputeEffects = () => {
+      if (!active) return;
+      setEffectiveEffects(resolveEffectiveEffects(latestPrefs));
+    };
+    recomputeEffects();
+
+    loadDisplayPrefs().then((loaded) => {
+      latestPrefs = loaded;
+      recomputeEffects();
+    });
+
+    const onPrefsUpdate = (e) => {
+      if (e.detail) {
+        latestPrefs = e.detail;
+        recomputeEffects();
+      }
+    };
+
+    const checkGridEligible = () => {
+      if (typeof window === 'undefined') return;
+      const ok =
+        window.innerWidth >= 1024 &&
+        window.matchMedia('(hover: hover)').matches &&
+        !window.matchMedia('(pointer: coarse)').matches;
+      setDesktopGridEligible(ok);
+    };
+    checkGridEligible();
+
+    window.addEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
+    window.addEventListener('resize', checkGridEligible, { passive: true });
+    document.addEventListener('visibilitychange', recomputeEffects);
+
     return () => {
       active = false;
+      window.removeEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
+      window.removeEventListener('resize', checkGridEligible);
+      document.removeEventListener('visibilitychange', recomputeEffects);
     };
   }, []);
 
-  // Typed-command preview effect inside hero search trigger (respects prefers-reduced-motion)
+  // #3 Warped Canvas-2D grid (desktop 1024px+ with fine pointer & Full effects only)
   useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (effectiveEffects !== 'full' || !desktopGridEligible || !gridCanvasRef.current) {
+      return undefined;
+    }
+    const instance = initWarpedGrid(gridCanvasRef.current, { container: heroRef.current });
+    return () => instance.destroy();
+  }, [effectiveEffects, desktopGridEligible]);
+
+  // Typed-command preview effect inside hero search trigger (respects reduced/off effects)
+  useEffect(() => {
+    if (effectiveEffects !== 'full') {
       setTypedText(TYPED_SNIPPETS[0]);
       return undefined;
     }
@@ -96,7 +151,7 @@ export default function HomePageClient({
     return () => {
       if (timerId) clearTimeout(timerId);
     };
-  }, []);
+  }, [effectiveEffects]);
 
   const handleInstallPack = async (packId) => {
     setStatus('installing');
@@ -136,6 +191,7 @@ export default function HomePageClient({
 
   return (
     <AppShell>
+      <HeroReveal heroRef={heroRef} active={effectiveEffects === 'full'} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}
@@ -150,7 +206,24 @@ export default function HomePageClient({
         />
 
         {/* Hero Section */}
-        <section className="relative pt-4 pb-8 md:pt-8 md:pb-10 text-center max-w-[780px] mx-auto">
+        <section
+          ref={heroRef}
+          data-testid="ca-home-hero"
+          className="relative pt-4 pb-8 md:pt-8 md:pb-10 text-center max-w-[780px] mx-auto"
+        >
+          {/* #3 Grid background: static CSS dot grid fallback + Canvas-2D warped grid on desktop */}
+          <div
+            aria-hidden="true"
+            className="ca-dot-grid-static pointer-events-none absolute inset-0 -z-10 rounded-[var(--radius-lg)] opacity-70"
+          />
+          {effectiveEffects === 'full' && desktopGridEligible && (
+            <canvas
+              ref={gridCanvasRef}
+              aria-hidden="true"
+              data-testid="ca-warped-grid-canvas"
+              className="pointer-events-none absolute inset-0 -z-10 w-full h-full"
+            />
+          )}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated border border-border-subtle shadow-[inset_0_1px_0_var(--surface-hi)] mb-5">
             <span className="w-2 h-2 rounded-full bg-accent-primary shrink-0" aria-hidden="true" />
             <span className="text-[12px] font-medium text-text-secondary">

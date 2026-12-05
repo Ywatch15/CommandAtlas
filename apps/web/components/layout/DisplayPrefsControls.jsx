@@ -71,6 +71,23 @@ export default function DisplayPrefsControls({ onUpdate = null }) {
         />
       </div>
 
+      <div className="flex flex-col gap-2">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+          Effects
+        </span>
+        <SegmentedControl
+          value={prefs.effects}
+          onChange={(effects) => updatePref({ effects })}
+          ariaLabel="Visual effects"
+          className="w-full"
+          options={[
+            { value: 'full', label: 'Full' },
+            { value: 'reduced', label: 'Reduced' },
+            { value: 'off', label: 'Off' },
+          ]}
+        />
+      </div>
+
       <div className="flex flex-col gap-3 pt-2 border-t border-border-subtle">
         <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
           <div>
