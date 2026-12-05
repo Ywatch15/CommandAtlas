@@ -11,14 +11,9 @@ alsoAsked:
   - docker diff before docker commit
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-cp, docker-commit]
-relatedTasks:
-  [
-    how-create-image-from-modified-container,
-    how-run-container-with-read-only-filesystem,
-    how-view-running-containers,
-  ]
+platforms: [ any ]
+commands: [ docker-ps, docker-cp, docker-commit ]
+relatedTasks: [ how-create-image-from-modified-container, how-run-container-with-read-only-filesystem, how-view-running-containers ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker diff <container>` to list every file or directory Added (`A`), Chang
 docker diff my-app
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Identify the container you want to audit (works on both running and stopped containers):
    ```bash
    docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
@@ -48,13 +47,13 @@ docker diff my-app
    ```
    > Extracts `/tmp/debug.log` from `my-app` to `./debug.log` on your host without modifying the container.
 
-## How it works
-Every container runs on top of read-only image layers plus one thin read-write overlay layer (`overlay2`). `docker diff` inspects that upper writable layer and compares it against the underlying image layers, reporting every path that was created, altered, or hidden by a whiteout (`D`). Changes written to mounted volumes (`-v`) or `--tmpfs` mounts bypass the container layer and are excluded from `docker diff`.
-
-## Variations
+#### Variations
 - Filter `docker diff` output for strictly newly added files (`A`): `docker diff my-app | grep '^A '`
 - Check `docker diff` before running `docker commit` so you know exactly what changes will be baked into the snapshot image.
 - Enforce zero filesystem mutations in production by running with `--read-only`.
+
+## How it works
+Every container runs on top of read-only image layers plus one thin read-write overlay layer (`overlay2`). `docker diff` inspects that upper writable layer and compares it against the underlying image layers, reporting every path that was created, altered, or hidden by a whiteout (`D`). Changes written to mounted volumes (`-v`) or `--tmpfs` mounts bypass the container layer and are excluded from `docker diff`.
 
 ## Common mistakes
 - Expecting `docker diff` to show files written inside a mounted volume (`-v`) or bind mount; `docker diff` inspects only the container's internal writable layer, not external mounts.

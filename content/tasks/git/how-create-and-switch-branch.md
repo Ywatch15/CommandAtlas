@@ -12,9 +12,9 @@ alsoAsked:
   - "make separate branch for my changes"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-switch, git-checkout, git-branch, git-status]
-relatedTasks: [how-list-all-branches, how-switch-to-existing-branch, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-switch, git-checkout, git-branch, git-status ]
+relatedTasks: [ how-list-all-branches, how-switch-to-existing-branch, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -25,7 +25,11 @@ Run `git switch -c <branch-name>` to create a new branch from your current commi
 git switch -c feat/user-login
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check which branch you are currently on so you branch from the right base:
    ```bash
    git status
@@ -44,14 +48,14 @@ git switch -c feat/user-login
    ```
    > Lists all local branches with an asterisk (`*`) next to `feat/user-login`.
 
-## How it works
-`git switch -c` creates a new branch pointer under `.git/refs/heads/` referencing your current commit, then updates `HEAD` to point to that branch. Because a branch is just a lightweight reference, your existing uncommitted edits stay intact in the working tree.
-
-## Variations
+#### Variations
 - Use the older equivalent on Git versions before 2.23: `git checkout -b feat/user-login`
 - Create the branch starting from another branch or commit instead of the current one: `git switch -c hotfix/nav main`
 - Create a branch without switching to it yet: `git branch feat/user-login`
 - Push the new branch to `origin` and set upstream tracking right away: `git push -u origin feat/user-login`
+
+## How it works
+`git switch -c` creates a new branch pointer under `.git/refs/heads/` referencing your current commit, then updates `HEAD` to point to that branch. Because a branch is just a lightweight reference, your existing uncommitted edits stay intact in the working tree.
 
 ## Common mistakes
 - Branching while still on another unfinished feature branch instead of `main`, which carries unrelated commits into your new branch; check `git status` or pass `main` explicitly as the start point (`git switch -c feat/login main`).

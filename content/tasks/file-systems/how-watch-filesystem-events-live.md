@@ -2,16 +2,16 @@
 slug: how-watch-filesystem-events-live
 question: How do I watch a directory in real time for file creations, edits, or deletions?
 alsoAsked:
-- watch directory for file changes in linux
-- monitor folder live for new or deleted files
-- inotifywait watch directory changes
-- real time file change notification linux
-- track file modifications in folder
+  - watch directory for file changes in linux
+  - monitor folder live for new or deleted files
+  - inotifywait watch directory changes
+  - real time file change notification linux
+  - track file modifications in folder
 category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [find, ls]
-relatedTasks: [how-check-extended-attributes-and-chattr, how-sync-directories-with-rsync]
+platforms: [ unix ]
+commands: [ find, ls ]
+relatedTasks: [ how-check-extended-attributes-and-chattr, how-sync-directories-with-rsync ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Run `inotifywait -m -r -e create,modify,delete /path/to/dir` to stream real-time
 inotifywait -m -r -e create,modify,delete /path/to/dir
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Verify the target directory and its initial contents.
 
 ```bash
@@ -44,18 +48,18 @@ touch /path/to/dir/test.tmp && echo "hi" >> /path/to/dir/test.tmp && rm /path/to
 ```
 > Triggers `CREATE`, `MODIFY`, and `DELETE` lines in the `inotifywait` output stream.
 
-## How it works
-`inotifywait` (from `inotify-tools`) registers a watch with the Linux kernel `inotify` subsystem for specified paths and event masks. The kernel pushes event notifications to the watching process as filesystem operations occur, avoiding polling overhead.
-
-## Variations
+#### Variations
 - Include renames (`moved_to`, `moved_from`) in addition to creates, edits, and deletes: `inotifywait -m -r -e create,modify,delete,moved_to,moved_from /path/to/dir`.
 - Format timestamps and event details cleanly: `inotifywait -m -r --timefmt '%Y-%m-%d %H:%M:%S' --format '%T %w%f %e' -e create,modify,delete /path/to/dir`.
 - Exclude noisy paths (such as `.git`) using `--exclude '\.git/'`.
 
+## How it works
+`inotifywait` (from `inotify-tools`) registers a watch with the Linux kernel `inotify` subsystem for specified paths and event masks. The kernel pushes event notifications to the watching process as filesystem operations occur, avoiding polling overhead.
+
 ## Common mistakes
-- **Warning:** Watching very large directory trees with `-r` can hit the kernel `fs.inotify.max_user_watches` limit and fail with `Failed to watch ...; upper limit on inotify watches reached`; scope watches to specific directories or increase the sysctl limit carefully.
-- Leaving out `-m` (`--monitor`) causes `inotifywait` to exit after the very first event instead of watching continuously.
-- Expecting `inotifywait` to work reliably across all network filesystems (such as NFS) where remote changes may not generate local `inotify` events.
+- **Linux and macOS:** **Warning:** Watching very large directory trees with `-r` can hit the kernel `fs.inotify.max_user_watches` limit and fail with `Failed to watch ...; upper limit on inotify watches reached`; scope watches to specific directories or increase the sysctl limit carefully.
+- **Linux and macOS:** Leaving out `-m` (`--monitor`) causes `inotifywait` to exit after the very first event instead of watching continuously.
+- **Linux and macOS:** Expecting `inotifywait` to work reliably across all network filesystems (such as NFS) where remote changes may not generate local `inotify` events.
 
 ## See also
 - [command](/command/find)

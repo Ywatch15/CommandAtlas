@@ -11,14 +11,9 @@ alsoAsked:
   - authenticate private npm registry in dockerfile safely
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-build, docker-inspect]
-relatedTasks:
-  [
-    how-build-multi-platform-image-arm-amd64,
-    how-inspect-image-layers-and-size,
-    how-clean-up-buildx-builder-cache,
-  ]
+platforms: [ any ]
+commands: [ docker-build, docker-inspect ]
+relatedTasks: [ how-build-multi-platform-image-arm-amd64, how-inspect-image-layers-and-size, how-clean-up-buildx-builder-cache ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Use BuildKit secret mounts (`RUN --mount=type=secret,id=...` in your `Dockerfile
 docker build --secret id=npmrc,src=$HOME/.npmrc -t my-app:latest .
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Reference the secret strictly inside the `RUN` instruction in your `Dockerfile` (for example, mounting `~/.npmrc` temporarily for `npm ci`):
    ```bash
    # In Dockerfile:
@@ -49,13 +48,13 @@ docker build --secret id=npmrc,src=$HOME/.npmrc -t my-app:latest .
    ```
    > Confirms zero token values appear in `docker history` and `/root/.npmrc` does not exist in the built image.
 
-## How it works
-BuildKit mounts `--secret` entries as temporary in-memory files (`tmpfs`) strictly for the execution of that single `RUN --mount=type=secret` step. Unlike `ARG`, `ENV`, or `COPY`, secret mounts never persist in the layer diff, image config JSON, or `docker history`.
-
-## Variations
+#### Variations
 - Pass a secret directly from an environment variable instead of a file: `NPM_TOKEN=secret_val docker build --secret id=npm_token,env=NPM_TOKEN -t my-app:latest .` (read it in Dockerfile at `/run/secrets/npm_token`).
 - Forward your local SSH agent cleanly for private `git clone` dependencies without copying `~/.ssh/id_*`: add `RUN --mount=type=ssh git clone ...` in `Dockerfile` and run `docker build --ssh default -t my-app:latest .`.
 - Pass secrets in Docker Compose via the top-level `secrets:` block and `build.secrets:` under the service.
+
+## How it works
+BuildKit mounts `--secret` entries as temporary in-memory files (`tmpfs`) strictly for the execution of that single `RUN --mount=type=secret` step. Unlike `ARG`, `ENV`, or `COPY`, secret mounts never persist in the layer diff, image config JSON, or `docker history`.
 
 ## Common mistakes
 - Using `ARG NPM_TOKEN` + `ENV NPM_TOKEN=$NPM_TOKEN`—**warning:** `ARG` and `ENV` values are embedded permanently in image metadata and visible to anyone who runs `docker history` or `docker inspect`! Always use `RUN --mount=type=secret`.

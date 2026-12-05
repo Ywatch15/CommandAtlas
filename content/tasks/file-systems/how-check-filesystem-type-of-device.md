@@ -2,18 +2,18 @@
 slug: how-check-filesystem-type-of-device
 question: How do I check the filesystem type (`ext4`, `xfs`, `btrfs`, `vfat`, `exfat`) and UUID of a partition?
 alsoAsked:
-- check filesystem type of partition in linux
-- blkid command show UUID and PARTUUID
-- lsblk -f check FSTYPE and label of drive
-- find out if USB drive is formatted as exfat ntfs or ext4
-- get partition UUID for /etc/fstab linux
-- why is blkid returning empty output without sudo
-- check filesystem type of unmounted disk partition
+  - check filesystem type of partition in linux
+  - blkid command show UUID and PARTUUID
+  - lsblk -f check FSTYPE and label of drive
+  - find out if USB drive is formatted as exfat ntfs or ext4
+  - get partition UUID for /etc/fstab linux
+  - why is blkid returning empty output without sudo
+  - check filesystem type of unmounted disk partition
 category: file-systems
 difficulty: beginner
-supportedOS: [linux]
-commands: [blkid, lsblk]
-relatedTasks: [how-list-block-devices-and-partitions, how-check-mounted-filesystems, how-configure-persistent-mount-in-fstab, how-set-filesystem-label-and-uuid]
+platforms: [ unix ]
+commands: [ blkid, lsblk ]
+relatedTasks: [ how-list-block-devices-and-partitions, how-check-mounted-filesystems, how-configure-persistent-mount-in-fstab, how-set-filesystem-label-and-uuid ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `lsblk -f` for a visual tree of all drives with their `FSTYPE`, `LABEL`, and
 lsblk -f
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Display all disks and partitions alongside their filesystem types, labels, UUIDs, and mount points:
    ```bash
    lsblk -f
@@ -43,18 +47,18 @@ lsblk -f
    ```
    > Outputs just the bare UUID string (for example, `8a3f-12c9`) with no quotes or field labels.
 
-## How it works
-`lsblk -f` reads cached block-device attributes populated by `udev` rules under `/run/udev/data/`. `sudo blkid` uses `libblkid` to read magic signatures directly from the raw block device's superblock, detecting filesystem format, UUID, and label even on unmounted drives.
-
-## Variations
+#### Variations
 - List all partitions in clean `KEY="VALUE"` format across every block device: `sudo blkid`
 - Filter `blkid` to find every partition formatted with a specific filesystem type (such as `ext4` or `exfat`): `sudo blkid -t TYPE=ext4`
 - Output JSON from `lsblk` for structured parsing: `lsblk -f -J`
 
+## How it works
+`lsblk -f` reads cached block-device attributes populated by `udev` rules under `/run/udev/data/`. `sudo blkid` uses `libblkid` to read magic signatures directly from the raw block device's superblock, detecting filesystem format, UUID, and label even on unmounted drives.
+
 ## Common mistakes
-- Running `blkid` without `sudo` and seeing either stale cached values or empty output on a newly formatted partition; unprivileged `blkid` reads only from cache, whereas `sudo blkid` probes the live device directly.
-- Checking the whole-disk device (`/dev/sdb`) instead of the partition (`/dev/sdb1`) and seeing an empty `FSTYPE`; unless the drive was formatted without a partition table, filesystems live on partitions (`sdb1`, `nvme0n1p2`).
-- Confusing `UUID` (the *filesystem* identifier, which changes if you reformat the partition) with `PARTUUID` (the *GPT partition table* identifier, which stays fixed even after reformatting).
+- **Linux and macOS:** Running `blkid` without `sudo` and seeing either stale cached values or empty output on a newly formatted partition; unprivileged `blkid` reads only from cache, whereas `sudo blkid` probes the live device directly.
+- **Linux and macOS:** Checking the whole-disk device (`/dev/sdb`) instead of the partition (`/dev/sdb1`) and seeing an empty `FSTYPE`; unless the drive was formatted without a partition table, filesystems live on partitions (`sdb1`, `nvme0n1p2`).
+- **Linux and macOS:** Confusing `UUID` (the *filesystem* identifier, which changes if you reformat the partition) with `PARTUUID` (the *GPT partition table* identifier, which stays fixed even after reformatting).
 
 ## See also
 - [blkid](/command/blkid)

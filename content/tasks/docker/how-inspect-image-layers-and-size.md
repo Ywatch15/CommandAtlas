@@ -11,14 +11,9 @@ alsoAsked:
   - see breakdown of docker image size by layer
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-images, docker-inspect, docker-build]
-relatedTasks:
-  [
-    how-remove-dangling-none-images,
-    how-clean-up-buildx-builder-cache,
-    how-export-and-load-image-offline,
-  ]
+platforms: [ any ]
+commands: [ docker-images, docker-inspect, docker-build ]
+relatedTasks: [ how-remove-dangling-none-images, how-clean-up-buildx-builder-cache, how-export-and-load-image-offline ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker history --no-trunc <image>` (or format it cleanly with `--format`) t
 docker history --no-trunc --format "table {{.Size}}\t{{.CreatedBy}}" my-app:latest
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check total image size across your local tags first:
    ```bash
    docker images my-app
@@ -48,13 +47,13 @@ docker history --no-trunc --format "table {{.Size}}\t{{.CreatedBy}}" my-app:late
    ```
    > Prints only filesystem-modifying instructions so you see which `RUN`, `COPY`, or `ADD` step inflated the image.
 
-## How it works
-Docker images are stacks of immutable read-only filesystem layers, one per filesystem-modifying instruction (`FROM`, `RUN`, `COPY`, `ADD`). `docker history` reads the image's JSON config history and layer metadata to attribute each delta size back to its generating instruction.
-
-## Variations
+#### Variations
 - Output layer history as human-readable JSON for scripting: `docker history --no-trunc --format '{{json .}}' my-app:latest`
 - Compare layer counts and total uncompressed size via `docker inspect`: `docker inspect --format '{{.Size}} {{len .RootFS.Layers}} layers' my-app:latest`
 - Shrink bloated layers by combining package installs and cache cleanup into one `RUN` step (`apt-get update && apt-get install -y ... && rm -rf /var/lib/apt/lists/*`) or using multi-stage builds.
+
+## How it works
+Docker images are stacks of immutable read-only filesystem layers, one per filesystem-modifying instruction (`FROM`, `RUN`, `COPY`, `ADD`). `docker history` reads the image's JSON config history and layer metadata to attribute each delta size back to its generating instruction.
 
 ## Common mistakes
 - Deleting temporary files (`rm -rf /tmp/big-installer`) in a *separate* `RUN` instruction after downloading them; because image layers are append-only, the previous layer still stores the full file size! Always download, install, and clean up inside the same `RUN` instruction.

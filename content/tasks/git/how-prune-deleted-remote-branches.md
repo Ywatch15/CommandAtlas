@@ -11,9 +11,9 @@ alsoAsked:
   - remove gone branches from local git
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-fetch, git-remote, git-branch]
-relatedTasks: [how-delete-remote-branch, how-delete-local-branch, how-list-all-branches, how-fetch-updates-without-merging]
+platforms: [ any ]
+commands: [ git-fetch, git-remote, git-branch ]
+relatedTasks: [ how-delete-remote-branch, how-delete-local-branch, how-list-all-branches, how-fetch-updates-without-merging ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Preview stale references with `git remote prune origin --dry-run`, then run `git
 git fetch --prune
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Preview which stale remote-tracking branches would be removed without changing anything yet:
    ```bash
    git remote prune origin --dry-run
@@ -43,13 +47,13 @@ git fetch --prune
    ```
    > Displays `[origin/<branch>: gone]` beside any local branch whose upstream was deleted on GitHub so you can review and safely delete merged ones with `git branch -d`.
 
-## How it works
-Your local repository caches remote branch pointers under `.git/refs/remotes/origin/`. Plain `git fetch` adds and updates refs, but leaves old refs behind when branches are deleted on the server. Passing `--prune` (`-p`) removes any local `origin/*` ref that no longer exists on the remote without deleting your own local branches under `refs/heads/`.
-
-## Variations
+#### Variations
 - Prune across every configured remote (`origin`, `upstream`, etc.) at once: `git fetch --all --prune`
 - Prune stale refs for `origin` without downloading new commits: `git remote prune origin`
 - Also prune local tags that no longer exist on the remote (use with care if you keep local-only tags): `git fetch --prune --prune-tags`
+
+## How it works
+Your local repository caches remote branch pointers under `.git/refs/remotes/origin/`. Plain `git fetch` adds and updates refs, but leaves old refs behind when branches are deleted on the server. Passing `--prune` (`-p`) removes any local `origin/*` ref that no longer exists on the remote without deleting your own local branches under `refs/heads/`.
 
 ## Common mistakes
 - Assuming `git fetch --prune` deletes your local branches; it only removes read-only remote-tracking refs (`origin/*`). Your local branches stay intact until you check `git branch -vv` and remove merged ones with `git branch -d <branch>`.

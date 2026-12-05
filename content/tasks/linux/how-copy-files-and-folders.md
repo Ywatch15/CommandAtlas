@@ -9,17 +9,11 @@ alsoAsked:
   - copy files without overwriting existing ones
   - cp -r vs cp -a linux
   - backup a config file before editing linux
-category: linux
+category: file-systems
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [cp, ls]
-relatedTasks:
-  [
-    how-move-or-rename-files,
-    how-sync-folders-incrementally,
-    how-copy-files-over-ssh,
-    how-delete-files-and-folders-safely,
-  ]
+platforms: [ unix ]
+commands: [ cp, ls ]
+relatedTasks: [ how-move-or-rename-files, how-sync-folders-incrementally, how-copy-files-over-ssh, how-delete-files-and-folders-safely ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Use `cp -i <source> <dest>` for a single file, or `cp -a <source-dir> <dest-dir>
 cp -a project-dir project-dir-backup
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Copy a single file safely (prompting before overwriting an existing destination):
    ```bash
    cp -iv config.yaml config.yaml.bak
@@ -49,19 +47,19 @@ cp -a project-dir project-dir-backup
    ```
    > Confirms all expected files, subfolders, and permissions are present in the copy.
 
-## How it works
-Plain `cp` only copies regular files and skips directories. Adding `-r` (or `-R`) walks subdirectories recursively, while `-a` (archive mode) enables recursion and preserves symlinks as symlinks rather than duplicating their targets, along with file modes and modification times.
-
-## Variations
+#### Variations
 - Copy without ever overwriting existing files at the destination: `cp -rn src-folder dest-folder`
 - Copy multiple files into an existing target directory: `cp -iv app.js utils.js config.json dist/`
 - Copy only files newer than the destination (GNU/Linux `cp` only): `cp -ru src-folder dest-folder` (on macOS or across networks, prefer `rsync -au`)
 - Note the trailing-slash difference between Linux and macOS: on macOS/BSD, `cp -R src/ dest` copies the *contents* of `src` into `dest`, whereas on GNU/Linux `cp -r src/ dest` copies the `src` folder itself into `dest` if `dest` already exists; omit the trailing slash on `src` or use `cp -a src/. dest/` for identical behavior on both systems.
 
+## How it works
+Plain `cp` only copies regular files and skips directories. Adding `-r` (or `-R`) walks subdirectories recursively, while `-a` (archive mode) enables recursion and preserves symlinks as symlinks rather than duplicating their targets, along with file modes and modification times.
+
 ## Common mistakes
-- Running `cp folder1 folder2` without `-r` or `-a`, which fails with `cp: -r not specified; omitting directory 'folder1'`.
-- Overwriting an important existing file silently because `cp` overwrites destinations by default—**warning:** `cp` replaces existing destination files with no undo. Check the destination with `ls -la <dest>` first, and use `-i` (interactive prompt) or `-n` (no-clobber).
-- Running `cp folder/* dest/` and missing hidden dotfiles like `.env` or `.gitignore`; copy the directory itself with `cp -a folder/. dest/` instead so dotfiles are included.
+- **Linux and macOS:** Running `cp folder1 folder2` without `-r` or `-a`, which fails with `cp: -r not specified; omitting directory 'folder1'`.
+- **Linux and macOS:** Overwriting an important existing file silently because `cp` overwrites destinations by default—**warning:** `cp` replaces existing destination files with no undo. Check the destination with `ls -la <dest>` first, and use `-i` (interactive prompt) or `-n` (no-clobber).
+- **Linux and macOS:** Running `cp folder/* dest/` and missing hidden dotfiles like `.env` or `.gitignore`; copy the directory itself with `cp -a folder/. dest/` instead so dotfiles are included.
 
 ## See also
 - [cp](/command/cp)

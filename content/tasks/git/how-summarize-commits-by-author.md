@@ -11,9 +11,9 @@ alsoAsked:
   - summarize git commits between two tags by author
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-shortlog, git-log, git-tag]
-relatedTasks: [how-tag-release-version, how-compare-two-branches]
+platforms: [ any ]
+commands: [ git-shortlog, git-log, git-tag ]
+relatedTasks: [ how-tag-release-version, how-compare-two-branches ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git shortlog -sn --no-merges` for a ranked commit count per author, or omit
 git shortlog -sn --no-merges
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Generate a ranked leaderboard of non-merge commits per contributor across the current branch:
    ```bash
    git shortlog -sn --no-merges
@@ -43,14 +47,14 @@ git shortlog -sn --no-merges
    ```
    > Displays commit counts alongside both author name and email so you can spot contributors committing under multiple addresses.
 
-## How it works
-`git shortlog` summarizes `git log` output by bucketing commits under each commit's author header. Passing `-s` (`--summary`) suppresses individual commit titles to print counts only, `-n` (`--numbered`) sorts by commit count descending instead of alphabetically, and `--no-merges` excludes merge commits from the tally.
-
-## Variations
+#### Variations
 - Summarize commits across all branches instead of only `HEAD`: `git shortlog -sn --all --no-merges`
 - Limit the summary to the last 30 days: `git shortlog -sn --no-merges --since="30 days ago"`
 - Limit the summary to changes inside a specific subdirectory: `git shortlog -sn --no-merges -- apps/web/`
 - Group by committer instead of original author (Git 2.26+): `git shortlog -sn --group=committer`
+
+## How it works
+`git shortlog` summarizes `git log` output by bucketing commits under each commit's author header. Passing `-s` (`--summary`) suppresses individual commit titles to print counts only, `-n` (`--numbered`) sorts by commit count descending instead of alphabetically, and `--no-merges` excludes merge commits from the tally.
 
 ## Common mistakes
 - Running `git shortlog` in a non-interactive script or piped input without specifying `HEAD` or a revision range; when standard input is not a terminal, `git shortlog` waits to read `git log` output from stdin and appears to hang, so always pass a ref such as `git shortlog -sn HEAD` in scripts.

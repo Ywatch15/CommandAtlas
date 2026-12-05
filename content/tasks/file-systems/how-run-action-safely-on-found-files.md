@@ -2,18 +2,18 @@
 slug: how-run-action-safely-on-found-files
 question: How do I pass filenames with spaces or special characters from `find` into commands safely?
 alsoAsked:
-- find -print0 and xargs -0 explained
-- pass filenames with spaces from find to command
-- xargs breaks on spaces or quotes in filenames fix
-- find -exec {} + vs xargs -0 linux macos
-- preview xargs command before running on files
-- xargs -r no-run-if-empty when find returns nothing
-- safely run chmod or grep on found files
+  - find -print0 and xargs -0 explained
+  - pass filenames with spaces from find to command
+  - xargs breaks on spaces or quotes in filenames fix
+  - find -exec {} + vs xargs -0 linux macos
+  - preview xargs command before running on files
+  - xargs -r no-run-if-empty when find returns nothing
+  - safely run chmod or grep on found files
 category: file-systems
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [find, xargs]
-relatedTasks: [how-find-files-by-size-and-type, how-find-files-by-age-mtime-ctime]
+platforms: [ unix ]
+commands: [ find, xargs ]
+relatedTasks: [ how-find-files-by-size-and-type, how-find-files-by-age-mtime-ctime ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Pair `find ... -print0` with `xargs -0` (or run `find ... -exec <cmd> {} +` dire
 find ./files -type f -name "*.txt" -print0 | xargs -0 -r echo ls -lh
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview the exact arguments that will be passed before running any state-changing command:
    ```bash
    find ./scripts -type f -name "*.sh" -print0 | xargs -0 -r echo chmod u+x
@@ -43,18 +47,18 @@ find ./files -type f -name "*.txt" -print0 | xargs -0 -r echo ls -lh
    ```
    > Passes matched files in safe batches to `chmod u+x` and naturally does nothing if zero files match.
 
-## How it works
-Standard `xargs` without `-0` treats whitespace (`space`, `tab`, `newline`) and quote characters (`'`, `"`, `\`) as delimiters, breaking a file named `quarterly report.pdf` into two separate arguments. Because NUL (`\0`) cannot appear inside a POSIX filename, `-print0` writes NUL-delimited paths and `xargs -0` reads NUL-delimited paths verbatim.
-
-## Variations
+#### Variations
 - Insert each filename into a specific argument slot using `-I {}` (for example, copying matching files to a backup directory): `find ./docs -type f -name "*.pdf" -print0 | xargs -0 -I {} cp -iv {} ./backup/`
 - Run a command across up to 4 parallel workers (`-P 4`, `-n 1` per job): `find ./logs -type f -name "*.log" -print0 | xargs -0 -n 1 -P 4 gzip`
 - Prompt interactively before each command batch is executed: `find ./temp -type f -name "*.tmp" -print0 | xargs -0 -p rm`
 
+## How it works
+Standard `xargs` without `-0` treats whitespace (`space`, `tab`, `newline`) and quote characters (`'`, `"`, `\`) as delimiters, breaking a file named `quarterly report.pdf` into two separate arguments. Because NUL (`\0`) cannot appear inside a POSIX filename, `-print0` writes NUL-delimited paths and `xargs -0` reads NUL-delimited paths verbatim.
+
 ## Common mistakes
-- Piping plain `find . -name "*.bak" | xargs rm` without `-print0` and `-0`—**warning:** spaces in filenames can split a path into separate arguments and delete an unintended file, while quotes or backslashes can cause `xargs` syntax errors. Always use `-print0 | xargs -0` (or `-exec ... {} +`) and preview first.
-- Running `find ... -print0 | xargs -0 grep "foo"` on GNU/Linux without `-r` when zero files match; `grep` receives no filenames and waits reading from `stdin`. Include `-r` (on GNU/Linux and modern macOS) or use `-exec grep -H "foo" {} +`.
-- Using `-exec cmd {} \;` instead of `-exec cmd {} +` on large file sets, which forks a new process for every single file instead of batching arguments.
+- **Linux and macOS:** Piping plain `find . -name "*.bak" | xargs rm` without `-print0` and `-0`—**warning:** spaces in filenames can split a path into separate arguments and delete an unintended file, while quotes or backslashes can cause `xargs` syntax errors. Always use `-print0 | xargs -0` (or `-exec ... {} +`) and preview first.
+- **Linux and macOS:** Running `find ... -print0 | xargs -0 grep "foo"` on GNU/Linux without `-r` when zero files match; `grep` receives no filenames and waits reading from `stdin`. Include `-r` (on GNU/Linux and modern macOS) or use `-exec grep -H "foo" {} +`.
+- **Linux and macOS:** Using `-exec cmd {} \;` instead of `-exec cmd {} +` on large file sets, which forks a new process for every single file instead of batching arguments.
 
 ## See also
 - [find](/command/find)

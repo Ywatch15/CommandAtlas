@@ -2,18 +2,18 @@
 slug: how-erase-last-commit-and-changes
 question: How do I completely delete my last local commit and discard its code changes?
 alsoAsked:
-- delete last git commit and all its changes
-- git reset hard head 1
-- completely remove my most recent commit locally
-- wipe last commit and throw away code edits
-- erase accidental commit before pushing
-- undo last commit and revert files to previous commit
-- nuke latest local commit in git
+  - delete last git commit and all its changes
+  - git reset hard head 1
+  - completely remove my most recent commit locally
+  - wipe last commit and throw away code edits
+  - erase accidental commit before pushing
+  - undo last commit and revert files to previous commit
+  - nuke latest local commit in git
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-reset, git-show, git-status, git-reflog]
-relatedTasks: [how-undo-last-commit-keep-code, how-recover-lost-commits-after-reset, how-safely-undo-pushed-commit, how-reset-local-branch-to-match-remote]
+platforms: [ any ]
+commands: [ git-reset, git-show, git-status, git-reflog ]
+relatedTasks: [ how-undo-last-commit-keep-code, how-recover-lost-commits-after-reset, how-safely-undo-pushed-commit, how-reset-local-branch-to-match-remote ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Inspect the commit and working tree first, then run `git reset --hard HEAD~1` to
 git reset --hard HEAD~1
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify what is inside the commit you are about to erase and check for uncommitted edits:
    ```bash
    git show --stat HEAD && git status
@@ -49,14 +53,14 @@ git reset --hard HEAD~1
    ```
    > Shows the previous commit as the new `HEAD` and confirms the working tree has no tracked modifications.
 
-## How it works
-`git reset --hard HEAD~1` moves the current branch pointer one parent back and resets both the staging index and all tracked working-tree files to match that earlier commit. The erased commit becomes unreachable from the branch, though Git retains it locally in `git reflog` until garbage collection runs; any uncommitted edits in tracked files, however, are permanently overwritten.
-
-## Variations
+#### Variations
 - Erase the last 3 local commits and their tracked changes: `git reset --hard HEAD~3`
 - Undo the last commit while keeping all of its code changes staged instead of deleting them: `git reset --soft HEAD~1`
 - Undo a commit that was already pushed to a shared branch without rewriting history: `git revert HEAD`
 - On Windows Command Prompt (`cmd.exe`), use `HEAD~1` rather than `HEAD^`, because `cmd.exe` treats unquoted `^` as an escape character.
+
+## How it works
+`git reset --hard HEAD~1` moves the current branch pointer one parent back and resets both the staging index and all tracked working-tree files to match that earlier commit. The erased commit becomes unreachable from the branch, though Git retains it locally in `git reflog` until garbage collection runs; any uncommitted edits in tracked files, however, are permanently overwritten.
 
 ## Common mistakes
 - Running `git reset --hard HEAD~1` while you have uncommitted edits in your working tree—**warning:** `--hard` permanently destroys uncommitted changes to tracked files and `git reflog` cannot recover them. Check `git status` and `git diff` first, or run `git stash` before resetting.

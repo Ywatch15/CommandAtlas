@@ -2,18 +2,18 @@
 slug: how-copy-files-to-or-from-container
 question: How do I copy a config file or log between my host machine and a container?
 alsoAsked:
-- copy file from docker container to host
-- docker cp command copy file into container
-- extract log file out of stopped docker container
-- copy directory between host and running container docker
-- overwrite nginx config inside container with docker cp
-- docker cp symlink behavior linux macos windows
-- transfer files from container without volume
+  - copy file from docker container to host
+  - docker cp command copy file into container
+  - extract log file out of stopped docker container
+  - copy directory between host and running container docker
+  - overwrite nginx config inside container with docker cp
+  - docker cp symlink behavior linux macos windows
+  - transfer files from container without volume
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-cp]
-relatedTasks: [how-mount-local-folder-into-container, how-run-container-in-background, how-list-running-and-stopped-containers]
+platforms: [ any ]
+commands: [ docker-cp ]
+relatedTasks: [ how-mount-local-folder-into-container, how-run-container-in-background, how-list-running-and-stopped-containers ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker cp <container>:<container-path> <host-path>` to copy files out of a 
 docker cp web-server:/var/log/nginx/access.log ./access.log
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Copy a log or configuration file out of a container onto your host machine:
    ```bash
    docker cp web-server:/var/log/nginx/access.log ./access.log
@@ -43,13 +47,13 @@ docker cp web-server:/var/log/nginx/access.log ./access.log
    ```
    > Applies the copied configuration cleanly inside the running container.
 
-## How it works
-`docker cp` streams file or directory archives directly between the host filesystem and a container's filesystem via the Docker daemon API. Unlike `docker exec`, it works on both running and stopped containers and does not require a shell (`sh` or `bash`) inside the image.
-
-## Variations
+#### Variations
 - Copy the *contents* of a container directory into an existing host folder without creating a nested subfolder: `docker cp web-server:/etc/nginx/. ./nginx-backup/`
 - Preserve original file ownership and permissions when copying from a container to the host: `docker cp -a web-server:/app/output ./output`
 - Follow symbolic links when copying out of a container instead of copying the symlink itself: `docker cp -L web-server:/app/current-log.log ./current-log.log`
+
+## How it works
+`docker cp` streams file or directory archives directly between the host filesystem and a container's filesystem via the Docker daemon API. Unlike `docker exec`, it works on both running and stopped containers and does not require a shell (`sh` or `bash`) inside the image.
 
 ## Common mistakes
 - Relying on `docker cp` to persist application data or configuration changes permanently; changes made inside a container's writable layer disappear when the container is recreated or removed, and are not included in your `Dockerfile`—use bind mounts or named volumes for ongoing work.

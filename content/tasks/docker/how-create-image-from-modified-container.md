@@ -11,14 +11,9 @@ alsoAsked:
   - debug stopped container by committing it to image
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-commit, docker-images, docker-run]
-relatedTasks:
-  [
-    how-check-changed-files-inside-container,
-    how-override-container-entrypoint-for-debugging,
-    how-inspect-image-layers-and-size,
-  ]
+platforms: [ any ]
+commands: [ docker-commit, docker-images, docker-run ]
+relatedTasks: [ how-check-changed-files-inside-container, how-override-container-entrypoint-for-debugging, how-inspect-image-layers-and-size ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Inspect the container's modified files first with `docker diff <container>`, the
 docker commit -m "Debug snapshot" my-app my-app:debug-snapshot
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Audit what changed inside the container before snapshotting (and ensure no secrets were written into `/tmp` or `/app`):
    ```bash
    docker diff my-app
@@ -48,13 +47,13 @@ docker commit -m "Debug snapshot" my-app my-app:debug-snapshot
    ```
    > Opens an interactive shell inside an identical copy of the snapshotted filesystem.
 
-## How it works
-`docker commit` freezes the container's upper `overlay2` read-write layer into a new read-only OCI image layer stacked on top of the container's base image, preserving `ENV`, `WORKDIR`, and `ENTRYPOINT` metadata. By default it pauses the container momentarily during the snapshot unless `--pause=false` is passed.
-
-## Variations
+#### Variations
 - Commit a *crashed/stopped* container whose entrypoint failed, then inspect its state with `--entrypoint sh`.
 - Override `CMD` or `ENV` while committing with `--change`: `docker commit --change='CMD ["sh"]' my-app my-app:debug`
 - Avoid pausing a latency-sensitive live container during forensics (only for read-only inspection): `docker commit --pause=false my-app my-app:live-snap`
+
+## How it works
+`docker commit` freezes the container's upper `overlay2` read-write layer into a new read-only OCI image layer stacked on top of the container's base image, preserving `ENV`, `WORKDIR`, and `ENTRYPOINT` metadata. By default it pauses the container momentarily during the snapshot unless `--pause=false` is passed.
 
 ## Common mistakes
 - Using `docker commit` as a substitute for a `Dockerfile` in production—**warning:** committed images are opaque, unrepeatable "snowflake" builds with no source history and can accidentally bake in temporary secrets, caches, or `root` debug tools. Use `docker commit` strictly for debugging/forensics and codify permanent changes in your `Dockerfile`.

@@ -2,16 +2,16 @@
 slug: how-check-and-repair-ext4-filesystem
 question: How do I check and repair an unmounted ext4 filesystem safely with fsck?
 alsoAsked:
-- run fsck on ext4 partition
-- repair corrupted ext4 filesystem
-- check ext4 disk errors safely
-- unmount and fsck ext4
-- fix ext4 filesystem inconsistency
+  - run fsck on ext4 partition
+  - repair corrupted ext4 filesystem
+  - check ext4 disk errors safely
+  - unmount and fsck ext4
+  - fix ext4 filesystem inconsistency
 category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [fsck, umount, lsblk]
-relatedTasks: [how-check-xfs-filesystem-health, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab]
+platforms: [ unix ]
+commands: [ fsck, umount, lsblk ]
+relatedTasks: [ how-check-xfs-filesystem-health, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Confirm the target partition with `lsblk`, unmount it with `umount`, and run `su
 sudo umount /dev/sdXN && sudo fsck -n /dev/sdXN
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Identify the exact block device and mount point for the ext4 partition.
 
 ```bash
@@ -44,18 +48,18 @@ sudo fsck -n /dev/sdXN
 ```
 > Checks filesystem structures without writing changes (`-n`) and reports any errors or clean status; run `sudo fsck -y /dev/sdXN` only after reviewing the report.
 
-## How it works
-`fsck` invokes `e2fsck` for `ext4` filesystems to verify superblocks, group descriptors, inode tables, directory entries, and block bitmaps. Running against an unmounted filesystem prevents concurrent kernel writes from corrupting metadata during inspection and repair.
-
-## Variations
+#### Variations
 - Force a full check even if the filesystem is marked clean: `sudo fsck -f -n /dev/sdXN`.
 - Specify `ext4` explicitly when needed: `sudo fsck -t ext4 -n /dev/sdXN`.
 - Use `findmnt /dev/sdXN` to verify whether a partition is still mounted before unmounting.
 
+## How it works
+`fsck` invokes `e2fsck` for `ext4` filesystems to verify superblocks, group descriptors, inode tables, directory entries, and block bitmaps. Running against an unmounted filesystem prevents concurrent kernel writes from corrupting metadata during inspection and repair.
+
 ## Common mistakes
-- **Warning:** Running `fsck` with repair flags on a mounted read-write filesystem can cause severe filesystem corruption or data loss; always unmount first or run `-n` for read-only inspection.
-- Targeting the wrong device node (such as `/dev/sda` instead of `/dev/sda1`) can write to the wrong structure; verify with `lsblk -f` first.
-- Ignoring `umount: target is busy` by forcing unmounts while active processes are writing; stop services using the mount point first.
+- **Linux and macOS:** **Warning:** Running `fsck` with repair flags on a mounted read-write filesystem can cause severe filesystem corruption or data loss; always unmount first or run `-n` for read-only inspection.
+- **Linux and macOS:** Targeting the wrong device node (such as `/dev/sda` instead of `/dev/sda1`) can write to the wrong structure; verify with `lsblk -f` first.
+- **Linux and macOS:** Ignoring `umount: target is busy` by forcing unmounts while active processes are writing; stop services using the mount point first.
 
 ## See also
 - [command](/command/fsck)

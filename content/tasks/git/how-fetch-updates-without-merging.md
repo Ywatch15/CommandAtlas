@@ -11,8 +11,8 @@ alsoAsked:
   - update origin/main locally without changing my branch
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-fetch, git-log, git-diff, git-merge]
+platforms: [ any ]
+commands: [ git-fetch, git-log, git-diff, git-merge ]
 relatedTasks: []
 status: draft
 ---
@@ -24,7 +24,11 @@ Run `git fetch origin` to download remote commits into your remote-tracking bran
 git fetch origin
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Download all new commits and branch references from `origin`:
    ```bash
    git fetch origin
@@ -49,13 +53,13 @@ git fetch origin
    ```
    > Fast-forwards your branch to `origin/main`, or aborts cleanly if you have diverged local commits.
 
-## How it works
-`git fetch` downloads missing commit objects from the remote repository and updates only remote-tracking branches under `.git/refs/remotes/<remote>/` (such as `origin/main`). Your local branches (`.git/refs/heads/*`), staging area, and working tree stay completely unchanged until you explicitly merge or rebase.
-
-## Variations
+#### Variations
 - Fetch from all configured remotes and remove stale references to deleted remote branches: `git fetch --all --prune`
 - Fetch only a single branch to reduce network transfer: `git fetch origin main`
 - Inspect incoming commits against whichever upstream your current branch tracks (quote `'@{u}'` in Windows PowerShell): `git log --oneline "HEAD..@{u}"`
+
+## How it works
+`git fetch` downloads missing commit objects from the remote repository and updates only remote-tracking branches under `.git/refs/remotes/<remote>/` (such as `origin/main`). Your local branches (`.git/refs/heads/*`), staging area, and working tree stay completely unchanged until you explicitly merge or rebase.
 
 ## Common mistakes
 - Running `git fetch` and wondering why your files on disk did not update; fetching intentionally stops before merging, so follow up with `git merge origin/<branch>` or `git rebase origin/<branch>` when ready.

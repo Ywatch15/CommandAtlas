@@ -11,9 +11,9 @@ alsoAsked:
   - "how do I leave this branch and go to develop"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-switch, git-checkout, git-branch, git-fetch, git-status]
-relatedTasks: [how-list-all-branches, how-create-and-switch-branch, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-switch, git-checkout, git-branch, git-fetch, git-status ]
+relatedTasks: [ how-list-all-branches, how-create-and-switch-branch, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git switch <branch-name>` to move your working tree and `HEAD` over to anot
 git switch main
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check for uncommitted edits that might conflict with the target branch:
    ```bash
    git status
@@ -43,13 +47,13 @@ git switch main
    ```
    > Downloads remote refs, creates a local `feature-api` branch tracking `origin/feature-api`, and switches to it.
 
-## How it works
-`git switch` updates `HEAD` to point to the target branch ref and replaces tracked files in your working tree to match that branch's latest commit. If no local branch matches the name but exactly one remote has a branch with that name, Git automatically creates a local tracking branch for it.
-
-## Variations
+#### Variations
 - Jump back to the branch you were just on: `git switch -`
 - Use the older command on Git versions before 2.23: `git checkout develop`
 - Explicitly track a remote branch when multiple remotes share the same branch name: `git switch --track origin/feature-api`
+
+## How it works
+`git switch` updates `HEAD` to point to the target branch ref and replaces tracked files in your working tree to match that branch's latest commit. If no local branch matches the name but exactly one remote has a branch with that name, Git automatically creates a local tracking branch for it.
 
 ## Common mistakes
 - Switching branches while uncommitted local changes touch files that differ on the target branch, which causes Git to abort with `Your local changes to the following files would be overwritten by checkout`; commit your work or run `git stash` first.

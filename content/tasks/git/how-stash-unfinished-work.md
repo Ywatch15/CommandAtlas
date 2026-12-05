@@ -11,15 +11,9 @@ alsoAsked:
   - put changes aside temporarily in git
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-stash, git-status]
-relatedTasks:
-  [
-    how-bring-back-stashed-work,
-    how-stash-untracked-new-files,
-    how-switch-to-existing-branch,
-    how-work-on-two-branches-simultaneously,
-  ]
+platforms: [ any ]
+commands: [ git-stash, git-status ]
+relatedTasks: [ how-bring-back-stashed-work, how-stash-untracked-new-files, how-switch-to-existing-branch, how-work-on-two-branches-simultaneously ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Run `git stash push -m "<description>"` to save your staged and unstaged changes
 git stash push -m "WIP: navbar refactor"
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check which files are modified, staged, or untracked before stashing:
    ```bash
    git status
@@ -55,15 +53,15 @@ git stash push -m "WIP: navbar refactor"
    ```
    > Prints `stash@{0}: On <branch>: WIP: navbar refactor` so you can find and restore it later.
 
-## How it works
-`git stash push` snapshots your tracked working-directory edits and staging index as special commit objects stored on a local stack referenced by `refs/stash`, then restores your tracked files to match `HEAD`. Stashes stay strictly local to your repository and are never uploaded by `git push`.
-
-## Variations
+#### Variations
 - Include brand-new untracked files alongside tracked modifications: `git stash push -u -m "WIP: new component"`
 - Stash only one specific file or directory while leaving other edits in your working tree: `git stash push -m "WIP: auth only" -- src/auth.js`
 - Keep already-staged changes in the index while stashing only unstaged edits (useful for testing what you are about to commit): `git stash push --keep-index`
 - Interactively choose specific change hunks to stash: `git stash push -p`
 - On Windows Command Prompt (`cmd.exe`), always wrap the `-m` message in double quotes (`git stash push -m "WIP: navbar"`), because single quotes do not group spaces in `cmd.exe`.
+
+## How it works
+`git stash push` snapshots your tracked working-directory edits and staging index as special commit objects stored on a local stack referenced by `refs/stash`, then restores your tracked files to match `HEAD`. Stashes stay strictly local to your repository and are never uploaded by `git push`.
 
 ## Common mistakes
 - Running plain `git stash` when you created new files and expecting them to be saved; plain `git stash` skips untracked files, so use `git stash push -u` if new files should be included.

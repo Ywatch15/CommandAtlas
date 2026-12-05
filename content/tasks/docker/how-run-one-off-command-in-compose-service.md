@@ -11,14 +11,9 @@ alsoAsked:
   - run artisan or rails db:migrate with docker compose
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-compose, docker-exec]
-relatedTasks:
-  [
-    how-recreate-single-compose-service,
-    how-remove-all-stopped-containers,
-    how-debug-container-dns-and-networking,
-  ]
+platforms: [ any ]
+commands: [ docker-compose, docker-exec ]
+relatedTasks: [ how-recreate-single-compose-service, how-remove-all-stopped-containers, how-debug-container-dns-and-networking ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Use `docker compose exec <service> <cmd>` to run a command inside an *already ru
 docker compose run --rm api npm run migrate
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Option A (Service is already running and you want zero startup overhead): Execute inside the live container:
    ```bash
    docker compose exec api npm run migrate
@@ -48,13 +47,13 @@ docker compose run --rm api npm run migrate
    ```
    > Prevents `the input device is not a TTY` errors in CI pipelines or piped commands.
 
-## How it works
-`docker compose exec` attaches to a currently running service container (like `docker exec`), whereas `docker compose run` provisions a brand-new container from that service's image, environment, and volume config with its `ports:` mapping disabled by default so it does not collide with the running service. Passing `--rm` ensures the ephemeral container is removed as soon as the command exits.
-
-## Variations
+#### Variations
 - Skip starting `depends_on` services when running a purely standalone command (like a linter): `docker compose run --rm --no-deps api npm run lint`
 - Open an interactive database shell inside a running `db` service: `docker compose exec db psql -U postgres`
 - Override the service entrypoint when running a one-off debug command: `docker compose run --rm --entrypoint sh api`
+
+## How it works
+`docker compose exec` attaches to a currently running service container (like `docker exec`), whereas `docker compose run` provisions a brand-new container from that service's image, environment, and volume config with its `ports:` mapping disabled by default so it does not collide with the running service. Passing `--rm` ensures the ephemeral container is removed as soon as the command exits.
 
 ## Common mistakes
 - Running `docker compose run api ...` *without* `--rm`, which leaves behind a new stopped container (`project-api-run-...`) on every migration or test run; always include `--rm`.

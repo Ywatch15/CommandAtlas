@@ -11,9 +11,9 @@ alsoAsked:
   - "link git init folder to github"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-remote, git-push, git-branch]
-relatedTasks: [how-create-and-switch-branch, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-remote, git-push, git-branch ]
+relatedTasks: [ how-create-and-switch-branch, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Register the remote URL as `origin` with `git remote add`, then push your branch
 git remote add origin https://github.com/owner/repo.git && git push -u origin main
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Ensure your local branch is named `main` (and that you have at least one commit):
    ```bash
    git branch -M main
@@ -49,13 +53,13 @@ git remote add origin https://github.com/owner/repo.git && git push -u origin ma
    ```
    > First simulates the push without modifying the remote, then uploads your commits to `origin/main` and sets upstream tracking.
 
-## How it works
-`git remote add origin <url>` writes the remote name and URL into `.git/config` without sending any network requests. Running `git push -u origin main` transfers your local commit history to the remote server and saves `origin/main` as the default upstream branch for future `git push` and `git pull` calls.
-
-## Variations
+#### Variations
 - Link over SSH instead of HTTPS (requires an SSH key registered on the Git host): `git remote add origin git@github.com:owner/repo.git`
 - Fix a typo if `origin` already exists (`error: remote origin already exists`): `git remote set-url origin https://github.com/owner/repo.git`
 - Add a second remote (for example, `upstream` when working on a fork): `git remote add upstream https://github.com/original/repo.git`
+
+## How it works
+`git remote add origin <url>` writes the remote name and URL into `.git/config` without sending any network requests. Running `git push -u origin main` transfers your local commit history to the remote server and saves `origin/main` as the default upstream branch for future `git push` and `git pull` calls.
 
 ## Common mistakes
 - Pushing before creating an initial commit, which fails with `error: src refspec main does not match any`; run `git add` and `git commit` first.

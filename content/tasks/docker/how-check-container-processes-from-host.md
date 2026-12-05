@@ -11,14 +11,9 @@ alsoAsked:
   - docker top with ps flags aux
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-exec, docker-inspect]
-relatedTasks:
-  [
-    how-debug-distroless-or-minimal-container,
-    how-limit-container-memory-and-cpu,
-    how-view-running-containers,
-  ]
+platforms: [ any ]
+commands: [ docker-ps, docker-exec, docker-inspect ]
+relatedTasks: [ how-debug-distroless-or-minimal-container, how-limit-container-memory-and-cpu, how-view-running-containers ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker top <container>` to list every running process inside a container di
 docker top my-app aux
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the target container is running:
    ```bash
    docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
@@ -48,13 +47,13 @@ docker top my-app aux
    ```
    > Displays host-mapped PIDs alongside user, CPU%, memory%, and executable name.
 
-## How it works
-Containers share the host Linux kernel, so every process inside a container is also a normal kernel process in the host's root PID namespace (even though the container only sees PID 1, 2, ... inside its own PID namespace). `docker top` queries the Docker daemon to read the container's cgroup/namespace PIDs and passes your flags to the host's `ps` implementation.
-
-## Variations
+#### Variations
 - Check live CPU, memory, network, and disk I/O across all running containers without `docker top`: `docker stats --no-stream`
 - Check only the main PID 1 host process ID via `docker inspect`: `docker inspect --format '{{.State.Pid}}' my-app`
 - Combine with `how-debug-distroless-or-minimal-container` when you need a full shell in the same PID/network namespace.
+
+## How it works
+Containers share the host Linux kernel, so every process inside a container is also a normal kernel process in the host's root PID namespace (even though the container only sees PID 1, 2, ... inside its own PID namespace). `docker top` queries the Docker daemon to read the container's cgroup/namespace PIDs and passes your flags to the host's `ps` implementation.
 
 ## Common mistakes
 - Confusing the `PID` printed by `docker top` (which is the **host** PID) with the PID inside the container (`PID 1`); do not run `kill <host-pid>` inside `docker exec`, because inside the container that PID number does not match.

@@ -2,18 +2,18 @@
 slug: how-unmount-drive-safely
 question: How do I safely flush writes and unmount a drive or mount point?
 alsoAsked:
-- safely unmount USB drive or partition in linux
-- umount command vs unmount typo
-- flush disk write cache before unplugging USB drive
-- check if drive is still mounted after umount
-- unmount by mount point or device path linux
-- why does umount take a few seconds before returning
-- safely eject external drive in linux terminal
+  - safely unmount USB drive or partition in linux
+  - umount command vs unmount typo
+  - flush disk write cache before unplugging USB drive
+  - check if drive is still mounted after umount
+  - unmount by mount point or device path linux
+  - why does umount take a few seconds before returning
+  - safely eject external drive in linux terminal
 category: file-systems
 difficulty: beginner
-supportedOS: [linux]
-commands: [umount, umount]
-relatedTasks: [how-mount-partition-or-usb-drive, how-find-what-process-locks-mount, how-list-block-devices-and-partitions]
+platforms: [ unix ]
+commands: [ umount, umount ]
+relatedTasks: [ how-mount-partition-or-usb-drive, how-find-what-process-locks-mount, how-list-block-devices-and-partitions ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Leave the mounted folder first (`cd ~`), run `sudo umount /mnt/usb` (and wait un
 cd ~ && sudo umount /mnt/usb && umount
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Ensure your terminal's current working directory is outside the mount point:
    ```bash
    cd ~
@@ -43,18 +47,18 @@ cd ~ && sudo umount /mnt/usb && umount
    ```
    > Forces any remaining dirty buffers to disk and confirms `/mnt/usb` is no longer in the active mount table.
 
-## How it works
-Linux caches disk writes in RAM (`page cache`) to improve throughput and writes them asynchronously in the background. `umount` atomically flushes all dirty pages belonging to that mounted filesystem to the underlying block device, replays/closes journal state, and removes the mount point from the kernel's mount namespace.
-
-## Variations
+#### Variations
 - Unmount by device path instead of mount point: `sudo umount /dev/sdb1`
 - Unmount and power down a USB drive cleanly as a non-root user on desktop Linux systems with `udisks2`: `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb`
 - Unmount on macOS from the terminal: `diskutil unmount /Volumes/MY_USB` (or `diskutil eject /dev/disk4`)
 
+## How it works
+Linux caches disk writes in RAM (`page cache`) to improve throughput and writes them asynchronously in the background. `umount` atomically flushes all dirty pages belonging to that mounted filesystem to the underlying block device, replays/closes journal state, and removes the mount point from the kernel's mount namespace.
+
 ## Common mistakes
-- Unplugging a USB stick or external drive immediately without running `umount`—**warning:** buffered writes still sitting in RAM never reach the drive, causing silent file truncation or filesystem corruption. Always wait for `sudo umount` to exit cleanly before disconnecting hardware.
-- Typing `unmount` instead of `umount` (the Unix command is spelled `umount`, with no `n` after `u`).
-- Using `sudo umount -l` (lazy unmount) as a shortcut when `target is busy` and immediately pulling the USB cable—**warning:** `-l` detaches the path from the directory tree while background processes keep writing to the device; always inspect and close locking processes first.
+- **Linux and macOS:** Unplugging a USB stick or external drive immediately without running `umount`—**warning:** buffered writes still sitting in RAM never reach the drive, causing silent file truncation or filesystem corruption. Always wait for `sudo umount` to exit cleanly before disconnecting hardware.
+- **Linux and macOS:** Typing `unmount` instead of `umount` (the Unix command is spelled `umount`, with no `n` after `u`).
+- **Linux and macOS:** Using `sudo umount -l` (lazy unmount) as a shortcut when `target is busy` and immediately pulling the USB cable—**warning:** `-l` detaches the path from the directory tree while background processes keep writing to the device; always inspect and close locking processes first.
 
 ## See also
 - [umount](/command/umount)

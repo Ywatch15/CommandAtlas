@@ -11,9 +11,9 @@ alsoAsked:
   - point local repo to new github url
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-remote, git-fetch]
-relatedTasks: [how-connect-local-repo-to-remote]
+platforms: [ any ]
+commands: [ git-remote, git-fetch ]
+relatedTasks: [ how-connect-local-repo-to-remote ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git remote -v` to inspect your current remote URLs, and `git remote set-url
 git remote set-url origin https://github.com/owner/new-repo.git
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. View all configured remotes and their fetch and push URLs:
    ```bash
    git remote -v
@@ -43,14 +47,14 @@ git remote set-url origin https://github.com/owner/new-repo.git
    ```
    > Prints the new `origin` URLs and confirms Git can authenticate and read refs from the updated repository.
 
-## How it works
-Git stores remote names and URLs in the local repository's `.git/config` file under `[remote "<name>"]`. `git remote set-url` updates that `url` field in place without changing your branches, commits, or working directory.
-
-## Variations
+#### Variations
 - Switch `origin` from HTTPS to SSH: `git remote set-url origin git@github.com:owner/repo.git`
 - Inspect detailed remote info including tracked branches and HEAD branch: `git remote show origin`
 - Rename a remote instead of changing its URL: `git remote rename origin upstream`
 - Remove an unused remote cleanly: `git remote remove old-remote`
+
+## How it works
+Git stores remote names and URLs in the local repository's `.git/config` file under `[remote "<name>"]`. `git remote set-url` updates that `url` field in place without changing your branches, commits, or working directory.
 
 ## Common mistakes
 - Running `git remote add origin <new-url>` to update an existing remote, which fails with `error: remote origin already exists`; use `git remote set-url origin <new-url>` instead.

@@ -11,15 +11,9 @@ alsoAsked:
   - see when linux machine was last booted
 category: linux
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [uptime, top]
-relatedTasks:
-  [
-    how-find-what-is-eating-cpu-or-ram,
-    how-check-ram-and-swap-usage,
-    how-benchmark-or-inspect-disk-io,
-    how-check-linux-os-and-kernel-version,
-  ]
+platforms: [ unix ]
+commands: [ uptime, top ]
+relatedTasks: [ how-find-what-is-eating-cpu-or-ram, how-check-ram-and-swap-usage, how-benchmark-or-inspect-disk-io, how-check-linux-os-and-kernel-version ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Run `uptime && nproc` on Linux (or `uptime && sysctl -n hw.ncpu` on macOS) and c
 uptime && nproc
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Print current uptime, logged-in users, and the 1-, 5-, and 15-minute load averages alongside your logical CPU core count:
    ```bash
    uptime && nproc
@@ -49,19 +47,19 @@ uptime && nproc
    ```
    > Shows the `%Cpu(s)` breakdown (`us` user, `sy` kernel, `id` idle, `wa` I/O wait) plus the top active processes on Linux (on macOS, run `top -l 1 | head -n 15`).
 
-## How it works
-On Linux, `uptime` reads `/proc/uptime` (seconds since boot) and `/proc/loadavg` (exponentially damped averages of processes either running/waiting for CPU **or** blocked in uninterruptible disk I/O wait `D` state). A sustained load average below your `nproc` core count indicates available capacity; a sustained load higher than your core count means work is queuing up.
-
-## Variations
+#### Variations
 - Display human-friendly uptime without load figures (GNU/Linux `uptime` only): `uptime -p`
 - View the history of previous reboots and unexpected crashes on Linux: `last -x reboot shutdown | head -n 10`
 - Check core count and load together on macOS (macOS does not ship `nproc` or `uptime -s`): `uptime && sysctl -n hw.ncpu && sysctl -n kern.boottime`
 - Inspect raw load average and currently runnable threads directly from the Linux kernel: `cat /proc/loadavg`
 
+## How it works
+On Linux, `uptime` reads `/proc/uptime` (seconds since boot) and `/proc/loadavg` (exponentially damped averages of processes either running/waiting for CPU **or** blocked in uninterruptible disk I/O wait `D` state). A sustained load average below your `nproc` core count indicates available capacity; a sustained load higher than your core count means work is queuing up.
+
 ## Common mistakes
-- Assuming a load average of `4.00` always means the server is overloaded; on a 16-core server a load of `4.00` is only ~25% capacity, whereas on a 1-core VM it means 4x saturation. Always divide load by `nproc`.
-- Assuming high load average always means high CPU usage; Linux includes uninterruptible disk I/O (`D` state) in load averages, so a failing or saturated disk can push load average to `20.0` while CPU sits 90% idle—always check `%wa` in `top`.
-- Looking only at the 1-minute average during a brief cron job or deploy spike; compare the 1-, 5-, and 15-minute values to see whether load is rising (`8.0, 4.0, 1.5`) or recovering (`1.5, 4.0, 8.0`).
+- **Linux and macOS:** Assuming a load average of `4.00` always means the server is overloaded; on a 16-core server a load of `4.00` is only ~25% capacity, whereas on a 1-core VM it means 4x saturation. Always divide load by `nproc`.
+- **Linux and macOS:** Assuming high load average always means high CPU usage; Linux includes uninterruptible disk I/O (`D` state) in load averages, so a failing or saturated disk can push load average to `20.0` while CPU sits 90% idle—always check `%wa` in `top`.
+- **Linux and macOS:** Looking only at the 1-minute average during a brief cron job or deploy spike; compare the 1-, 5-, and 15-minute values to see whether load is rising (`8.0, 4.0, 1.5`) or recovering (`1.5, 4.0, 8.0`).
 
 ## See also
 - [uptime](/command/uptime)

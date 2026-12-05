@@ -2,18 +2,18 @@
 slug: how-recover-locked-directory-permissions
 question: How do I recover when `chmod` removes execute permissions on a folder and locks me out?
 alsoAsked:
-- locked out of folder after chmod 644 or 000 linux
-- restore execute bit on directory with chmod -R u+rwX
-- cannot enter or list directory permission denied after chmod
-- inspect locked directory mode and owner with ls
-- unlock nested folders when find gets permission denied
-- fix chmod mistake on project folder safely
-- recover locked directory without 777
-category: file-systems
+  - locked out of folder after chmod 644 or 000 linux
+  - restore execute bit on directory with chmod -R u+rwX
+  - cannot enter or list directory permission denied after chmod
+  - inspect locked directory mode and owner with ls
+  - unlock nested folders when find gets permission denied
+  - fix chmod mistake on project folder safely
+  - recover locked directory without 777
+category: permissions
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [chmod, ls, find]
-relatedTasks: [how-change-owner-and-group-recursively, how-audit-suid-and-world-writable-paths]
+platforms: [ unix ]
+commands: [ chmod, ls, find ]
+relatedTasks: [ how-change-owner-and-group-recursively, how-audit-suid-and-world-writable-paths ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Because `chmod` checks inode ownership rather than directory traversal permissio
 chmod -R u+rwX ./locked-folder
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Check the locked folder's current mode and owner using `ls` (does not require entering or listing the directory):
    ```bash
    ls -c '%a %A %U:%G %n' ./locked-folder
@@ -49,18 +53,18 @@ chmod -R u+rwX ./locked-folder
    ```
    > Confirms `755` (`drwxr-xr-x`) and lists files without `Permission denied`.
 
-## How it works
-Permission bits on a directory govern *path lookup and listing inside* that directory, whereas `chmod(2)` checks whether the caller owns the target inode (or has `CAP_FOWNER` / `root`) and can traverse *parent* directories. Passing `-R u+rwX` updates directories before descending into them so nested locked subdirectories can still be entered and repaired.
-
-## Variations
+#### Variations
 - Unlock only the outer folder without recursing into subdirectories: `chmod u+rwx ./locked-folder`
 - Unlock a folder owned by `root`: `sudo chmod -R u+rwX /srv/locked-folder`
 - Repair a locked `~/.ssh` directory safely without opening keys to group/others: `chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_* 2>/dev/null; chmod 644 ~/.ssh/*.pub 2>/dev/null`
 
+## How it works
+Permission bits on a directory govern *path lookup and listing inside* that directory, whereas `chmod(2)` checks whether the caller owns the target inode (or has `CAP_FOWNER` / `root`) and can traverse *parent* directories. Passing `-R u+rwX` updates directories before descending into them so nested locked subdirectories can still be entered and repaired.
+
 ## Common mistakes
-- Running `find ./locked-folder -type d -exec chmod 755 {} +` *before* unlocking the top directory; `find` cannot descend into a directory missing `+x` and fails with `Permission denied`—run `chmod -R u+rwX` first.
-- Running `chmod -R 777` to escape a lockout—**warning:** `777` grants write and execute rights to every local user or compromised service and breaks strict tools like SSH. Use `u+rwX` or `755`/`644` (or `700`/`600` for private folders).
-- Running recursive `sudo chmod` on system directories (`/`, `/etc`, `/usr`, `/var`)—**warning:** bulk permission changes on system paths can break `sudo`, SSH, or SUID binaries. Check `ls` first and restrict repairs to the specific affected directory.
+- **Linux and macOS:** Running `find ./locked-folder -type d -exec chmod 755 {} +` *before* unlocking the top directory; `find` cannot descend into a directory missing `+x` and fails with `Permission denied`—run `chmod -R u+rwX` first.
+- **Linux and macOS:** Running `chmod -R 777` to escape a lockout—**warning:** `777` grants write and execute rights to every local user or compromised service and breaks strict tools like SSH. Use `u+rwX` or `755`/`644` (or `700`/`600` for private folders).
+- **Linux and macOS:** Running recursive `sudo chmod` on system directories (`/`, `/etc`, `/usr`, `/var`)—**warning:** bulk permission changes on system paths can break `sudo`, SSH, or SUID binaries. Check `ls` first and restrict repairs to the specific affected directory.
 
 ## See also
 - [chmod](/command/chmod)

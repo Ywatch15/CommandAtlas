@@ -11,14 +11,9 @@ alsoAsked:
   - immutable container rootfs with writable cache volume
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-inspect]
-relatedTasks:
-  [
-    how-check-changed-files-inside-container,
-    how-limit-container-memory-and-cpu,
-    how-run-command-as-root-inside-container,
-  ]
+platforms: [ any ]
+commands: [ docker-run, docker-inspect ]
+relatedTasks: [ how-check-changed-files-inside-container, how-limit-container-memory-and-cpu, how-run-command-as-root-inside-container ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Launch the container with `--read-only` and attach an in-memory `--tmpfs /tmp` m
 docker run -d --name api --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m my-api:latest
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. First run your app briefly in staging and inspect `docker diff` to discover every path it legitimately writes to (such as `/tmp`, `/var/run`, or `/app/cache`):
    ```bash
    docker diff my-api-staging
@@ -48,13 +47,13 @@ docker run -d --name api --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m my-a
    ```
    > Prints `true` and confirms creating `/etc/test` fails with `Read-only file system`.
 
-## How it works
-`--read-only` instructs Docker to mount the container's root overlay filesystem with the kernel `MS_RDONLY` flag, preventing any process (even `root` inside the container) from modifying binaries, configs, or libraries on disk. Layering `--tmpfs /tmp:rw,noexec,nosuid,size=64m` overlays an isolated in-memory `tmpfs` strictly on `/tmp` that vanishes automatically when the container stops.
-
-## Variations
+#### Variations
 - Mount multiple writable runtime directories (for example, Nginx PID and cache paths): `docker run -d --read-only --tmpfs /var/cache/nginx:rw,noexec,nosuid,size=64m --tmpfs /var/run:rw,noexec,nosuid,size=16m nginx:alpine`
 - Combine `--read-only` with `--cap-drop=ALL --security-opt=no-new-privileges:true` for defense-in-depth hardening.
 - Configure the same setup in Docker Compose: set `read_only: true` and `tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]` on the service.
+
+## How it works
+`--read-only` instructs Docker to mount the container's root overlay filesystem with the kernel `MS_RDONLY` flag, preventing any process (even `root` inside the container) from modifying binaries, configs, or libraries on disk. Layering `--tmpfs /tmp:rw,noexec,nosuid,size=64m` overlays an isolated in-memory `tmpfs` strictly on `/tmp` that vanishes automatically when the container stops.
 
 ## Common mistakes
 - Enabling `--read-only` without `--tmpfs /tmp` on Node.js, Python, Java, or Nginx containers, causing immediate crashes on startup when libraries try to create lockfiles, sockets, or temp files in `/tmp` or `/var/run`.

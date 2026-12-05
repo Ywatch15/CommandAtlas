@@ -9,11 +9,11 @@ alsoAsked:
   - rsync trailing slash difference explained
   - exclude node_modules and .git in rsync
   - backup folder incrementally with rsync
-category: linux
+category: ssh
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [scp]
-relatedTasks: [how-copy-files-over-ssh, how-copy-files-and-folders, how-compress-and-extract-tar-gz]
+platforms: [ unix ]
+commands: [ scp ]
+relatedTasks: [ how-copy-files-over-ssh, how-copy-files-and-folders, how-compress-and-extract-tar-gz ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Always run a dry run first with `rsync -avzn --delete <src>/ <dest>/` to preview
 rsync -avzn --delete ./src/ ./dest/
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview every file that would be copied, updated, or deleted without modifying the destination:
    ```bash
    rsync -avzn --delete --itemize-changes ./site/ ./backup/
@@ -43,19 +47,19 @@ rsync -avzn --delete ./src/ ./dest/
    ```
    > Sends only delta changes over SSH while skipping `.git` and `node_modules`.
 
-## How it works
-`rsync` compares file sizes and modification timestamps between source and destination and skips identical files automatically. Over SSH, its delta-transfer algorithm breaks changed files into blocks and transmits only the modified blocks rather than re-uploading entire files.
-
-## Variations
+#### Variations
 - Sync over a non-standard SSH port and specific private key: `rsync -avz --progress -e "ssh -p 2222 -i ~/.ssh/deploy_key" ./site/ user@203.0.113.10:/var/www/site/`
 - Compare files by full checksum instead of size and timestamp (slower, useful when timestamps are unreliable): `rsync -avc ./site/ ./backup/`
 - Copy files while keeping the `site` folder itself as a subfolder inside `./backup/site` (omit the trailing slash on source): `rsync -av ./site ./backup/`
 - Show a single overall transfer progress line on GNU/Linux `rsync` 3.1+ (not supported by older stock macOS `rsync` 2.6.9—use `--progress` on macOS or install `rsync` via Homebrew): `rsync -av --info=progress2 ./site/ ./backup/`
 
+## How it works
+`rsync` compares file sizes and modification timestamps between source and destination and skips identical files automatically. Over SSH, its delta-transfer algorithm breaks changed files into blocks and transmits only the modified blocks rather than re-uploading entire files.
+
 ## Common mistakes
-- Running `rsync --delete` without previewing first—**warning:** a typo in the source path, swapped source/destination arguments, or a missing trailing slash can permanently delete everything in the destination directory. Always run `rsync -avzn --delete` first and inspect every `*deleting` line before dropping `-n`.
-- Mixing up trailing slashes on the source directory: `rsync -av ./src/ ./dest/` copies the *contents* of `src` directly into `dest`, whereas `rsync -av ./src ./dest/` creates `./dest/src`.
-- Enabling `-z` (compression) for local disk-to-disk copies or already-compressed media (`.mp4`, `.zip`, `.jpg`), which wastes CPU without speeding up transfers; reserve `-z` for network transfers of text, code, or SQL dumps.
+- **Linux and macOS:** Running `rsync --delete` without previewing first—**warning:** a typo in the source path, swapped source/destination arguments, or a missing trailing slash can permanently delete everything in the destination directory. Always run `rsync -avzn --delete` first and inspect every `*deleting` line before dropping `-n`.
+- **Linux and macOS:** Mixing up trailing slashes on the source directory: `rsync -av ./src/ ./dest/` copies the *contents* of `src` directly into `dest`, whereas `rsync -av ./src ./dest/` creates `./dest/src`.
+- **Linux and macOS:** Enabling `-z` (compression) for local disk-to-disk copies or already-compressed media (`.mp4`, `.zip`, `.jpg`), which wastes CPU without speeding up transfers; reserve `-z` for network transfers of text, code, or SQL dumps.
 
 ## See also
 - [How do I securely copy files or folders between my machine and a remote Linux server?](/how/how-copy-files-over-ssh)

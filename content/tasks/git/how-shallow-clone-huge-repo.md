@@ -11,9 +11,9 @@ alsoAsked:
   - unshallow a shallow git clone later
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-clone, git-fetch, git-log]
-relatedTasks: [how-fetch-updates-without-merging, how-export-repo-zip-without-git-metadata]
+platforms: [ any ]
+commands: [ git-clone, git-fetch, git-log ]
+relatedTasks: [ how-fetch-updates-without-merging, how-export-repo-zip-without-git-metadata ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git clone --depth 1 <url>` to download only the single latest commit on the
 git clone --depth 1 https://github.com/owner/repo.git
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Clone only the newest commit on the default branch (or pass `-b <branch>` for a specific branch):
    ```bash
    git clone --depth 1 --branch main https://github.com/owner/repo.git
@@ -43,14 +47,14 @@ git clone --depth 1 https://github.com/owner/repo.git
    ```
    > Downloads the remaining historical commits from `origin` and removes the shallow boundary.
 
-## How it works
-A standard `git clone` transfers every commit, tree, and file blob from the entire history of every branch. Passing `--depth 1` restricts transfer to the tip commit snapshot and enables `--single-branch` automatically, recording a shallow cutoff commit in `.git/shallow`.
-
-## Variations
+#### Variations
 - Download full commit history (for `git log`, `git blame`, and branching) while fetching old file contents lazily on demand (partial/blobless clone, Git 2.19+): `git clone --filter=blob:none https://github.com/owner/repo.git`
 - Clone the last 20 commits of one specific branch: `git clone --depth 20 --branch develop --single-branch https://github.com/owner/repo.git`
 - Clone a single branch with its full history (ignoring all other remote branches): `git clone --single-branch --branch main https://github.com/owner/repo.git`
 - Fetch deeper history incrementally without unshallowing everything: `git fetch --deepen=50`
+
+## How it works
+A standard `git clone` transfers every commit, tree, and file blob from the entire history of every branch. Passing `--depth 1` restricts transfer to the tip commit snapshot and enables `--single-branch` automatically, recording a shallow cutoff commit in `.git/shallow`.
 
 ## Common mistakes
 - Expecting `git log`, `git blame`, or `git merge-base` to work across older history inside a `--depth 1` clone; shallow clones truncate ancestors, so run `git fetch --unshallow` (or start with `--filter=blob:none` instead of `--depth 1` if you plan to actively develop).

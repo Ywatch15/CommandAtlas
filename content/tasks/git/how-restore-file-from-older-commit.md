@@ -11,9 +11,9 @@ alsoAsked:
   - revert one file back to an older commit
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-restore, git-checkout, git-log, git-show, git-diff]
-relatedTasks: [how-discard-unsaved-file-changes, how-see-details-of-one-commit, how-search-history-for-deleted-code]
+platforms: [ any ]
+commands: [ git-restore, git-checkout, git-log, git-show, git-diff ]
+relatedTasks: [ how-discard-unsaved-file-changes, how-see-details-of-one-commit, how-search-history-for-deleted-code ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git restore --source=<commit-or-branch> -- <path>` to overwrite your workin
 git restore --source=a1b2c3d -- path/to/file
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Find the commit hash or branch that contains the version of the file you want:
    ```bash
    git log --oneline -n 10 -- path/to/file
@@ -49,14 +53,14 @@ git restore --source=a1b2c3d -- path/to/file
    ```
    > Shows the exact line changes between your previous working copy and the restored older version.
 
-## How it works
-`git restore --source=<ref> -- <path>` reads the blob object for `<path>` from the tree of `<ref>` (a commit hash, tag, or branch name) and writes it into your working directory. By default it leaves the staging index untouched so you can inspect the diff before committing.
-
-## Variations
+#### Variations
 - Grab a single file from another branch (such as `main`): `git restore --source=main -- config/default.json`
 - Restore a file that was deleted in a previous commit by pointing to its parent (`~1` works in POSIX shells and Windows `cmd.exe`): `git restore --source=a1b2c3d~1 -- path/to/deleted-file`
 - Restore the file into both your working directory and the staging area at once: `git restore --source=a1b2c3d --staged --worktree -- path/to/file`
 - Use the older syntax on Git versions before 2.23 (stages the restored file automatically): `git checkout a1b2c3d -- path/to/file`
+
+## How it works
+`git restore --source=<ref> -- <path>` reads the blob object for `<path>` from the tree of `<ref>` (a commit hash, tag, or branch name) and writes it into your working directory. By default it leaves the staging index untouched so you can inspect the diff before committing.
 
 ## Common mistakes
 - Running `git restore --source=<ref> -- <path>` while you have unsaved edits in that file—**warning:** this immediately overwrites your local file on disk, and uncommitted edits cannot be recovered via `git reflog`. Inspect with `git diff -- <path>` or save them with `git stash push -- <path>` first.

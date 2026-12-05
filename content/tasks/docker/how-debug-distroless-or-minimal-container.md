@@ -11,15 +11,9 @@ alsoAsked:
   - troubleshoot minimal docker container without modifying image
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-ps, docker-logs]
-relatedTasks:
-  [
-    how-run-command-as-root-inside-container,
-    how-override-container-entrypoint-for-debugging,
-    how-check-container-processes-from-host,
-    how-debug-container-dns-and-networking,
-  ]
+platforms: [ any ]
+commands: [ docker-run, docker-ps, docker-logs ]
+relatedTasks: [ how-run-command-as-root-inside-container, how-override-container-entrypoint-for-debugging, how-check-container-processes-from-host, how-debug-container-dns-and-networking ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Launch an ephemeral toolbox container (`nicolaka/netshoot` or `alpine`) attached
 docker run --rm -it --network container:my-app nicolaka/netshoot
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the target container is running and note its name or ID:
    ```bash
    docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
@@ -49,13 +47,13 @@ docker run --rm -it --network container:my-app nicolaka/netshoot
    ```
    > Audits changed files and extracts files straight from `my-app` without needing `sh` inside the container.
 
-## How it works
-Linux namespaces isolate network interfaces, processes, and mounts per container—and Docker allows a second container to join an existing container's namespaces via `--network container:<name>` and `--pid container:<name>`. Your distroless image stays tiny and hardened in production while your ephemeral sidecar brings full diagnostics (`curl`, `dig`, `tcpdump`, `strace`) only when needed.
-
-## Variations
+#### Variations
 - Share *both* network and PID namespaces (lets you inspect processes via `ps` or `strace` on Linux hosts): `docker run --rm -it --network container:my-app --pid container:my-app --cap-add SYS_PTRACE nicolaka/netshoot`
 - Use Docker Desktop / Docker CLI's built-in `docker debug` (if available in your Docker version) to attach an isolated Nix-powered toolbox shell to running or stopped containers: `docker debug my-app`
 - Check stdout/stderr and container processes from the host first without launching any sidecar: `docker logs --tail 100 my-app && docker top my-app`
+
+## How it works
+Linux namespaces isolate network interfaces, processes, and mounts per container—and Docker allows a second container to join an existing container's namespaces via `--network container:<name>` and `--pid container:<name>`. Your distroless image stays tiny and hardened in production while your ephemeral sidecar brings full diagnostics (`curl`, `dig`, `tcpdump`, `strace`) only when needed.
 
 ## Common mistakes
 - Running `docker run --rm -it alpine` *without* `--network container:my-app` and testing `localhost:8080`, which tests the `alpine` container's own empty loopback instead of `my-app`.

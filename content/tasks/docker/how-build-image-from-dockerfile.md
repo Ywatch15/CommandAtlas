@@ -2,18 +2,18 @@
 slug: how-build-image-from-dockerfile
 question: How do I build a Docker image from a Dockerfile and tag it with a name and version?
 alsoAsked:
-- docker build tag image with name and version
-- build docker image from custom dockerfile path
-- docker build -t explained context dot
-- build docker image without cache docker build --no-cache
-- pass build argument ARG during docker build
-- build docker image and check resulting tags
-- dockerfile in subdirectory how to build
+  - docker build tag image with name and version
+  - build docker image from custom dockerfile path
+  - docker build -t explained context dot
+  - build docker image without cache docker build --no-cache
+  - pass build argument ARG during docker build
+  - build docker image and check resulting tags
+  - dockerfile in subdirectory how to build
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-build]
-relatedTasks: [how-list-and-delete-local-images, how-inspect-image-layers-and-size]
+platforms: [ any ]
+commands: [ docker-build ]
+relatedTasks: [ how-list-and-delete-local-images, how-inspect-image-layers-and-size ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker build -t <name>:<tag> <build-context>` from your project folder to b
 docker build -t my-app:1.0.0 .
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Build the image from the `Dockerfile` in the current directory (`.`) and tag it with a name and version:
    ```bash
    docker build -t my-app:1.0.0 .
@@ -43,13 +47,13 @@ docker build -t my-app:1.0.0 .
    ```
    > Displays `REPOSITORY`, `TAG`, `IMAGE ID`, `CREATED`, and `SIZE` for `my-app`.
 
-## How it works
-`docker build` packages files from the specified build context directory (respecting `.dockerignore`) and sends them to the Docker daemon. Each instruction in the `Dockerfile` (`FROM`, `WORKDIR`, `COPY`, `RUN`, `CMD`) creates a layer or metadata entry, caching intermediate layers so repeated builds only re-run steps from the first changed instruction onward.
-
-## Variations
+#### Variations
 - Build using a non-default Dockerfile filename or location while keeping `.` as the build context: `docker build -f docker/Dockerfile.dev -t my-app:dev .`
 - Pass build-time `ARG` values into the Dockerfile: `docker build --build-arg NODE_VERSION=22 -t my-app:22 .`
 - Force a fresh build that ignores cached `RUN` layers: `docker build --no-cache -t my-app:1.0.0 .`
+
+## How it works
+`docker build` packages files from the specified build context directory (respecting `.dockerignore`) and sends them to the Docker daemon. Each instruction in the `Dockerfile` (`FROM`, `WORKDIR`, `COPY`, `RUN`, `CMD`) creates a layer or metadata entry, caching intermediate layers so repeated builds only re-run steps from the first changed instruction onward.
 
 ## Common mistakes
 - Using `.` as the build context in a directory containing huge folders (like `node_modules`, `.git`, or large datasets) without a `.dockerignore` file; Docker sends the entire context to the daemon before building—add a `.dockerignore` file to exclude unnecessary files and speed up builds.

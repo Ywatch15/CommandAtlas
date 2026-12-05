@@ -2,18 +2,18 @@
 slug: how-list-block-devices-and-partitions
 question: How do I list all physical drives, partitions, sizes, and mount points cleanly?
 alsoAsked:
-- list all hard drives SSDs and USB devices in linux
-- lsblk command custom columns explained
-- check whether drive is NVMe SATA or USB in linux
-- see disk model serial number and partition sizes lsblk
-- list block devices without loop snap clutter
-- inspect drives on macos diskutil vs linux lsblk
-- check if disk is SSD or HDD rotational lsblk
+  - list all hard drives SSDs and USB devices in linux
+  - lsblk command custom columns explained
+  - check whether drive is NVMe SATA or USB in linux
+  - see disk model serial number and partition sizes lsblk
+  - list block devices without loop snap clutter
+  - inspect drives on macos diskutil vs linux lsblk
+  - check if disk is SSD or HDD rotational lsblk
 category: file-systems
 difficulty: beginner
-supportedOS: [linux]
-commands: [lsblk]
-relatedTasks: [how-check-filesystem-type-of-device, how-mount-partition-or-usb-drive, how-inspect-disk-partition-table, how-write-iso-to-usb-safely]
+platforms: [ unix ]
+commands: [ lsblk ]
+relatedTasks: [ how-check-filesystem-type-of-device, how-mount-partition-or-usb-drive, how-inspect-disk-partition-table, how-write-iso-to-usb-safely ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `lsblk -o NAME,SIZE,TYPE,FSTYPE,TRAN,MODEL,MOUNTPOINTS` (adding `-e 7` to hi
 lsblk -e 7 -o NAME,SIZE,TYPE,FSTYPE,TRAN,MODEL,MOUNTPOINTS
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. List physical disks and partitions while excluding major device `7` (`loop` devices used by snaps):
    ```bash
    lsblk -e 7 -o NAME,SIZE,TYPE,FSTYPE,TRAN,MODEL,MOUNTPOINTS
@@ -43,18 +47,18 @@ lsblk -e 7 -o NAME,SIZE,TYPE,FSTYPE,TRAN,MODEL,MOUNTPOINTS
    ```
    > Outputs full paths such as `/dev/nvme0n1p2` and `/dev/sdb1` instead of indented tree names.
 
-## How it works
-`lsblk` reads block-device topology directly from Linux `sysfs` (`/sys/block` and `/sys/dev/block`) plus `udev` metadata—so it works as an unprivileged user without needing `sudo` or spinning up sleeping drives.
-
-## Variations
+#### Variations
 - List all available `lsblk` column names you can pass to `-o`: `lsblk --help`
 - Display exact byte sizes instead of rounded human-readable units: `lsblk -b -e 7 -o NAME,SIZE,TYPE,MOUNTPOINTS`
 - List drives and partitions on macOS (macOS does not have Linux `lsblk`): `diskutil list`
 
+## How it works
+`lsblk` reads block-device topology directly from Linux `sysfs` (`/sys/block` and `/sys/dev/block`) plus `udev` metadata—so it works as an unprivileged user without needing `sudo` or spinning up sleeping drives.
+
 ## Common mistakes
-- Running plain `lsblk` on Ubuntu systems with many Snap packages installed and drowning in `loop0` through `loop30` rows; pass `-e 7` (exclude loop major number `7`) to keep output focused on real storage devices.
-- Assuming `/dev/sda` and `/dev/sdb` always stay assigned to the same physical drives across reboots; Linux enumerates SATA/USB disks in discovery order, so always check `MODEL`/`TRAN` (or `/dev/disk/by-id/` and `UUID`) before formatting or mounting.
-- Running `lsblk` on macOS and getting `command not found`; use `diskutil list` on macOS.
+- **Linux and macOS:** Running plain `lsblk` on Ubuntu systems with many Snap packages installed and drowning in `loop0` through `loop30` rows; pass `-e 7` (exclude loop major number `7`) to keep output focused on real storage devices.
+- **Linux and macOS:** Assuming `/dev/sda` and `/dev/sdb` always stay assigned to the same physical drives across reboots; Linux enumerates SATA/USB disks in discovery order, so always check `MODEL`/`TRAN` (or `/dev/disk/by-id/` and `UUID`) before formatting or mounting.
+- **Linux and macOS:** Running `lsblk` on macOS and getting `command not found`; use `diskutil list` on macOS.
 
 ## See also
 - [lsblk](/command/lsblk)

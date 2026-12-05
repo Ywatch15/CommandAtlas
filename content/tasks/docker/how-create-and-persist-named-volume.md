@@ -2,18 +2,18 @@
 slug: how-create-and-persist-named-volume
 question: How do I create a named Docker volume so database data survives container deletion?
 alsoAsked:
-- persist database data across container restarts and removal docker
-- create named docker volume docker volume create
-- mount named volume in docker run -v or --mount
-- list and inspect docker volumes
-- why use named volume instead of bind mount for database
-- keep postgres or mysql data when container is removed
-- inspect where docker named volume is stored on host
+  - persist database data across container restarts and removal docker
+  - create named docker volume docker volume create
+  - mount named volume in docker run -v or --mount
+  - list and inspect docker volumes
+  - why use named volume instead of bind mount for database
+  - keep postgres or mysql data when container is removed
+  - inspect where docker named volume is stored on host
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-volume, docker-run]
-relatedTasks: [how-backup-and-restore-docker-volume, how-find-and-remove-orphaned-volumes, how-mount-local-folder-into-container, how-stop-and-remove-container]
+platforms: [ any ]
+commands: [ docker-volume, docker-run ]
+relatedTasks: [ how-backup-and-restore-docker-volume, how-find-and-remove-orphaned-volumes, how-mount-local-folder-into-container, how-stop-and-remove-container ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Create a named volume with `docker volume create <name>` and mount it to the con
 docker volume create pgdata && docker run -d --name db --mount type=volume,src=pgdata,dst=/var/lib/postgresql/data -e POSTGRES_PASSWORD=secret postgres:16-alpine
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Create a named Docker volume:
    ```bash
    docker volume create pgdata
@@ -49,13 +53,13 @@ docker volume create pgdata && docker run -d --name db --mount type=volume,src=p
    ```
    > Shows `pgdata` in the volume list and prints its JSON details (`Name`, `Driver`, `Mountpoint`, `Labels`).
 
-## How it works
-Named volumes are managed directly by the Docker daemon under its storage area rather than tied to a single container's lifecycle or an arbitrary host path. When a named volume is mounted onto an empty target directory inside a container for the first time, Docker copies pre-existing files from that image directory into the volume automatically; removing the container never deletes the volume unless you explicitly remove it.
-
-## Variations
+#### Variations
 - Equivalent `-v` syntax when running a container: `docker run -d --name db -v pgdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=secret postgres:16-alpine`
 - Create a volume automatically on `docker run` without a separate `docker volume create` step: `docker run -d --name db -v pgdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=secret postgres:16-alpine`
 - Attach metadata labels to a volume for easier tracking and cleanup: `docker volume create --label project=commandatlas ca-data`
+
+## How it works
+Named volumes are managed directly by the Docker daemon under its storage area rather than tied to a single container's lifecycle or an arbitrary host path. When a named volume is mounted onto an empty target directory inside a container for the first time, Docker copies pre-existing files from that image directory into the volume automatically; removing the container never deletes the volume unless you explicitly remove it.
 
 ## Common mistakes
 - Storing database data inside a container's writable layer (without a volume or bind mount) and losing all data when the container is recreated or removed; always mount a named volume on the database's data directory.

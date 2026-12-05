@@ -11,9 +11,9 @@ alsoAsked:
   - push subfolder edits back to upstream git subtree
 category: git
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [git-subtree, git-remote, git-status, git-log]
-relatedTasks: [how-extract-subfolder-into-new-repo, how-connect-local-repo-to-remote, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-subtree, git-remote, git-status, git-log ]
+relatedTasks: [ how-extract-subfolder-into-new-repo, how-connect-local-repo-to-remote, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git subtree add --prefix=<subfolder> <repo-url> <branch> --squash` to vendo
 git subtree add --prefix=libs/shared-ui https://github.com/org/shared-ui.git main --squash
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify your working directory is clean (required by `git subtree`) and confirm `git subtree` is installed:
    ```bash
    git status && git subtree --help
@@ -49,13 +53,13 @@ git subtree add --prefix=libs/shared-ui https://github.com/org/shared-ui.git mai
    ```
    > Fetches upstream updates from `shared-ui/main` and merges them cleanly into `libs/shared-ui/`.
 
-## How it works
-Unlike submodules (which only store a pointer to an external commit and require extra clone flags), `git subtree` merges the external repository's actual files and commit metadata directly into a subdirectory of your repository. Teammates who clone your repo receive all files immediately with plain `git clone`, while `--squash` collapses the external repo's history into a single commit per import or pull.
-
-## Variations
+#### Variations
 - Keep the full individual commit history of the external repo instead of squashing (omit `--squash` consistently on every `add` and `pull`): `git subtree add --prefix=libs/shared-ui shared-ui main`
 - Push local bug fixes you made inside `libs/shared-ui` back upstream to a branch on the external repository: `git subtree push --prefix=libs/shared-ui shared-ui feat/fix-from-app`
 - Use the full repository URL directly without adding a named remote: `git subtree pull --prefix=libs/shared-ui https://github.com/org/shared-ui.git main --squash`
+
+## How it works
+Unlike submodules (which only store a pointer to an external commit and require extra clone flags), `git subtree` merges the external repository's actual files and commit metadata directly into a subdirectory of your repository. Teammates who clone your repo receive all files immediately with plain `git clone`, while `--squash` collapses the external repo's history into a single commit per import or pull.
 
 ## Common mistakes
 - Mixing `--squash` on `git subtree add` with no `--squash` on a later `git subtree pull` (or vice versa), which confuses merge-base tracking and causes unnecessary conflicts; pick one mode and document the exact `git subtree pull` command in your project README.

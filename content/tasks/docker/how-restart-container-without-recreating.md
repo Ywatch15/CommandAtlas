@@ -2,18 +2,18 @@
 slug: how-restart-container-without-recreating
 question: How do I restart a stuck container without losing its filesystem or configuration?
 alsoAsked:
-- restart running docker container
-- docker restart vs recreate container
-- reload hung container with custom timeout
-- restart stopped container in docker
-- check container uptime after docker restart
-- does docker restart keep environment variables and ports
-- force restart stuck container docker
+  - restart running docker container
+  - docker restart vs recreate container
+  - reload hung container with custom timeout
+  - restart stopped container in docker
+  - check container uptime after docker restart
+  - does docker restart keep environment variables and ports
+  - force restart stuck container docker
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-restart, docker-ps]
-relatedTasks: [how-stop-and-remove-container, how-set-container-restart-policy, how-run-container-in-background]
+platforms: [ any ]
+commands: [ docker-restart, docker-ps ]
+relatedTasks: [ how-stop-and-remove-container, how-set-container-restart-policy, how-run-container-in-background ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker restart <container>` to stop and start the container's main process 
 docker restart web-server
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Restart the container cleanly (defaulting to a 10-second stop grace period):
    ```bash
    docker restart web-server
@@ -43,13 +47,13 @@ docker restart web-server
    ```
    > Shows `api-service` with status `Up Less than a second` (or `Up ... seconds`) and its original port mappings intact.
 
-## How it works
-`docker restart` executes a stop followed by a start on the *existing* container object rather than deleting and recreating it. That means its container ID, network configuration, mounted volumes, and any temporary files written to its writable layer stay intact—whereas image updates, `Dockerfile` changes, or new `-p`/`-e` flags require recreating the container.
-
-## Variations
+#### Variations
 - Restart multiple containers in one command: `docker restart web-server api-service`
 - Restart a container that is currently in `Exited` state: `docker restart stopped-worker`
 - Check whether a container restarted automatically on its own earlier: inspect `RestartCount` with `docker inspect --format '{{.RestartCount}}' <container>` or view `docker ps -a`.
+
+## How it works
+`docker restart` executes a stop followed by a start on the *existing* container object rather than deleting and recreating it. That means its container ID, network configuration, mounted volumes, and any temporary files written to its writable layer stay intact—whereas image updates, `Dockerfile` changes, or new `-p`/`-e` flags require recreating the container.
 
 ## Common mistakes
 - Expecting `docker restart` to pick up a newly built image tag or a changed `Dockerfile`/`-e` flag; `docker restart` reuses the existing container definition—stop and remove the old container (or run `docker compose up -d`) to apply image or config changes.

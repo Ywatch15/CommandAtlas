@@ -2,18 +2,18 @@
 slug: how-manage-posix-acls-on-folder
 question: How do I grant a specific user or group read/write access and default inheritance using POSIX ACLs?
 alsoAsked:
-- setfacl and getfacl grant one user access to folder linux
-- give specific user read write permission without changing owner
-- set default ACL so new files inherit permissions linux
-- remove ACL permissions setfacl -x and setfacl -b
-- plus sign + in ls -l permissions meaning linux
-- why does chmod restrict setfacl permissions mask
-- check ACL entries on file or directory getfacl
-category: file-systems
+  - setfacl and getfacl grant one user access to folder linux
+  - give specific user read write permission without changing owner
+  - set default ACL so new files inherit permissions linux
+  - remove ACL permissions setfacl -x and setfacl -b
+  - plus sign + in ls -l permissions meaning linux
+  - why does chmod restrict setfacl permissions mask
+  - check ACL entries on file or directory getfacl
+category: permissions
 difficulty: advanced
-supportedOS: [linux]
-commands: [setfacl, getfacl]
-relatedTasks: [how-change-owner-and-group-recursively, how-inspect-inode-and-file-metadata]
+platforms: [ unix ]
+commands: [ setfacl, getfacl ]
+relatedTasks: [ how-change-owner-and-group-recursively, how-inspect-inode-and-file-metadata ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Inspect existing ACLs with `getfacl <dir>`, grant a user or group access with `s
 sudo setfacl -R -m u:deploy:rwX -m d:u:deploy:rwX /srv/shared
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Inspect existing permissions and any ACL rules on the directory:
    ```bash
    getfacl /srv/shared
@@ -49,18 +53,18 @@ sudo setfacl -R -m u:deploy:rwX -m d:u:deploy:rwX /srv/shared
    ```
    > Shows the updated `user:deploy:...` and `default:user:deploy:...` entries along with the ACL `mask`.
 
-## How it works
-POSIX ACLs store extra access entries (`u:<name>:<perms>`, `g:<name>:<perms>`, and `default:...`) in filesystem extended attributes (`xattr`) on supported Linux filesystems such as `ext4`, `xfs`, and `btrfs`. A `mask` entry sets the maximum effective permissions for named users, owning group, and named groups, while `default:` entries on a directory are inherited by newly created children.
-
-## Variations
+#### Variations
 - Grant a specific group read/write access and default inheritance: `sudo setfacl -R -m g:editors:rwX -m d:g:editors:rwX /srv/content`
 - Remove ACL rules for one user only (active and default): `sudo setfacl -R -x u:deploy -x d:u:deploy /srv/shared`
 - Remove all extended ACL entries completely and revert to standard Unix permission bits: `sudo setfacl -R -b /srv/shared`
 
+## How it works
+POSIX ACLs store extra access entries (`u:<name>:<perms>`, `g:<name>:<perms>`, and `default:...`) in filesystem extended attributes (`xattr`) on supported Linux filesystems such as `ext4`, `xfs`, and `btrfs`. A `mask` entry sets the maximum effective permissions for named users, owning group, and named groups, while `default:` entries on a directory are inherited by newly created children.
+
 ## Common mistakes
-- Omitting `-d` when setting ACLs on a shared upload or build folder; existing files become accessible, but new files created afterward will not inherit the ACL rule without a `default:` entry.
-- Running `chmod g-w` on a file or folder that has ACLs; on ACL-enabled files, `chmod` updates the ACL **mask** rather than the owning group, which can lower effective permissions (`#effective:...`) for named ACL users—use `setfacl` to adjust ACL entries or `setfacl -m m::rwx` to restore the mask.
-- Expecting `setfacl` to work on FAT32/exFAT or on macOS (macOS uses `chmod +a` syntax instead).
+- **Linux and macOS:** Omitting `-d` when setting ACLs on a shared upload or build folder; existing files become accessible, but new files created afterward will not inherit the ACL rule without a `default:` entry.
+- **Linux and macOS:** Running `chmod g-w` on a file or folder that has ACLs; on ACL-enabled files, `chmod` updates the ACL **mask** rather than the owning group, which can lower effective permissions (`#effective:...`) for named ACL users—use `setfacl` to adjust ACL entries or `setfacl -m m::rwx` to restore the mask.
+- **Linux and macOS:** Expecting `setfacl` to work on FAT32/exFAT or on macOS (macOS uses `chmod +a` syntax instead).
 
 ## See also
 - [setfacl](/command/setfacl)

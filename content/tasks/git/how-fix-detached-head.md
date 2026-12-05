@@ -2,18 +2,18 @@
 slug: how-fix-detached-head
 question: Git says I am in a detached HEAD state—how do I keep the commits I made and attach them to a real branch?
 alsoAsked:
-- get out of detached HEAD state git
-- save commits made in detached HEAD
-- git head detached at commit fix
-- attach detached head commits to new branch
-- why does git say you are in detached head state
-- keep work from detached head git
-- recover from detached head without losing commits
+  - get out of detached HEAD state git
+  - save commits made in detached HEAD
+  - git head detached at commit fix
+  - attach detached head commits to new branch
+  - why does git say you are in detached head state
+  - keep work from detached head git
+  - recover from detached head without losing commits
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-switch, git-branch, git-status, git-log]
-relatedTasks: [how-switch-to-existing-branch, how-create-and-switch-branch, how-recover-lost-commits-after-reset]
+platforms: [ any ]
+commands: [ git-switch, git-branch, git-status, git-log ]
+relatedTasks: [ how-switch-to-existing-branch, how-create-and-switch-branch, how-recover-lost-commits-after-reset ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git switch -c <new-branch-name>` directly from the detached `HEAD` state to
 git switch -c feat/saved-detached-work
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check your detached state and confirm which commits you made:
    ```bash
    git status && git log --oneline -n 5
@@ -43,14 +47,14 @@ git switch -c feat/saved-detached-work
    ```
    > Displays `On branch feat/saved-detached-work`.
 
-## How it works
-Normally `HEAD` points symbolically to a branch name (like `refs/heads/main`), so each new commit advances that branch. When you check out a raw commit hash, tag, or remote-tracking ref (`origin/main`), `HEAD` points directly to a commit SHA instead. Running `git switch -c <branch>` creates a branch pointer at that exact commit and reattaches `HEAD` to it, keeping all commits safe from garbage collection.
-
-## Variations
+#### Variations
 - Use the older command on Git versions before 2.23: `git checkout -b feat/saved-detached-work`
 - If you made no commits and only wanted to leave detached `HEAD` and return to `main`: `git switch main`
 - Return directly to whichever branch you were on before entering detached `HEAD`: `git switch -`
 - If you already switched back to `main` and left detached commits behind, find their hash in `git reflog` and attach a branch: `git branch feat/saved-detached-work <commit-hash>`
+
+## How it works
+Normally `HEAD` points symbolically to a branch name (like `refs/heads/main`), so each new commit advances that branch. When you check out a raw commit hash, tag, or remote-tracking ref (`origin/main`), `HEAD` points directly to a commit SHA instead. Running `git switch -c <branch>` creates a branch pointer at that exact commit and reattaches `HEAD` to it, keeping all commits safe from garbage collection.
 
 ## Common mistakes
 - Switching straight back to `main` (`git switch main`) after making commits in detached `HEAD` without creating a branch first; those commits become orphaned and hidden from `git log` until you rescue their hash from `git reflog`.

@@ -11,9 +11,9 @@ alsoAsked:
   - how to erase an abandoned branch on my computer
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-branch, git-switch, git-log, git-reflog]
-relatedTasks: [how-delete-remote-branch, how-list-all-branches, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-branch, git-switch, git-log, git-reflog ]
+relatedTasks: [ how-delete-remote-branch, how-list-all-branches, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Switch off the branch first, then run `git branch -d <branch>` for a safe delete
 git branch -d feat/user-login
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Switch to `main` (or another branch) because Git refuses to delete the branch you are currently on:
    ```bash
    git switch main
@@ -49,13 +53,13 @@ git branch -d feat/user-login
    ```
    > Prints every commit unique to `exp/old-idea` so you confirm nothing needed is lost, then force-deletes the branch pointer and prints its last commit hash.
 
-## How it works
-`git branch -d` checks that the branch's tip commit is merged into its upstream branch or `HEAD` before removing `.git/refs/heads/<branch>`. `git branch -D` (shorthand for `--delete --force`) skips that reachability check and removes the reference immediately, leaving its commits unreachable until garbage collection.
-
-## Variations
+#### Variations
 - List local branches that still have unmerged commits before cleaning up: `git branch --no-merged`
 - Delete several merged local branches in a single command: `git branch -d feat/nav feat/footer fix/typo`
 - Recreate a branch immediately if you force-deleted it by mistake using the hash Git printed: `git branch exp/old-idea <printed-commit-hash>`
+
+## How it works
+`git branch -d` checks that the branch's tip commit is merged into its upstream branch or `HEAD` before removing `.git/refs/heads/<branch>`. `git branch -D` (shorthand for `--delete --force`) skips that reachability check and removes the reference immediately, leaving its commits unreachable until garbage collection.
 
 ## Common mistakes
 - Running `git branch -D` by habit on every branch—**warning:** `-D` bypasses the unmerged-work safety check and hides commits that were never merged or pushed. Preview unique commits with `git log main..<branch> --oneline` first, and default to lowercase `-d`.

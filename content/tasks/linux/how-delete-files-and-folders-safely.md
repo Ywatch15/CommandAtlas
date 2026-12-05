@@ -9,16 +9,11 @@ alsoAsked:
   - rm -rf safe alternative dry run
   - remove file starting with hyphen linux
   - permanently delete folder command line linux
-category: linux
+category: file-systems
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [rm, ls]
-relatedTasks:
-  [
-    how-find-and-delete-old-logs-safely,
-    how-find-and-remove-broken-symlinks,
-    how-move-or-rename-files,
-  ]
+platforms: [ unix ]
+commands: [ rm, ls ]
+relatedTasks: [ how-find-and-delete-old-logs-safely, how-find-and-remove-broken-symlinks, how-move-or-rename-files ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Preview matching paths with `ls -ld` first, then run `rm -i <file>` for files or
 ls -ld ./old-build && rm -rI ./old-build
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview the exact paths that match your target or wildcard before deleting anything:
    ```bash
    ls -ld ./old-build
@@ -48,18 +47,18 @@ ls -ld ./old-build && rm -rI ./old-build
    ```
    > Asks once before recursively removing the folder and prints each removed path (on macOS, `-I` is not available in older BSD builds—use `rm -riv ./old-build` or confirm via `ls -la ./old-build` first).
 
-## How it works
-`rm` unlinks directory entries directly from the filesystem rather than moving them to a desktop trash bin. Once unlinked and closed by all processes, the file's data blocks are immediately marked reusable and cannot be recovered with an undo command. Passing `-r` recursively deletes directory trees, `-i` prompts for every file, and `-I` (GNU/Linux) prompts once before deleting recursively or deleting more than three files.
-
-## Variations
+#### Variations
 - Remove only an *empty* directory safely (fails immediately if any files are inside): `rmdir empty-folder`
 - Delete a file whose name starts with a dash (`-`): `rm -i -- -weird-file.txt`
 - Delete a stubborn non-empty directory containing read-only files (only after verifying the path with `ls -ld`): `ls -ld ./dist && rm -rf ./dist`
 
+## How it works
+`rm` unlinks directory entries directly from the filesystem rather than moving them to a desktop trash bin. Once unlinked and closed by all processes, the file's data blocks are immediately marked reusable and cannot be recovered with an undo command. Passing `-r` recursively deletes directory trees, `-i` prompts for every file, and `-I` (GNU/Linux) prompts once before deleting recursively or deleting more than three files.
+
 ## Common mistakes
-- Running `rm -rf` or `sudo rm -rf` with a stray space or unexpanded variable (for example, `rm -rf /tmp/$DIR` when `$DIR` is empty, or `rm -rf ./ build/` with a space after `./`)—**warning:** `rm -rf` permanently destroys files and directories without confirmation. Always preview the exact target with `ls -ld` (or `echo`) first, quote variables (`"$DIR"`), and avoid `-f` unless strictly needed.
-- Expecting deleted files to appear in a Trash or Recycle Bin; terminal `rm` bypasses desktop trash permanently.
-- Using `rm -rf folder/*` expecting hidden dotfiles inside `folder` to be removed; `*` skips dotfiles, leaving files like `.env` behind unless you remove the directory itself or match them explicitly.
+- **Linux and macOS:** Running `rm -rf` or `sudo rm -rf` with a stray space or unexpanded variable (for example, `rm -rf /tmp/$DIR` when `$DIR` is empty, or `rm -rf ./ build/` with a space after `./`)—**warning:** `rm -rf` permanently destroys files and directories without confirmation. Always preview the exact target with `ls -ld` (or `echo`) first, quote variables (`"$DIR"`), and avoid `-f` unless strictly needed.
+- **Linux and macOS:** Expecting deleted files to appear in a Trash or Recycle Bin; terminal `rm` bypasses desktop trash permanently.
+- **Linux and macOS:** Using `rm -rf folder/*` expecting hidden dotfiles inside `folder` to be removed; `*` skips dotfiles, leaving files like `.env` behind unless you remove the directory itself or match them explicitly.
 
 ## See also
 - [rm](/command/rm)

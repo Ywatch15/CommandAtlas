@@ -2,18 +2,18 @@
 slug: how-find-which-binary-runs
 question: Which exact version or file path of a command is my shell actually running?
 alsoAsked:
-- find path of installed command in linux
-- which python or node am I using
-- type vs which command linux
-- check if command is an alias or binary
-- see all versions of a binary in PATH
-- resolve symlink of installed executable
-- why is my shell running the wrong version of a tool
-category: linux
+  - find path of installed command in linux
+  - which python or node am I using
+  - type vs which command linux
+  - check if command is an alias or binary
+  - see all versions of a binary in PATH
+  - resolve symlink of installed executable
+  - why is my shell running the wrong version of a tool
+category: bash
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [which, type]
-relatedTasks: [how-set-and-inspect-environment-variables, how-create-command-alias, how-create-symbolic-link, how-read-command-manual-help]
+platforms: [ unix ]
+commands: [ which, type ]
+relatedTasks: [ how-set-and-inspect-environment-variables, how-create-command-alias, how-create-symbolic-link, how-read-command-manual-help ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `type -a <command>` to see every matching alias, shell function, builtin, an
 type -a python3
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Check how your shell resolves the command name, including aliases, functions, builtins, and every match in `PATH`:
    ```bash
    type -a python3
@@ -43,18 +47,18 @@ type -a python3
    ```
    > Prints the canonical physical binary path (for example, `/usr/bin/python3.12`) even if `/usr/bin/python3` is a symlink.
 
-## How it works
-When you type a command without a slash, your shell checks in strict order: aliases, shell keywords/functions, shell builtins, and finally each directory listed in `$PATH` from left to right. Because `type` is a shell builtin, it sees your live aliases and functions accurately, whereas external `/usr/bin/which` only searches `$PATH` executables and can mislead you when an alias or builtin shadows a binary.
-
-## Variations
+#### Variations
 - Use the POSIX-portable command check inside shell scripts (exits `0` if found, non-zero if missing): `command -v docker`
 - Print only the type category (`alias`, `builtin`, `function`, or `file`) in Bash: `type -t ls`
 - Refresh Bash's internal command path cache if you just installed a newer binary earlier in `$PATH` and the shell still runs the old one: `hash -r`
 
+## How it works
+When you type a command without a slash, your shell checks in strict order: aliases, shell keywords/functions, shell builtins, and finally each directory listed in `$PATH` from left to right. Because `type` is a shell builtin, it sees your live aliases and functions accurately, whereas external `/usr/bin/which` only searches `$PATH` executables and can mislead you when an alias or builtin shadows a binary.
+
 ## Common mistakes
-- Relying on `which` inside scripts or when troubleshooting an unexpected command behavior; `which` is not a POSIX standard, ignores shell aliases and functions in Bash, and may not even be installed in minimal Linux containers—prefer `type -a` interactively and `command -v` in scripts.
-- Installing a new tool into `/usr/local/bin` while Bash still executes the old copy in `/usr/bin` from its hash table; run `hash -r` (or `rehash` in Zsh) to clear cached paths.
-- Forgetting that `sudo <cmd>` often uses a restricted `secure_path` that differs from your user's `$PATH`, so `which node` as your user may not match `sudo which node`.
+- **Linux and macOS:** Relying on `which` inside scripts or when troubleshooting an unexpected command behavior; `which` is not a POSIX standard, ignores shell aliases and functions in Bash, and may not even be installed in minimal Linux containers—prefer `type -a` interactively and `command -v` in scripts.
+- **Linux and macOS:** Installing a new tool into `/usr/local/bin` while Bash still executes the old copy in `/usr/bin` from its hash table; run `hash -r` (or `rehash` in Zsh) to clear cached paths.
+- **Linux and macOS:** Forgetting that `sudo <cmd>` often uses a restricted `secure_path` that differs from your user's `$PATH`, so `which node` as your user may not match `sudo which node`.
 
 ## See also
 - [which](/command/which)

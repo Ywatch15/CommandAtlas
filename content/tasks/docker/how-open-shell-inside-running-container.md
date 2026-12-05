@@ -2,18 +2,18 @@
 slug: how-open-shell-inside-running-container
 question: How do I open an interactive bash or sh shell inside a running container?
 alsoAsked:
-- enter running docker container bash or sh
-- docker exec -it sh vs bash explained
-- run command inside running container terminal
-- bash not found inside alpine docker container fix
-- exit container shell without stopping container
-- ssh into running docker container
-- check files and env vars inside running container
+  - enter running docker container bash or sh
+  - docker exec -it sh vs bash explained
+  - run command inside running container terminal
+  - bash not found inside alpine docker container fix
+  - exit container shell without stopping container
+  - ssh into running docker container
+  - check files and env vars inside running container
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-exec]
-relatedTasks: [how-run-container-in-background, how-run-command-as-root-inside-container, how-override-container-entrypoint-for-debugging, how-view-and-follow-container-logs]
+platforms: [ any ]
+commands: [ docker-exec ]
+relatedTasks: [ how-run-container-in-background, how-run-command-as-root-inside-container, how-override-container-entrypoint-for-debugging, how-view-and-follow-container-logs ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker exec -it <container> sh` (or `bash` if installed) to open an interac
 docker exec -it web-server sh
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Open an interactive shell inside a running container (`sh` is available on almost all images including Alpine, whereas `bash` is common on Debian/Ubuntu images):
    ```bash
    docker exec -it web-server sh
@@ -43,13 +47,13 @@ docker exec -it web-server sh
    ```
    > Closes only your `exec` shell session; the container's main process continues running uninterrupted.
 
-## How it works
-`docker exec` attaches a new process into the existing namespaces (PID, mount, network, IPC) of a *running* container via the Docker daemon. Passing `-i` (`--interactive`) keeps `stdin` open and `-t` (`--tty`) allocates a virtual terminal so interactive prompts, tab completion, and line editing behave naturally.
-
-## Variations
+#### Variations
 - Use `bash` when the image includes it: `docker exec -it api-service bash`
 - Run a single non-interactive command inside a running container without opening a shell: `docker exec web-server nginx -t`
 - Start inside a specific subdirectory inside the container: `docker exec -it -w /app web-server sh`
+
+## How it works
+`docker exec` attaches a new process into the existing namespaces (PID, mount, network, IPC) of a *running* container via the Docker daemon. Passing `-i` (`--interactive`) keeps `stdin` open and `-t` (`--tty`) allocates a virtual terminal so interactive prompts, tab completion, and line editing behave naturally.
 
 ## Common mistakes
 - Getting `OCI runtime exec failed: ... executable file not found in $PATH: unknown` when running `docker exec -it <container> bash` on an Alpine or slim image; fall back to `sh` (`docker exec -it <container> sh`)—and if even `sh` is missing (distroless/scratch images), see how to debug from a sidecar container instead.

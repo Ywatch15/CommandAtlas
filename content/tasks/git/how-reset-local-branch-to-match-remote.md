@@ -11,9 +11,9 @@ alsoAsked:
   - discard all local commits and edits to match remote
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-fetch, git-reset, git-status, git-log, git-branch, git-reflog]
-relatedTasks: [how-recover-lost-commits-after-reset, how-wipe-untracked-junk-files, how-fetch-updates-without-merging]
+platforms: [ any ]
+commands: [ git-fetch, git-reset, git-status, git-log, git-branch, git-reflog ]
+relatedTasks: [ how-recover-lost-commits-after-reset, how-wipe-untracked-junk-files, how-fetch-updates-without-merging ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Fetch the latest remote state, verify what local work will be discarded (or save
 git fetch origin && git reset --hard origin/main
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Download the latest commits from `origin` without touching your working tree:
    ```bash
    git fetch origin
@@ -55,13 +59,13 @@ git fetch origin && git reset --hard origin/main
    ```
    > Displays `Your branch is up to date with 'origin/main'` and `nothing to commit, working tree clean` (unless untracked files remain).
 
-## How it works
-`git fetch origin` refreshes the remote-tracking reference `origin/main`. `git reset --hard origin/main` then rewrites the current local branch ref to point to the same commit as `origin/main` and resets both the staging area and every tracked file in your working tree to match that commit.
-
-## Variations
+#### Variations
 - Reset the current branch to its own configured upstream branch without typing the branch name (quote `'@{u}'` in Windows PowerShell): `git fetch && git reset --hard "@{u}"`
 - Match a different remote branch name (such as `develop`): `git fetch origin && git reset --hard origin/develop`
 - Also preview any leftover untracked files afterward (since `git reset --hard` leaves untracked files alone): `git clean -nd`
+
+## How it works
+`git fetch origin` refreshes the remote-tracking reference `origin/main`. `git reset --hard origin/main` then rewrites the current local branch ref to point to the same commit as `origin/main` and resets both the staging area and every tracked file in your working tree to match that commit.
 
 ## Common mistakes
 - Running `git reset --hard origin/main` without checking `git status` first—**warning:** `--hard` permanently destroys all uncommitted edits to tracked files (which cannot be recovered via `git reflog`). Always inspect with `git status` and `git log --oneline origin/main..HEAD` first, or save a backup branch with `git branch backup/pre-reset`.

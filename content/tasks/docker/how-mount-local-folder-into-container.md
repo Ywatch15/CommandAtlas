@@ -2,18 +2,18 @@
 slug: how-mount-local-folder-into-container
 question: How do I mount a local directory into a container so code changes sync live?
 alsoAsked:
-- bind mount local folder into docker container
-- docker run -v vs --mount bind explained
-- live reload code changes inside docker container
-- mount current directory into docker container linux macos windows
-- read only bind mount in docker :ro
-- selinux permission denied bind mount linux :z
-- sync local folder with container directory
+  - bind mount local folder into docker container
+  - docker run -v vs --mount bind explained
+  - live reload code changes inside docker container
+  - mount current directory into docker container linux macos windows
+  - read only bind mount in docker :ro
+  - selinux permission denied bind mount linux :z
+  - sync local folder with container directory
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-run]
-relatedTasks: [how-run-container-in-background]
+platforms: [ any ]
+commands: [ docker-run ]
+relatedTasks: [ how-run-container-in-background ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Use `--mount type=bind,src=<host-path>,dst=<container-path>` (or `-v <host-path>
 docker run -d --name dev-web --mount type=bind,src="$(pwd)/html",dst=/usr/share/nginx/html -p 8080:80 nginx:alpine
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Mount a local directory into the container using `--mount type=bind` (using `"$(pwd)"` so the host path is explicit and absolute):
    ```bash
    docker run -d --name dev-web --mount type=bind,src="$(pwd)/html",dst=/usr/share/nginx/html -p 8080:80 nginx:alpine
@@ -43,13 +47,13 @@ docker run -d --name dev-web --mount type=bind,src="$(pwd)/html",dst=/usr/share/
    ```
    > Prevents processes inside the container from writing or deleting files in `./docs`.
 
-## How it works
-A bind mount maps an existing directory or file from the host filesystem directly into the container's mount namespace. Both the host and the container read and write the exact same underlying files on disk, bypassing the container's copy-on-write layer.
-
-## Variations
+#### Variations
 - Equivalent `-v` shorthand (note on Windows PowerShell use `${PWD}` instead of `$(pwd)`): `docker run -d --name dev-web -v "$(pwd)/html:/usr/share/nginx/html" -p 8080:80 nginx:alpine`
 - Add `:z` or `:Z` on SELinux-enforcing Linux distributions (such as Fedora or RHEL) if container processes get `Permission denied` on bind-mounted directories: `-v "$(pwd)/html:/usr/share/nginx/html:z"`
 - Keep an internal container folder (such as `/app/node_modules`) isolated from being overwritten by a host source bind mount: mount your code to `/app` and add an anonymous or named volume on `/app/node_modules`.
+
+## How it works
+A bind mount maps an existing directory or file from the host filesystem directly into the container's mount namespace. Both the host and the container read and write the exact same underlying files on disk, bypassing the container's copy-on-write layer.
 
 ## Common mistakes
 - Using `-v ./html:/app` with a relative path and getting `includes invalid specification` or unexpected paths depending on shell/client version; always pass an explicit path like `"$(pwd)/html"` on Linux/macOS or `"${PWD}/html"` in PowerShell.

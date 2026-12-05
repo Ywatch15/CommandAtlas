@@ -2,18 +2,18 @@
 slug: how-limit-cpu-priority-of-heavy-job
 question: How do I run a heavy backup or compression job at low CPU and I/O priority so it does not slow down production?
 alsoAsked:
-- run heavy script at lowest CPU priority linux nice
-- throttle disk IO of tar or rsync backup ionice
-- change priority of an already running process renice
-- nice value range -20 to 19 explained
-- combine ionice and nice for safe production backups
-- check current nice and ionice priority of a PID
-- prevent backup job from slowing down web server linux
-category: linux
+  - run heavy script at lowest CPU priority linux nice
+  - throttle disk IO of tar or rsync backup ionice
+  - change priority of an already running process renice
+  - nice value range -20 to 19 explained
+  - combine ionice and nice for safe production backups
+  - check current nice and ionice priority of a PID
+  - prevent backup job from slowing down web server linux
+category: processes
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [nice, renice, ps]
-relatedTasks: [how-benchmark-or-inspect-disk-io, how-find-what-is-eating-cpu-or-ram, how-check-running-processes, how-schedule-recurring-job-with-cron]
+platforms: [ unix ]
+commands: [ nice, renice, ps ]
+relatedTasks: [ how-benchmark-or-inspect-disk-io, how-find-what-is-eating-cpu-or-ram, how-check-running-processes, how-schedule-recurring-job-with-cron ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Launch heavy background jobs wrapped with `ionice -c 2 -n 7 nice -n 19 <command>
 ionice -c 2 -n 7 nice -n 19 tar -czf /backups/data.tar.gz /srv/data
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Start a new CPU- and disk-intensive command at the lowest CPU priority (`nice -n 19`) and lowest best-effort disk I/O priority (`ionice -c 2 -n 7`):
    ```bash
    ionice -c 2 -n 7 nice -n 19 tar -czf /backups/data.tar.gz /srv/data
@@ -49,20 +53,20 @@ ionice -c 2 -n 7 nice -n 19 tar -czf /backups/data.tar.gz /srv/data
    ```
    > Prints `NI 19` and `best-effort: prio 7`.
 
-## How it works
-Linux CPU niceness runs from `-20` (highest priority, requires `root`) to `+19` (lowest priority, default `0`), weighting how much CPU time the scheduler awards when cores are contended. `ionice` (Linux-only) configures kernel block I/O scheduling classes: `1` (real-time, requires `root`), `2` (best-effort, levels `0`–`7` where `7` is lowest), and `3` (idle—receives disk access only when no other process uses the disk).
-
-## Variations
+#### Variations
 - Use strict Idle I/O class (`-c 3`) for non-urgent batch jobs on servers using the `bfq` or `kyber` I/O scheduler: `ionice -c 3 nice -n 19 rsync -a /srv/data/ /backups/data/`
 - Renice every process owned by a specific batch user at once: `sudo renice -n 15 -u backupuser`
 - Check which I/O scheduler a Linux block device uses (since `ionice` classes have strongest effect with `bfq` rather than `none`): `cat /sys/block/sda/queue/scheduler`
 - On macOS (where `ionice` does not exist), launch a low-priority CPU and disk job with `taskpolicy -b nice -n 19 tar -czf backup.tar.gz ./data`.
 
+## How it works
+Linux CPU niceness runs from `-20` (highest priority, requires `root`) to `+19` (lowest priority, default `0`), weighting how much CPU time the scheduler awards when cores are contended. `ionice` (Linux-only) configures kernel block I/O scheduling classes: `1` (real-time, requires `root`), `2` (best-effort, levels `0`–`7` where `7` is lowest), and `3` (idle—receives disk access only when no other process uses the disk).
+
 ## Common mistakes
-- Confusing the direction of `nice` numbers and running `nice -n -19` thinking negative means lower priority; in Unix, **higher positive numbers (`+19`) are "nicer" (lower priority)**, while negative numbers (`-20`) grab maximum priority.
-- Using `ionice -c 3` (Idle class) on a busy production database server and wondering why the backup never finishes (or holds filesystem locks for hours); idle I/O can starve under constant load, so prefer Best-Effort lowest (`ionice -c 2 -n 7`) for jobs that still must finish.
-- Using `nice` on a pipeline (`nice -n 19 tar -cf - /data | gzip > data.tar.gz`) and forgetting that `nice` only applies to the left-hand command (`tar`), leaving `gzip` at normal priority `0`! Apply `nice` to both sides or wrap the whole pipeline in `nice -n 19 sh -c 'tar -cf - /data | gzip > data.tar.gz'`.
-- Trying to lower a nice number back toward `0` (raising priority) as a non-root user after raising it to `19`; regular users can only increase niceness (lower priority), whereas raising priority requires `sudo`.
+- **Linux and macOS:** Confusing the direction of `nice` numbers and running `nice -n -19` thinking negative means lower priority; in Unix, **higher positive numbers (`+19`) are "nicer" (lower priority)**, while negative numbers (`-20`) grab maximum priority.
+- **Linux and macOS:** Using `ionice -c 3` (Idle class) on a busy production database server and wondering why the backup never finishes (or holds filesystem locks for hours); idle I/O can starve under constant load, so prefer Best-Effort lowest (`ionice -c 2 -n 7`) for jobs that still must finish.
+- **Linux and macOS:** Using `nice` on a pipeline (`nice -n 19 tar -cf - /data | gzip > data.tar.gz`) and forgetting that `nice` only applies to the left-hand command (`tar`), leaving `gzip` at normal priority `0`! Apply `nice` to both sides or wrap the whole pipeline in `nice -n 19 sh -c 'tar -cf - /data | gzip > data.tar.gz'`.
+- **Linux and macOS:** Trying to lower a nice number back toward `0` (raising priority) as a non-root user after raising it to `19`; regular users can only increase niceness (lower priority), whereas raising priority requires `sudo`.
 
 ## See also
 - [nice](/command/nice)

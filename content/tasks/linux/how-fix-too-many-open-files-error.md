@@ -9,16 +9,11 @@ alsoAsked:
   - raise LimitNOFILE for systemd service linux
   - why did ulimit -n not change my systemd service limit
   - find which process is leaking file descriptors linux
-category: linux
+category: file-systems
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [lsof, ps]
-relatedTasks:
-  [
-    how-check-which-process-keeps-file-open,
-    how-check-and-restart-systemd-service,
-    how-trace-why-program-fails-silently,
-  ]
+platforms: [ unix ]
+commands: [ lsof, ps ]
+relatedTasks: [ how-check-which-process-keeps-file-open, how-check-and-restart-systemd-service, how-trace-why-program-fails-silently ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Check your shell's soft and hard limits with `ulimit -Sn` and `ulimit -Hn`, insp
 ulimit -Sn && ulimit -Hn
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Check the soft (current) and hard (maximum non-root) open-file limits for your shell session:
    ```bash
    ulimit -Sn && ulimit -Hn
@@ -54,19 +53,19 @@ ulimit -Sn && ulimit -Hn
    ```
    > Raises the open-file soft limit to `65535` for the current shell and any processes launched from it afterward.
 
-## How it works
-Every open file, TCP socket, pipe, and eventfd consumes one file descriptor slot inside the kernel. Linux enforces three separate ceilings: a per-process soft/hard `RLIMIT_NOFILE` (`ulimit -n` / `LimitNOFILE=`), a system-wide kernel cap (`/proc/sys/fs/file-max`), and for file watchers like Vite/Webpack/Next.js, an `inotify` watch cap (`/proc/sys/fs/inotify/max_user_watches`).
-
-## Variations
+#### Variations
 - Raise the limit permanently for a `systemd` service via a drop-in override: run `sudo systemctl edit myapp.service`, add `[Service]` and `LimitNOFILE=65535`, then run `sudo systemctl daemon-reload && sudo systemctl restart myapp.service`.
 - Check the Linux system-wide kernel open-file usage (`allocated`, `unused`, `maximum`): `cat /proc/sys/fs/file-nr`
 - Find which running processes across a Linux server currently hold the most open file descriptors: `sudo lsof -nP | awk '{print $1, $2}' | sort | uniq -c | sort -nr | head -n 15`
 - Check whether file-watcher errors (`ENOSPC: System limit for number of file watchers reached`) are actually an `inotify` limit rather than `ulimit -n`: `cat /proc/sys/fs/inotify/max_user_watches`
 
+## How it works
+Every open file, TCP socket, pipe, and eventfd consumes one file descriptor slot inside the kernel. Linux enforces three separate ceilings: a per-process soft/hard `RLIMIT_NOFILE` (`ulimit -n` / `LimitNOFILE=`), a system-wide kernel cap (`/proc/sys/fs/file-max`), and for file watchers like Vite/Webpack/Next.js, an `inotify` watch cap (`/proc/sys/fs/inotify/max_user_watches`).
+
 ## Common mistakes
-- Editing `/etc/security/limits.conf` and wondering why a `systemd` service (like Nginx, PostgreSQL, or a Node daemon) still crashes at `1024`; systemd ignores `/etc/security/limits.conf`, so configure `LimitNOFILE=65535` directly inside the systemd unit override instead.
-- Raising `ulimit -n` to `1000000` to mask an unclosed socket or file-handle leak in application code; if `sudo ls /proc/<PID>/fd | wc -l` climbs steadily every minute without plateauing, inspect the leaked paths/sockets with `sudo lsof -nP -p <PID>` and fix the resource leak.
-- Trying to raise a soft limit above the hard limit (`ulimit -Hn`) as a non-root user, which fails with `cannot modify limit: Operation not permitted`; a non-root user can only raise `-S` up to `-H` (and can never raise `-H` once lowered).
+- **Linux and macOS:** Editing `/etc/security/limits.conf` and wondering why a `systemd` service (like Nginx, PostgreSQL, or a Node daemon) still crashes at `1024`; systemd ignores `/etc/security/limits.conf`, so configure `LimitNOFILE=65535` directly inside the systemd unit override instead.
+- **Linux and macOS:** Raising `ulimit -n` to `1000000` to mask an unclosed socket or file-handle leak in application code; if `sudo ls /proc/<PID>/fd | wc -l` climbs steadily every minute without plateauing, inspect the leaked paths/sockets with `sudo lsof -nP -p <PID>` and fix the resource leak.
+- **Linux and macOS:** Trying to raise a soft limit above the hard limit (`ulimit -Hn`) as a non-root user, which fails with `cannot modify limit: Operation not permitted`; a non-root user can only raise `-S` up to `-H` (and can never raise `-H` once lowered).
 
 ## See also
 - [lsof](/command/lsof)

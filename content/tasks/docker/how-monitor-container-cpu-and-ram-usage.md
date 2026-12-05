@@ -2,18 +2,18 @@
 slug: how-monitor-container-cpu-and-ram-usage
 question: How do I check live CPU, memory, and network usage across all running containers?
 alsoAsked:
-- monitor container CPU and memory usage live docker stats
-- docker stats one shot snapshot without streaming
-- see container memory limit and percentage used docker
-- check container disk I/O and network RX TX docker stats
-- find which container is using most RAM or CPU
-- why does docker stats show high memory percentage
-- format docker stats columns cleanly
+  - monitor container CPU and memory usage live docker stats
+  - docker stats one shot snapshot without streaming
+  - see container memory limit and percentage used docker
+  - check container disk I/O and network RX TX docker stats
+  - find which container is using most RAM or CPU
+  - why does docker stats show high memory percentage
+  - format docker stats columns cleanly
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-ps]
-relatedTasks: [how-limit-container-memory-and-cpu, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info]
+platforms: [ any ]
+commands: [ docker-ps ]
+relatedTasks: [ how-limit-container-memory-and-cpu, how-diagnose-container-oom-killed-exit-137, how-check-docker-version-and-daemon-info ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker stats` for a live streaming table of CPU %, memory usage/limit, memo
 docker stats --no-stream
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Print a single immediate snapshot of resource usage across all running containers:
    ```bash
    docker stats --no-stream
@@ -43,13 +47,13 @@ docker stats --no-stream
    ```
    > Prints a clean table showing just the name, CPU percentage, memory used/cap, and memory percentage for the listed containers.
 
-## How it works
-`docker stats` reads real-time resource counters from the kernel's control groups (`cgroup` v1 or v2) for each running container. Importantly, `MEM %` is calculated against the container's *cgroup memory limit* (when `--memory` is set) or the host/VM's total memory—not against any heap flag you passed inside your runtime (such as Node's `--max-old-space-size` or JVM `-Xmx`).
-
-## Variations
+#### Variations
 - Include stopped containers in the stats table as well: `docker stats --all --no-stream`
 - Check memory usage and limit in mebibytes/gibibytes alongside `PIDS` count to spot thread/process leaks: `docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.PIDs}}"`
 - In Windows PowerShell, double-quote `--format` strings (`"{{.Name}}..."`).
+
+## How it works
+`docker stats` reads real-time resource counters from the kernel's control groups (`cgroup` v1 or v2) for each running container. Importantly, `MEM %` is calculated against the container's *cgroup memory limit* (when `--memory` is set) or the host/VM's total memory—not against any heap flag you passed inside your runtime (such as Node's `--max-old-space-size` or JVM `-Xmx`).
 
 ## Common mistakes
 - Assuming a container with no explicit `--memory` limit has unlimited RAM; on Linux without a cgroup cap it can compete for host RAM up to the OOM killer threshold, and on Docker Desktop it is bounded by the Docker VM's memory allocation.

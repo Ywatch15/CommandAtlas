@@ -11,14 +11,9 @@ alsoAsked:
   - stop compose from recreating postgres when restarting web
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-compose, docker-ps]
-relatedTasks:
-  [
-    how-run-one-off-command-in-compose-service,
-    how-view-running-containers,
-    how-check-container-healthcheck-status,
-  ]
+platforms: [ any ]
+commands: [ docker-compose, docker-ps ]
+relatedTasks: [ how-run-one-off-command-in-compose-service, how-view-running-containers, how-check-container-healthcheck-status ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker compose up -d --no-deps --build <service>` to rebuild and recreate o
 docker compose up -d --no-deps --build api
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check your Compose service names and current container uptimes:
    ```bash
    docker compose ps
@@ -48,13 +47,13 @@ docker compose up -d --no-deps --build api
    ```
    > Shows `api` with a fresh `Up` timestamp while `db` remains untouched.
 
-## How it works
-By default, `docker compose up <service>` also inspects and potentially recreates services listed under `depends_on` if their configuration changed. Passing `--no-deps` isolates the operation strictly to `<service>`, and `--build` ensures any `Dockerfile` or source changes are compiled into a new image before recreating the container.
-
-## Variations
+#### Variations
 - Force-recreate one service without rebuilding its image (for example, after editing `.env` variables): `docker compose up -d --no-deps --force-recreate api`
 - Rebuild with `--no-cache` when troubleshooting stale dependency layers, then recreate only that service: `docker compose build --no-cache api && docker compose up -d --no-deps api`
 - Stream logs for just the restarted service right away: `docker compose logs -f api`
+
+## How it works
+By default, `docker compose up <service>` also inspects and potentially recreates services listed under `depends_on` if their configuration changed. Passing `--no-deps` isolates the operation strictly to `<service>`, and `--build` ensures any `Dockerfile` or source changes are compiled into a new image before recreating the container.
 
 ## Common mistakes
 - Running `docker compose restart api` after editing `Dockerfile`, `package.json`, or `.env`—`restart` only stops and starts the *existing* container without reading new env vars or rebuilding the image. Use `docker compose up -d --no-deps --build api` instead.

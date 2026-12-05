@@ -11,9 +11,9 @@ alsoAsked:
   - pinpoint breaking commit in git history
 category: git
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [git-bisect, git-log, git-show, git-status]
-relatedTasks: [how-search-history-for-deleted-code, how-see-details-of-one-commit, how-safely-undo-pushed-commit]
+platforms: [ any ]
+commands: [ git-bisect, git-log, git-show, git-status ]
+relatedTasks: [ how-search-history-for-deleted-code, how-see-details-of-one-commit, how-safely-undo-pushed-commit ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Start a binary search with `git bisect start`, mark the current broken commit `b
 git bisect start HEAD <good-commit-hash>
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Ensure your working tree is clean and find a past commit hash where the app definitely worked:
    ```bash
    git status && git log --oneline -n 30
@@ -49,14 +53,14 @@ git bisect start HEAD <good-commit-hash>
    ```
    > Displays the breaking commit's diff and metadata, then exits bisect mode and checks out the branch you started on.
 
-## How it works
-`git bisect` performs a binary search across the commit DAG between a known good ancestor and a bad descendant, reducing $N$ commits to roughly $\log_2(N)$ checks (1,000 commits take ~10 tests). It maintains state in `.git/BISECT_*` while temporarily detaching `HEAD` at each midpoint until `git bisect reset` restores your original branch.
-
-## Variations
+#### Variations
 - Automate the entire search with a test script or command (exit `0` = good, non-zero except `125` = bad, `125` = untestable/skip): `git bisect start HEAD 4c9d2e1 && git bisect run npm test`
 - Skip a midpoint commit that fails to compile or cannot be tested cleanly: `git bisect skip`
 - Inspect your bisect decision log if you think you mislabeled a step: `git bisect log`
 - Use custom labels when searching for when a performance change or fix appeared instead of a bug: `git bisect start --term-old=slow --term-new=fast`
+
+## How it works
+`git bisect` performs a binary search across the commit DAG between a known good ancestor and a bad descendant, reducing $N$ commits to roughly $\log_2(N)$ checks (1,000 commits take ~10 tests). It maintains state in `.git/BISECT_*` while temporarily detaching `HEAD` at each midpoint until `git bisect reset` restores your original branch.
 
 ## Common mistakes
 - Forgetting to run `git bisect reset` after finding the bad commit, leaving your repository stuck in a detached `HEAD` bisect state; always run `git bisect reset` when done.

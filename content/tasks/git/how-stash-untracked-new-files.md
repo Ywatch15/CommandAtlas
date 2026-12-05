@@ -11,9 +11,9 @@ alsoAsked:
   - git stash all files including new ones
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-stash, git-status]
-relatedTasks: [how-bring-back-stashed-work, how-move-uncommitted-changes-to-new-branch]
+platforms: [ any ]
+commands: [ git-stash, git-status ]
+relatedTasks: [ how-bring-back-stashed-work, how-move-uncommitted-changes-to-new-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git stash push -u` (or `--include-untracked`) to stash both tracked modific
 git stash push -u -m "WIP: new feature files"
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check which files are modified and which are untracked before stashing:
    ```bash
    git status
@@ -49,13 +53,13 @@ git stash push -u -m "WIP: new feature files"
    ```
    > Lists both modified tracked files and the stashed untracked files stored in `stash@{0}`.
 
-## How it works
-Plain `git stash` only snapshots files that Git already knows about in the index. Passing `-u` (`--include-untracked`) tells Git to pack untracked (non-ignored) files into an additional parent commit inside the stash entry and remove them from the working tree until you run `git stash pop` or `git stash apply`.
-
-## Variations
+#### Variations
 - Stash only one specific untracked file or directory while leaving other edits in place: `git stash push -u -m "WIP helper" -- src/new-helper.js`
 - Also stash `.gitignore`d files (use carefully): `git stash push -a -m "Full workspace snapshot"`
 - On Windows PowerShell, always quote stash references like `"stash@{0}"` because PowerShell treats unquoted `{}` as a script block.
+
+## How it works
+Plain `git stash` only snapshots files that Git already knows about in the index. Passing `-u` (`--include-untracked`) tells Git to pack untracked (non-ignored) files into an additional parent commit inside the stash entry and remove them from the working tree until you run `git stash pop` or `git stash apply`.
 
 ## Common mistakes
 - Using `-a` (`--all`) when you only meant `-u`—**warning:** `-a` also removes and stashes ignored files like `.env`, local configs, or `node_modules/`, which can break your local environment or create a huge stash. Check `git status` and use `-u` unless you explicitly need ignored files stashed.

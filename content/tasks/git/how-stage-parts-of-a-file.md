@@ -11,9 +11,9 @@ alsoAsked:
   - exclude debug console logs when staging a file
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-add, git-diff, git-status, git-commit]
-relatedTasks: [how-diff-only-staged-changes, how-unstage-file-keep-edits]
+platforms: [ any ]
+commands: [ git-add, git-diff, git-status, git-commit ]
+relatedTasks: [ how-diff-only-staged-changes, how-unstage-file-keep-edits ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git add -p <file>` to step through each change hunk interactively and choos
 git add -p path/to/file
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Start interactive patch staging on the modified file:
    ```bash
    git add -p src/server.js
@@ -49,13 +53,13 @@ git add -p path/to/file
    ```
    > Records only the staged hunks while leaving the remaining edits intact on disk for a later commit or cleanup.
 
-## How it works
-`git add -p` (`--patch`) computes the diff between your working tree and the staging index, splits it into discrete hunks, and applies only the hunks you approve into the index. Your working directory file on disk is never modified during patch staging.
-
-## Variations
+#### Variations
 - Interactively patch-stage across every modified tracked file in the repo: `git add -p`
 - Patch-stage parts of a brand-new untracked file by registering its path first: `git add -N src/new-file.js && git add -p src/new-file.js`
 - Interactively unstage specific hunks you added by mistake: `git restore --staged -p src/server.js`
+
+## How it works
+`git add -p` (`--patch`) computes the diff between your working tree and the staging index, splits it into discrete hunks, and applies only the hunks you approve into the index. Your working directory file on disk is never modified during patch staging.
 
 ## Common mistakes
 - Running `git add -p` on a brand-new untracked file and seeing `No changes.`; patch mode only inspects tracked files, so run `git add -N <file>` (`--intent-to-add`) first.

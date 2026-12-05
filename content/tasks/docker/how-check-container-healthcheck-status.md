@@ -11,14 +11,9 @@ alsoAsked:
   - view last 5 healthcheck outputs docker
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-inspect, docker-ps, docker-logs]
-relatedTasks:
-  [
-    how-watch-real-time-docker-daemon-events,
-    how-recreate-single-compose-service,
-    how-view-running-containers,
-  ]
+platforms: [ any ]
+commands: [ docker-inspect, docker-ps, docker-logs ]
+relatedTasks: [ how-watch-real-time-docker-daemon-events, how-recreate-single-compose-service, how-view-running-containers ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker inspect --format '{{json .State.Health}}' <container>` to inspect th
 docker inspect --format '{{json .State.Health}}' my-app
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check which containers are currently `starting` or `unhealthy`:
    ```bash
    docker ps --format "table {{.Names}}\t{{.Status}}"
@@ -48,13 +47,13 @@ docker inspect --format '{{json .State.Health}}' my-app
    ```
    > Shows the test command (such as `["CMD-SHELL","curl -f http://localhost:8080/health || exit 1"]`), timeout, and retries.
 
-## How it works
-When an image or Compose file defines a `HEALTHCHECK`, the Docker daemon periodically runs that probe command inside the container and stores the last 5 results (`ExitCode` + `Output`) in `.State.Health.Log`. Exit `0` marks the container `healthy`, while `retries` consecutive non-zero exits (after `start_period` elapses) flip it to `unhealthy`.
-
-## Variations
+#### Variations
 - Print only the latest healthcheck exit code and output line without needing `jq` or Python: `docker inspect --format '{{(index .State.Health.Log 0).ExitCode}}: {{(index .State.Health.Log 0).Output}}' my-app` (or loop over all 5 entries with `{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}`).
 - Check the container's main application logs right alongside healthcheck failures: `docker logs --tail 50 my-app`
 - Watch real-time health state transitions across all containers: `docker events --filter event=health_status`
+
+## How it works
+When an image or Compose file defines a `HEALTHCHECK`, the Docker daemon periodically runs that probe command inside the container and stores the last 5 results (`ExitCode` + `Output`) in `.State.Health.Log`. Exit `0` marks the container `healthy`, while `retries` consecutive non-zero exits (after `start_period` elapses) flip it to `unhealthy`.
 
 ## Common mistakes
 - Checking `docker logs my-app` expecting to see why the healthcheck failed—healthcheck stdout/stderr goes to `docker inspect .State.Health.Log`, not the container's main log stream!

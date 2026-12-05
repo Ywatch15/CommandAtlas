@@ -2,18 +2,18 @@
 slug: how-run-command-as-root-inside-container
 question: My container runs as a non-root user—how do I exec in as root to debug or install a tool?
 alsoAsked:
-- docker exec as root user -u 0
-- permission denied inside docker container how to become root
-- run command as root inside running container docker
-- docker exec -u root sh or bash
-- check current user inside docker container id
-- install package inside running container as root
-- switch back to non-root user in docker exec
+  - docker exec as root user -u 0
+  - permission denied inside docker container how to become root
+  - run command as root inside running container docker
+  - docker exec -u root sh or bash
+  - check current user inside docker container id
+  - install package inside running container as root
+  - switch back to non-root user in docker exec
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-exec]
-relatedTasks: [how-open-shell-inside-running-container, how-override-container-entrypoint-for-debugging, how-run-container-in-background]
+platforms: [ any ]
+commands: [ docker-exec ]
+relatedTasks: [ how-open-shell-inside-running-container, how-override-container-entrypoint-for-debugging, how-run-container-in-background ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Pass `-u 0` (or `-u root`) to `docker exec` (`docker exec -it -u 0 <container> s
 docker exec -it -u 0 api-service sh
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Open a shell inside the running container as `root` (`UID 0`):
    ```bash
    docker exec -it -u 0 api-service sh
@@ -43,12 +47,12 @@ docker exec -it -u 0 api-service sh
    ```
    > Closes the `exec` session while keeping the container and its normal non-root application process running.
 
-## How it works
-By default, `docker exec` runs processes using the user (`USER` / `UID:GID`) configured on the container (unless overridden). Passing `-u 0` (or `-u root`) sets the new `exec` process's user ID to `0` (`root`) inside the container's namespaces—assuming the container is not running in a restricted user-namespace mapping or read-only rootfs where writes fail.
-
-## Variations
+#### Variations
 - Run a command as a specific numeric UID and GID instead (useful for matching host or volume ownership): `docker exec -u 1000:1000 api-service id`
 - Use `bash` instead of `sh` when available in the image: `docker exec -it -u 0 api-service bash`
+
+## How it works
+By default, `docker exec` runs processes using the user (`USER` / `UID:GID`) configured on the container (unless overridden). Passing `-u 0` (or `-u root`) sets the new `exec` process's user ID to `0` (`root`) inside the container's namespaces—assuming the container is not running in a restricted user-namespace mapping or read-only rootfs where writes fail.
 
 ## Common mistakes
 - Installing packages or editing files as `root` inside a running container (`apt-get install` or `apk add`) and expecting them to survive container recreation or appear in your image; changes inside a container are temporary—add packages to your `Dockerfile` instead.

@@ -9,17 +9,11 @@ alsoAsked:
   - delete ufw firewall rule safely by number
   - enable ufw without locking yourself out of ssh
   - ufw vs firewalld vs cloud security group linux
-category: linux
+category: networking
 difficulty: advanced
-supportedOS: [linux]
-commands: [ufw, ss]
-relatedTasks:
-  [
-    how-find-what-is-using-a-port,
-    how-test-network-and-port-connectivity,
-    how-check-ip-address-and-interfaces,
-    how-inspect-socket-and-routing-path,
-  ]
+platforms: [ unix ]
+commands: [ ufw, ss ]
+relatedTasks: [ how-find-what-is-using-a-port, how-test-network-and-port-connectivity, how-check-ip-address-and-interfaces, how-inspect-socket-and-routing-path ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Verify your service is bound to `0.0.0.0` or `::` (not `127.0.0.1`) with `sudo s
 sudo ss -tulpn 'sport = :8080' && sudo ufw status numbered
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Confirm the service is listening on all external interfaces (`0.0.0.0:8080` or `*:8080`), not loopback-only (`127.0.0.1:8080`):
    ```bash
    sudo ss -tulpn 'sport = :8080'
@@ -55,20 +53,20 @@ sudo ss -tulpn 'sport = :8080' && sudo ufw status numbered
    ```
    > Prints each rule with an index number (`[ 1]`, `[ 2]`, ...) so you can audit or remove rules cleanly later.
 
-## How it works
-External traffic to a Linux service must pass three gates: any upstream cloud/network firewall (such as an AWS Security Group or router NAT), the host's kernel packet filter (`nftables`/`iptables`, managed cleanly by `ufw` on Ubuntu/Debian or `firewalld` on RHEL/Fedora), and the application socket binding (`0.0.0.0` vs `127.0.0.1`). `ufw` writes persistent netfilter rules that take effect immediately and survive reboots.
-
-## Variations
+#### Variations
 - Allow a sensitive port (like PostgreSQL `5432`) strictly from one trusted IP address instead of the whole internet: `sudo ufw allow from 203.0.113.50 to any port 5432 proto tcp comment "App server"`
 - Preview and delete a rule safely by its rule number from `sudo ufw status numbered`: `sudo ufw delete 3`
 - Check and open a port on RHEL, Rocky Linux, or Fedora (which use `firewalld` instead of `ufw`): `sudo firewall-cmd --list-all` and `sudo firewall-cmd --permanent --add-port=8080/tcp && sudo firewall-cmd --reload`
 - Inspect raw underlying kernel firewall rules when neither `ufw` nor `firewalld` is installed: `sudo nft list ruleset` (or `sudo iptables -S`)
 
+## How it works
+External traffic to a Linux service must pass three gates: any upstream cloud/network firewall (such as an AWS Security Group or router NAT), the host's kernel packet filter (`nftables`/`iptables`, managed cleanly by `ufw` on Ubuntu/Debian or `firewalld` on RHEL/Fedora), and the application socket binding (`0.0.0.0` vs `127.0.0.1`). `ufw` writes persistent netfilter rules that take effect immediately and survive reboots.
+
 ## Common mistakes
-- Running `sudo ufw enable` on a remote VPS before explicitly allowing SSH—**warning:** UFW defaults to denying all incoming connections, so enabling it without an SSH rule can immediately lock you out of your server! Always run `sudo ufw allow OpenSSH` (or `sudo ufw allow 2222/tcp` for a custom SSH port) and verify with `sudo ufw show added` *before* running `sudo ufw enable`.
-- Allowing a port with `sudo ufw allow 8080` without `/tcp` or `/udp`, which opens *both* TCP and UDP unnecessarily; always specify the exact protocol (`8080/tcp`).
-- Opening a port in `ufw` while the service still remains unreachable externally because (1) the app only listens on `127.0.0.1` (check Step 1 with `ss`), or (2) a cloud provider Security Group / VPC firewall (AWS, GCP, Azure, DigitalOcean) is still blocking that port upstream.
-- Exposing a Docker-published port (`-p 8080:8080`) and assuming `ufw` blocks it; by default Docker inserts its own `iptables` NAT rules that bypass `ufw`, so bind internal container ports to `-p 127.0.0.1:8080:8080` instead.
+- **Linux and macOS:** Running `sudo ufw enable` on a remote VPS before explicitly allowing SSH—**warning:** UFW defaults to denying all incoming connections, so enabling it without an SSH rule can immediately lock you out of your server! Always run `sudo ufw allow OpenSSH` (or `sudo ufw allow 2222/tcp` for a custom SSH port) and verify with `sudo ufw show added` *before* running `sudo ufw enable`.
+- **Linux and macOS:** Allowing a port with `sudo ufw allow 8080` without `/tcp` or `/udp`, which opens *both* TCP and UDP unnecessarily; always specify the exact protocol (`8080/tcp`).
+- **Linux and macOS:** Opening a port in `ufw` while the service still remains unreachable externally because (1) the app only listens on `127.0.0.1` (check Step 1 with `ss`), or (2) a cloud provider Security Group / VPC firewall (AWS, GCP, Azure, DigitalOcean) is still blocking that port upstream.
+- **Linux and macOS:** Exposing a Docker-published port (`-p 8080:8080`) and assuming `ufw` blocks it; by default Docker inserts its own `iptables` NAT rules that bypass `ufw`, so bind internal container ports to `-p 127.0.0.1:8080:8080` instead.
 
 ## See also
 - [ufw](/command/ufw)

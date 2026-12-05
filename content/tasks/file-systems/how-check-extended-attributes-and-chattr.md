@@ -2,16 +2,16 @@
 slug: how-check-extended-attributes-and-chattr
 question: How do I inspect file attributes and protect critical files from accidental deletion or modification with immutable flags?
 alsoAsked:
-- make file immutable in linux with chattr
-- check file attributes with lsattr
-- prevent root or user from deleting file
-- set +i attribute on file
-- remove immutable flag from file
+  - make file immutable in linux with chattr
+  - check file attributes with lsattr
+  - prevent root or user from deleting file
+  - set +i attribute on file
+  - remove immutable flag from file
 category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [ls, chmod]
-relatedTasks: [how-check-and-change-umask, how-watch-filesystem-events-live]
+platforms: [ unix ]
+commands: [ ls, chmod ]
+relatedTasks: [ how-check-and-change-umask, how-watch-filesystem-events-live ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Inspect attributes with `lsattr <file>`, set the immutable flag with `sudo chatt
 lsattr config.conf && sudo chattr +i config.conf
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Inspect current filesystem attributes and file metadata.
 
 ```bash
@@ -44,18 +48,18 @@ lsattr config.conf && sudo chattr -i config.conf && lsattr config.conf
 ```
 > Shows `----i---------e------- config.conf` after setting `+i`, then removes the `i` flag with `-i` and confirms it is cleared.
 
-## How it works
-`chattr` modifies filesystem-specific inode flags (such as on `ext2`/`ext3`/`ext4`) via `ioctl`, and `lsattr` reads those flags. When the immutable (`i`) flag is active, the kernel enforces immutability even for `root` until the flag is explicitly removed.
-
-## Variations
+#### Variations
 - Use `+a` (append-only) instead of `+i` when a log or append file should allow new writes at the end but block overwriting or deletion: `sudo chattr +a app.log`.
 - Apply recursively across a directory tree when supported: `sudo chattr -R +i /etc/locked-dir`.
 - Check attributes across multiple files with `lsattr -a` to include hidden dot-files.
 
+## How it works
+`chattr` modifies filesystem-specific inode flags (such as on `ext2`/`ext3`/`ext4`) via `ioctl`, and `lsattr` reads those flags. When the immutable (`i`) flag is active, the kernel enforces immutability even for `root` until the flag is explicitly removed.
+
 ## Common mistakes
-- **Warning:** Setting `+i` on system or config files can cause package managers, updates, or services to fail when they try to overwrite them; remove the `-i` flag before running upgrades or edits.
-- Expecting `chattr` to work on all filesystems—support depends on the underlying filesystem driver (not all pseudo or network filesystems support all flags).
-- Forgetting that `rm -f` also fails on an immutable file until `chattr -i` is run.
+- **Linux and macOS:** **Warning:** Setting `+i` on system or config files can cause package managers, updates, or services to fail when they try to overwrite them; remove the `-i` flag before running upgrades or edits.
+- **Linux and macOS:** Expecting `chattr` to work on all filesystems—support depends on the underlying filesystem driver (not all pseudo or network filesystems support all flags).
+- **Linux and macOS:** Forgetting that `rm -f` also fails on an immutable file until `chattr -i` is run.
 
 ## See also
 - [command](/command/ls)

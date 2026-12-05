@@ -2,18 +2,18 @@
 slug: how-force-push-safely-after-rebase
 question: Git rejected my push after a rebase—how do I force push without accidentally overwriting a teammate's commits?
 alsoAsked:
-- safe force push after git rebase
-- git push force-with-lease vs force
-- non-fast-forward error after amending or rebasing
-- push rebased branch without overwriting remote work
-- git rejected push updates were rejected tip of your current branch is behind
-- how to force push safely in git
-- force push pull request branch after squash
+  - safe force push after git rebase
+  - git push force-with-lease vs force
+  - non-fast-forward error after amending or rebasing
+  - push rebased branch without overwriting remote work
+  - git rejected push updates were rejected tip of your current branch is behind
+  - how to force push safely in git
+  - force push pull request branch after squash
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-push, git-fetch, git-status]
-relatedTasks: [how-update-feature-branch-from-main, how-squash-wip-commits, how-fix-last-commit-message-or-forgotten-file]
+platforms: [ any ]
+commands: [ git-push, git-fetch, git-status ]
+relatedTasks: [ how-update-feature-branch-from-main, how-squash-wip-commits, how-fix-last-commit-message-or-forgotten-file ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Preview the update with `--dry-run`, then run `git push --force-with-lease` so G
 git push --force-with-lease
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify you are on your feature branch (never `main` or a shared release branch):
    ```bash
    git status
@@ -43,13 +47,13 @@ git push --force-with-lease
    ```
    > Updates the remote branch if untouched by others, or rejects with `(stale info)` if new remote commits exist that you have not seen.
 
-## How it works
-Rebasing, squashing, or amending replaces local commit hashes, so the remote branch no longer shares a fast-forward ancestor with your branch. Unlike plain `--force`, `--force-with-lease` checks that the remote branch currently points to the exact commit stored in your local remote-tracking ref (`origin/<branch>`); if someone else pushed new commits in the meantime, the lease check fails and protects their work.
-
-## Variations
+#### Variations
 - Add an extra guard (Git 2.30+) that rejects the push if a background `git fetch` updated your remote-tracking ref without you integrating those commits: `git push --force-with-lease --force-if-includes`
 - Specify the remote and branch explicitly if upstream tracking is not set: `git push --force-with-lease origin feat/user-login`
 - Inspect what someone else pushed if `--force-with-lease` fails with `(stale info)`: `git fetch origin && git log --oneline HEAD..origin/feat/user-login`
+
+## How it works
+Rebasing, squashing, or amending replaces local commit hashes, so the remote branch no longer shares a fast-forward ancestor with your branch. Unlike plain `--force`, `--force-with-lease` checks that the remote branch currently points to the exact commit stored in your local remote-tracking ref (`origin/<branch>`); if someone else pushed new commits in the meantime, the lease check fails and protects their work.
 
 ## Common mistakes
 - Running `git push --force` (`-f`) out of habit—**warning:** `--force` blindly overwrites the remote branch and erases any commits a teammate or CI bot pushed since your last pull. Always use `--force-with-lease` (and preview with `--dry-run` first).

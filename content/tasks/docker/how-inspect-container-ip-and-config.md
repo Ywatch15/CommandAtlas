@@ -2,18 +2,18 @@
 slug: how-inspect-container-ip-and-config
 question: How do I find a container's internal IP address, mounts, and full JSON configuration?
 alsoAsked:
-- get IP address of running docker container
-- docker inspect format IP address and mounts
-- view full JSON details of docker container or image
-- check mounted volumes and bind mounts of container
-- inspect container restart policy and env vars docker
-- check container exit code and error reason in docker inspect
-- filter docker inspect output with go template
+  - get IP address of running docker container
+  - docker inspect format IP address and mounts
+  - view full JSON details of docker container or image
+  - check mounted volumes and bind mounts of container
+  - inspect container restart policy and env vars docker
+  - check container exit code and error reason in docker inspect
+  - filter docker inspect output with go template
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-inspect]
-relatedTasks: [how-check-container-port-mappings, how-diagnose-container-oom-killed-exit-137, how-check-container-healthcheck-status, how-debug-container-dns-and-networking]
+platforms: [ any ]
+commands: [ docker-inspect ]
+relatedTasks: [ how-check-container-port-mappings, how-diagnose-container-oom-killed-exit-137, how-check-container-healthcheck-status, how-debug-container-dns-and-networking ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker inspect <container>` for the full JSON object, or pass `--format` (s
 docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web-server
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Get the container's internal IP address(es) across its attached networks:
    ```bash
    docker inspect --format '{{range $net,$cfg := .NetworkSettings.Networks}}{{$net}}: {{$cfg.IPAddress}} {{end}}' web-server
@@ -49,13 +53,13 @@ docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}
    ```
    > Outputs the full JSON metadata object (press `/` in `less` to search keys like `Mounts`, `Env`, or `Health`, and `q` to quit).
 
-## How it works
-`docker inspect` queries the Docker daemon for the full low-level state and configuration record of a container, image, volume, or network and returns it as JSON. Passing `--format` evaluates a Go template directly against that JSON structure so you can pull out exact fields without writing external parsers.
-
-## Variations
+#### Variations
 - Output compact JSON for a specific nested section (such as `.State` or `.HostConfig.RestartPolicy`): `docker inspect --format '{{json .State}}' web-server`
 - Inspect an image or named volume instead of a container using the same command: `docker inspect nginx:alpine` or `docker inspect my-data-volume`
 - In Windows PowerShell, wrap `--format` expressions in double quotes (`"{{...}}"`) so PowerShell does not treat braces `{}` specially.
+
+## How it works
+`docker inspect` queries the Docker daemon for the full low-level state and configuration record of a container, image, volume, or network and returns it as JSON. Passing `--format` evaluates a Go template directly against that JSON structure so you can pull out exact fields without writing external parsers.
 
 ## Common mistakes
 - Reading `.NetworkSettings.IPAddress` at the top level instead of looping over `.NetworkSettings.Networks` on user-defined bridge networks; top-level `IPAddress` can be empty when a container is attached to a custom network—always iterate `.NetworkSettings.Networks`.

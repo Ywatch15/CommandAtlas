@@ -9,12 +9,11 @@ alsoAsked:
   - prevent mv from overwriting existing file
   - how to rename a file starting with a dash linux
   - move all txt files to backup folder
-category: linux
+category: file-systems
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [mv, ls]
-relatedTasks:
-  [how-copy-files-and-folders, how-delete-files-and-folders-safely, how-list-files-including-hidden]
+platforms: [ unix ]
+commands: [ mv, ls ]
+relatedTasks: [ how-copy-files-and-folders, how-delete-files-and-folders-safely, how-list-files-including-hidden ]
 status: draft
 ---
 
@@ -25,7 +24,11 @@ Run `mv -i <source> <destination>` to rename a file or directory in place, or mo
 mv -i old-name.txt new-name.txt
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Check whether the destination path already exists before moving:
    ```bash
    ls -ld new-name.txt archive/
@@ -44,18 +47,18 @@ mv -i old-name.txt new-name.txt
    ```
    > Places both files inside `archive/` without changing their names; adding the trailing `/` forces `mv` to fail safely if `archive` does not exist instead of renaming the file to `archive`.
 
-## How it works
-Linux has no separate rename command because renaming and moving on the same filesystem are the exact same metadata operation (`rename(2)`), which updates directory pointers instantaneously without copying file bytes. When moving across different filesystems or mounts, `mv` copies the data to the destination and then unlinks the source.
-
-## Variations
+#### Variations
 - Move files while refusing to overwrite any existing destination file: `mv -nv *.log archive/`
 - Rename a file whose name starts with a hyphen (`-`): `mv -- -bad-name.txt good-name.txt`
 - Specify the destination directory first when piping from `xargs` (GNU/Linux only): `mv -t archive/ file1.txt file2.txt` (macOS BSD `mv` does not support `-t`)
 
+## How it works
+Linux has no separate rename command because renaming and moving on the same filesystem are the exact same metadata operation (`rename(2)`), which updates directory pointers instantaneously without copying file bytes. When moving across different filesystems or mounts, `mv` copies the data to the destination and then unlinks the source.
+
 ## Common mistakes
-- Typing a misspelled destination folder name (`mv report.pdf archve` without a trailing slash), which silently renames `report.pdf` into a file named `archve`; always include a trailing slash (`archive/`) when moving into a directory so `mv` errors out if the directory does not exist.
-- Running `mv` without `-i` or `-n` over an existing file—**warning:** `mv` silently overwrites existing destination files with no trash bin or undo. Always check the destination with `ls` first or pass `-i`.
-- Trying to batch-rename extensions with `mv *.txt *.md`, which does not work because the shell expands globs before `mv` sees them; use a shell loop (`for f in *.txt; do mv -i -- "$f" "${f%.txt}.md"; done`) instead.
+- **Linux and macOS:** Typing a misspelled destination folder name (`mv report.pdf archve` without a trailing slash), which silently renames `report.pdf` into a file named `archve`; always include a trailing slash (`archive/`) when moving into a directory so `mv` errors out if the directory does not exist.
+- **Linux and macOS:** Running `mv` without `-i` or `-n` over an existing file—**warning:** `mv` silently overwrites existing destination files with no trash bin or undo. Always check the destination with `ls` first or pass `-i`.
+- **Linux and macOS:** Trying to batch-rename extensions with `mv *.txt *.md`, which does not work because the shell expands globs before `mv` sees them; use a shell loop (`for f in *.txt; do mv -i -- "$f" "${f%.txt}.md"; done`) instead.
 
 ## See also
 - [mv](/command/mv)

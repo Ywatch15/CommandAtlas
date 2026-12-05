@@ -9,17 +9,11 @@ alsoAsked:
   - chmod capital X flag explained
   - reset file and folder permissions safely linux
   - recursively fix permissions without making files executable
-category: linux
+category: file-systems
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [find, chmod, ls]
-relatedTasks:
-  [
-    how-fix-permission-denied-script,
-    how-change-file-owner-and-group,
-    how-recover-from-accidental-chmod-on-dir,
-    how-run-command-on-many-found-files,
-  ]
+platforms: [ unix ]
+commands: [ find, chmod, ls ]
+relatedTasks: [ how-fix-permission-denied-script, how-change-file-owner-and-group, how-recover-from-accidental-chmod-on-dir, how-run-command-on-many-found-files ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Use two targeted `find` commands—one matching directories (`-type d`) for `755
 find ./site -type d -exec chmod 755 {} + && find ./site -type f -exec chmod 644 {} +
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview which directories and files will be affected before changing any permissions:
    ```bash
    find ./site -maxdepth 2 -ls
@@ -55,18 +53,18 @@ find ./site -type d -exec chmod 755 {} + && find ./site -type f -exec chmod 644 
    ```
    > Confirms directories show `drwxr-xr-x` and regular files show `-rw-r--r--`.
 
-## How it works
-On Unix filesystems, the execute (`x`) bit has two different meanings: on a regular file it allows running the file as a program, while on a directory it allows entering (`cd`) and accessing files inside it. `find` separates `-type d` from `-type f` and batches paths into `chmod` via `-exec ... {} +` safely even when filenames contain spaces.
-
-## Variations
+#### Variations
 - Use symbolic uppercase `X` to add execute only to directories and files that are *already* executable (preserves existing script permissions): `chmod -R u=rwX,go=rX ./site`
 - Exclude a `scripts/` folder or `.sh` files when setting `644` on files so scripts stay executable: `find ./site -type f ! -name "*.sh" -exec chmod 644 {} +`
 - Set stricter private permissions (owner-only access, common for `~/.ssh` or secrets): `find ./private -type d -exec chmod 700 {} + && find ./private -type f -exec chmod 600 {} +`
 
+## How it works
+On Unix filesystems, the execute (`x`) bit has two different meanings: on a regular file it allows running the file as a program, while on a directory it allows entering (`cd`) and accessing files inside it. `find` separates `-type d` from `-type f` and batches paths into `chmod` via `-exec ... {} +` safely even when filenames contain spaces.
+
 ## Common mistakes
-- Running `chmod -R 644 ./site` directly—**warning:** stripping the execute bit (`x`) from directories locks you out of entering or listing files inside `./site` with `Permission denied`. Always separate `-type d` (`755`) and `-type f` (`644`), or restore directories with `find ./site -type d -exec chmod 755 {} +`.
-- Running `find ./project -type f -exec chmod 644 {} +` inside a repo containing executable hooks (`.git/hooks/*`), `node_modules/.bin/*`, or `.sh` scripts, which breaks `git` hooks and build scripts; preview with `find ./project -type f -perm -111` (macOS/Linux: `-perm +111` on older BSD or `-perm /111` on GNU) first and exclude executable paths.
-- Running `chmod -R 777` as a shortcut—**warning:** `777` makes every file world-writable and executable by any local user or compromised process; stick to `755`/`644` (or `750`/`640` for private group access).
+- **Linux and macOS:** Running `chmod -R 644 ./site` directly—**warning:** stripping the execute bit (`x`) from directories locks you out of entering or listing files inside `./site` with `Permission denied`. Always separate `-type d` (`755`) and `-type f` (`644`), or restore directories with `find ./site -type d -exec chmod 755 {} +`.
+- **Linux and macOS:** Running `find ./project -type f -exec chmod 644 {} +` inside a repo containing executable hooks (`.git/hooks/*`), `node_modules/.bin/*`, or `.sh` scripts, which breaks `git` hooks and build scripts; preview with `find ./project -type f -perm -111` (macOS/Linux: `-perm +111` on older BSD or `-perm /111` on GNU) first and exclude executable paths.
+- **Linux and macOS:** Running `chmod -R 777` as a shortcut—**warning:** `777` makes every file world-writable and executable by any local user or compromised process; stick to `755`/`644` (or `750`/`640` for private group access).
 
 ## See also
 - [find](/command/find)

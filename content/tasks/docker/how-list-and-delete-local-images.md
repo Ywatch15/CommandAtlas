@@ -2,18 +2,18 @@
 slug: how-list-and-delete-local-images
 question: How do I list all downloaded Docker images on my machine and remove unused ones?
 alsoAsked:
-- list docker images and delete unused image
-- docker images vs docker rmi explained
-- delete docker image by name and tag or ID
-- why won't docker rmi delete my image container is using it
-- remove specific tag without deleting other tags of same image
-- check size of local docker images
-- clean up old docker images to free disk space
+  - list docker images and delete unused image
+  - docker images vs docker rmi explained
+  - delete docker image by name and tag or ID
+  - why won't docker rmi delete my image container is using it
+  - remove specific tag without deleting other tags of same image
+  - check size of local docker images
+  - clean up old docker images to free disk space
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-images, docker-rmi]
-relatedTasks: [how-build-image-from-dockerfile, how-pull-specific-image-tag, how-remove-dangling-none-images]
+platforms: [ any ]
+commands: [ docker-images, docker-rmi ]
+relatedTasks: [ how-build-image-from-dockerfile, how-pull-specific-image-tag, how-remove-dangling-none-images ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ List local images with `docker images`, inspect containers referencing an image 
 docker images && docker rmi nginx:1.25-alpine
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. List all locally stored Docker images along with their tags, IDs, and sizes:
    ```bash
    docker images
@@ -49,13 +53,13 @@ docker images && docker rmi nginx:1.25-alpine
    ```
    > Shows remaining `nginx` tags or an empty table if none remain.
 
-## How it works
-Docker images are composed of read-only layers shared across tags and containers. `docker rmi` removes the specified tag reference and deletes any image layers that are no longer referenced by other tags, containers, or child images.
-
-## Variations
+#### Variations
 - Filter `docker images` to a single repository name: `docker images postgres`
 - Remove an image by its short `IMAGE ID` (removes all tags pointing to that ID if unused): `docker rmi a1b2c3d4e5f6`
 - Force-remove an image tag even if untagged or conflicting references exist (still stops short of deleting layers actively used by running containers): `docker rmi -f my-app:old`
+
+## How it works
+Docker images are composed of read-only layers shared across tags and containers. `docker rmi` removes the specified tag reference and deletes any image layers that are no longer referenced by other tags, containers, or child images.
 
 ## Common mistakes
 - Getting `Error response from daemon: conflict: unable to delete ... (must be forced) - image is being used by stopped container <id>`; remove the stopped container first with `docker rm <id>` (after checking you do not need its writable layer) rather than forcing image deletion.

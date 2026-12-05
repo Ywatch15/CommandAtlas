@@ -11,14 +11,9 @@ alsoAsked:
   - inspect docker bridge network connected containers
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-network, docker-exec, docker-inspect]
-relatedTasks:
-  [
-    how-connect-running-container-to-network,
-    how-debug-distroless-or-minimal-container,
-    how-run-one-off-command-in-compose-service,
-  ]
+platforms: [ any ]
+commands: [ docker-network, docker-exec, docker-inspect ]
+relatedTasks: [ how-connect-running-container-to-network, how-debug-distroless-or-minimal-container, how-run-one-off-command-in-compose-service ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Inspect the target network with `docker network inspect <network>` to confirm bo
 docker network inspect app-net --format '{{range .Containers}}{{.Name}}={{.IPv4Address}} {{end}}'
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify which networks each container is attached to (containers on different networks—or on the default `bridge`—cannot resolve each other by name):
    ```bash
    docker inspect --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}={{$v.IPAddress}} {{end}}' api db
@@ -48,13 +47,13 @@ docker network inspect app-net --format '{{range .Containers}}{{.Name}}={{.IPv4A
    ```
    > Verifies Docker's embedded DNS (`127.0.0.11`) resolves `db` to its container IP and completes a TCP handshake on port `5432`.
 
-## How it works
-Containers placed on a user-defined Docker bridge (or Docker Compose default network) receive `/etc/resolv.conf` pointing to Docker's embedded DNS server at `127.0.0.11`, which resolves container names and Compose service names automatically. Containers on the legacy default `bridge` network lack embedded DNS and can only reach each other by IP unless moved to a user-defined network.
-
-## Variations
+#### Variations
 - Attach an ephemeral diagnostic container directly to `api`'s network namespace when `api` lacks `nc`, `dig`, or `sh`: `docker run --rm -it --network container:api nicolaka/netshoot`
 - Attach a missing running container onto the shared network without restarting it: `docker network connect app-net api`
 - Test internal HTTP health endpoints between containers: `docker exec web curl -sv --connect-timeout 3 http://api:8080/health`
+
+## How it works
+Containers placed on a user-defined Docker bridge (or Docker Compose default network) receive `/etc/resolv.conf` pointing to Docker's embedded DNS server at `127.0.0.11`, which resolves container names and Compose service names automatically. Containers on the legacy default `bridge` network lack embedded DNS and can only reach each other by IP unless moved to a user-defined network.
 
 ## Common mistakes
 - Calling `http://localhost:5432` or `127.0.0.1:8080` from inside one container expecting it to reach *another* container; inside each container, `localhost` refers strictly to that container's own loopback interface—always use the target Compose service name or container name (such as `db:5432`).

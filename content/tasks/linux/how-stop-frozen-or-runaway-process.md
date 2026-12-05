@@ -2,18 +2,18 @@
 slug: how-stop-frozen-or-runaway-process
 question: How do I stop a thing running forever or kill a frozen program safely before resorting to force-kill?
 alsoAsked:
-- stop a running process in linux terminal
-- kill frozen program by PID or name
-- kill vs kill -9 explained
-- terminate runaway script linux
-- pkill command stop process by name safely
-- stop a thing running forever in background
-- process won't die after ctrl+c linux
-category: linux
+  - stop a running process in linux terminal
+  - kill frozen program by PID or name
+  - kill vs kill -9 explained
+  - terminate runaway script linux
+  - pkill command stop process by name safely
+  - stop a thing running forever in background
+  - process won't die after ctrl+c linux
+category: processes
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [kill, pkill, ps]
-relatedTasks: [how-check-running-processes, how-find-what-is-using-a-port, how-find-what-is-eating-cpu-or-ram, how-pause-and-background-running-command]
+platforms: [ unix ]
+commands: [ kill, pkill, ps ]
+relatedTasks: [ how-check-running-processes, how-find-what-is-using-a-port, how-find-what-is-eating-cpu-or-ram, how-pause-and-background-running-command ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ First find the exact PID with `ps`, send a graceful `SIGTERM` using `kill <PID>`
 kill 12345
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Find and verify the exact PID and full command line of the stuck process:
    ```bash
    ps aux | grep -i "[n]ode"
@@ -49,19 +53,19 @@ kill 12345
    ```
    > Instructs the kernel to terminate PID `12345` immediately without running its shutdown handlers.
 
-## How it works
-`kill` sends a POSIX signal to a process ID. Plain `kill <PID>` sends `SIGTERM` (15), which polite programs catch to save state, release lock files, and shut down child workers. `kill -9` sends `SIGKILL` (9), which cannot be caught or ignored by the process, terminating it instantly at the kernel level.
-
-## Variations
+#### Variations
 - Stop a runaway foreground command running in your current terminal window: press `Ctrl+C` (sends `SIGINT`)
 - Preview matching processes before stopping by name with `pkill` (dry run using `pgrep`): `pgrep -af "worker.py"` on Linux (`pgrep -fl "worker.py"` on macOS), then `pkill -f "worker.py"`
 - Stop processes matching an exact executable name only (safer than `-f`): `pkill -x firefox`
 - Signal a process owned by another user or `root`: `sudo kill 12345`
 
+## How it works
+`kill` sends a POSIX signal to a process ID. Plain `kill <PID>` sends `SIGTERM` (15), which polite programs catch to save state, release lock files, and shut down child workers. `kill -9` sends `SIGKILL` (9), which cannot be caught or ignored by the process, terminating it instantly at the kernel level.
+
 ## Common mistakes
-- Jumping straight to `kill -9` on databases, package managers, or editors—**warning:** `SIGKILL` prevents processes from flushing buffers, closing transactions, or removing lock files, which can corrupt data. Always try plain `kill <PID>` (`SIGTERM`) first and wait a few seconds.
-- Running `pkill -f <broad-pattern>` without previewing matches first—**warning:** `-f` matches against the entire command line, so a short pattern like `pkill -f app` can kill unrelated shells, editors, or SSH sessions. Always preview exact targets first with `ps aux | grep` or `pgrep -af <pattern>` (`pgrep -fl` on macOS).
-- Trying to `kill -9` a zombie (`Z`) or uninterruptible I/O (`D`) process and wondering why it stays listed in `ps`; zombies are already dead (their parent must reap them), and `D`-state processes only exit once the stuck kernel I/O call finishes or times out.
+- **Linux and macOS:** Jumping straight to `kill -9` on databases, package managers, or editors—**warning:** `SIGKILL` prevents processes from flushing buffers, closing transactions, or removing lock files, which can corrupt data. Always try plain `kill <PID>` (`SIGTERM`) first and wait a few seconds.
+- **Linux and macOS:** Running `pkill -f <broad-pattern>` without previewing matches first—**warning:** `-f` matches against the entire command line, so a short pattern like `pkill -f app` can kill unrelated shells, editors, or SSH sessions. Always preview exact targets first with `ps aux | grep` or `pgrep -af <pattern>` (`pgrep -fl` on macOS).
+- **Linux and macOS:** Trying to `kill -9` a zombie (`Z`) or uninterruptible I/O (`D`) process and wondering why it stays listed in `ps`; zombies are already dead (their parent must reap them), and `D`-state processes only exit once the stuck kernel I/O call finishes or times out.
 
 ## See also
 - [kill](/command/kill)

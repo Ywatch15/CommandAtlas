@@ -11,9 +11,9 @@ alsoAsked:
   - multiple working directories for one git repository
 category: git
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [git-worktree, git-branch, git-status]
-relatedTasks: [how-switch-to-existing-branch, how-delete-local-branch]
+platforms: [ any ]
+commands: [ git-worktree, git-branch, git-status ]
+relatedTasks: [ how-switch-to-existing-branch, how-delete-local-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git worktree add <path> <branch>` to check out a second branch in a sibling
 git worktree add ../my-repo-hotfix -b hotfix/login main
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Create a linked worktree in a sibling directory outside your current repository folder:
    ```bash
    git worktree add ../my-repo-hotfix -b hotfix/login main
@@ -49,14 +53,14 @@ git worktree add ../my-repo-hotfix -b hotfix/login main
    ```
    > Deletes the `../my-repo-hotfix` directory and unregisters its metadata in `.git/worktrees/`, leaving the `hotfix/login` branch intact in Git.
 
-## How it works
-A repository normally has one working directory paired with `.git`. `git worktree add` creates an additional linked working tree with its own `HEAD`, staging index, and working files while sharing the exact same `.git` object database, branches, stashes, and remotes as the main repository—so commits made in one directory are immediately visible in the other.
-
-## Variations
+#### Variations
 - Check out an existing branch into a new worktree directory: `git worktree add ../my-repo-review feat/pr-42`
 - Check out a commit or tag in detached `HEAD` mode (for example, to benchmark an older release without creating a branch): `git worktree add --detach ../my-repo-v1 v1.0.0`
 - Preview stale worktree metadata if you deleted a worktree directory manually before pruning it: `git worktree prune --dry-run --verbose && git worktree prune`
 - Lock a worktree stored on a removable or network drive so Git never auto-prunes its metadata: `git worktree lock --reason "external drive" ../my-repo-hotfix`
+
+## How it works
+A repository normally has one working directory paired with `.git`. `git worktree add` creates an additional linked working tree with its own `HEAD`, staging index, and working files while sharing the exact same `.git` object database, branches, stashes, and remotes as the main repository—so commits made in one directory are immediately visible in the other.
 
 ## Common mistakes
 - Creating a linked worktree *inside* the main repository folder (such as `./hotfix`), which shows up as a massive untracked directory in `git status`; always place worktrees in a sibling path like `../my-repo-hotfix`.

@@ -2,18 +2,18 @@
 slug: how-search-and-reuse-command-history
 question: I ran a long command yesterday and forgot it—how do I search my terminal history?
 alsoAsked:
-- search previous commands in bash or zsh
-- ctrl+r reverse search terminal history
-- grep bash history for old command
-- rerun previous command safely without executing immediately
-- show timestamps in linux command history
-- repeat last command with sudo
-- why is zsh history only showing 16 lines
+  - search previous commands in bash or zsh
+  - ctrl+r reverse search terminal history
+  - grep bash history for old command
+  - rerun previous command safely without executing immediately
+  - show timestamps in linux command history
+  - repeat last command with sudo
+  - why is zsh history only showing 16 lines
 category: linux
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [history, grep]
-relatedTasks: [how-create-command-alias, how-search-text-inside-files, how-set-and-inspect-environment-variables]
+platforms: [ unix ]
+commands: [ history, grep ]
+relatedTasks: [ how-create-command-alias, how-search-text-inside-files, how-set-and-inspect-environment-variables ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Press `Ctrl+R` and type any part of the command to interactively search backward
 history | grep -i "rsync"
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Search your command history for a keyword:
    ```bash
    history | grep -i "rsync"
@@ -43,19 +47,19 @@ history | grep -i "rsync"
    ```
    > Highlights the newest matching command inline; press `Right Arrow` or `Esc` to edit before running, `Enter` to execute immediately, or `Ctrl+G` to cancel.
 
-## How it works
-Your interactive shell keeps recent commands in memory and saves them to a history file (`~/.bash_history` in Bash or `~/.zsh_history` in Zsh). The `history` builtin prints that list, and history expansion (`!<number>`) lets you recall or preview specific entries.
-
-## Variations
+#### Variations
 - Display execution timestamps alongside Bash history entries for the current session: `HISTTIMEFORMAT="%F %T " history | tail -n 20`
 - Re-run the previous command prefixed with `sudo` (verify what your last command was first): `sudo !!`
 - Reuse only the last argument of the previous command (for example, after `mkdir -p a/b/c`): `cd !$` (or press `Alt+.` to insert it visually before running)
 - Keep a sensitive command out of history in Bash when `HISTCONTROL=ignorespace` (or `ignoreboth`) is set: start the command with a leading space.
 
+## How it works
+Your interactive shell keeps recent commands in memory and saves them to a history file (`~/.bash_history` in Bash or `~/.zsh_history` in Zsh). The `history` builtin prints that list, and history expansion (`!<number>`) lets you recall or preview specific entries.
+
 ## Common mistakes
-- Running `!412` or `sudo !!` blindly without checking what that event contains—**warning:** history expansion executes immediately with no confirmation, which can accidentally re-run a destructive `rm` or deployment command. Always append `:p` (`!412:p`) or use `Ctrl+R` + `Right Arrow` to inspect the command before pressing `Enter`.
-- Running `history | grep ...` in Zsh (macOS default) and missing older commands from yesterday; Zsh defaults `history` to the last 16 entries, so pass `1` (`history 1 | grep ...`) to search from the beginning.
-- Running a command in Terminal Tab A and wondering why it does not appear in Tab B's `history`; Bash writes history to `~/.bash_history` on shell exit by default unless you run `history -a` (append) and `history -r` (read).
+- **Linux and macOS:** Running `!412` or `sudo !!` blindly without checking what that event contains—**warning:** history expansion executes immediately with no confirmation, which can accidentally re-run a destructive `rm` or deployment command. Always append `:p` (`!412:p`) or use `Ctrl+R` + `Right Arrow` to inspect the command before pressing `Enter`.
+- **Linux and macOS:** Running `history | grep ...` in Zsh (macOS default) and missing older commands from yesterday; Zsh defaults `history` to the last 16 entries, so pass `1` (`history 1 | grep ...`) to search from the beginning.
+- **Linux and macOS:** Running a command in Terminal Tab A and wondering why it does not appear in Tab B's `history`; Bash writes history to `~/.bash_history` on shell exit by default unless you run `history -a` (append) and `history -r` (read).
 
 ## See also
 - [history](/command/history)

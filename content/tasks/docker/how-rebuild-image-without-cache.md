@@ -2,18 +2,18 @@
 slug: how-rebuild-image-without-cache
 question: Docker keeps using a stale build layer—how do I force a clean rebuild without cache?
 alsoAsked:
-- docker build ignore cache stale layer
-- force clean rebuild in docker compose without cache
-- docker build --no-cache vs docker compose build --no-cache
-- why is docker not picking up my latest code or dependency changes
-- bust docker build cache for specific step
-- rebuild docker image from scratch without cached layers
-- clear stale build cache in docker
+  - docker build ignore cache stale layer
+  - force clean rebuild in docker compose without cache
+  - docker build --no-cache vs docker compose build --no-cache
+  - why is docker not picking up my latest code or dependency changes
+  - bust docker build cache for specific step
+  - rebuild docker image from scratch without cached layers
+  - clear stale build cache in docker
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-build, docker-compose]
-relatedTasks: [how-build-image-from-dockerfile, how-clean-up-buildx-builder-cache, how-start-multi-container-app-with-compose]
+platforms: [ any ]
+commands: [ docker-build, docker-compose ]
+relatedTasks: [ how-build-image-from-dockerfile, how-clean-up-buildx-builder-cache, how-start-multi-container-app-with-compose ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker build --no-cache -t <name>:<tag> .` for a standalone Dockerfile buil
 docker build --no-cache -t my-app:latest .
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Rebuild a standalone image completely without using cached layers:
    ```bash
    docker build --no-cache -t my-app:latest .
@@ -43,12 +47,12 @@ docker build --no-cache -t my-app:latest .
    ```
    > Shows the newly built `IMAGE ID` and recent `CREATED` timestamp.
 
-## How it works
-During a build, Docker (and BuildKit) matches each instruction and its inputs against previously cached layers to speed up builds. Passing `--no-cache` disables reusing existing cached layers for that build, forcing fresh execution of steps such as package installs, asset bundling, or external fetches.
-
-## Variations
+#### Variations
 - Force a fresh `RUN` step (such as pulling latest OS packages) using a cache-busting `--build-arg` instead of rebuilding *every* layer: `docker build --build-arg CACHEBUSTER="$(date +%s)" -t my-app:latest .` (requires `ARG CACHEBUSTER` above the `RUN` step in the `Dockerfile`)
 - Pull fresh upstream base images (`FROM ...`) at the same time in Docker Compose: `docker compose build --no-cache --pull && docker compose up -d`
+
+## How it works
+During a build, Docker (and BuildKit) matches each instruction and its inputs against previously cached layers to speed up builds. Passing `--no-cache` disables reusing existing cached layers for that build, forcing fresh execution of steps such as package installs, asset bundling, or external fetches.
 
 ## Common mistakes
 - Running `docker compose build --no-cache` and forgetting `docker compose up -d`; `build` only builds the image—you still need `docker compose up -d` (or `--force-recreate`) so running containers actually switch to the new image.

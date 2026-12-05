@@ -9,17 +9,11 @@ alsoAsked:
   - preview sed substitution before editing files in place
   - bulk search and replace in linux terminal
   - sed in place replace with backup file
-category: linux
+category: text-processing
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [sed, grep, diff]
-relatedTasks:
-  [
-    how-search-text-inside-files,
-    how-compare-two-files,
-    how-run-command-on-many-found-files,
-    how-fix-windows-crlf-line-endings,
-  ]
+platforms: [ unix ]
+commands: [ sed, grep, diff ]
+relatedTasks: [ how-search-text-inside-files, how-compare-two-files, how-run-command-on-many-found-files, how-fix-windows-crlf-line-endings ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Preview the substitution first without `-i` (or against `diff`), then apply it i
 sed -i.bak 's|http://old.local|https://new.example.com|g' config.env
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview the exact lines that will change on a single file without modifying it:
    ```bash
    sed 's|http://old.local|https://new.example.com|g' config.env | diff -u config.env -
@@ -55,19 +53,19 @@ sed -i.bak 's|http://old.local|https://new.example.com|g' config.env
    ```
    > Replaces all occurrences in matching files and saves `.bak` backups (on macOS, BSD `grep` uses `--null` instead of `-Z`, which works on GNU `grep` too).
 
-## How it works
-`sed` (stream editor) reads each file line by line, applies the `s|pattern|replacement|g` substitution command (`g` replaces every match on a line rather than only the first), and writes the result to stdout—or overwrites the file when `-i` is given. Using `|` (or `#`) as the delimiter avoids escaping forward slashes in URLs or file paths.
-
-## Variations
+#### Variations
 - In-place edit with no backup file on GNU/Linux: `sed -i 's|old|new|g' file.txt`
 - In-place edit with no backup file on macOS/BSD (requires an explicit empty string argument `''`): `sed -i '' 's|old|new|g' file.txt`
 - Replace only on lines matching a filter pattern (for example, lines starting with `PORT=`): `sed -i.bak '/^PORT=/s/3000/8080/' .env`
 - Use extended regular expressions (`+`, `?`, `|`, `(...)` without backslashes) portably on modern Linux and macOS: `sed -E 's/foo(bar|baz)/qux/g' file.txt`
 
+## How it works
+`sed` (stream editor) reads each file line by line, applies the `s|pattern|replacement|g` substitution command (`g` replaces every match on a line rather than only the first), and writes the result to stdout—or overwrites the file when `-i` is given. Using `|` (or `#`) as the delimiter avoids escaping forward slashes in URLs or file paths.
+
 ## Common mistakes
-- Running `sed -i` across a whole directory without previewing first—**warning:** `sed -i` overwrites files permanently with no undo (and can corrupt binary files or `.git/` internals if not excluded). Always preview with `grep -rlI` and `diff -u` first, or use `-i.bak` / run inside a clean Git working tree so `git diff` and `git restore` act as your safety net.
-- Running `sed -i 's/old/new/g' file.txt` on macOS and getting `invalid command code` or creating weird backup files; BSD `sed` requires an argument directly after `-i` (`sed -i ''` or `sed -i.bak`).
-- Forgetting that characters like `.`, `*`, `[`, `&`, and `/` are special in `sed` patterns and replacements (`&` in the replacement expands to the entire matched text); escape them (`\.`, `\&`) when matching literal strings.
+- **Linux and macOS:** Running `sed -i` across a whole directory without previewing first—**warning:** `sed -i` overwrites files permanently with no undo (and can corrupt binary files or `.git/` internals if not excluded). Always preview with `grep -rlI` and `diff -u` first, or use `-i.bak` / run inside a clean Git working tree so `git diff` and `git restore` act as your safety net.
+- **Linux and macOS:** Running `sed -i 's/old/new/g' file.txt` on macOS and getting `invalid command code` or creating weird backup files; BSD `sed` requires an argument directly after `-i` (`sed -i ''` or `sed -i.bak`).
+- **Linux and macOS:** Forgetting that characters like `.`, `*`, `[`, `&`, and `/` are special in `sed` patterns and replacements (`&` in the replacement expands to the entire matched text); escape them (`\.`, `\&`) when matching literal strings.
 
 ## See also
 - [sed](/command/sed)

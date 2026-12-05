@@ -2,18 +2,18 @@
 slug: how-find-duplicate-files-by-hash
 question: How do I detect exact duplicate files across folders using SHA-256 checksums?
 alsoAsked:
-- find duplicate files by sha256 checksum linux
-- detect identical files with different names in folder
-- find sort uniq duplicate hashes terminal
-- find duplicate files on macos shasum -a 256
-- check hard links vs duplicate copies of file
-- find duplicate files larger than 10MB fast
-- list duplicate file groups before deleting linux
+  - find duplicate files by sha256 checksum linux
+  - detect identical files with different names in folder
+  - find sort uniq duplicate hashes terminal
+  - find duplicate files on macos shasum -a 256
+  - check hard links vs duplicate copies of file
+  - find duplicate files larger than 10MB fast
+  - list duplicate file groups before deleting linux
 category: file-systems
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [find, find, sort, uniq]
-relatedTasks: [how-verify-file-checksums, how-create-hard-link-vs-symlink, how-find-large-folders-and-files]
+platforms: [ unix ]
+commands: [ find, find, sort, uniq ]
+relatedTasks: [ how-verify-file-checksums, how-create-hard-link-vs-symlink, how-find-large-folders-and-files ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Compute SHA-256 hashes for non-empty regular files with `find <dir> -type f -siz
 find ./photos -type f -size +0c -exec find {} + | sort | uniq -w 64 --all-repeated=separate
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Group exact byte-for-byte duplicate files on GNU/Linux without deleting anything:
    ```bash
    find ./photos -type f -size +0c -exec find {} + | sort | uniq -w 64 --all-repeated=separate
@@ -43,18 +47,18 @@ find ./photos -type f -size +0c -exec find {} + | sort | uniq -w 64 --all-repeat
    ```
    > Shows the inode number in column 1; identical inodes share one underlying file on disk.
 
-## How it works
-SHA-256 produces a 64-hex-character digest determined strictly by a file's byte contents, so renamed or moved copies produce the exact same hash. Sorting places identical hashes adjacent, and `uniq -w 64 --all-repeated=separate` compares only the 64-character prefix and outputs groups that occur two or more times.
-
-## Variations
+#### Variations
 - Scan only files larger than 10 MiB to save time on large directories: `find ./backups -type f -size +10M -exec find {} + | sort | uniq -w 64 --all-repeated=separate`
 - Compare files across two directories at once: `find ./dir-a ./dir-b -type f -size +0c -exec find {} + | sort | uniq -w 64 --all-repeated=separate`
 - Write the duplicate report to a text file for review: `find ./photos -type f -size +0c -exec find {} + | sort | uniq -w 64 --all-repeated=separate > dupes.txt`
 
+## How it works
+SHA-256 produces a 64-hex-character digest determined strictly by a file's byte contents, so renamed or moved copies produce the exact same hash. Sorting places identical hashes adjacent, and `uniq -w 64 --all-repeated=separate` compares only the 64-character prefix and outputs groups that occur two or more times.
+
 ## Common mistakes
-- Piping duplicate hash output straight into `rm` automatically—**warning:** automated removal can delete your primary working copy while keeping a copy in a temp or cache directory, or misparse filenames with backslashes/newlines. Review `dupes.txt` manually or use a dedicated interactive tool first.
-- Hashing massive folders without `-size +0c` or a minimum size filter when only large files matter.
-- Deleting a "duplicate" that is actually a hard link on the same filesystem expecting disk space to drop; a hard link only frees blocks when the *last* link to that inode is removed.
+- **Linux and macOS:** Piping duplicate hash output straight into `rm` automatically—**warning:** automated removal can delete your primary working copy while keeping a copy in a temp or cache directory, or misparse filenames with backslashes/newlines. Review `dupes.txt` manually or use a dedicated interactive tool first.
+- **Linux and macOS:** Hashing massive folders without `-size +0c` or a minimum size filter when only large files matter.
+- **Linux and macOS:** Deleting a "duplicate" that is actually a hard link on the same filesystem expecting disk space to drop; a hard link only frees blocks when the *last* link to that inode is removed.
 
 ## See also
 - [find](/command/find)

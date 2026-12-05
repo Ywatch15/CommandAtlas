@@ -9,17 +9,11 @@ alsoAsked:
   - split command numeric suffixes vs letters
   - verify recombined file checksum after split
   - chop huge tar archive into uploadable chunks
-category: linux
+category: text-processing
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [split, cat]
-relatedTasks:
-  [
-    how-compress-and-extract-tar-gz,
-    how-view-first-or-last-lines,
-    how-count-lines-words-files,
-    how-find-duplicate-files-by-checksum,
-  ]
+platforms: [ unix ]
+commands: [ split, cat ]
+relatedTasks: [ how-compress-and-extract-tar-gz, how-view-first-or-last-lines, how-count-lines-words-files, how-find-duplicate-files-by-checksum ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Split a binary or archive into fixed-size pieces with `split -b 100M <file> chun
 split -b 100M -a 3 backup.sql.gz backup.part_
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Record the original file's checksum first so you can verify integrity after recombining:
    ```bash
    sha256sum backup.sql.gz > backup.sha256
@@ -55,19 +53,19 @@ split -b 100M -a 3 backup.sql.gz backup.part_
    ```
    > Concatenates every chunk in alphabetical order into `restored.sql.gz` and prints both hashes side by side to confirm a byte-for-byte match.
 
-## How it works
-`split` reads the source file sequentially and writes fixed-byte (`-b`) or fixed-line (`-l`) slices into newly generated files named `<prefix><suffix>`. Because the suffixes are fixed-width lexicographical strings (`aaa`, `aab`, ... or `000`, `001`, ...), shell globbing (`backup.part_*`) expands them in exact original order for `cat` to stitch back together.
-
-## Variations
+#### Variations
 - Use numeric suffixes and a file extension on GNU/Linux (`backup_000.sql`, `backup_001.sql`): `split -b 100M -d -a 3 --additional-suffix=.sql dump.sql backup_` (note `--additional-suffix` is GNU `split` only)
 - Split into a specific number of equal parts (for example, 5 chunks) on GNU/Linux: `split -n 5 -a 3 huge.bin part_`
 - Split text files by approximate byte size *without* breaking lines mid-sentence (GNU/Linux `split` only): `split -C 50M -a 3 app.log app.part_`
 - Preserve a CSV header row inside every split chunk using `awk`: `head -n 1 data.csv > header.tmp && tail -n +2 data.csv | split -l 50000 -a 3 - chunk_ && for f in chunk_*; do cat header.tmp "$f" > "${f}.csv"; done`
 
+## How it works
+`split` reads the source file sequentially and writes fixed-byte (`-b`) or fixed-line (`-l`) slices into newly generated files named `<prefix><suffix>`. Because the suffixes are fixed-width lexicographical strings (`aaa`, `aab`, ... or `000`, `001`, ...), shell globbing (`backup.part_*`) expands them in exact original order for `cat` to stitch back together.
+
 ## Common mistakes
-- Splitting a CSV or SQL file with `-b` instead of `-l` (or GNU `-C`) and then trying to open or import individual chunks; `-b` slices blindly at exact byte offsets right through the middle of lines. Use `-l` for independently readable text chunks, and `-b` only for files you will recombine with `cat` before reading.
-- Leaving the default 2-character suffix (`-a 2`) on a huge file that needs more than 676 chunks (`aa`–`zz`) or 100 numeric chunks (`00`–`99`), which causes `split` to fail with `output file suffixes exhausted` or breaks sorting order; always pass `-a 3` or `-a 4`.
-- Writing the recombined file with a name that matches your glob (`cat part_* > part_all.bin`), which can cause `cat` to read its own output file in an infinite loop until the disk fills up; always write the output to a different filename or directory.
+- **Linux and macOS:** Splitting a CSV or SQL file with `-b` instead of `-l` (or GNU `-C`) and then trying to open or import individual chunks; `-b` slices blindly at exact byte offsets right through the middle of lines. Use `-l` for independently readable text chunks, and `-b` only for files you will recombine with `cat` before reading.
+- **Linux and macOS:** Leaving the default 2-character suffix (`-a 2`) on a huge file that needs more than 676 chunks (`aa`–`zz`) or 100 numeric chunks (`00`–`99`), which causes `split` to fail with `output file suffixes exhausted` or breaks sorting order; always pass `-a 3` or `-a 4`.
+- **Linux and macOS:** Writing the recombined file with a name that matches your glob (`cat part_* > part_all.bin`), which can cause `cat` to read its own output file in an infinite loop until the disk fills up; always write the output to a different filename or directory.
 
 ## See also
 - [split](/command/split)

@@ -11,14 +11,9 @@ alsoAsked:
   - inspect systemd journal logs without pager
 category: linux
 difficulty: intermediate
-supportedOS: [linux]
-commands: [journalctl, systemctl]
-relatedTasks:
-  [
-    how-check-and-restart-systemd-service,
-    how-watch-live-log-file,
-    how-diagnose-oom-killer-and-kernel-errors,
-  ]
+platforms: [ unix ]
+commands: [ journalctl, systemctl ]
+relatedTasks: [ how-check-and-restart-systemd-service, how-watch-live-log-file, how-diagnose-oom-killer-and-kernel-errors ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `sudo journalctl -u <service> -n 100 --no-pager` to inspect the latest 100 l
 sudo journalctl -u nginx -n 100 --no-pager
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Inspect the last 100 log lines for a specific service without truncating long lines:
    ```bash
    sudo journalctl -u nginx -n 100 --no-pager
@@ -48,19 +47,19 @@ sudo journalctl -u nginx -n 100 --no-pager
    ```
    > Shows only `err`, `crit`, `alert`, and `emerg` messages logged by `nginx` over the past 60 minutes.
 
-## How it works
-`systemd-journald` collects standard output, standard error, and structured syslog messages from every systemd unit into an indexed binary journal. `journalctl` queries that index by unit (`-u`), boot ID (`-b`), timestamp (`--since`/`--until`), and syslog priority (`-p`) without scanning flat text log files.
-
-## Variations
+#### Variations
 - Inspect logs from the *previous* boot after an unexpected crash or reboot (requires persistent journal storage in `/var/log/journal`): `sudo journalctl -u nginx -b -1 --no-pager`
 - Inspect logs across two services together (for example, web server and app backend): `sudo journalctl -u nginx -u myapp -f`
 - Output structured JSON fields (useful for piping into `jq` or checking exact PIDs and exit codes): `sudo journalctl -u myapp -n 20 -o json-pretty`
 - Check how much disk space the systemd journal is using: `journalctl --disk-usage`
 
+## How it works
+`systemd-journald` collects standard output, standard error, and structured syslog messages from every systemd unit into an indexed binary journal. `journalctl` queries that index by unit (`-u`), boot ID (`-b`), timestamp (`--since`/`--until`), and syslog priority (`-p`) without scanning flat text log files.
+
 ## Common mistakes
-- Running `journalctl -u nginx` without `sudo` (when your user is not in the `systemd-journal` or `adm` group), which prints `-- No entries --` and misleads you into thinking nothing was logged.
-- Passing the wrong unit name (for example, `postgres` instead of `postgresql`); verify the exact unit name first with `systemctl list-units --type=service --all | grep -i <name>`.
-- Running `journalctl -b -1` and getting `Specifying boot ID or boot offset has no effect, no persistent journal was found`; by default some servers store journals in volatile `/run/log/journal` RAM only—create `/var/log/journal` (`sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald`) to retain logs across reboots.
+- **Linux and macOS:** Running `journalctl -u nginx` without `sudo` (when your user is not in the `systemd-journal` or `adm` group), which prints `-- No entries --` and misleads you into thinking nothing was logged.
+- **Linux and macOS:** Passing the wrong unit name (for example, `postgres` instead of `postgresql`); verify the exact unit name first with `systemctl list-units --type=service --all | grep -i <name>`.
+- **Linux and macOS:** Running `journalctl -b -1` and getting `Specifying boot ID or boot offset has no effect, no persistent journal was found`; by default some servers store journals in volatile `/run/log/journal` RAM only—create `/var/log/journal` (`sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald`) to retain logs across reboots.
 
 ## See also
 - [journalctl](/command/journalctl)

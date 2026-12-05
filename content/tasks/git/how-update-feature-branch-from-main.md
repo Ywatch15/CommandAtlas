@@ -2,18 +2,18 @@
 slug: how-update-feature-branch-from-main
 question: My feature branch is behind main—how do I bring in the new changes by rebasing or merging?
 alsoAsked:
-- sync feature branch with latest main
-- update my branch with changes from origin main
-- rebase feature branch onto main
-- merge main into my feature branch
-- bring new main commits into current branch
-- catch up outdated branch with main git
-- rebase vs merge when updating feature branch
+  - sync feature branch with latest main
+  - update my branch with changes from origin main
+  - rebase feature branch onto main
+  - merge main into my feature branch
+  - bring new main commits into current branch
+  - catch up outdated branch with main git
+  - rebase vs merge when updating feature branch
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-fetch, git-rebase, git-merge, git-status]
-relatedTasks: [how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-compare-two-branches, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-fetch, git-rebase, git-merge, git-status ]
+relatedTasks: [ how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-compare-two-branches, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Fetch `origin` first, then run `git rebase origin/main` on a private feature bra
 git fetch origin && git rebase origin/main
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify you are on your feature branch and have no uncommitted edits:
    ```bash
    git status
@@ -49,14 +53,14 @@ git fetch origin && git rebase origin/main
    ```
    > Creates a merge commit combining `origin/main` into your branch without changing existing commit hashes.
 
-## How it works
-`git fetch origin` updates your remote-tracking ref `origin/main`. `git rebase origin/main` replays each commit unique to your branch on top of `origin/main`, creating new commit hashes and a linear history; `git merge origin/main` preserves all original commit hashes and adds a two-parent merge commit joining both histories.
-
-## Variations
+#### Variations
 - Automatically stash and reapply uncommitted edits during a rebase: `git rebase --autostash origin/main`
 - Back out cleanly if a rebase hits conflicts you do not want to resolve right now: `git rebase --abort`
 - Back out cleanly if a merge hits conflicts: `git merge --abort`
 - Push your rebased private branch safely afterward: `git push --force-with-lease`
+
+## How it works
+`git fetch origin` updates your remote-tracking ref `origin/main`. `git rebase origin/main` replays each commit unique to your branch on top of `origin/main`, creating new commit hashes and a linear history; `git merge origin/main` preserves all original commit hashes and adds a two-parent merge commit joining both histories.
 
 ## Common mistakes
 - Rebasing a feature branch that teammates have also checked out and pushed commits to—**warning:** rebasing rewrites commit hashes and forces teammates into painful conflicts when they pull. Use `git merge origin/main` on shared branches instead.

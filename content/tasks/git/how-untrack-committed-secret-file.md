@@ -11,9 +11,9 @@ alsoAsked:
   - make git forget a tracked file
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-rm, git-commit, git-add, git-status]
-relatedTasks: [how-unstage-file-keep-edits]
+platforms: [ any ]
+commands: [ git-rm, git-commit, git-add, git-status ]
+relatedTasks: [ how-unstage-file-keep-edits ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git rm --cached .env`, add `.env` to `.gitignore`, and commit the change to
 git rm --cached .env
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Preview removing `.env` from the Git index without touching your disk file:
    ```bash
    git rm --cached --dry-run .env
@@ -49,13 +53,13 @@ git rm --cached .env
    ```
    > Commits both the removal of `.env` from version control and the updated `.gitignore`.
 
-## How it works
-`.gitignore` only ignores untracked files; once a file has been committed, Git continues tracking changes to it in the index. Passing `--cached` to `git rm` removes the file strictly from the staging index (and the next commit's snapshot) while leaving the physical file untouched in your working directory.
-
-## Variations
+#### Variations
 - Untrack an entire accidentally committed directory (such as `dist/` or `.vscode/`) without deleting it locally: `git rm -r --cached dist/`
 - Verify `.env` is ignored after untracking: `git status --ignored`
 - On Windows PowerShell, append to `.gitignore` with UTF-8 encoding so no UTF-16 BOM breaks pattern matching: `Add-Content -Path .gitignore -Value ".env" -Encoding utf8`
+
+## How it works
+`.gitignore` only ignores untracked files; once a file has been committed, Git continues tracking changes to it in the index. Passing `--cached` to `git rm` removes the file strictly from the staging index (and the next commit's snapshot) while leaving the physical file untouched in your working directory.
 
 ## Common mistakes
 - Omitting `--cached` and running `git rm .env`—**warning:** without `--cached`, `git rm` deletes the file from both the Git index and your local disk. Always verify with `git rm --cached --dry-run .env` first.

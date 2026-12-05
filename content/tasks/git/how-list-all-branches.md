@@ -11,9 +11,9 @@ alsoAsked:
   - "why can't I see my teammate's branch in git branch"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-branch, git-fetch, git-status]
-relatedTasks: [how-create-and-switch-branch, how-switch-to-existing-branch]
+platforms: [ any ]
+commands: [ git-branch, git-fetch, git-status ]
+relatedTasks: [ how-create-and-switch-branch, how-switch-to-existing-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git branch -a` to list every local and remote-tracking branch, with an aste
 git branch -a
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Fetch the latest branch references from the remote so the remote list is up to date:
    ```bash
    git fetch --prune
@@ -43,14 +47,14 @@ git branch -a
    ```
    > Displays each local branch, its short commit hash, upstream sync status (such as `[ahead 1]` or `[gone]`), and latest commit subject.
 
-## How it works
-`git branch` reads local branch references stored in `.git/refs/heads/` and remote-tracking references cached in `.git/refs/remotes/`. It only inspects your local `.git` directory, so it does not contact the remote server until you run `git fetch`.
-
-## Variations
+#### Variations
 - List only local branches: `git branch`
 - List only remote-tracking branches: `git branch -r`
 - Print only the active branch name with no formatting (useful in shell scripts, Git 2.22+): `git branch --show-current`
 - Sort branches by most recent commit first: `git branch --sort=-committerdate`
+
+## How it works
+`git branch` reads local branch references stored in `.git/refs/heads/` and remote-tracking references cached in `.git/refs/remotes/`. It only inspects your local `.git` directory, so it does not contact the remote server until you run `git fetch`.
 
 ## Common mistakes
 - Expecting `git branch -a` to show a teammate's newly pushed branch without fetching first; run `git fetch` to refresh local remote-tracking refs.

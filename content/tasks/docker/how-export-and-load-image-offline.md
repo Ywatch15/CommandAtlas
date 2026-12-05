@@ -11,14 +11,9 @@ alsoAsked:
   - move docker image to air-gapped linux host
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-save-load, docker-load, docker-images]
-relatedTasks:
-  [
-    how-backup-and-restore-docker-volume,
-    how-build-multi-platform-image-arm-amd64,
-    how-inspect-image-layers-and-size,
-  ]
+platforms: [ any ]
+commands: [ docker-save-load, docker-load, docker-images ]
+relatedTasks: [ how-backup-and-restore-docker-volume, how-build-multi-platform-image-arm-amd64, how-inspect-image-layers-and-size ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Export the image (including its layers and tag) with `docker save -o image.tar <
 docker save my-app:1.2.0 | gzip > my-app-1.2.0.tar.gz
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the exact image repository and tag you want to export:
    ```bash
    docker images my-app
@@ -54,13 +53,13 @@ docker save my-app:1.2.0 | gzip > my-app-1.2.0.tar.gz
    ```
    > Shows `my-app` with tag `1.2.0` in the offline host's local image list.
 
-## How it works
-`docker save` packages an image's manifest, JSON configuration, tags, and immutable filesystem layers into a standard OCI/Docker tarball. On the target host, `docker load` (which auto-detects `.tar` and `.tar.gz` streams) unpacks those layers into the local image store without contacting any remote registry.
-
-## Variations
+#### Variations
 - Save multiple images (for example, app + nginx + postgres) into a single tarball: `docker save my-app:1.2.0 nginx:1.27-alpine | gzip > stack-images.tar.gz`
 - Save an image for a specific CPU architecture (for example, building `linux/amd64` on an Apple Silicon Mac for an x86 Linux server): `docker save --platform linux/amd64 my-app:1.2.0 | gzip > my-app-amd64.tar.gz` (or build directly with `docker buildx build --platform linux/amd64 -o type=docker,dest=my-app.tar .`)
 - Stream directly to a remote server over SSH without writing an intermediate file locally: `docker save my-app:1.2.0 | gzip | ssh user@203.0.113.10 "gunzip | docker load"`
+
+## How it works
+`docker save` packages an image's manifest, JSON configuration, tags, and immutable filesystem layers into a standard OCI/Docker tarball. On the target host, `docker load` (which auto-detects `.tar` and `.tar.gz` streams) unpacks those layers into the local image store without contacting any remote registry.
 
 ## Common mistakes
 - Confusing `docker save` / `docker load` (for *images*) with `docker export` / `docker import` (which flatten a *container* into a single layer and lose `ENV`, `CMD`, `ENTRYPOINT`, `EXPOSE`, and image history). Always use `docker save` and `docker load` for moving runnable images.

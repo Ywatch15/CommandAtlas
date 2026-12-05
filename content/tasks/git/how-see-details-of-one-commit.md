@@ -11,9 +11,9 @@ alsoAsked:
   - open one git commit to read its diff
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-show, git-log]
-relatedTasks: [how-find-who-wrote-line, how-search-history-for-deleted-code]
+platforms: [ any ]
+commands: [ git-show, git-log ]
+relatedTasks: [ how-find-who-wrote-line, how-search-history-for-deleted-code ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git show <commit-hash>` to display a commit's metadata (author, date, full 
 git show a1b2c3d
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Find the short hash of the commit you want to inspect:
    ```bash
    git log --oneline -n 10
@@ -43,14 +47,14 @@ git show a1b2c3d
    ```
    > Prints the commit metadata followed by each modified file path and insertion/deletion summary without printing full code hunks.
 
-## How it works
-`git show` looks up the specified Git object (commit, tag, tree, or blob) in `.git/objects`, prints its header metadata, and computes the diff between that commit and its parent commit. When you omit the commit argument, it defaults to `HEAD`.
-
-## Variations
+#### Variations
 - Inspect the most recent commit without typing its hash: `git show`
 - Show changes to only one specific file inside that commit: `git show a1b2c3d -- src/auth.js`
 - Print the complete contents of a file as it existed at that commit: `git show a1b2c3d:src/auth.js`
 - Print only filenames changed in the commit with no metadata header: `git show --pretty="" --name-only a1b2c3d`
+
+## How it works
+`git show` looks up the specified Git object (commit, tag, tree, or blob) in `.git/objects`, prints its header metadata, and computes the diff between that commit and its parent commit. When you omit the commit argument, it defaults to `HEAD`.
 
 ## Common mistakes
 - Running `git show` on a merge commit and seeing an empty or abbreviated diff; by default Git shows a combined diff only for files that had conflict edits, so pass `-m` (`git show -m <merge-hash>`) or `--first-parent` to view the full changes brought in by the merge.

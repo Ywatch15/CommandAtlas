@@ -11,9 +11,9 @@ alsoAsked:
   - find deleted file in git commit history
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-log, git-show]
-relatedTasks: [how-find-who-wrote-line, how-restore-file-from-older-commit, how-see-details-of-one-commit, how-find-commit-that-introduced-bug]
+platforms: [ any ]
+commands: [ git-log, git-show ]
+relatedTasks: [ how-find-who-wrote-line, how-restore-file-from-older-commit, how-see-details-of-one-commit, how-find-commit-that-introduced-bug ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Use Git's pickaxe search (`git log -S "<functionName>" --oneline`) to find every
 git log -S "calculateTax" --oneline
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Search commit diffs for every commit where the count of your target string changed (added or deleted):
    ```bash
    git log -S "calculateTax" --oneline
@@ -43,14 +47,14 @@ git log -S "calculateTax" --oneline
    ```
    > Searches reachable commits across every local and remote-tracking branch.
 
-## How it works
-`git log -S <string>` (pickaxe search) counts how many times `<string>` appears in each file before and after every commit and prints only commits where that count changed. `git log -G <regex>` instead scans the actual diff text line-by-line against a regular expression, which also catches commits that edited a line without changing the total occurrence count.
-
-## Variations
+#### Variations
 - Search commit diffs using a regular expression instead of a literal occurrence-count change: `git log -G "function\s+calculateTax" --oneline`
 - Print the matching diffs inline right away without a second `git show` step: `git log -S "calculateTax" -p`
 - Find when an entire file path was deleted (including across merges): `git log --full-history --stat -- path/to/deleted-file.js`
 - Narrow the search to a single directory for speed in large repositories: `git log -S "calculateTax" --oneline -- src/billing/`
+
+## How it works
+`git log -S <string>` (pickaxe search) counts how many times `<string>` appears in each file before and after every commit and prints only commits where that count changed. `git log -G <regex>` instead scans the actual diff text line-by-line against a regular expression, which also catches commits that edited a line without changing the total occurrence count.
 
 ## Common mistakes
 - Confusing `-S` with `--grep`; `--grep` searches commit *messages* only, whereas `-S` and `-G` search the actual *code changes* inside diffs.

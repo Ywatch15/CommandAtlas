@@ -2,18 +2,18 @@
 slug: how-recover-from-accidental-chmod-on-dir
 question: I accidentally removed execute permissions on a folder and locked myself out—how do I restore safe permissions?
 alsoAsked:
-- accidentally ran chmod 644 on a folder and locked myself out
-- restore execute permission on directory linux
-- cannot cd into folder permission denied after chmod
-- fix chmod 000 on directory recursively linux
-- chmod -R u+rwX restore folder traversal safely
-- undo bad chmod on project directory
-- check and repair directory permissions with stat and chmod
-category: linux
+  - accidentally ran chmod 644 on a folder and locked myself out
+  - restore execute permission on directory linux
+  - cannot cd into folder permission denied after chmod
+  - fix chmod 000 on directory recursively linux
+  - chmod -R u+rwX restore folder traversal safely
+  - undo bad chmod on project directory
+  - check and repair directory permissions with stat and chmod
+category: permissions
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [chmod, ls, find]
-relatedTasks: [how-set-permissions-files-vs-folders, how-fix-permission-denied-script, how-change-file-owner-and-group, how-check-what-file-type-or-metadata]
+platforms: [ unix ]
+commands: [ chmod, ls, find ]
+relatedTasks: [ how-set-permissions-files-vs-folders, how-fix-permission-denied-script, how-change-file-owner-and-group, how-check-what-file-type-or-metadata ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Because permission changes check inode ownership rather than directory access, r
 chmod -R u+rwX ./locked-dir
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Inspect the folder's current mode and owner using `stat` (works even when you cannot enter or list the folder):
    ```bash
    stat -c '%a %A %U:%G %n' ./locked-dir
@@ -49,19 +53,19 @@ chmod -R u+rwX ./locked-dir
    ```
    > Confirms `drwxr-xr-x` on `./locked-dir` and lists its contents without `Permission denied` errors.
 
-## How it works
-On Unix filesystems, changing a directory's mode with `chmod` requires owning that directory's inode (or being `root`) and having execute (`x`) permission on its *parent* directories—not on the locked directory itself. With uppercase `X`, `chmod -R u+rwX` grants execute permission to every directory as it enters it so it can unlock deeply nested folders that `find` could not traverse while locked.
-
-## Variations
+#### Variations
 - Unlock a single folder without touching anything inside it: `chmod u+rwx ./locked-dir`
 - Restore strict owner-only permissions on a locked `~/.ssh` folder and its keys: `chmod 700 ~/.ssh && chmod 600 ~/.ssh/id_* && chmod 644 ~/.ssh/*.pub`
 - Unlock a folder owned by `root` (such as a system or web directory): `sudo chmod -R u+rwX /var/www/site`
 - Recover if someone accidentally removed execute permission from `/usr/bin/chmod` itself on Linux: `sudo python3 -c 'import os; os.chmod("/usr/bin/chmod", 0o755)'` (or invoke the dynamic linker directly: `sudo /lib64/ld-linux-x86-64.so.2 /usr/bin/chmod 755 /usr/bin/chmod`)
 
+## How it works
+On Unix filesystems, changing a directory's mode with `chmod` requires owning that directory's inode (or being `root`) and having execute (`x`) permission on its *parent* directories—not on the locked directory itself. With uppercase `X`, `chmod -R u+rwX` grants execute permission to every directory as it enters it so it can unlock deeply nested folders that `find` could not traverse while locked.
+
 ## Common mistakes
-- Running `find ./locked-dir -type d -exec chmod 755 {} +` *before* unlocking the outer directory with `chmod u+rwx ./locked-dir`; `find` fails immediately with `Permission denied` when it cannot descend into locked subfolders—always unlock with `chmod -R u+rwX` first.
-- Panicking and running `chmod -R 777 ./locked-dir` to escape the lockout—**warning:** `777` makes every file world-writable and executable by any local user or compromised service, and breaks SSH keys (`~/.ssh` refuses to work if group- or world-accessible). Use `u+rwX` or `755`/`644` (or `700`/`600` for private folders) instead.
-- Running `sudo chmod -R 755 /` or `sudo chmod -R 755 /etc` after an accident—**warning:** bulk-rewriting permissions on system directories strips SUID bits, exposes `/etc/shadow`, and breaks `sudo` and SSH logins. Check exact paths with `stat` first and never run recursive `chmod` on system roots.
+- **Linux and macOS:** Running `find ./locked-dir -type d -exec chmod 755 {} +` *before* unlocking the outer directory with `chmod u+rwx ./locked-dir`; `find` fails immediately with `Permission denied` when it cannot descend into locked subfolders—always unlock with `chmod -R u+rwX` first.
+- **Linux and macOS:** Panicking and running `chmod -R 777 ./locked-dir` to escape the lockout—**warning:** `777` makes every file world-writable and executable by any local user or compromised service, and breaks SSH keys (`~/.ssh` refuses to work if group- or world-accessible). Use `u+rwX` or `755`/`644` (or `700`/`600` for private folders) instead.
+- **Linux and macOS:** Running `sudo chmod -R 755 /` or `sudo chmod -R 755 /etc` after an accident—**warning:** bulk-rewriting permissions on system directories strips SUID bits, exposes `/etc/shadow`, and breaks `sudo` and SSH logins. Check exact paths with `stat` first and never run recursive `chmod` on system roots.
 
 ## See also
 - [chmod](/command/chmod)

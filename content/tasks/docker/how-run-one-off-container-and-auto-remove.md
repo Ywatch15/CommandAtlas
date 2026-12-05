@@ -2,18 +2,18 @@
 slug: how-run-one-off-container-and-auto-remove
 question: How do I run a quick temporary container that deletes itself automatically when it exits?
 alsoAsked:
-- run temporary docker container and delete on exit
-- docker run --rm explained
-- one off command inside docker container without leaving stopped container
-- run curl or dns test inside temporary alpine container
-- auto clean up container after running script docker
-- temporary interactive container --rm -it
-- why does docker run --rm not remove named volumes
+  - run temporary docker container and delete on exit
+  - docker run --rm explained
+  - one off command inside docker container without leaving stopped container
+  - run curl or dns test inside temporary alpine container
+  - auto clean up container after running script docker
+  - temporary interactive container --rm -it
+  - why does docker run --rm not remove named volumes
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-run]
-relatedTasks: [how-run-container-in-background, how-stop-and-remove-container, how-list-running-and-stopped-containers, how-override-container-entrypoint-for-debugging]
+platforms: [ any ]
+commands: [ docker-run ]
+relatedTasks: [ how-run-container-in-background, how-stop-and-remove-container, how-list-running-and-stopped-containers, how-override-container-entrypoint-for-debugging ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Add `--rm` to `docker run` (`docker run --rm <image> <command>`) so Docker autom
 docker run --rm alpine:latest cat /etc/alpine-release
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Run a non-interactive one-off command inside a temporary container and auto-delete it on exit:
    ```bash
    docker run --rm alpine:latest sh -c 'apk add --no-cache curl >/dev/null && curl -I -sS https://example.com | head -n 5'
@@ -43,13 +47,13 @@ docker run --rm alpine:latest cat /etc/alpine-release
    ```
    > Confirms the temporary container did not remain in your exited container list.
 
-## How it works
-When `--rm` is passed to `docker run`, Docker registers automatic cleanup of the container's writable layer and metadata as soon as its main process exits (regardless of whether the exit code is `0` or non-zero). It only cleans up the container itself—never the underlying image or any named volumes attached to it.
-
-## Variations
+#### Variations
 - Run a one-off CLI tool on the same Docker network as your app containers to test service connectivity: `docker run --rm --network my-app-net curlimages/curl:latest -sS http://api:3000/health`
 - Run a quick test with a custom temporary name (so you can spot it in `docker ps` while it runs): `docker run --rm --name quick-check alpine:latest echo "ok"`
 - In Windows PowerShell, use `${PWD}` instead of `$(pwd)` when bind-mounting your current folder.
+
+## How it works
+When `--rm` is passed to `docker run`, Docker registers automatic cleanup of the container's writable layer and metadata as soon as its main process exits (regardless of whether the exit code is `0` or non-zero). It only cleans up the container itself—never the underlying image or any named volumes attached to it.
 
 ## Common mistakes
 - Using `--rm` on a container whose crash logs you want to inspect afterward; because `--rm` deletes the container immediately when its process exits, a failing container disappears along with its container logs—omit `--rm` when debugging a startup crash.

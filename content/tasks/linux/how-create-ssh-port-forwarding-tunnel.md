@@ -9,17 +9,11 @@ alsoAsked:
   - ssh tunnel through bastion or jump host to private RDS
   - ssh -R reverse port forwarding vs -L local forwarding
   - ssh dynamic SOCKS5 proxy tunnel -D
-category: linux
+category: ssh
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [ssh]
-relatedTasks:
-  [
-    how-generate-and-copy-ssh-key,
-    how-copy-files-over-ssh,
-    how-find-what-is-using-a-port,
-    how-test-network-and-port-connectivity,
-  ]
+platforms: [ unix ]
+commands: [ ssh ]
+relatedTasks: [ how-generate-and-copy-ssh-key, how-copy-files-over-ssh, how-find-what-is-using-a-port, how-test-network-and-port-connectivity ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Run `ssh -N -L 127.0.0.1:<local-port>:<target-host>:<target-port> user@<ssh-host
 ssh -N -L 127.0.0.1:15432:127.0.0.1:5432 user@203.0.113.10
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Open a foreground local port-forwarding tunnel (for example, mapping your local port `15432` to PostgreSQL on `127.0.0.1:5432` on the remote server):
    ```bash
    ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=60 -L 127.0.0.1:15432:127.0.0.1:5432 user@203.0.113.10
@@ -49,20 +47,20 @@ ssh -N -L 127.0.0.1:15432:127.0.0.1:5432 user@203.0.113.10
    ```
    > Routes traffic from your local `127.0.0.1:15432` through `bastion.example.com` to `db.internal.vpc:5432` without exposing the database publicly.
 
-## How it works
-Local port forwarding (`-L`) instructs your local `ssh` client to bind a listening TCP socket on your machine (`127.0.0.1:15432`). Whenever a local client connects to that port, `ssh` encapsulates the TCP stream inside your encrypted SSH session and instructs the remote `sshd` server to open a connection to `<target-host>:<target-port>` from the remote server's network perspective.
-
-## Variations
+#### Variations
 - Run the tunnel in the background with a control socket so you can check or close it cleanly later without hunting for PIDs:
   `ssh -fN -M -S /tmp/db-tunnel.sock -o ExitOnForwardFailure=yes -L 127.0.0.1:15432:127.0.0.1:5432 user@203.0.113.10` (close later with `ssh -S /tmp/db-tunnel.sock -O exit user@203.0.113.10`)
 - Forward multiple private ports (such as a database and a web admin UI) over one SSH connection: `ssh -N -L 127.0.0.1:15432:127.0.0.1:5432 -L 127.0.0.1:18080:127.0.0.1:8080 user@203.0.113.10`
 - Expose your *local* dev server (`localhost:3000`) to a remote server using reverse forwarding (`-R`): `ssh -N -R 127.0.0.1:9000:127.0.0.1:3000 user@203.0.113.10`
 - Create a dynamic SOCKS5 proxy on local port `1080` to route browser traffic through the remote server: `ssh -N -D 127.0.0.1:1080 user@203.0.113.10`
 
+## How it works
+Local port forwarding (`-L`) instructs your local `ssh` client to bind a listening TCP socket on your machine (`127.0.0.1:15432`). Whenever a local client connects to that port, `ssh` encapsulates the TCP stream inside your encrypted SSH session and instructs the remote `sshd` server to open a connection to `<target-host>:<target-port>` from the remote server's network perspective.
+
 ## Common mistakes
-- Binding the local port to `0.0.0.0` (or passing `-g` / `GatewayPorts yes`) instead of `127.0.0.1`—**warning:** binding to `0.0.0.0` exposes the tunneled private database or admin panel to everyone on your local Wi-Fi or LAN. Always bind explicitly to `127.0.0.1:<local-port>`.
-- Confusing which `127.0.0.1` means what in `-L local_addr:local_port:dest_host:dest_port`; the *second* host (`dest_host`) is resolved from the **remote SSH server's** point of view, so `127.0.0.1` there means the remote server itself, not your laptop.
-- Connecting `psql` to `localhost` without `-h 127.0.0.1` on Linux, which can cause some database clients to try a local Unix domain socket instead of TCP port `15432`; always pass `-h 127.0.0.1` explicitly.
+- **Linux and macOS:** Binding the local port to `0.0.0.0` (or passing `-g` / `GatewayPorts yes`) instead of `127.0.0.1`—**warning:** binding to `0.0.0.0` exposes the tunneled private database or admin panel to everyone on your local Wi-Fi or LAN. Always bind explicitly to `127.0.0.1:<local-port>`.
+- **Linux and macOS:** Confusing which `127.0.0.1` means what in `-L local_addr:local_port:dest_host:dest_port`; the *second* host (`dest_host`) is resolved from the **remote SSH server's** point of view, so `127.0.0.1` there means the remote server itself, not your laptop.
+- **Linux and macOS:** Connecting `psql` to `localhost` without `-h 127.0.0.1` on Linux, which can cause some database clients to try a local Unix domain socket instead of TCP port `15432`; always pass `-h 127.0.0.1` explicitly.
 
 ## See also
 - [ssh](/command/ssh)

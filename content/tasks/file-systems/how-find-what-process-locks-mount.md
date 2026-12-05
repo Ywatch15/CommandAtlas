@@ -2,18 +2,18 @@
 slug: how-find-what-process-locks-mount
 question: Linux says "target is busy" when unmounting—how do I find what process is using the mount and release it?
 alsoAsked:
-- umount target is busy find locking process
-- lsof +f and fuser -vm check busy mount point
-- why won't linux let me unmount drive after closing files
-- find shell cwd or background daemon keeping partition busy
-- check nested submounts keeping mount point busy mount
-- release busy drive safely before umount
-- fuser -km danger warning vs graceful kill
+  - umount target is busy find locking process
+  - lsof +f and fuser -vm check busy mount point
+  - why won't linux let me unmount drive after closing files
+  - find shell cwd or background daemon keeping partition busy
+  - check nested submounts keeping mount point busy mount
+  - release busy drive safely before umount
+  - fuser -km danger warning vs graceful kill
 category: file-systems
 difficulty: intermediate
-supportedOS: [linux]
-commands: [lsof, fuser, umount]
-relatedTasks: [how-unmount-drive-safely, how-reclaim-space-from-deleted-open-files, how-mount-partition-or-usb-drive]
+platforms: [ unix ]
+commands: [ lsof, fuser, umount ]
+relatedTasks: [ how-unmount-drive-safely, how-reclaim-space-from-deleted-open-files, how-mount-partition-or-usb-drive ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Move your own shell out of the mount (`cd ~`), then run `sudo lsof +f -- /mnt/us
 cd ~ && sudo lsof +f -- /mnt/usb
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Move your current shell out of the mounted folder first:
    ```bash
    cd ~
@@ -49,18 +53,18 @@ cd ~ && sudo lsof +f -- /mnt/usb
    ```
    > Detaches `/mnt/usb` cleanly once all references are closed.
 
-## How it works
-The Linux kernel tracks a reference count on every active mount (`vfsmount`). Any process with an open file descriptor, memory-mapped file, or current working directory (`cwd`) on that filesystem—as well as any nested child mount or active swap file—keeps that reference count above zero so `umount` fails safely with `EBUSY` (`target is busy`).
-
-## Variations
+#### Variations
 - Check whether a nested submount or active swap file is keeping the mount busy when `lsof` and `fuser` return empty: `mount -R /mnt/usb && swapon --show`
 - Prompt interactively before sending `SIGTERM` to locking processes with `fuser`: `sudo fuser -kim -TERM /mnt/usb`
 - Force-unmount an unreachable stale **NFS** network mount only (does not unmount busy local USB drives): `sudo umount -f /mnt/nfs`
 
+## How it works
+The Linux kernel tracks a reference count on every active mount (`vfsmount`). Any process with an open file descriptor, memory-mapped file, or current working directory (`cwd`) on that filesystem—as well as any nested child mount or active swap file—keeps that reference count above zero so `umount` fails safely with `EBUSY` (`target is busy`).
+
 ## Common mistakes
-- Running `sudo fuser -km /mnt/usb` without `-i` or checking `fuser -vm` first—**warning:** `fuser -km` immediately sends uncatchable `SIGKILL` (`-9`) to every process using the mount (including databases, file copies, or editors), risking data loss. Always inspect with `sudo fuser -vm` or `sudo lsof +f --` first.
-- Using `sudo umount -l /mnt/usb` (lazy unmount) and immediately unplugging a USB drive—**warning:** lazy unmount only hides the mount path while processes keep writing to the device; pulling the drive can corrupt files.
-- Running `lsof /mnt/usb` without `sudo`, which hides processes owned by `root` or service users (such as file indexers, Samba/NFS servers, or Docker containers).
+- **Linux and macOS:** Running `sudo fuser -km /mnt/usb` without `-i` or checking `fuser -vm` first—**warning:** `fuser -km` immediately sends uncatchable `SIGKILL` (`-9`) to every process using the mount (including databases, file copies, or editors), risking data loss. Always inspect with `sudo fuser -vm` or `sudo lsof +f --` first.
+- **Linux and macOS:** Using `sudo umount -l /mnt/usb` (lazy unmount) and immediately unplugging a USB drive—**warning:** lazy unmount only hides the mount path while processes keep writing to the device; pulling the drive can corrupt files.
+- **Linux and macOS:** Running `lsof /mnt/usb` without `sudo`, which hides processes owned by `root` or service users (such as file indexers, Samba/NFS servers, or Docker containers).
 
 ## See also
 - [lsof](/command/lsof)

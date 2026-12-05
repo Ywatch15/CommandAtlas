@@ -11,9 +11,9 @@ alsoAsked:
   - git rebase --continue vs --abort vs --skip
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-add, git-rebase, git-status, git-diff]
-relatedTasks: [how-update-feature-branch-from-main, how-squash-wip-commits, how-cancel-messy-merge, how-recover-lost-commits-after-reset]
+platforms: [ any ]
+commands: [ git-add, git-rebase, git-status, git-diff ]
+relatedTasks: [ how-update-feature-branch-from-main, how-squash-wip-commits, how-cancel-messy-merge, how-recover-lost-commits-after-reset ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ To resume after fixing conflict markers in each file, stage the resolved files w
 git add path/to/resolved-file && git rebase --continue
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check which commit paused the rebase and which files have unresolved conflicts:
    ```bash
    git status
@@ -43,13 +47,13 @@ git add path/to/resolved-file && git rebase --continue
    ```
    > Discards the in-progress rebase state in `.git/rebase-merge` and moves `HEAD` and your working tree back to the original branch commit before the rebase began.
 
-## How it works
-During a rebase, Git applies each commit one at a time onto the new base and stores progress metadata inside `.git/rebase-merge/` (or `.git/rebase-apply/`). When a patch conflicts, Git pauses in a temporary detached `HEAD` state waiting for you to stage resolved files and run `--continue`, skip a redundant commit with `--skip`, or restore the saved `ORIG_HEAD` branch pointer with `--abort`.
-
-## Variations
+#### Variations
 - Skip the current paused commit if its changes are already present on the target branch (review carefully first): `git rebase --skip`
 - Accept the base branch's version or your feature branch's version for one specific conflicted file before staging (note that during a rebase, `--ours` is the *target/upstream* base and `--theirs` is *your replaying commit*): `git checkout --theirs -- path/to/file && git add path/to/file`
 - Skip opening the commit-message editor on each `--continue` (Linux/macOS): `GIT_EDITOR=true git rebase --continue` (in PowerShell: `$env:GIT_EDITOR="true"; git rebase --continue`)
+
+## How it works
+During a rebase, Git applies each commit one at a time onto the new base and stores progress metadata inside `.git/rebase-merge/` (or `.git/rebase-apply/`). When a patch conflicts, Git pauses in a temporary detached `HEAD` state waiting for you to stage resolved files and run `--continue`, skip a redundant commit with `--skip`, or restore the saved `ORIG_HEAD` branch pointer with `--abort`.
 
 ## Common mistakes
 - Running `git commit` instead of `git rebase --continue` after fixing conflicts, which records a commit in the detached state without advancing the rebase todo list cleanly; always use `git add` followed by `git rebase --continue`.

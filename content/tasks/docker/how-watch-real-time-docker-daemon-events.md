@@ -11,14 +11,9 @@ alsoAsked:
   - troubleshoot restart loops with docker events
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-logs, docker-inspect]
-relatedTasks:
-  [
-    how-diagnose-container-oom-killed-exit-137,
-    how-check-container-healthcheck-status,
-    how-view-running-containers,
-  ]
+platforms: [ any ]
+commands: [ docker-ps, docker-logs, docker-inspect ]
+relatedTasks: [ how-diagnose-container-oom-killed-exit-137, how-check-container-healthcheck-status, how-view-running-containers ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker events` to stream real-time daemon events, or filter for crashes and
 docker events --filter "event=die" --filter "event=oom" --filter "event=health_status"
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Stream live lifecycle events for crashes, OOM kills, and healthcheck transitions:
    ```bash
    docker events --filter "event=die" --filter "event=oom" --filter "event=health_status"
@@ -48,13 +47,13 @@ docker events --filter "event=die" --filter "event=oom" --filter "event=health_s
    ```
    > Prints a clean summary of recent daemon events from the last 30 minutes up to now and returns to your prompt.
 
-## How it works
-The Docker daemon maintains an in-memory event stream (`GET /events`) emitting structured notifications whenever containers, images, volumes, or networks change state. Filtering with `--filter` (`container=`, `event=`, `type=`) lets you isolate crash loops or OOM events without tailing every container's stdout.
-
-## Variations
+#### Variations
 - Stream events as raw JSON lines for piping into `jq`: `docker events --format '{{json .}}'`
 - Watch all events across a Compose project using label filters: `docker events --filter "label=com.docker.compose.project=myapp"`
 - Check container logs and inspect exit code immediately after seeing a `die` event: `docker logs --tail 50 my-app && docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' my-app`
+
+## How it works
+The Docker daemon maintains an in-memory event stream (`GET /events`) emitting structured notifications whenever containers, images, volumes, or networks change state. Filtering with `--filter` (`container=`, `event=`, `type=`) lets you isolate crash loops or OOM events without tailing every container's stdout.
 
 ## Common mistakes
 - Running `docker events --since 1h` without `--until 0s` inside a script and wondering why the command hangs forever; without `--until`, `docker events` stays attached in live-streaming mode.

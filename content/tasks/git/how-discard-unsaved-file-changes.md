@@ -11,9 +11,9 @@ alsoAsked:
   - "undo changes before committing git"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-restore, git-checkout, git-diff, git-status, git-stash]
-relatedTasks: [how-unstage-file-keep-edits, how-undo-last-git-commit]
+platforms: [ any ]
+commands: [ git-restore, git-checkout, git-diff, git-status, git-stash ]
+relatedTasks: [ how-unstage-file-keep-edits, how-undo-last-git-commit ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Preview your edits with `git diff`, then run `git restore <file>` to discard uns
 git restore path/to/file
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Preview every line that will be permanently erased from the file:
    ```bash
    git diff -- path/to/file
@@ -43,14 +47,14 @@ git restore path/to/file
    ```
    > Shows that the file no longer appears under `Changes not staged for commit`.
 
-## How it works
-By default, `git restore <file>` operates on the working tree (`--worktree`) and overwrites the file on disk using the version stored in the staging area (which matches `HEAD` if nothing was staged). Because uncommitted edits were never stored in Git's object database, this replacement cannot be undone by Git once executed.
-
-## Variations
+#### Variations
 - Discard both staged and unstaged edits to one file and reset it directly to `HEAD`: `git restore --staged --worktree path/to/file`
 - Use the older equivalent on Git versions before 2.23: `git checkout -- path/to/file`
 - Save a reversible backup instead of permanently deleting your edits: `git stash push -m "experiment backup" -- path/to/file`
 - Discard unstaged changes across all tracked files in the current directory and subdirectories (destructive—inspect with `git diff --stat` first): `git restore .`
+
+## How it works
+By default, `git restore <file>` operates on the working tree (`--worktree`) and overwrites the file on disk using the version stored in the staging area (which matches `HEAD` if nothing was staged). Because uncommitted edits were never stored in Git's object database, this replacement cannot be undone by Git once executed.
 
 ## Common mistakes
 - Running `git restore <file>` or `git restore .` without inspecting changes first—**warning:** discarded uncommitted edits are permanently lost and cannot be recovered with `git reflog`. Always preview with `git diff` first, or run `git stash push -- path/to/file` if you might need the code later.

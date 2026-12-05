@@ -11,15 +11,9 @@ alsoAsked:
   - find disk I/O or hardware errors in kernel ring buffer
 category: linux
 difficulty: advanced
-supportedOS: [linux]
-commands: [dmesg, journalctl]
-relatedTasks:
-  [
-    how-check-ram-and-swap-usage,
-    how-read-systemd-service-logs,
-    how-find-what-is-eating-cpu-or-ram,
-    how-check-and-restart-systemd-service,
-  ]
+platforms: [ unix ]
+commands: [ dmesg, journalctl ]
+relatedTasks: [ how-check-ram-and-swap-usage, how-read-systemd-service-logs, how-find-what-is-eating-cpu-or-ram, how-check-and-restart-systemd-service ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Search kernel messages with human-readable timestamps using `sudo dmesg -T | gre
 sudo dmesg -T | grep -iE 'oom|out of memory|killed process'
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Search the kernel ring buffer with readable wall-clock timestamps for Out-Of-Memory (OOM) terminations:
    ```bash
    sudo dmesg -T | grep -iE 'oom|out of memory|killed process'
@@ -49,19 +47,19 @@ sudo dmesg -T | grep -iE 'oom|out of memory|killed process'
    ```
    > Prints kernel-only (`-k`) error messages from the current boot (`-b 0`); change `-b 0` to `-b -1` to inspect what happened right before an unexpected reboot.
 
-## How it works
-When Linux exhausts available RAM and swap (or a container/systemd cgroup hits its `MemoryMax` cap), the kernel's OOM killer selects a high-memory process and terminates it instantly with `SIGKILL` (exit status `137`), logging the event directly to the kernel ring buffer rather than the application's own log file. `dmesg` reads that live in-memory ring buffer, while `journalctl -k` queries kernel logs stored by `systemd-journald`.
-
-## Variations
+#### Variations
 - Watch new kernel events live as you reproduce a crash or plug in hardware: `sudo dmesg -Tw`
 - Search for segmentation faults (`segfault`) across recent kernel logs: `sudo journalctl -k --since "2 hours ago" --no-pager | grep -i "segfault"`
 - Check OOM events across the last 24 hours even if `dmesg` already rolled over: `sudo journalctl -k --since "24 hours ago" --no-pager | grep -iE 'oom|killed process'`
 - Inspect a systemd service's own cgroup OOM status directly: `systemctl show myapp.service -p Result -p MemoryCurrent -p MemoryMax`
 
+## How it works
+When Linux exhausts available RAM and swap (or a container/systemd cgroup hits its `MemoryMax` cap), the kernel's OOM killer selects a high-memory process and terminates it instantly with `SIGKILL` (exit status `137`), logging the event directly to the kernel ring buffer rather than the application's own log file. `dmesg` reads that live in-memory ring buffer, while `journalctl -k` queries kernel logs stored by `systemd-journald`.
+
 ## Common mistakes
-- Checking only the application's log file after a sudden crash; because the OOM killer sends uncatchable `SIGKILL`, the application gets zero chance to log an error before vanishing—always check `dmesg -T` or `journalctl -k`.
-- Running `dmesg` without `sudo` on hardened kernels (`kernel.dmesg_restrict = 1`) and hitting `dmesg: read kernel buffer failed: Operation not permitted`; always run with `sudo`.
-- Relying on `dmesg -T` timestamps to be exact to the second after a laptop or VM has been suspended/resumed; `dmesg -T` computes wall-clock time from boot monotonic time, which can drift across sleep states—use `sudo journalctl -k` for accurate persistent wall-clock timestamps.
+- **Linux and macOS:** Checking only the application's log file after a sudden crash; because the OOM killer sends uncatchable `SIGKILL`, the application gets zero chance to log an error before vanishing—always check `dmesg -T` or `journalctl -k`.
+- **Linux and macOS:** Running `dmesg` without `sudo` on hardened kernels (`kernel.dmesg_restrict = 1`) and hitting `dmesg: read kernel buffer failed: Operation not permitted`; always run with `sudo`.
+- **Linux and macOS:** Relying on `dmesg -T` timestamps to be exact to the second after a laptop or VM has been suspended/resumed; `dmesg -T` computes wall-clock time from boot monotonic time, which can drift across sleep states—use `sudo journalctl -k` for accurate persistent wall-clock timestamps.
 
 ## See also
 - [dmesg](/command/dmesg)

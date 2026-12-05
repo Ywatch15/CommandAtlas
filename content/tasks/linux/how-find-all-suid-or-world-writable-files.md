@@ -2,18 +2,18 @@
 slug: how-find-all-suid-or-world-writable-files
 question: How do I audit a Linux machine for security risks like world-writable files or SUID root binaries?
 alsoAsked:
-- find all SUID and SGID binaries on linux
-- audit world writable files and directories without sticky bit
-- linux privilege escalation permission audit find
-- find files owned by no user or deleted user linux
-- find -perm -4000 vs -perm /4000 explained
-- check risky file permissions across filesystem safely
-- security scan for writable directories on linux server
-category: linux
+  - find all SUID and SGID binaries on linux
+  - audit world writable files and directories without sticky bit
+  - linux privilege escalation permission audit find
+  - find files owned by no user or deleted user linux
+  - find -perm -4000 vs -perm /4000 explained
+  - check risky file permissions across filesystem safely
+  - security scan for writable directories on linux server
+category: file-systems
 difficulty: advanced
-supportedOS: [linux, macos]
-commands: [find]
-relatedTasks: [how-set-permissions-files-vs-folders, how-change-file-owner-and-group, how-recover-from-accidental-chmod-on-dir, how-find-files-by-name]
+platforms: [ unix ]
+commands: [ find ]
+relatedTasks: [ how-set-permissions-files-vs-folders, how-change-file-owner-and-group, how-recover-from-accidental-chmod-on-dir, how-find-files-by-name ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Use read-only `find / -xdev` audits to list SUID/SGID executables (`-perm -4000 
 sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -ls 2>/dev/null
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Audit all SUID (`4000`) and SGID (`2000`) executables on the root filesystem without crossing into virtual or mounted filesystems:
    ```bash
    sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -ls 2>/dev/null
@@ -49,19 +53,19 @@ sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -ls 2>/dev/null
    ```
    > Lists files whose numeric UID or GID no longer maps to any entry in `/etc/passwd` or `/etc/group`.
 
-## How it works
-In `find`, `-perm -mode` checks that *all* specified permission bits are set (regardless of other bits), while `-xdev` restricts traversal to the starting mount point so `find` skips pseudo-filesystems (`/proc`, `/sys`, `/dev`) and remote NFS mounts. SUID (`4000`) runs a binary with its file owner's UID (often `root`), while the sticky bit (`1000`) on a world-writable directory restricts file deletion strictly to each file's owner and `root`.
-
-## Variations
+#### Variations
 - Audit every local physical filesystem (such as separate `/var`, `/home`, or `/opt` partitions) explicitly: `sudo find / /var /home /opt -xdev -type f -perm -0002 -ls 2>/dev/null`
 - Use GNU `find` shorthand to match *either* SUID or SGID in one flag (`-perm /6000` is GNU-only; use `-perm -4000 -o -perm -2000` for portability on macOS/BSD): `sudo find / -xdev -type f -perm /6000 -ls 2>/dev/null`
 - Also audit Linux file capabilities (modern binaries like `ping` or `node` often grant elevated privileges via capabilities rather than SUID): `sudo getcap -r / 2>/dev/null`
 - Save a baseline snapshot of legitimate SUID binaries to diff against later: `sudo find / -xdev -type f -perm -4000 2>/dev/null | sort > suid-baseline.txt`
 
+## How it works
+In `find`, `-perm -mode` checks that *all* specified permission bits are set (regardless of other bits), while `-xdev` restricts traversal to the starting mount point so `find` skips pseudo-filesystems (`/proc`, `/sys`, `/dev`) and remote NFS mounts. SUID (`4000`) runs a binary with its file owner's UID (often `root`), while the sticky bit (`1000`) on a world-writable directory restricts file deletion strictly to each file's owner and `root`.
+
 ## Common mistakes
-- Stripping SUID bits blindly from every binary returned by Step 1 (`chmod -s`)—**warning:** removing SUID from standard system tools like `/usr/bin/sudo`, `/usr/bin/su`, or `/usr/bin/passwd` immediately breaks privilege elevation and can lock you out of `root` access! Always verify whether a binary belongs to an official system package (`dpkg -S <path>` on Debian/Ubuntu or `rpm -qf <path>` on RHEL/Fedora) before changing anything.
-- Running `find / -perm -0002` without `-xdev` and `-type f`, which floods output with harmless character devices and symlinks inside `/proc` and `/dev` (every symlink reports `777` permissions by design).
-- Fixing a world-writable directory like `/tmp` by running `chmod 755 /tmp` instead of `chmod 1777 /tmp`, which breaks apps that expect `/tmp` to be world-writable with the sticky bit set.
+- **Linux and macOS:** Stripping SUID bits blindly from every binary returned by Step 1 (`chmod -s`)—**warning:** removing SUID from standard system tools like `/usr/bin/sudo`, `/usr/bin/su`, or `/usr/bin/passwd` immediately breaks privilege elevation and can lock you out of `root` access! Always verify whether a binary belongs to an official system package (`dpkg -S <path>` on Debian/Ubuntu or `rpm -qf <path>` on RHEL/Fedora) before changing anything.
+- **Linux and macOS:** Running `find / -perm -0002` without `-xdev` and `-type f`, which floods output with harmless character devices and symlinks inside `/proc` and `/dev` (every symlink reports `777` permissions by design).
+- **Linux and macOS:** Fixing a world-writable directory like `/tmp` by running `chmod 755 /tmp` instead of `chmod 1777 /tmp`, which breaks apps that expect `/tmp` to be world-writable with the sticky bit set.
 
 ## See also
 - [find](/command/find)

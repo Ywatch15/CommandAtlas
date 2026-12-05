@@ -11,14 +11,9 @@ alsoAsked:
   - systemctl daemon-reload after editing service file
 category: linux
 difficulty: intermediate
-supportedOS: [linux]
-commands: [systemctl]
-relatedTasks:
-  [
-    how-read-systemd-service-logs,
-    how-find-what-is-using-a-port,
-    how-diagnose-oom-killer-and-kernel-errors,
-  ]
+platforms: [ unix ]
+commands: [ systemctl ]
+relatedTasks: [ how-read-systemd-service-logs, how-find-what-is-using-a-port, how-diagnose-oom-killer-and-kernel-errors ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `systemctl status <service>` to check state and recent logs, `sudo systemctl
 systemctl status nginx
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Check whether the service is running, enabled at boot, and healthy:
    ```bash
    systemctl status nginx --no-pager
@@ -54,19 +53,19 @@ systemctl status nginx
    ```
    > Prints `active` and `enabled` on two lines and exits `0`.
 
-## How it works
-`systemctl` communicates with `systemd` (PID 1 on modern Linux distributions) to manage unit files stored under `/etc/systemd/system/` and `/lib/systemd/system/`. Starting or restarting affects the current runtime state, while enabling or disabling adds or removes symlinks inside boot targets (such as `multi-user.target.wants`) so the service starts automatically on reboot.
-
-## Variations
+#### Variations
 - List every currently failing systemd unit across the entire server: `systemctl --failed`
 - Stop a service immediately and prevent it from starting on reboot: `sudo systemctl disable --now nginx`
 - Reload unit definitions after editing a `.service` file before restarting the service: `sudo systemctl daemon-reload && sudo systemctl restart myapp`
 - Manage user-level services without `sudo`: `systemctl --user status syncthing`
 
+## How it works
+`systemctl` communicates with `systemd` (PID 1 on modern Linux distributions) to manage unit files stored under `/etc/systemd/system/` and `/lib/systemd/system/`. Starting or restarting affects the current runtime state, while enabling or disabling adds or removes symlinks inside boot targets (such as `multi-user.target.wants`) so the service starts automatically on reboot.
+
 ## Common mistakes
-- Running `sudo systemctl enable nginx` and assuming it also started the service immediately; `enable` alone only schedules startup on the next reboot—pass `--now` (`sudo systemctl enable --now nginx`) to start it right away too.
-- Editing a `/etc/systemd/system/*.service` file and running `systemctl restart` without running `sudo systemctl daemon-reload` first, leaving `systemd` running the old cached unit definition.
-- Running `sudo systemctl restart ssh` on a remote server after editing `/etc/ssh/sshd_config` without testing syntax first (`sudo sshd -t`)—**warning:** a syntax error can prevent SSH from restarting and lock you out of the server. Always validate config files (`nginx -t`, `sshd -t`) before reloading or restarting.
+- **Linux and macOS:** Running `sudo systemctl enable nginx` and assuming it also started the service immediately; `enable` alone only schedules startup on the next reboot—pass `--now` (`sudo systemctl enable --now nginx`) to start it right away too.
+- **Linux and macOS:** Editing a `/etc/systemd/system/*.service` file and running `systemctl restart` without running `sudo systemctl daemon-reload` first, leaving `systemd` running the old cached unit definition.
+- **Linux and macOS:** Running `sudo systemctl restart ssh` on a remote server after editing `/etc/ssh/sshd_config` without testing syntax first (`sudo sshd -t`)—**warning:** a syntax error can prevent SSH from restarting and lock you out of the server. Always validate config files (`nginx -t`, `sshd -t`) before reloading or restarting.
 
 ## See also
 - [systemctl](/command/systemctl)

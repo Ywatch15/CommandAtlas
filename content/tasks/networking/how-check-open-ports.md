@@ -10,32 +10,29 @@ alsoAsked:
   - "which ports is my machine listening on"
 category: networking
 difficulty: beginner
-supportedOS: [linux, macos, unix]
-commands: [ss, netstat, lsof]
-relatedTasks: [how-check-which-process-uses-a-port]
+platforms: [ unix ]
+commands: [ ss, netstat, lsof ]
+relatedTasks: [ how-check-which-process-uses-a-port ]
 status: draft
 ---
 
 ## Short answer
-
 Run `ss -tuln` to display every listening TCP and UDP socket with numeric port numbers.
 
 ```bash
 ss -tuln
 ```
 
-## Steps
+## Platforms
 
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Run `ss -tuln` (`t` = TCP, `u` = UDP, `l` = listening only, `n` = numeric ports).
 2. Add `-p` with `sudo` (`sudo ss -tulpn`) to show which process PID and command bound each socket.
 3. Inspect the `Local Address:Port` column (`127.0.0.1` means local-only; `0.0.0.0` or `[::]` means exposed on all interfaces).
 
-## How it works
-
-`ss` queries the Linux kernel's `inet_diag` netlink interface directly in kernel space rather than scanning `/proc/net/tcp` text files, returning socket bind addresses, states (`LISTEN`), and owning PIDs quickly.
-
-## Variations
-
+#### Variations
 Filter only established outbound/inbound TCP connections (excluding listening sockets):
 
 ```bash
@@ -48,12 +45,13 @@ macOS / BSD equivalent using `lsof`:
 lsof -nP -iTCP -sTCP:LISTEN
 ```
 
-## Common mistakes
+## How it works
+`ss` queries the Linux kernel's `inet_diag` netlink interface directly in kernel space rather than scanning `/proc/net/tcp` text files, returning socket bind addresses, states (`LISTEN`), and owning PIDs quickly.
 
-- Confusing local socket binding (`0.0.0.0:5432`) with external firewall reachability — a port may be listening locally while blocked by `ufw` or cloud security groups.
-- Using `ss -a` instead of `-l`, which floods the screen with thousands of `TIME-WAIT` and client sockets.
-- Missing `[::]:80` IPv6 sockets when checking only IPv4 output.
+## Common mistakes
+- **Linux and macOS:** Confusing local socket binding (`0.0.0.0:5432`) with external firewall reachability — a port may be listening locally while blocked by `ufw` or cloud security groups.
+- **Linux and macOS:** Using `ss -a` instead of `-l`, which floods the screen with thousands of `TIME-WAIT` and client sockets.
+- **Linux and macOS:** Missing `[::]:80` IPv6 sockets when checking only IPv4 output.
 
 ## See also
-
 - Narrow down a single colliding port with `how-check-which-process-uses-a-port`.

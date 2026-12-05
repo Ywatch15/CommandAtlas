@@ -11,9 +11,9 @@ alsoAsked:
   - git subtree split and push to new repo
 category: git
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [git-subtree, git-init, git-pull, git-push, git-remote, git-log, git-rm, git-commit]
-relatedTasks: [how-embed-external-repo-as-subfolder, how-connect-local-repo-to-remote]
+platforms: [ any ]
+commands: [ git-subtree, git-init, git-pull, git-push, git-remote, git-log, git-rm, git-commit ]
+relatedTasks: [ how-embed-external-repo-as-subfolder, how-connect-local-repo-to-remote ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git subtree split --prefix=<subfolder> -b <new-branch>` inside the monorepo
 git subtree split --prefix=packages/payments -b payments-extracted
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Inside the monorepo, extract every commit that touched `packages/payments` into a new standalone branch:
    ```bash
    git subtree split --prefix=packages/payments -b payments-extracted
@@ -49,13 +53,13 @@ git subtree split --prefix=packages/payments -b payments-extracted
    ```
    > Confirms only the subfolder's commit history is present, links the new GitHub remote, and publishes `main`.
 
-## How it works
-`git subtree split` walks your repository's commit graph, filters out commits that did not touch `--prefix`, rewrites each matching commit's tree so the subfolder becomes the root directory, and attaches the resulting synthetic history to the branch specified by `-b`. Your original monorepo branch and working directory remain completely untouched.
-
-## Variations
+#### Variations
 - Push the split branch straight from the monorepo to an empty remote repository without creating an intermediate local folder: `git push https://github.com/org/payments.git payments-extracted:main`
 - Speed up repeated splits on large monorepos by recording synthetic split checkpoints with `--rejoin`: `git subtree split --prefix=packages/payments --rejoin -b payments-extracted`
 - After confirming the new repository is safely pushed, preview and remove the old folder from the monorepo: `git rm -r --dry-run packages/payments && git rm -r packages/payments && git commit -m "Remove extracted packages/payments"`
+
+## How it works
+`git subtree split` walks your repository's commit graph, filters out commits that did not touch `--prefix`, rewrites each matching commit's tree so the subfolder becomes the root directory, and attaches the resulting synthetic history to the branch specified by `-b`. Your original monorepo branch and working directory remain completely untouched.
 
 ## Common mistakes
 - Deleting `packages/payments` from the monorepo before verifying the new standalone repository's files and history—**warning:** always inspect `git log` and confirm `git push` succeeded in the new repository, and run `git rm -r --dry-run packages/payments` before removing the original directory.

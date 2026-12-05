@@ -2,18 +2,18 @@
 slug: how-start-multi-container-app-with-compose
 question: How do I start, stop, and rebuild a multi-container app defined in compose.yaml?
 alsoAsked:
-- start and stop docker compose stack
-- docker compose up -d --build and down explained
-- run multi container app with docker compose
-- tear down docker compose containers and network
-- docker compose vs docker-compose command
-- start compose stack from custom file name -f
-- remove compose volumes when stopping down -v
+  - start and stop docker compose stack
+  - docker compose up -d --build and down explained
+  - run multi container app with docker compose
+  - tear down docker compose containers and network
+  - docker compose vs docker-compose command
+  - start compose stack from custom file name -f
+  - remove compose volumes when stopping down -v
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-compose]
-relatedTasks: [how-view-compose-service-logs, how-recreate-single-compose-service, how-run-one-off-command-in-compose-service, how-rebuild-image-without-cache]
+platforms: [ any ]
+commands: [ docker-compose ]
+relatedTasks: [ how-view-compose-service-logs, how-recreate-single-compose-service, how-run-one-off-command-in-compose-service, how-rebuild-image-without-cache ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker compose up -d --build` in your project folder to build images and st
 docker compose up -d --build
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Build any local service images and start the entire multi-container stack detached in the background:
    ```bash
    docker compose up -d --build
@@ -43,13 +47,13 @@ docker compose up -d --build
    ```
    > Stops running containers gracefully, removes the containers and network created by Compose, and keeps named volumes intact.
 
-## How it works
-`docker compose` reads your Compose file (`compose.yaml`, `compose.yml`, `docker-compose.yaml`, or `docker-compose.yml` in the current directory) and orchestrates containers, networks, and volumes grouped under a single project name (derived from the directory name unless overridden with `-p`). Modern Docker uses the `docker compose` subcommand rather than the legacy standalone `docker-compose` binary.
-
-## Variations
+#### Variations
 - Specify a custom Compose file path or project name: `docker compose -f compose.prod.yaml -p prod-stack up -d`
 - Stop and remove named volumes as well (destructive—deletes persisted volume data such as database files): `docker compose down -v`
 - Pull updated base/registry images before starting services: `docker compose pull && docker compose up -d`
+
+## How it works
+`docker compose` reads your Compose file (`compose.yaml`, `compose.yml`, `docker-compose.yaml`, or `docker-compose.yml` in the current directory) and orchestrates containers, networks, and volumes grouped under a single project name (derived from the directory name unless overridden with `-p`). Modern Docker uses the `docker compose` subcommand rather than the legacy standalone `docker-compose` binary.
 
 ## Common mistakes
 - Running `docker compose down -v` on a stateful stack without realizing `-v` wipes named volumes—**warning:** `-v` permanently deletes data stored in Compose-managed named volumes (such as PostgreSQL or Redis data). Always verify whether you want to keep data and use plain `docker compose down` when you only want to stop and remove containers and networks.

@@ -11,9 +11,9 @@ alsoAsked:
   - add running container to docker compose network
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-network, docker-inspect]
-relatedTasks: [how-debug-container-dns-and-networking, how-view-running-containers]
+platforms: [ any ]
+commands: [ docker-network, docker-inspect ]
+relatedTasks: [ how-debug-container-dns-and-networking, how-view-running-containers ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker network connect <network> <container>` to attach a live container to
 docker network connect app-backend api
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. List available Docker networks to confirm the exact target network name:
    ```bash
    docker network ls
@@ -43,13 +47,13 @@ docker network connect app-backend api
    ```
    > Prints the JSON map of every network `api` belongs to along with its IP address on each network.
 
-## How it works
-Docker attaches a new virtual Ethernet (`veth`) pair to the running container's network namespace and registers the container's name (and any `--alias`) in the user-defined network's embedded DNS server (`127.0.0.11`). Existing connections on the container's original network stay uninterrupted.
-
-## Variations
+#### Variations
 - Assign a static IP address when connecting to a network with a custom subnet: `docker network connect --ip 172.28.0.15 app-backend api`
 - Detach a container from a network without stopping it: `docker network disconnect app-backend api`
 - Connect a standalone container to a Docker Compose project's network: check the full prefixed network name in `docker network ls` (such as `myproject_default`) and run `docker network connect myproject_default debug-tool`.
+
+## How it works
+Docker attaches a new virtual Ethernet (`veth`) pair to the running container's network namespace and registers the container's name (and any `--alias`) in the user-defined network's embedded DNS server (`127.0.0.11`). Existing connections on the container's original network stay uninterrupted.
 
 ## Common mistakes
 - Connecting two containers on the default `bridge` network and expecting them to resolve each other by container name; Docker's embedded DNS name resolution only works on *user-defined* networks (`docker network create <name>`), not the legacy default `bridge`.

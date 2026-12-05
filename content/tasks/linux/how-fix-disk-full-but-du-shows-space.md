@@ -2,18 +2,18 @@
 slug: how-fix-disk-full-but-du-shows-space
 question: df says my disk is 100% full, but du shows plenty of free space—how do I find deleted files still held open or exhausted inodes?
 alsoAsked:
-- df shows disk 100 percent full but du shows free space
-- deleted big log file but disk space did not come back
-- lsof +L1 find deleted files still open linux
-- no space left on device but df -h has free gigabytes
-- check exhausted inodes df -ih linux
-- reclaim disk space from unlinked open log file
-- why is df different from du in linux
-category: linux
+  - df shows disk 100 percent full but du shows free space
+  - deleted big log file but disk space did not come back
+  - lsof +L1 find deleted files still open linux
+  - no space left on device but df -h has free gigabytes
+  - check exhausted inodes df -ih linux
+  - reclaim disk space from unlinked open log file
+  - why is df different from du in linux
+category: file-systems
 difficulty: intermediate
-supportedOS: [linux]
-commands: [df, lsof, find, sort, uniq, head]
-relatedTasks: [how-check-disk-space-left, how-find-biggest-folders-eating-disk, how-check-which-process-keeps-file-open, how-check-and-restart-systemd-service]
+platforms: [ unix ]
+commands: [ df, lsof, find, sort, uniq, head ]
+relatedTasks: [ how-check-disk-space-left, how-find-biggest-folders-eating-disk, how-check-which-process-keeps-file-open, how-check-and-restart-systemd-service ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Check for deleted files still held open by running processes with `sudo lsof -nP
 sudo lsof -nP +L1 && df -ih
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Find any unlinked (deleted) files that are still held open by active processes:
    ```bash
    sudo lsof -nP +L1
@@ -49,18 +53,18 @@ sudo lsof -nP +L1 && df -ih
    ```
    > Ranks the 15 directories holding the highest number of files on the same filesystem so you can safely audit and prune them.
 
-## How it works
-In Linux, `rm` only removes a file's directory name (reducing its link count to `0`), which hides it from `du`. The kernel does not free the underlying disk blocks reported by `df` until every process holding an open file descriptor to that inode closes it. Separately, fixed-inode filesystems like `ext4` can exhaust their inode table when millions of small files accumulate even though total disk bytes remain low.
-
-## Variations
+#### Variations
 - Sort deleted-but-open files by size (largest first) on Linux: `sudo lsof -nP +L1 | awk 'NR==1 || $7+0 > 10485760' | sort -k7 -nr`
 - Inspect whether a mount point is hiding files sitting underneath it on the parent filesystem (another common `df` vs `du` mismatch): bind-mount `/` read-only to a temporary directory (`sudo mkdir -p /mnt/rootview && sudo mount --bind -o ro / /mnt/rootview && sudo du -xh -d 1 /mnt/rootview && sudo umount /mnt/rootview`).
 - Check if `ext4` root-reserved blocks (5% by default) are causing non-root writes to fail at ~95% usage: `sudo tune2fs -l /dev/sda1 | grep -i 'Reserved block count'`
 
+## How it works
+In Linux, `rm` only removes a file's directory name (reducing its link count to `0`), which hides it from `du`. The kernel does not free the underlying disk blocks reported by `df` until every process holding an open file descriptor to that inode closes it. Separately, fixed-inode filesystems like `ext4` can exhaust their inode table when millions of small files accumulate even though total disk bytes remain low.
+
 ## Common mistakes
-- Running `rm /var/log/huge.log` while the app is actively writing to it; deleting an open log never frees disk space until the process reopens or closes it—next time, configure `logrotate` with `copytruncate` or signal the service (`systemctl reload`) after rotating.
-- Truncating a live deleted file descriptor directly via `: > /proc/<PID>/fd/<FD>` without checking what process owns it—**warning:** truncating a live database or binary file descriptor can corrupt data or crash the process. Prefer `sudo systemctl reload-or-restart <service>` whenever possible, and only truncate plain text log descriptors in emergencies after verifying the path in `sudo lsof -p <PID>`.
-- Forgetting `-xdev` when running `find` to locate inode hogs, which wastes time crawling `/proc`, `/sys`, and mounted drives.
+- **Linux and macOS:** Running `rm /var/log/huge.log` while the app is actively writing to it; deleting an open log never frees disk space until the process reopens or closes it—next time, configure `logrotate` with `copytruncate` or signal the service (`systemctl reload`) after rotating.
+- **Linux and macOS:** Truncating a live deleted file descriptor directly via `: > /proc/<PID>/fd/<FD>` without checking what process owns it—**warning:** truncating a live database or binary file descriptor can corrupt data or crash the process. Prefer `sudo systemctl reload-or-restart <service>` whenever possible, and only truncate plain text log descriptors in emergencies after verifying the path in `sudo lsof -p <PID>`.
+- **Linux and macOS:** Forgetting `-xdev` when running `find` to locate inode hogs, which wastes time crawling `/proc`, `/sys`, and mounted drives.
 
 ## See also
 - [df](/command/df)

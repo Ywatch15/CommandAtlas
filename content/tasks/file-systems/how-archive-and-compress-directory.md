@@ -2,16 +2,16 @@
 slug: how-archive-and-compress-directory
 question: How do I bundle and compress a directory into .tar.gz or extract it into a specific path?
 alsoAsked:
-- compress folder to tar.gz in linux
-- extract tar.gz to specific directory
-- create tar gz archive from folder
-- untar file into folder with -C
-- tar -czf and tar -xzf examples
-category: file-systems
+  - compress folder to tar.gz in linux
+  - extract tar.gz to specific directory
+  - create tar gz archive from folder
+  - untar file into folder with -C
+  - tar -czf and tar -xzf examples
+category: unix
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [tar, mkdir]
-relatedTasks: [how-throttle-io-of-heavy-filesystem-job, how-split-and-rejoin-large-files]
+platforms: [ unix ]
+commands: [ tar, mkdir ]
+relatedTasks: [ how-throttle-io-of-heavy-filesystem-job, how-split-and-rejoin-large-files ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Create a `.tar.gz` archive with `tar -czf archive.tar.gz my_dir`, and extract it
 tar -czf project-backup.tar.gz my_project
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Bundle and gzip-compress `my_project` into `project-backup.tar.gz`.
 
 ```bash
@@ -44,18 +48,18 @@ ls -la /tmp/restored
 ```
 > Shows the extracted directory or files inside `/tmp/restored`.
 
-## How it works
-`tar` packs multiple files and directories with metadata (permissions, timestamps, paths) into a single tape-archive stream, and `-z` filters that stream through `gzip` compression on creation or decompression on extraction. `-C <dir>` changes directory to `<dir>` before extracting.
-
-## Variations
+#### Variations
 - Preview archive contents before extracting: `tar -tzf project-backup.tar.gz`.
 - Exclude unwanted directories while archiving: `tar --exclude='*.log' -czf project-backup.tar.gz my_project`.
 - Use `-xzvf` when you want verbose output listing each file as it extracts.
 
+## How it works
+`tar` packs multiple files and directories with metadata (permissions, timestamps, paths) into a single tape-archive stream, and `-z` filters that stream through `gzip` compression on creation or decompression on extraction. `-C <dir>` changes directory to `<dir>` before extracting.
+
 ## Common mistakes
-- **Warning:** Extracting an archive from an untrusted source or with unexpected leading paths can overwrite existing files in the target directory; inspect contents first with `tar -tzf archive.tar.gz` and extract into a dedicated folder with `-C`.
-- Swapping the argument order after `-f` (for example `tar -czf my_project archive.tar.gz`), which overwrites `my_project` as the archive file.
-- Passing `-C` to a non-existent directory without creating it first (`mkdir -p`), causing extraction to fail.
+- **Linux and macOS:** **Warning:** Extracting an archive from an untrusted source or with unexpected leading paths can overwrite existing files in the target directory; inspect contents first with `tar -tzf archive.tar.gz` and extract into a dedicated folder with `-C`.
+- **Linux and macOS:** Swapping the argument order after `-f` (for example `tar -czf my_project archive.tar.gz`), which overwrites `my_project` as the archive file.
+- **Linux and macOS:** Passing `-C` to a non-existent directory without creating it first (`mkdir -p`), causing extraction to fail.
 
 ## See also
 - [command](/command/tar)

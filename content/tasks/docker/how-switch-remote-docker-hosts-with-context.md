@@ -11,9 +11,9 @@ alsoAsked:
   - connect local docker cli to remote VPS over ssh
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-inspect]
-relatedTasks: [how-view-running-containers, how-watch-real-time-docker-daemon-events]
+platforms: [ any ]
+commands: [ docker-ps, docker-inspect ]
+relatedTasks: [ how-view-running-containers, how-watch-real-time-docker-daemon-events ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Create an SSH-backed context once with `docker context create prod --docker "hos
 docker context create prod --docker "host=ssh://deploy@203.0.113.10" && docker --context prod ps
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify key-based SSH access to the remote server works first (contexts rely on non-interactive SSH):
    ```bash
    ssh deploy@203.0.113.10 "docker version --format '{{.Server.Version}}'"
@@ -43,14 +47,14 @@ docker context create prod --docker "host=ssh://deploy@203.0.113.10" && docker -
    ```
    > Lists containers running on `prod` and shows all local contexts with `*` beside your currently active context.
 
-## How it works
-A Docker context stores connection endpoints (local Unix socket, Docker Desktop socket, or `ssh://` URL) in `~/.docker/contexts/`. For `ssh://` contexts, your local `docker` CLI spawns `ssh` in the background to tunnel Docker API requests over an encrypted SSH channel—avoiding the security risk of exposing an unencrypted TCP Docker port (`2375`).
-
-## Variations
+#### Variations
 - Specify a custom SSH port in the context URL: `docker context create staging --docker "host=ssh://deploy@203.0.113.10:2222"`
 - Switch all commands in your terminal session to `prod`, then switch back to local `default`: `docker context use prod` and later `docker context use default`
 - Target a remote context temporarily for a single `docker compose` command: `docker --context prod compose ps`
 - Remove a saved context you no longer need: `docker context rm prod`
+
+## How it works
+A Docker context stores connection endpoints (local Unix socket, Docker Desktop socket, or `ssh://` URL) in `~/.docker/contexts/`. For `ssh://` contexts, your local `docker` CLI spawns `ssh` in the background to tunnel Docker API requests over an encrypted SSH channel—avoiding the security risk of exposing an unencrypted TCP Docker port (`2375`).
 
 ## Common mistakes
 - Switching globally with `docker context use prod` and forgetting you are still pointed at production when running `docker system prune` or `docker compose down`—**warning:** destructive commands run directly on the active context! Prefer per-command `docker --context prod ...` for production servers and check `docker context show` before destructive actions.

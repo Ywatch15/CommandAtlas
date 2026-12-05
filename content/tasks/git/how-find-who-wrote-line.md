@@ -2,18 +2,18 @@
 slug: how-find-who-wrote-line
 question: Who wrote this confusing line of code and what commit introduced it?
 alsoAsked:
-- find author of a specific line in git
-- git blame line range
-- check which commit changed this line of code
-- see who last modified a function in git
-- git blame ignore formatting whitespace changes
-- trace history of one line in a file
-- find commit message behind a line of code
+  - find author of a specific line in git
+  - git blame line range
+  - check which commit changed this line of code
+  - see who last modified a function in git
+  - git blame ignore formatting whitespace changes
+  - trace history of one line in a file
+  - find commit message behind a line of code
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-blame, git-show, git-log]
-relatedTasks: [how-see-details-of-one-commit, how-search-history-for-deleted-code]
+platforms: [ any ]
+commands: [ git-blame, git-show, git-log ]
+relatedTasks: [ how-see-details-of-one-commit, how-search-history-for-deleted-code ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git blame -L <start>,<end> <file>` to find the commit hash and author that 
 git blame -L 40,55 src/auth.js
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Annotate the target line range with commit hashes, authors, and timestamps:
    ```bash
    git blame -L 40,55 src/auth.js
@@ -43,14 +47,14 @@ git blame -L 40,55 src/auth.js
    ```
    > Skips whitespace-only edits and points directly to the commit that wrote the underlying code.
 
-## How it works
-`git blame` walks backward through commit history for a file and records the most recent commit that modified each line's content. Pairing the resulting commit hash with `git show` reveals the original author's rationale and full change context.
-
-## Variations
+#### Variations
 - Trace lines even if they were moved or copied from another part of the file or another file: `git blame -M -C -L 40,55 src/auth.js`
 - View the complete evolution of a line range across multiple past commits (not just the latest one): `git log -L 40,55:src/auth.js`
 - Skip a known bulk-formatting commit by hash (Git 2.23+): `git blame --ignore-rev 9f8e7d6 -L 40,55 src/auth.js`
 - Blame a specific function by name instead of line numbers: `git blame -L :verifyToken src/auth.js`
+
+## How it works
+`git blame` walks backward through commit history for a file and records the most recent commit that modified each line's content. Pairing the resulting commit hash with `git show` reveals the original author's rationale and full change context.
 
 ## Common mistakes
 - Stopping at the first commit `git blame` prints when a linter or Prettier commit touched every line; use `git blame -w`, `--ignore-rev <hash>`, or `git blame <hash>^ -- <file>` (quote `"<hash>^"` or use `<hash>~1` in Windows `cmd.exe`) to look one commit further back.

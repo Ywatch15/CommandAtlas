@@ -9,16 +9,11 @@ alsoAsked:
   - umount -l lazy unmount danger explained
   - close open files on mount point before umount
   - device is busy even though I closed everything linux
-category: linux
+category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [lsof, fuser, umount, ps]
-relatedTasks:
-  [
-    how-list-disks-and-mount-usb-drive,
-    how-check-which-process-keeps-file-open,
-    how-stop-frozen-or-runaway-process,
-  ]
+platforms: [ unix ]
+commands: [ lsof, fuser, umount, ps ]
+relatedTasks: [ how-list-disks-and-mount-usb-drive, how-check-which-process-keeps-file-open, how-stop-frozen-or-runaway-process ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ First make sure your own shell is not inside the mount point (`cd ~`), then run 
 cd ~ && sudo lsof +f -- /mnt/usb
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Move your current terminal out of the mount directory (being `cd`'d into `/mnt/usb` is the most common cause of `target is busy`):
    ```bash
    cd ~
@@ -54,19 +53,19 @@ cd ~ && sudo lsof +f -- /mnt/usb
    ```
    > Flushes all pending writes to disk and detaches `/mnt/usb` cleanly with no output on success.
 
-## How it works
-The Linux kernel refuses `umount` while any process holds an active reference to the mounted filesystem—including an open file descriptor, a memory-mapped file, a shell's `cwd`, a nested submount, or an active swap file. `lsof +f -- <mount>` and `fuser -vm <mount>` match every process's open references against that filesystem's device ID without recursively walking every subdirectory on disk.
-
-## Variations
+#### Variations
 - Check whether a *nested submount* or loop device is keeping the mount busy when `lsof` and `fuser` show zero processes: `findmnt -R /mnt/usb`
 - Check whether an active swap file lives on that drive: `swapon --show`
 - Send a graceful `SIGTERM` interactively to locking processes with `fuser` (prompts before signaling each PID): `sudo fuser -kim -TERM /mnt/usb`
 - Force-unmount an unreachable stale **NFS** network mount only (does not apply to local USB drives): `sudo umount -f /mnt/nfs-share`
 
+## How it works
+The Linux kernel refuses `umount` while any process holds an active reference to the mounted filesystem—including an open file descriptor, a memory-mapped file, a shell's `cwd`, a nested submount, or an active swap file. `lsof +f -- <mount>` and `fuser -vm <mount>` match every process's open references against that filesystem's device ID without recursively walking every subdirectory on disk.
+
 ## Common mistakes
-- Jumping straight to `sudo umount -l /mnt/usb` (lazy unmount) and unplugging the USB stick—**warning:** `-l` immediately hides `/mnt/usb` from the directory tree while processes keep writing to the drive in the background; pulling the USB cable after `umount -l` can corrupt your filesystem! Always identify and stop locking processes first, and use normal `sudo umount`.
-- Running `sudo fuser -km /mnt/usb` without `-i` or checking `fuser -vm` first—**warning:** `fuser -km` sends `SIGKILL` (`-9`) to every locking process immediately (including active databases, rsync jobs, or editors), risking data corruption. Always inspect with `sudo fuser -vm /mnt/usb` first.
-- Running `lsof /mnt/usb` without `sudo`, which misses root-owned daemons, indexers (`tracker`, `updatedb`), or Docker containers holding the mount open.
+- **Linux and macOS:** Jumping straight to `sudo umount -l /mnt/usb` (lazy unmount) and unplugging the USB stick—**warning:** `-l` immediately hides `/mnt/usb` from the directory tree while processes keep writing to the drive in the background; pulling the USB cable after `umount -l` can corrupt your filesystem! Always identify and stop locking processes first, and use normal `sudo umount`.
+- **Linux and macOS:** Running `sudo fuser -km /mnt/usb` without `-i` or checking `fuser -vm` first—**warning:** `fuser -km` sends `SIGKILL` (`-9`) to every locking process immediately (including active databases, rsync jobs, or editors), risking data corruption. Always inspect with `sudo fuser -vm /mnt/usb` first.
+- **Linux and macOS:** Running `lsof /mnt/usb` without `sudo`, which misses root-owned daemons, indexers (`tracker`, `updatedb`), or Docker containers holding the mount open.
 
 ## See also
 - [lsof](/command/lsof)

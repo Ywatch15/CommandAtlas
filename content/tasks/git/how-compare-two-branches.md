@@ -11,9 +11,9 @@ alsoAsked:
   - compare my branch with origin main
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-diff, git-log, git-fetch]
-relatedTasks: [how-fetch-updates-without-merging, how-update-feature-branch-from-main, how-merge-feature-into-main]
+platforms: [ any ]
+commands: [ git-diff, git-log, git-fetch ]
+relatedTasks: [ how-fetch-updates-without-merging, how-update-feature-branch-from-main, how-merge-feature-into-main ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Use `git log --oneline main..feature` to list commits unique to your feature bra
 git diff main...feat/user-login
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Fetch the latest remote refs if you want to compare against `origin/main`:
    ```bash
    git fetch origin
@@ -49,14 +53,14 @@ git diff main...feat/user-login
    ```
    > Opens a pager showing exact additions and deletions introduced by `feat/user-login` (press `q` to quit).
 
-## How it works
-Two-dot and three-dot ranges work differently in `git diff` versus `git log`. In `git diff`, `main...feature` (three dots) diffs from the merge-base (common ancestor) to `feature`, isolating only what `feature` changed; `main..feature` (two dots) diffs the exact tips of both branches, which also mixes in unrelated edits made on `main` since you branched. In `git log`, `main..feature` (two dots) lists commits in `feature` not in `main`, while `main...feature` (three dots) lists unique commits from both sides.
-
-## Variations
+#### Variations
 - See only filenames and change status (`A`, `M`, `D`, `R`) introduced by your branch: `git diff --name-status main...feat/user-login`
 - Compare both sides' unique commits side by side: `git log --oneline --left-right --cherry-pick main...feat/user-login`
 - Compare the exact current snapshots (tips) of two branches rather than since divergence: `git diff main..feat/user-login`
 - Compare your current branch (`HEAD`) directly against `origin/main`: `git diff origin/main...HEAD`
+
+## How it works
+Two-dot and three-dot ranges work differently in `git diff` versus `git log`. In `git diff`, `main...feature` (three dots) diffs from the merge-base (common ancestor) to `feature`, isolating only what `feature` changed; `main..feature` (two dots) diffs the exact tips of both branches, which also mixes in unrelated edits made on `main` since you branched. In `git log`, `main..feature` (two dots) lists commits in `feature` not in `main`, while `main...feature` (three dots) lists unique commits from both sides.
 
 ## Common mistakes
 - Using two dots (`git diff main..feature`) when reviewing a feature branch and getting confused by unrelated commits made on `main` showing up as deletions; use three dots (`git diff main...feature`) to view only your branch's changes.

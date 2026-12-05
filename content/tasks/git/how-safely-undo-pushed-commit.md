@@ -11,9 +11,9 @@ alsoAsked:
   - how to cancel a commit everyone already pulled
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-revert, git-push, git-log, git-status]
-relatedTasks: [how-revert-merged-pull-request, how-undo-last-commit-keep-code, how-erase-last-commit-and-changes]
+platforms: [ any ]
+commands: [ git-revert, git-push, git-log, git-status ]
+relatedTasks: [ how-revert-merged-pull-request, how-undo-last-commit-keep-code, how-erase-last-commit-and-changes ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git revert <commit-hash>` to create a new commit that applies the exact inv
 git revert a1b2c3d && git push
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Locate the hash of the pushed commit you want to undo:
    ```bash
    git log --oneline -n 10
@@ -49,14 +53,14 @@ git revert a1b2c3d && git push
    ```
    > Uploads the new revert commit cleanly without rewriting history or requiring a force push.
 
-## How it works
-Instead of deleting an existing commit from history, `git revert` computes the exact inverse diff of the target commit and applies it as a brand-new commit on top of `HEAD`. Because all earlier commit hashes remain untouched, teammates can run `git pull` cleanly with no history divergence.
-
-## Variations
+#### Variations
 - Accept the default revert commit message without opening an editor: `git revert --no-edit a1b2c3d`
 - Stage the inverse changes without creating a commit yet (useful when reverting several commits into one combined commit): `git revert --no-commit a1b2c3d`
 - Revert a contiguous range of non-merge commits (inclusive of `<oldest>`): `git revert --no-commit a1b2c3d^..e4f5g6h && git commit -m "Revert broken release batch"`
 - On Windows Command Prompt (`cmd.exe`), quote `^` (`"a1b2c3d^..e4f5g6h"`) or use `~1` (`a1b2c3d~1..e4f5g6h`), because `cmd.exe` treats unquoted `^` as an escape character.
+
+## How it works
+Instead of deleting an existing commit from history, `git revert` computes the exact inverse diff of the target commit and applies it as a brand-new commit on top of `HEAD`. Because all earlier commit hashes remain untouched, teammates can run `git pull` cleanly with no history divergence.
 
 ## Common mistakes
 - Using `git reset --hard` followed by `git push --force` on `main` or another shared branch—**warning:** force-pushing rewrites shared commit history and breaks every teammate's local clone. Always use `git revert` on shared branches.

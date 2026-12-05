@@ -11,9 +11,9 @@ alsoAsked:
   - "redo my last commit message"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-add, git-commit, git-log, git-status]
-relatedTasks: [how-undo-last-git-commit, how-unstage-file-keep-edits]
+platforms: [ any ]
+commands: [ git-add, git-commit, git-log, git-status ]
+relatedTasks: [ how-undo-last-git-commit, how-unstage-file-keep-edits ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Stage any forgotten file with `git add`, then run `git commit --amend` to replac
 git add forgotten-file.js && git commit --amend --no-edit
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check whether the last commit has already been pushed to a shared branch:
    ```bash
    git status
@@ -49,14 +53,14 @@ git add forgotten-file.js && git commit --amend --no-edit
    ```
    > Prints the latest commit message and the exact list of files recorded inside it.
 
-## How it works
-Commits in Git are immutable. `git commit --amend` creates a brand-new commit object using the same parent as `HEAD`, combining the previous commit's snapshot with anything currently in the staging area, and then moves the current branch pointer to the new commit.
-
-## Variations
+#### Variations
 - Add a forgotten file while keeping the original commit message untouched: `git add path/to/file && git commit --amend --no-edit`
 - Fix only the commit message in your configured text editor (leave staging area empty): `git commit --amend`
 - Update the commit's author timestamp to the current time while amending: `git commit --amend --reset-author --no-edit`
 - On Windows Command Prompt (`cmd.exe`), always wrap the `-m` message in double quotes (`git commit --amend -m "Fix typo"`), because single quotes are not treated as argument delimiters in `cmd.exe`.
+
+## How it works
+Commits in Git are immutable. `git commit --amend` creates a brand-new commit object using the same parent as `HEAD`, combining the previous commit's snapshot with anything currently in the staging area, and then moves the current branch pointer to the new commit.
 
 ## Common mistakes
 - Amending a commit that you already pushed to a shared branch (`main` or a team branch). Because `--amend` changes the commit hash, a normal `git push` will be rejected. **Warning:** do not run `git push --force` on shared branches—make a regular follow-up commit instead, or if it is a private feature branch, verify with `git push --dry-run --force-with-lease` before pushing.

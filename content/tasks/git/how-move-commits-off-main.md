@@ -11,9 +11,9 @@ alsoAsked:
   - separate my local commits from main cleanly
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-branch, git-reset, git-switch, git-log, git-status]
-relatedTasks: [how-move-uncommitted-changes-to-new-branch, how-undo-last-commit-keep-code, how-copy-single-commit-to-branch, how-recover-lost-commits-after-reset]
+platforms: [ any ]
+commands: [ git-branch, git-reset, git-switch, git-log, git-status ]
+relatedTasks: [ how-move-uncommitted-changes-to-new-branch, how-undo-last-commit-keep-code, how-copy-single-commit-to-branch, how-recover-lost-commits-after-reset ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Create a new branch at the current tip of `main`, reset `main` back two commits,
 git branch feat/moved-work && git reset --hard HEAD~2 && git switch feat/moved-work
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify you are on `main`, confirm your working tree is clean, and inspect the exact commits you want to move:
    ```bash
    git status && git log --oneline -n 4
@@ -49,13 +53,13 @@ git branch feat/moved-work && git reset --hard HEAD~2 && git switch feat/moved-w
    ```
    > Moves `HEAD` and your working directory onto `feat/moved-work` with both commits intact and prints `Switched to branch 'feat/moved-work'`.
 
-## How it works
-Because branches in Git are movable pointers to commits, creating `feat/moved-work` first ensures those two commits stay reachable when `main` is rewound. Rewinding `main` with `git reset` moves only the `main` pointer back to `HEAD~2`, leaving `feat/moved-work` pointing to your two commits.
-
-## Variations
+#### Variations
 - Reset `main` directly to match `origin/main` instead of counting commits manually: `git branch feat/moved-work && git reset --hard origin/main && git switch feat/moved-work`
 - Keep uncommitted edits intact while rewinding `main` (avoiding `--hard` loss): `git stash push -u && git branch feat/moved-work && git reset --hard HEAD~2 && git switch feat/moved-work && git stash pop`
 - Move the commits onto an *existing* branch instead of a new one: switch to the target branch and run `git cherry-pick main~2..main`, then reset `main` afterward.
+
+## How it works
+Because branches in Git are movable pointers to commits, creating `feat/moved-work` first ensures those two commits stay reachable when `main` is rewound. Rewinding `main` with `git reset` moves only the `main` pointer back to `HEAD~2`, leaving `feat/moved-work` pointing to your two commits.
 
 ## Common mistakes
 - Running `git reset --hard HEAD~2` *before* creating the new branch—**warning:** this leaves the two commits orphaned and destroys any uncommitted tracked edits. Always run `git branch <new-branch>` first (if you already reset early, recover the commit hash from `git reflog`).

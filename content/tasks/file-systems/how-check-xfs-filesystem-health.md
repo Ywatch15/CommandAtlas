@@ -2,16 +2,16 @@
 slug: how-check-xfs-filesystem-health
 question: How do I check and repair an xfs filesystem safely?
 alsoAsked:
-- repair xfs filesystem in linux
-- xfs_repair dry run check
-- fix corrupted xfs partition
-- check xfs filesystem errors
-- unmount and run xfs_repair
+  - repair xfs filesystem in linux
+  - xfs_repair dry run check
+  - fix corrupted xfs partition
+  - check xfs filesystem errors
+  - unmount and run xfs_repair
 category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [fsck, umount, blkid]
-relatedTasks: [how-check-and-repair-ext4-filesystem, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab]
+platforms: [ unix ]
+commands: [ fsck, umount, blkid ]
+relatedTasks: [ how-check-and-repair-ext4-filesystem, how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Identify the XFS device with `blkid`, unmount it with `umount`, run a read-only 
 sudo umount /dev/sdXN && sudo xfs_repair -n /dev/sdXN
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Verify the device path and confirm the filesystem type is `xfs`.
 
 ```bash
@@ -44,18 +48,18 @@ sudo xfs_repair -n /dev/sdXN
 ```
 > Scans the XFS filesystem and logs any corruption or required fixes without modifying disk metadata; if clean or ready, run `sudo xfs_repair /dev/sdXN`.
 
-## How it works
-`xfs_repair` scans XFS allocation groups, inodes, extent trees, and directory structures to rebuild damaged metadata and relink unreferenced inodes into `lost+found`. A `-n` run leaves the filesystem untouched so you can gauge the scope of damage before committing changes.
-
-## Variations
+#### Variations
 - Mount and unmount once after `xfs_repair` completes so XFS replays/cleans any remaining log state cleanly.
 - Use `lsblk -f` alongside `blkid` to inspect mount points and partition hierarchy before unmounting.
 - Avoid using `-L` (zero log) unless you understand that discarding an unrecovered journal log can lose recent metadata updates.
 
+## How it works
+`xfs_repair` scans XFS allocation groups, inodes, extent trees, and directory structures to rebuild damaged metadata and relink unreferenced inodes into `lost+found`. A `-n` run leaves the filesystem untouched so you can gauge the scope of damage before committing changes.
+
 ## Common mistakes
-- **Warning:** Never run `xfs_repair` (with or without `-n` for active writes) on a mounted read-write XFS filesystem—it can corrupt live data; unmount first.
-- Running `xfs_repair` on a non-XFS filesystem (`ext4`, `exfat`, `vfat`) will fail or misinterpret structures; verify `TYPE="xfs"` with `blkid` first.
-- Leaving the filesystem unmounted after repair and forgetting to remount or update `/etc/fstab` if mount paths changed.
+- **Linux and macOS:** **Warning:** Never run `xfs_repair` (with or without `-n` for active writes) on a mounted read-write XFS filesystem—it can corrupt live data; unmount first.
+- **Linux and macOS:** Running `xfs_repair` on a non-XFS filesystem (`ext4`, `exfat`, `vfat`) will fail or misinterpret structures; verify `TYPE="xfs"` with `blkid` first.
+- **Linux and macOS:** Leaving the filesystem unmounted after repair and forgetting to remount or update `/etc/fstab` if mount paths changed.
 
 ## See also
 - [command](/command/xfs_repair)

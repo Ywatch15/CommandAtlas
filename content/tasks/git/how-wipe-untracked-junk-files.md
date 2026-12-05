@@ -11,9 +11,9 @@ alsoAsked:
   - clear untracked files safely in git
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-clean, git-status]
-relatedTasks: [how-discard-unsaved-file-changes, how-stash-untracked-new-files, how-reset-local-branch-to-match-remote]
+platforms: [ any ]
+commands: [ git-clean, git-status ]
+relatedTasks: [ how-discard-unsaved-file-changes, how-stash-untracked-new-files, how-reset-local-branch-to-match-remote ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Always preview deletions first with `git clean -nd`, then run `git clean -fd` to
 git clean -nd && git clean -fd
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Review your repository state so you know which untracked files exist:
    ```bash
    git status -uall
@@ -49,13 +53,13 @@ git clean -nd && git clean -fd
    ```
    > Lists candidates and opens an interactive menu where you can filter or select individual files to delete.
 
-## How it works
-`git clean` scans the working directory for files that are not tracked in the Git index and deletes them from disk. Git requires `-f` (`--force`) to prevent accidental deletion (unless `clean.requireForce` is disabled), `-d` to include untracked directories, and `-n` (`--dry-run`) to simulate without touching the filesystem.
-
-## Variations
+#### Variations
 - Preview cleaning only inside a specific subdirectory: `git clean -nd -- build/`
 - Preview removing both untracked AND `.gitignore`d build artifacts (such as `dist/` or `node_modules/`): `git clean -ndx`
 - Preview removing ONLY `.gitignore`d artifacts while preserving brand-new untracked source files: `git clean -ndX`
+
+## How it works
+`git clean` scans the working directory for files that are not tracked in the Git index and deletes them from disk. Git requires `-f` (`--force`) to prevent accidental deletion (unless `clean.requireForce` is disabled), `-d` to include untracked directories, and `-n` (`--dry-run`) to simulate without touching the filesystem.
 
 ## Common mistakes
 - Running `git clean -fd` without previewing first—**warning:** untracked files were never stored in Git's object database, so `git clean` permanently deletes them and `git reflog` cannot recover them. Always run `git clean -nd` first, or use `git clean -id` interactively.

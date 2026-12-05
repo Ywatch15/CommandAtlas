@@ -2,18 +2,18 @@
 slug: how-list-running-and-stopped-containers
 question: How do I see all currently running containers as well as stopped ones?
 alsoAsked:
-- list all docker containers including exited ones
-- docker ps -a vs docker ps
-- show stopped containers in docker
-- check container exit code and status linux macos windows
-- list only container IDs or names in docker
-- filter docker ps by status exited or running
-- format docker ps output columns cleanly
+  - list all docker containers including exited ones
+  - docker ps -a vs docker ps
+  - show stopped containers in docker
+  - check container exit code and status linux macos windows
+  - list only container IDs or names in docker
+  - filter docker ps by status exited or running
+  - format docker ps output columns cleanly
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-ps]
-relatedTasks: [how-run-container-in-background, how-stop-and-remove-container, how-view-and-follow-container-logs]
+platforms: [ any ]
+commands: [ docker-ps ]
+relatedTasks: [ how-run-container-in-background, how-stop-and-remove-container, how-view-and-follow-container-logs ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker ps -a` to list every container on the host—both currently running 
 docker ps -a
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. List all running and stopped containers:
    ```bash
    docker ps -a
@@ -43,14 +47,14 @@ docker ps -a
    ```
    > Formats clean tab-aligned columns with headers so you can read long container names and statuses easily.
 
-## How it works
-Plain `docker ps` queries the Docker daemon for containers in the `running` state only. Passing `-a` (`--all`) includes containers in every lifecycle state (`created`, `running`, `paused`, `restarting`, `exited`, `dead`) because stopped containers remain registered on disk until explicitly removed with `docker rm` or `docker container prune`.
-
-## Variations
+#### Variations
 - List only running containers: `docker ps`
 - Print only container IDs (`-q` quiet mode, useful inside scripts or subcommands): `docker ps -aq --filter "status=exited"`
 - Show only the 3 most recently created containers regardless of state: `docker ps -a -n 3`
 - Filter containers by name substring or label: `docker ps -a --filter "name=api"` or `docker ps --filter "label=env=staging"`
+
+## How it works
+Plain `docker ps` queries the Docker daemon for containers in the `running` state only. Passing `-a` (`--all`) includes containers in every lifecycle state (`created`, `running`, `paused`, `restarting`, `exited`, `dead`) because stopped containers remain registered on disk until explicitly removed with `docker rm` or `docker container prune`.
 
 ## Common mistakes
 - Running plain `docker ps` after a container crashes and assuming it vanished; crashed containers stay in `docker ps -a` with `Exited (1)` or `Exited (137)`, where you can still read their logs with `docker logs <name>`.

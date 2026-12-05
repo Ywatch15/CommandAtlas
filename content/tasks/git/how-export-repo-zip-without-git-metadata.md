@@ -11,9 +11,9 @@ alsoAsked:
   - git archive output tarball
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-archive, git-tag]
-relatedTasks: [how-tag-release-version, how-shallow-clone-huge-repo, how-delete-or-recreate-tag]
+platforms: [ any ]
+commands: [ git-archive, git-tag ]
+relatedTasks: [ how-tag-release-version, how-shallow-clone-huge-repo, how-delete-or-recreate-tag ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git archive --format=zip --output=release.zip <ref>` to package the tracked
 git archive --format=zip --prefix=my-app-v1.0.0/ --output=my-app-v1.0.0.zip v1.0.0
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the tag or branch you want to export:
    ```bash
    git tag -l --sort=-v:refname
@@ -43,13 +47,13 @@ git archive --format=zip --prefix=my-app-v1.0.0/ --output=my-app-v1.0.0.zip v1.0
    ```
    > Lists every archived file path (on Windows PowerShell without `unzip`, inspect with `tar -tf my-app-v1.0.0.zip`).
 
-## How it works
-`git archive` reads the tree directly from Git's object database for the specified commit, branch, or tag rather than zipping your working directory. As a result, it automatically excludes `.git/`, untracked files, `.env` secrets, and uncommitted edits, and honors any `export-ignore` rules defined in `.gitattributes`.
-
-## Variations
+#### Variations
 - Export a gzip-compressed tarball instead of a zip file: `git archive --format=tar.gz --prefix=my-app-v1.0.0/ --output=my-app-v1.0.0.tar.gz v1.0.0`
 - Export the current commit (`HEAD`) of a specific subdirectory only: `git archive --format=zip --output=web-bundle.zip HEAD apps/web`
 - List all archive formats supported by your Git installation: `git archive --list`
+
+## How it works
+`git archive` reads the tree directly from Git's object database for the specified commit, branch, or tag rather than zipping your working directory. As a result, it automatically excludes `.git/`, untracked files, `.env` secrets, and uncommitted edits, and honors any `export-ignore` rules defined in `.gitattributes`.
 
 ## Common mistakes
 - Forgetting the trailing slash on `--prefix=my-app-v1.0.0/`; without the trailing `/`, Git prepends the text directly onto filenames (`my-app-v1.0.0README.md`) instead of placing them inside a directory.

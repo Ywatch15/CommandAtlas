@@ -9,11 +9,11 @@ alsoAsked:
   - return to home directory linux
   - cd into folder with spaces in name
   - pwd and cd basics linux
-category: linux
+category: bash
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [pwd, cd, ls]
-relatedTasks: [how-list-files-including-hidden, how-create-nested-folders, how-create-symbolic-link]
+platforms: [ unix ]
+commands: [ pwd, cd, ls ]
+relatedTasks: [ how-list-files-including-hidden, how-create-nested-folders, how-create-symbolic-link ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `pwd` to print your current directory path, and `cd <path>` to move into ano
 pwd && cd /var/log
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Print the full path of your current working directory:
    ```bash
    pwd
@@ -49,19 +53,19 @@ pwd && cd /var/log
    ```
    > Switches back to `/var/log` and prints the destination path to confirm.
 
-## How it works
-Every running shell tracks a current working directory (`PWD`) and the previous directory (`OLDPWD`) in its environment. Both `cd` and `pwd` are shell builtins—`cd` must run inside the shell process itself because a child process cannot change its parent shell's working directory.
-
-## Variations
+#### Variations
 - Jump straight to your home directory from anywhere: `cd` or `cd ~`
 - Move into a directory whose name contains spaces: `cd "My Documents"`
 - Print the real physical path with all symbolic links resolved: `pwd -P`
 - Move up two directory levels at once: `cd ../..`
 
+## How it works
+Every running shell tracks a current working directory (`PWD`) and the previous directory (`OLDPWD`) in its environment. Both `cd` and `pwd` are shell builtins—`cd` must run inside the shell process itself because a child process cannot change its parent shell's working directory.
+
 ## Common mistakes
-- Typing `cd My Documents` without quotes or escaping, which fails with `too many arguments` (or tries to enter `My`); always quote paths with spaces (`cd "My Documents"`).
-- Confusing a relative path (`cd var/log`) with an absolute path (`cd /var/log`); forgetting the leading `/` tells the shell to look inside your current directory and fails with `No such file or directory`.
-- Running `cd /some/dir` inside a shell script and expecting your interactive terminal to stay in `/some/dir` afterward; scripts run in a subshell unless invoked with `source script.sh`.
+- **Linux and macOS:** Typing `cd My Documents` without quotes or escaping, which fails with `too many arguments` (or tries to enter `My`); always quote paths with spaces (`cd "My Documents"`).
+- **Linux and macOS:** Confusing a relative path (`cd var/log`) with an absolute path (`cd /var/log`); forgetting the leading `/` tells the shell to look inside your current directory and fails with `No such file or directory`.
+- **Linux and macOS:** Running `cd /some/dir` inside a shell script and expecting your interactive terminal to stay in `/some/dir` afterward; scripts run in a subshell unless invoked with `source script.sh`.
 
 ## See also
 - [pwd](/command/pwd)

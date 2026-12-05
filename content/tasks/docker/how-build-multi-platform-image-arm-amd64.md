@@ -11,14 +11,9 @@ alsoAsked:
   - single docker tag for both x86 and arm servers
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-build, docker-push, docker-inspect]
-relatedTasks:
-  [
-    how-pass-build-secrets-without-leaking-layers,
-    how-clean-up-buildx-builder-cache,
-    how-export-and-load-image-offline,
-  ]
+platforms: [ any ]
+commands: [ docker-build, docker-push, docker-inspect ]
+relatedTasks: [ how-pass-build-secrets-without-leaking-layers, how-clean-up-buildx-builder-cache, how-export-and-load-image-offline ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Create a `docker-ps` Buildx builder once (`docker buildx create --use`), then ru
 docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/org/my-app:1.0.0 --push .
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Create and activate a Buildx builder backed by the `docker-ps` driver (required for multi-platform manifest lists):
    ```bash
    docker buildx create --name multiarch --driver docker-ps --use && docker buildx inspect --bootstrap
@@ -48,13 +47,13 @@ docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/org/my-app:1.0
    ```
    > Prints the manifest list showing both `linux/amd64` and `linux/arm64` digests.
 
-## How it works
-A multi-platform Docker tag is actually an OCI Image Index (manifest list) pointing to separate per-architecture image manifests (`amd64` and `arm64`). When `docker pull` runs on an Apple Silicon Mac or an x86_64 server, the client automatically pulls the digest matching its host CPU architecture.
-
-## Variations
+#### Variations
 - Build strictly for `linux/amd64` on an Apple Silicon Mac and load it locally for testing (`--load` works for a *single* platform): `docker buildx build --platform linux/amd64 -t my-app:amd64 --load .`
 - Use `TARGETARCH` and `BUILDPLATFORM` args inside a `Dockerfile` (`FROM --platform=$BUILDPLATFORM ...`) to cross-compile Go/Rust/Node assets natively without slow QEMU emulation.
 - Set up QEMU emulation on Linux hosts before cross-building: `docker run --privileged --rm tonistiigi/binfmt --install all`
+
+## How it works
+A multi-platform Docker tag is actually an OCI Image Index (manifest list) pointing to separate per-architecture image manifests (`amd64` and `arm64`). When `docker pull` runs on an Apple Silicon Mac or an x86_64 server, the client automatically pulls the digest matching its host CPU architecture.
 
 ## Common mistakes
 - Passing `--load` together with `--platform linux/amd64,linux/arm64`—the classic local Docker image store (`--load`) cannot hold a multi-platform manifest list directly on older engines, so push multi-platform builds directly to a registry with `--push` (or pass `--load` with a single platform).

@@ -9,17 +9,11 @@ alsoAsked:
   - diagnose high CPU load on linux server
   - server is slow check resource hogs terminal
   - snapshot top 10 memory processes without interactive top
-category: linux
+category: processes
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [top, ps, sort]
-relatedTasks:
-  [
-    how-check-ram-and-swap-usage,
-    how-check-system-uptime-and-load,
-    how-stop-frozen-or-runaway-process,
-    how-benchmark-or-inspect-disk-io,
-  ]
+platforms: [ unix ]
+commands: [ top, ps, sort ]
+relatedTasks: [ how-check-ram-and-swap-usage, how-check-system-uptime-and-load, how-stop-frozen-or-runaway-process, how-benchmark-or-inspect-disk-io ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Run `top` to monitor CPU and RAM live (press `P` to sort by CPU or `M` to sort b
 ps aux --sort=-%mem | head -n 11
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Capture an instant snapshot of the top 10 processes by CPU usage on Linux:
    ```bash
    ps aux --sort=-%cpu | head -n 11
@@ -49,19 +47,19 @@ ps aux --sort=-%mem | head -n 11
    ```
    > Opens an interactive dashboard refreshing every few seconds; on Linux press `P` (sort by CPU), `M` (sort by RAM), `c` (show full command paths), `1` (show per-core CPU breakdown), and `q` to quit.
 
-## How it works
-`top` and `ps` read per-process CPU ticks and resident memory counters from `/proc/<pid>/stat` and `/proc/<pid>/status` on Linux (or `sysctl` on macOS). Note that `%CPU` in `ps` is averaged over the process's lifetime, whereas `top` measures real-time CPU consumption over the last refresh interval—making `top` more accurate for sudden spikes.
-
-## Variations
+#### Variations
 - Capture a single non-interactive real-time CPU snapshot from `top` on Linux (great for logging or pasting into an incident ticket): `top -b -n 1 -o %CPU | head -n 20`
 - Capture top 10 CPU or RAM consumers on macOS (BSD `ps` uses `-r` for CPU and `-m` to memory instead of `--sort`): `ps aux -r | head -n 11` (CPU) or `ps aux -m | head -n 11` (RAM)
 - Show memory in human-readable MB alongside PID and command on Linux: `ps -eo pid,user,%cpu,%mem,rss,comm --sort=-rss | head -n 11`
 - Sort `top` by memory directly on launch on Linux: `top -o %MEM` (on macOS: `top -o mem`)
 
+## How it works
+`top` and `ps` read per-process CPU ticks and resident memory counters from `/proc/<pid>/stat` and `/proc/<pid>/status` on Linux (or `sysctl` on macOS). Note that `%CPU` in `ps` is averaged over the process's lifetime, whereas `top` measures real-time CPU consumption over the last refresh interval—making `top` more accurate for sudden spikes.
+
 ## Common mistakes
-- Looking only at `ps aux --sort=-%cpu` during a sudden spike; because `ps` averages CPU over the process's entire uptime, a long-running daemon that just started spinning 30 seconds ago can appear low in `ps` even while maxing out a core in `top`.
-- Confusing `VSZ` (virtual memory address space) with `RSS` (actual physical RAM used); `VSZ` includes mapped libraries and reserved pages that do not consume physical RAM, so judge real memory pressure by `RSS` and `%MEM`.
-- Seeing high `%wa` (I/O wait) in `top` while per-process `%CPU` is low and blaming CPU; high `wa` means processes are stalled waiting on slow disk I/O—inspect with `iotop` or `iostat` instead.
+- **Linux and macOS:** Looking only at `ps aux --sort=-%cpu` during a sudden spike; because `ps` averages CPU over the process's entire uptime, a long-running daemon that just started spinning 30 seconds ago can appear low in `ps` even while maxing out a core in `top`.
+- **Linux and macOS:** Confusing `VSZ` (virtual memory address space) with `RSS` (actual physical RAM used); `VSZ` includes mapped libraries and reserved pages that do not consume physical RAM, so judge real memory pressure by `RSS` and `%MEM`.
+- **Linux and macOS:** Seeing high `%wa` (I/O wait) in `top` while per-process `%CPU` is low and blaming CPU; high `wa` means processes are stalled waiting on slow disk I/O—inspect with `iotop` or `iostat` instead.
 
 ## See also
 - [top](/command/top)

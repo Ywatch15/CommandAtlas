@@ -2,18 +2,18 @@
 slug: how-check-container-port-mappings
 question: How do I see which host ports are mapped to a running container?
 alsoAsked:
-- check mapped ports of running docker container
-- docker port command explained
-- find random host port assigned to container docker
-- see port bindings of container in docker ps
-- why is container port not accessible from host
-- check IPv4 and IPv6 port mappings docker
-- list exposed vs published ports of container
+  - check mapped ports of running docker container
+  - docker port command explained
+  - find random host port assigned to container docker
+  - see port bindings of container in docker ps
+  - why is container port not accessible from host
+  - check IPv4 and IPv6 port mappings docker
+  - list exposed vs published ports of container
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-ps]
-relatedTasks: [how-run-container-in-background, how-list-running-and-stopped-containers, how-inspect-container-ip-and-config]
+platforms: [ any ]
+commands: [ docker-ps, docker-ps ]
+relatedTasks: [ how-run-container-in-background, how-list-running-and-stopped-containers, how-inspect-container-ip-and-config ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker port <container>` to list all host-to-container port mappings for a 
 docker port web-server
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. List all published port mappings for a running container:
    ```bash
    docker port web-server
@@ -43,12 +47,12 @@ docker port web-server
    ```
    > Displays the container name, uptime status, and formatted `PORTS` column together.
 
-## How it works
-`docker port` queries the Docker daemon for the active NAT port-forwarding bindings (`HostConfig.PortBindings` / runtime network settings) attached to a running container. A port listed in a `Dockerfile`'s `EXPOSE` instruction is only informational metadata—it is not reachable from the host unless published with `-p` or `--publish`.
-
-## Variations
+#### Variations
 - Connect directly to the mapped host port on IPv4 localhost: `curl -sI "http://$(docker port web-server 80/tcp | head -n 1)"`
 - Inspect both published ports and internal container port configuration in JSON: `docker inspect --format '{{json .NetworkSettings.Ports}}' web-server`
+
+## How it works
+`docker port` queries the Docker daemon for the active NAT port-forwarding bindings (`HostConfig.PortBindings` / runtime network settings) attached to a running container. A port listed in a `Dockerfile`'s `EXPOSE` instruction is only informational metadata—it is not reachable from the host unless published with `-p` or `--publish`.
 
 ## Common mistakes
 - Assuming a `Dockerfile` `EXPOSE 3000` line automatically publishes port `3000` to your host machine; `EXPOSE` documents the port the container listens on internally, whereas `-p 3000:3000` publishes it to the host.

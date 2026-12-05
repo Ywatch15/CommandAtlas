@@ -2,18 +2,18 @@
 slug: how-tag-and-push-image-to-registry
 question: How do I log in to Docker Hub or GHCR, tag a local image, and push it?
 alsoAsked:
-- push docker image to docker hub or github container registry
-- docker tag and docker push tutorial
-- docker login ghcr.io with personal access token
-- push local image under new repository name docker
-- denied requested access to the resource is denied docker push fix
-- tag image with version and latest before pushing
-- upload custom docker image to registry
+  - push docker image to docker hub or github container registry
+  - docker tag and docker push tutorial
+  - docker login ghcr.io with personal access token
+  - push local image under new repository name docker
+  - denied requested access to the resource is denied docker push fix
+  - tag image with version and latest before pushing
+  - upload custom docker image to registry
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-login, docker-tag, docker-push]
-relatedTasks: [how-build-image-from-dockerfile, how-pull-specific-image-tag, how-list-and-delete-local-images]
+platforms: [ any ]
+commands: [ docker-login, docker-tag, docker-push ]
+relatedTasks: [ how-build-image-from-dockerfile, how-pull-specific-image-tag, how-list-and-delete-local-images ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Authenticate with `docker login`, add a registry/namespace tag with `docker tag 
 docker tag my-app:1.0.0 docker.io/myuser/my-app:1.0.0 && docker push docker.io/myuser/my-app:1.0.0
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Log in to your registry (Docker Hub by default, or pass a registry host such as `ghcr.io` for GitHub Container Registry):
    ```bash
    docker login ghcr.io -u myuser
@@ -43,13 +47,13 @@ docker tag my-app:1.0.0 docker.io/myuser/my-app:1.0.0 && docker push docker.io/m
    ```
    > Uploads only the layers not already present in the remote registry and prints the pushed manifest digest.
 
-## How it works
-Registries route pushes using the prefix of the image tag (for example, `ghcr.io/myuser/my-app:1.0.0` routes to `ghcr.io` under namespace `myuser`). `docker tag` creates a new local reference pointing to the existing image ID, and `docker push` authenticates against that registry and uploads its layer blobs and manifest.
-
-## Variations
+#### Variations
 - Push to Docker Hub under your username or organization namespace: `docker tag my-app:1.0.0 myuser/my-app:1.0.0 && docker push myuser/my-app:1.0.0`
 - Log out and remove stored credentials from the local Docker config when done on a shared machine: `docker logout ghcr.io`
 - In Windows PowerShell, pipe a token via stdin safely without writing it in plain text flags: `$env:GHCR_TOKEN | docker login ghcr.io -u myuser --password-stdin`.
+
+## How it works
+Registries route pushes using the prefix of the image tag (for example, `ghcr.io/myuser/my-app:1.0.0` routes to `ghcr.io` under namespace `myuser`). `docker tag` creates a new local reference pointing to the existing image ID, and `docker push` authenticates against that registry and uploads its layer blobs and manifest.
 
 ## Common mistakes
 - Pushing an untagged or locally named image (`docker push my-app:1.0.0`) without your Docker Hub username or registry prefix; Docker tries to push to `docker.io/library/my-app:1.0.0` (official library namespace) and fails with `denied: requested access to the resource is denied`.

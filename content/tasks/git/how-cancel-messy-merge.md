@@ -11,9 +11,9 @@ alsoAsked:
   - git merge abort command
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-merge, git-status, git-reset]
-relatedTasks: [how-merge-feature-into-main, how-continue-or-abort-stuck-rebase]
+platforms: [ any ]
+commands: [ git-merge, git-status, git-reset ]
+relatedTasks: [ how-merge-feature-into-main, how-continue-or-abort-stuck-rebase ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git merge --abort` to stop the in-progress merge and restore your working d
 git merge --abort
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Confirm that a merge is currently in progress:
    ```bash
    git status
@@ -43,13 +47,13 @@ git merge --abort
    ```
    > Confirms you are back on your original branch with no unmerged paths remaining.
 
-## How it works
-When a merge pauses due to conflicts, Git writes the incoming branch's commit hash to `.git/MERGE_HEAD` and records conflict markers in your working tree. `git merge --abort` removes `MERGE_HEAD` and replays the equivalent of `git reset --merge` to restore tracked files to `HEAD` without discarding unrelated pre-existing uncommitted work when possible.
-
-## Variations
+#### Variations
 - Cancel a merge on older Git versions or when `--abort` is unavailable: `git reset --merge`
 - Clear only the merge state (`MERGE_HEAD`) while keeping the current working-tree edits intact: `git merge --quit`
 - If a rebase is stuck instead of a merge (check `git status` first): `git rebase --abort`
+
+## How it works
+When a merge pauses due to conflicts, Git writes the incoming branch's commit hash to `.git/MERGE_HEAD` and records conflict markers in your working tree. `git merge --abort` removes `MERGE_HEAD` and replays the equivalent of `git reset --merge` to restore tracked files to `HEAD` without discarding unrelated pre-existing uncommitted work when possible.
 
 ## Common mistakes
 - Running `git merge --abort` after you already finished and committed the merge; once committed, `MERGE_HEAD` no longer exists, so you must undo the merge commit with `git reset` (if unpushed) or `git revert -m 1 <merge-hash>` (if pushed).

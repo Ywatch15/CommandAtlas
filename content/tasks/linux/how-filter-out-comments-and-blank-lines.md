@@ -2,18 +2,18 @@
 slug: how-filter-out-comments-and-blank-lines
 question: How do I view a huge config file without all the # comments and empty lines cluttering the screen?
 alsoAsked:
-- remove comments and blank lines when viewing config file linux
-- grep hide # comments and empty lines
-- print only active settings in sshd_config or nginx.conf
-- strip comments from ini file with semicolon linux
-- grep -v exclude lines starting with hash
-- read config file ignoring commented lines and whitespace
-- show non-comment lines with original line numbers grep
+  - remove comments and blank lines when viewing config file linux
+  - grep hide # comments and empty lines
+  - print only active settings in sshd_config or nginx.conf
+  - strip comments from ini file with semicolon linux
+  - grep -v exclude lines starting with hash
+  - read config file ignoring commented lines and whitespace
+  - show non-comment lines with original line numbers grep
 category: linux
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [grep]
-relatedTasks: [how-search-text-inside-files, how-view-file-contents, how-compare-two-files, how-extract-columns-from-text-or-csv]
+platforms: [ unix ]
+commands: [ grep ]
+relatedTasks: [ how-search-text-inside-files, how-view-file-contents, how-compare-two-files, how-extract-columns-from-text-or-csv ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `grep -Ev '^[[:space:]]*(#|$)' <config-file>` to hide empty lines, whitespac
 grep -Ev '^[[:space:]]*(#|$)' /etc/ssh/sshd_config
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Print only active, non-comment, non-blank configuration lines from a `#`-commented file:
    ```bash
    grep -Ev '^[[:space:]]*(#|$)' /etc/ssh/sshd_config
@@ -43,18 +47,18 @@ grep -Ev '^[[:space:]]*(#|$)' /etc/ssh/sshd_config
    ```
    > Hides blank lines as well as comments starting with either `#` or `;`.
 
-## How it works
-In `grep -Ev '^[[:space:]]*(#|$)'`, `-E` enables extended regular expressions, `-v` inverts matching so matched lines are omitted, `^` anchors to line start, `[[:space:]]*` skips any leading spaces or tabs (portable across both GNU/Linux and macOS/BSD), and `(#|$)` matches either a `#` comment or end-of-line (`$`) on blank lines.
-
-## Variations
+#### Variations
 - Strip inline `#` comments as well as full-line comments when inspecting simple config files (avoid on files containing `#` inside quoted passwords or URLs): `sed -E 's/#.*$//; /^[[:space:]]*$/d' config.conf`
 - Compare only the active settings of two heavily commented config files using Bash/Zsh process substitution: `diff -u <(grep -Ev '^[[:space:]]*(#|$)' old.conf) <(grep -Ev '^[[:space:]]*(#|$)' new.conf)`
 - Check active settings across an entire `.d/` config directory with filenames printed: `grep -EvH '^[[:space:]]*(#|$)' /etc/ssh/sshd_config.d/*.conf`
 
+## How it works
+In `grep -Ev '^[[:space:]]*(#|$)'`, `-E` enables extended regular expressions, `-v` inverts matching so matched lines are omitted, `^` anchors to line start, `[[:space:]]*` skips any leading spaces or tabs (portable across both GNU/Linux and macOS/BSD), and `(#|$)` matches either a `#` comment or end-of-line (`$`) on blank lines.
+
 ## Common mistakes
-- Running `grep -v '^#' file.conf` without handling leading spaces or blank lines; indented comments (`   # option`) and empty lines still flood your terminal—always use `^[[:space:]]*(#|$)`.
-- Using `\s` (`grep -Ev '^\s*(#|$)'`) in scripts meant for cross-OS portability; POSIX `[[:space:]]` works reliably across both GNU/Linux and macOS/BSD `grep`.
-- Redirecting filtered output back onto the original file (`grep -Ev ... app.conf > app.conf`)—**warning:** shell redirection truncates `app.conf` to zero bytes before `grep` reads it, wiping out your entire config file! Always inspect on stdout or write to a separate new file (`> app.conf.clean`).
+- **Linux and macOS:** Running `grep -v '^#' file.conf` without handling leading spaces or blank lines; indented comments (`   # option`) and empty lines still flood your terminal—always use `^[[:space:]]*(#|$)`.
+- **Linux and macOS:** Using `\s` (`grep -Ev '^\s*(#|$)'`) in scripts meant for cross-OS portability; POSIX `[[:space:]]` works reliably across both GNU/Linux and macOS/BSD `grep`.
+- **Linux and macOS:** Redirecting filtered output back onto the original file (`grep -Ev ... app.conf > app.conf`)—**warning:** shell redirection truncates `app.conf` to zero bytes before `grep` reads it, wiping out your entire config file! Always inspect on stdout or write to a separate new file (`> app.conf.clean`).
 
 ## See also
 - [grep](/command/grep)

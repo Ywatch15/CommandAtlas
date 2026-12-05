@@ -2,16 +2,16 @@
 slug: how-split-and-rejoin-large-files
 question: How do I split a large file into smaller chunks and recombine them back together cleanly?
 alsoAsked:
-- split large file into chunks in linux
-- join split files back together with cat
-- verify split file integrity with sha256sum
-- split big archive into 100m parts
-- reassemble split files linux
-category: file-systems
+  - split large file into chunks in linux
+  - join split files back together with cat
+  - verify split file integrity with sha256sum
+  - split big archive into 100m parts
+  - reassemble split files linux
+category: text-processing
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [split, cat, find]
-relatedTasks: [how-archive-and-compress-directory]
+platforms: [ unix ]
+commands: [ split, cat, find ]
+relatedTasks: [ how-archive-and-compress-directory ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Record a checksum with `sha256sum`, split the file with `split -b 100M -d large-
 sha256sum large-file.bin > checksums.sha256 && split -b 100M -d large-file.bin part_
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Generate a SHA-256 checksum of the original file for integrity verification.
 
 ```bash
@@ -44,18 +48,18 @@ cat part_* > rejoined-file.bin && sha256sum -c checksums.sha256
 ```
 > Concatenates all matching `part_*` chunks in lexical/numeric order into `rejoined-file.bin` (if verifying `rejoined-file.bin`, adjust the filename in `checksums.sha256` or compare hashes directly).
 
-## How it works
-`split -b <size>` reads the input file sequentially and writes fixed-size byte chunks to output files with sequential suffixes. Because byte streams are contiguous, concatenating the exact ordered chunks with `cat` reconstructs the original byte sequence; `sha256sum` detects any missing, truncated, or altered chunk.
-
-## Variations
+#### Variations
 - Use `-a 3` with `-d` if a large file splits into 100 or more parts so suffix width stays uniform (`part_000` through `part_999`).
 - On macOS, verify that `sha256sum` is installed (via coreutils) or use `shasum -a 256` as an alternative checksum tool.
 - Check the generated chunk files and sizes with `ls -lh part_*`.
 
+## How it works
+`split -b <size>` reads the input file sequentially and writes fixed-size byte chunks to output files with sequential suffixes. Because byte streams are contiguous, concatenating the exact ordered chunks with `cat` reconstructs the original byte sequence; `sha256sum` detects any missing, truncated, or altered chunk.
+
 ## Common mistakes
-- **Warning:** Redirecting output (`>`) to the same filename as the original file while reading its parts can truncate or overwrite your input—always write to a distinct output filename or separate directory and verify with `sha256sum`.
-- Using alphabetic suffixes (`part_aa` ... `part_zz`) without careful globbing when more than 26 chunks exist, or leaving extra `part_*` files in the directory that match `part_*`.
-- Skipping checksum verification after transferring chunks across storage or networks.
+- **Linux and macOS:** **Warning:** Redirecting output (`>`) to the same filename as the original file while reading its parts can truncate or overwrite your input—always write to a distinct output filename or separate directory and verify with `sha256sum`.
+- **Linux and macOS:** Using alphabetic suffixes (`part_aa` ... `part_zz`) without careful globbing when more than 26 chunks exist, or leaving extra `part_*` files in the directory that match `part_*`.
+- **Linux and macOS:** Skipping checksum verification after transferring chunks across storage or networks.
 
 ## See also
 - [command](/command/split)

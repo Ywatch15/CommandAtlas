@@ -11,9 +11,9 @@ alsoAsked:
   - update misspelled branch name git
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-branch, git-push, git-status]
-relatedTasks: [how-list-all-branches, how-delete-local-branch, how-delete-remote-branch]
+platforms: [ any ]
+commands: [ git-branch, git-push, git-status ]
+relatedTasks: [ how-list-all-branches, how-delete-local-branch, how-delete-remote-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git branch -m <new-name>` to rename the branch you are currently on, or `gi
 git branch -m feat/correct-name
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check your active branch and existing branch names so you do not collide with an existing branch:
    ```bash
    git branch
@@ -49,13 +53,13 @@ git branch -m feat/correct-name
    ```
    > Publishes the renamed branch with updated upstream tracking and deletes the old misspelled branch on `origin`.
 
-## How it works
-`git branch -m` (move) renames the local branch reference file, preserves its commit history and reflog, and updates `HEAD` if it is the active branch. Because local branches and remote branches are independent refs, renaming locally does not automatically rename the branch on a remote server.
-
-## Variations
+#### Variations
 - Rename a different local branch without switching to it first: `git branch -m old-typo-name new-clean-name`
 - Update a branch's upstream after renaming if it was still tracking the old remote branch name: `git branch --unset-upstream && git push -u origin feat/user-profile`
 - Rename a branch with a case-only change on case-insensitive filesystems (macOS or Windows) if an older Git version rejects it: rename in two steps (`git branch -m temp-name && git branch -m Feat/User-Profile`).
+
+## How it works
+`git branch -m` (move) renames the local branch reference file, preserves its commit history and reflog, and updates `HEAD` if it is the active branch. Because local branches and remote branches are independent refs, renaming locally does not automatically rename the branch on a remote server.
 
 ## Common mistakes
 - Using uppercase `-M` (`git branch -M <new-name>`) without checking existing branches—**warning:** `-M` forcefully overwrites an existing branch with the same name and drops its previous tip pointer. Check `git branch` first and use lowercase `-m` so Git warns you if the target name already exists.

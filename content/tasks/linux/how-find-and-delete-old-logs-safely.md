@@ -9,17 +9,11 @@ alsoAsked:
   - find old files and remove them linux
   - difference between find -mtime +30 and -30
   - delete old compressed .gz logs safely
-category: linux
+category: file-systems
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [find, rm, ls]
-relatedTasks:
-  [
-    how-delete-files-and-folders-safely,
-    how-find-biggest-folders-eating-disk,
-    how-check-disk-space-left,
-    how-fix-disk-full-but-du-shows-space,
-  ]
+platforms: [ unix ]
+commands: [ find, rm, ls ]
+relatedTasks: [ how-delete-files-and-folders-safely, how-find-biggest-folders-eating-disk, how-check-disk-space-left, how-fix-disk-full-but-du-shows-space ]
 status: draft
 ---
 
@@ -30,7 +24,11 @@ Preview every matching file first with `find <log-dir> -type f -name "*.log*" -m
 find /var/log/myapp -type f -name "*.log" -mtime +30 -ls
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Preview every matching file with its size and modification timestamp before deleting anything:
    ```bash
    find /var/log/myapp -type f -name "*.log" -mtime +30 -ls
@@ -49,19 +47,19 @@ find /var/log/myapp -type f -name "*.log" -mtime +30 -ls
    ```
    > Unlinks only the verified matching files directly via `find` (no filename-escaping issues with spaces) and prints no output on success.
 
-## How it works
-`find` evaluates tests strictly from left to right. `-type f` restricts matches to regular files, `-name "*.log"` restricts filenames, and `-mtime +30` matches files older than 30 full 24-hour periods (31+ days). Placing `-delete` at the very end runs the unlink syscall only on entries that passed every preceding filter.
-
-## Variations
+#### Variations
 - Print each deleted filename while deleting (works on both Linux and macOS): `find /var/log/myapp -type f -name "*.log" -mtime +30 -print -delete`
 - Target both plain `.log` and rotated `.log.gz` files: `find /var/log/myapp -type f \( -name "*.log" -o -name "*.log.gz" \) -mtime +30 -ls`
 - Restrict deletion to the top directory only (do not recurse into subdirectories): `find /var/log/myapp -maxdepth 1 -type f -name "*.log" -mtime +30 -ls`
 - Compress old logs instead of deleting them: `find /var/log/myapp -type f -name "*.log" -mtime +7 -exec gzip {} +`
 
+## How it works
+`find` evaluates tests strictly from left to right. `-type f` restricts matches to regular files, `-name "*.log"` restricts filenames, and `-mtime +30` matches files older than 30 full 24-hour periods (31+ days). Placing `-delete` at the very end runs the unlink syscall only on entries that passed every preceding filter.
+
 ## Common mistakes
-- Putting `-delete` *before* `-name` or `-mtime` (writing `find /var/log/myapp -delete -name "*.log" -mtime +30`)—**warning:** `find` evaluates predicates left-to-right, so placing `-delete` first immediately deletes EVERY file in `/var/log/myapp` regardless of name or age! Always run a read-only `-ls` preview first and keep `-delete` as the final argument.
-- Writing `-mtime -30` instead of `-mtime +30`—**warning:** `-30` deletes all your *newest* logs from the last 30 days instead of the oldest ones. Always check the timestamps in `-ls` preview output first.
-- Deleting an actively written log file (`app.log`) while a daemon still holds it open; the filename disappears, but disk space stays consumed until the daemon restarts or reopens logs—prefer `logrotate` for recurring log cleanup.
+- **Linux and macOS:** Putting `-delete` *before* `-name` or `-mtime` (writing `find /var/log/myapp -delete -name "*.log" -mtime +30`)—**warning:** `find` evaluates predicates left-to-right, so placing `-delete` first immediately deletes EVERY file in `/var/log/myapp` regardless of name or age! Always run a read-only `-ls` preview first and keep `-delete` as the final argument.
+- **Linux and macOS:** Writing `-mtime -30` instead of `-mtime +30`—**warning:** `-30` deletes all your *newest* logs from the last 30 days instead of the oldest ones. Always check the timestamps in `-ls` preview output first.
+- **Linux and macOS:** Deleting an actively written log file (`app.log`) while a daemon still holds it open; the filename disappears, but disk space stays consumed until the daemon restarts or reopens logs—prefer `logrotate` for recurring log cleanup.
 
 ## See also
 - [find](/command/find)

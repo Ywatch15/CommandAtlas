@@ -11,14 +11,9 @@ alsoAsked:
   - container killed silently with 137 no logs
 category: docker
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [docker-inspect, docker-logs, docker-ps]
-relatedTasks:
-  [
-    how-limit-container-memory-and-cpu,
-    how-watch-real-time-docker-daemon-events,
-    how-view-running-containers,
-  ]
+platforms: [ any ]
+commands: [ docker-inspect, docker-logs, docker-ps ]
+relatedTasks: [ how-limit-container-memory-and-cpu, how-watch-real-time-docker-daemon-events, how-view-running-containers ]
 status: draft
 ---
 
@@ -29,7 +24,11 @@ Run `docker inspect --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OO
 docker inspect --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} MemoryLimit={{.HostConfig.Memory}}' my-app
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check the exited container's `ExitCode`, `OOMKilled` flag, and configured memory limit:
    ```bash
    docker inspect --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} MemoryLimit={{.HostConfig.Memory}}' my-app
@@ -48,13 +47,13 @@ docker inspect --format 'ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKill
    ```
    > Shows the last lines logged before `SIGKILL` (`128 + 9 = 137`); on Linux hosts, also check `sudo dmesg -T | grep -iE 'oom|killed process'` if `OOMKilled` was `false` yet memory pressure occurred.
 
-## How it works
-Exit code `137` means a process received `SIGKILL` (`128 + 9`). When a container exceeds its cgroup memory ceiling (`.HostConfig.Memory`), the kernel OOM killer sends `SIGKILL` and Docker sets `.State.OOMKilled = true`. Because `SIGKILL` cannot be caught by the application, the app usually leaves no crash stack trace in `docker logs`.
-
-## Variations
+#### Variations
 - Check `OOMKilled` across all exited containers at once: `docker ps -aq -f status=exited | xargs -r docker inspect --format '{{.Name}} Exit={{.State.ExitCode}} OOM={{.State.OOMKilled}}'`
 - Raise the container's memory limit on a recreated or running container via `docker run --memory=1g` or `docker update --memory=1g`.
 - Inspect live memory consumption vs limit before a crash: `docker stats --no-stream`
+
+## How it works
+Exit code `137` means a process received `SIGKILL` (`128 + 9`). When a container exceeds its cgroup memory ceiling (`.HostConfig.Memory`), the kernel OOM killer sends `SIGKILL` and Docker sets `.State.OOMKilled = true`. Because `SIGKILL` cannot be caught by the application, the app usually leaves no crash stack trace in `docker logs`.
 
 ## Common mistakes
 - Assuming `OOMKilled=false` with `ExitCode=137` rules out memory exhaustion; if the *host* (or Docker Desktop VM) ran out of total RAM and killed the process at the host level, or if a child process was OOM-killed while PID 1 exited differently, `OOMKilled` can report `false`—check `dmesg -T` on Linux or raise Docker Desktop's VM RAM allocation.

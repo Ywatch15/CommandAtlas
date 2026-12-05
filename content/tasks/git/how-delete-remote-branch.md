@@ -11,9 +11,9 @@ alsoAsked:
   - erase remote feature branch after PR merge
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-push, git-fetch, git-branch]
-relatedTasks: [how-delete-local-branch, how-list-all-branches, how-rename-local-branch]
+platforms: [ any ]
+commands: [ git-push, git-fetch, git-branch ]
+relatedTasks: [ how-delete-local-branch, how-list-all-branches, how-rename-local-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Preview the deletion with `--dry-run`, then run `git push origin --delete <branc
 git push origin --delete feat/user-login
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. List remote-tracking branches to confirm the exact branch name on `origin`:
    ```bash
    git branch -r
@@ -49,13 +53,13 @@ git push origin --delete feat/user-login
    ```
    > Removes any leftover `origin/*` tracking refs for branches that no longer exist on the remote.
 
-## How it works
-`git push origin --delete <branch>` sends a ref-deletion request to the remote repository, removing `refs/heads/<branch>` on the server and also removing your local `origin/<branch>` tracking ref. It does not delete your local branch or erase commits that were already merged into `main`.
-
-## Variations
+#### Variations
 - Use the shorter refspec syntax (empty source before the colon): `git push origin :feat/user-login`
 - Delete multiple merged remote branches in one command: `git push origin --delete feat/nav feat/footer`
 - Delete the matching local branch right afterward if you no longer need it: `git branch -d feat/user-login`
+
+## How it works
+`git push origin --delete <branch>` sends a ref-deletion request to the remote repository, removing `refs/heads/<branch>` on the server and also removing your local `origin/<branch>` tracking ref. It does not delete your local branch or erase commits that were already merged into `main`.
 
 ## Common mistakes
 - Deleting a remote branch without previewing the exact name first—**warning:** deleting an unmerged remote branch removes the shared reference for your whole team. Verify the branch is merged and run `git push --dry-run origin --delete <branch>` first.

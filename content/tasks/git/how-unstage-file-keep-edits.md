@@ -11,9 +11,9 @@ alsoAsked:
   - "reverse git add dot safely"
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-restore, git-reset, git-status, git-rm]
-relatedTasks: [how-discard-unsaved-file-changes, how-undo-last-git-commit, how-fix-last-commit-message-or-forgotten-file]
+platforms: [ any ]
+commands: [ git-restore, git-reset, git-status, git-rm ]
+relatedTasks: [ how-discard-unsaved-file-changes, how-undo-last-git-commit, how-fix-last-commit-message-or-forgotten-file ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git restore --staged <file>` to remove the file from the staging area while
 git restore --staged path/to/file
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify which files are currently staged:
    ```bash
    git status
@@ -43,13 +47,13 @@ git restore --staged path/to/file
    ```
    > Shows the file under `Changes not staged for commit` (or `Untracked files` for a brand-new file) with your edits still present.
 
-## How it works
-`git restore --staged` copies the file's state from `HEAD` back into the staging index without touching your working directory. If the file was brand new and did not exist in `HEAD`, Git removes it from the index and leaves it on disk as an untracked file.
-
-## Variations
+#### Variations
 - Unstage every staged file across the repository at once: `git restore --staged .`
 - Use the older equivalent on Git versions before 2.23: `git reset HEAD -- path/to/file` (or `git reset` to unstage all files)
 - Unstage a file in a brand-new repository that has zero commits yet (where `HEAD` does not exist): `git rm --cached path/to/file`
+
+## How it works
+`git restore --staged` copies the file's state from `HEAD` back into the staging index without touching your working directory. If the file was brand new and did not exist in `HEAD`, Git removes it from the index and leaves it on disk as an untracked file.
 
 ## Common mistakes
 - Omitting `--staged` and running `git restore path/to/file` by accident—**warning:** without `--staged`, `git restore` overwrites your working directory file and permanently discards unstaged edits. Check `git status` and double-check the `--staged` flag before pressing Enter.

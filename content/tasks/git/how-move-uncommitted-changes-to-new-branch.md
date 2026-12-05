@@ -2,18 +2,18 @@
 slug: how-move-uncommitted-changes-to-new-branch
 question: I started editing files on main by mistake—how do I move those uncommitted changes to a fresh branch?
 alsoAsked:
-- move unstaged changes from main to new branch
-- edited files on wrong branch before committing
-- transfer uncommitted work to another branch git
-- git stash move changes to new branch
-- started coding on main how to switch to feature branch
-- carry local edits over to a fresh git branch
-- move modified and untracked files to new branch
+  - move unstaged changes from main to new branch
+  - edited files on wrong branch before committing
+  - transfer uncommitted work to another branch git
+  - git stash move changes to new branch
+  - started coding on main how to switch to feature branch
+  - carry local edits over to a fresh git branch
+  - move modified and untracked files to new branch
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-switch, git-stash, git-status]
-relatedTasks: [how-move-commits-off-main, how-stash-untracked-new-files, how-create-and-switch-branch]
+platforms: [ any ]
+commands: [ git-switch, git-stash, git-status ]
+relatedTasks: [ how-move-commits-off-main, how-stash-untracked-new-files, how-create-and-switch-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ If you are branching directly from your current commit on `main`, run `git switc
 git switch -c feat/my-changes
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check your active branch and see which files are modified, staged, or untracked:
    ```bash
    git status
@@ -49,13 +53,13 @@ git switch -c feat/my-changes
    ```
    > Shows `On branch feat/my-changes` with all of your modified and new files ready to commit.
 
-## How it works
-Uncommitted changes exist in your working tree and staging index rather than inside any branch commit. When you run `git switch -c <new-branch>` at the same commit, Git simply creates a new branch pointer and updates `HEAD`, so your edits automatically belong to the new branch once you commit them. Using `git stash push -u` is only necessary when switching to a different commit whose files might conflict with your edits.
-
-## Variations
+#### Variations
 - Move an existing stash directly onto a freshly created branch in one step: `git stash branch feat/my-changes "stash@{0}"`
 - Use the older branch-creation syntax on Git versions before 2.23: `git checkout -b feat/my-changes`
 - On Windows PowerShell, quote `"stash@{0}"` when referencing a specific stash entry so PowerShell does not parse `{}` as a script block.
+
+## How it works
+Uncommitted changes exist in your working tree and staging index rather than inside any branch commit. When you run `git switch -c <new-branch>` at the same commit, Git simply creates a new branch pointer and updates `HEAD`, so your edits automatically belong to the new branch once you commit them. Using `git stash push -u` is only necessary when switching to a different commit whose files might conflict with your edits.
 
 ## Common mistakes
 - Running `git stash` without `-u` when you created brand-new untracked files; plain `git stash` leaves untracked files behind in the working directory, so pass `-u` (`--include-untracked`) when stashing across different commits.

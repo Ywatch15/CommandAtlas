@@ -9,12 +9,11 @@ alsoAsked:
   - sort file numerically in reverse order linux
   - show only duplicated lines in a file uniq -d
   - deduplicate file while keeping original line order
-category: linux
+category: text-processing
 difficulty: intermediate
-supportedOS: [linux, macos]
-commands: [sort, uniq, head]
-relatedTasks:
-  [how-extract-columns-from-text-or-csv, how-count-lines-words-files, how-compare-two-files]
+platforms: [ unix ]
+commands: [ sort, uniq, head ]
+relatedTasks: [ how-extract-columns-from-text-or-csv, how-count-lines-words-files, how-compare-two-files ]
 status: draft
 ---
 
@@ -25,7 +24,11 @@ Pipe `sort <file> | uniq -c | sort -nr` to sort lines, collapse duplicates with 
 sort ips.txt | uniq -c | sort -nr | head -n 15
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Sort a file alphabetically and remove all duplicate lines in one step:
    ```bash
    sort -u names.txt
@@ -44,19 +47,19 @@ sort ips.txt | uniq -c | sort -nr | head -n 15
    ```
    > Outputs only entries that occurred two or more times in `emails.txt`.
 
-## How it works
-`uniq` scans input sequentially and compares each line only against the line immediately preceding it, which keeps memory usage minimal on huge streams. Because non-adjacent duplicates are ignored by `uniq`, you must pass the stream through `sort` first so identical lines sit next to each other.
-
-## Variations
+#### Variations
 - Sort numbers numerically instead of alphabetically (so `2` comes before `10`): `sort -n numbers.txt`
 - Sort by a specific column (for example, the 3rd comma-separated column numerically in descending order): `sort -t',' -k3,3nr data.csv`
 - Remove duplicate lines while preserving their original order (without sorting): `awk '!seen[$0]++' input.txt`
 - Speed up sorting huge ASCII/UTF-8 logs and avoid locale collation quirks: `LC_ALL=C sort huge.log | uniq -c | sort -nr`
 
+## How it works
+`uniq` scans input sequentially and compares each line only against the line immediately preceding it, which keeps memory usage minimal on huge streams. Because non-adjacent duplicates are ignored by `uniq`, you must pass the stream through `sort` first so identical lines sit next to each other.
+
 ## Common mistakes
-- Running `uniq file.txt` without sorting first and wondering why duplicates remain; `uniq` only collapses consecutive identical lines, so always run `sort file.txt | uniq` (or `sort -u file.txt`).
-- Writing `sort file.txt > file.txt` to sort a file in place—**warning:** shell redirection `> file.txt` truncates `file.txt` to zero bytes *before* `sort` opens it, erasing all your data! Always write to a separate file first or use `sort -o file.txt file.txt` (which safely reads the input before writing).
-- Using plain `sort` on numbers (`1`, `10`, `2`, `20`), which sorts lexicographically; pass `-n` for numeric sorting or `-h` for human-readable suffixes (`K`, `M`, `G`).
+- **Linux and macOS:** Running `uniq file.txt` without sorting first and wondering why duplicates remain; `uniq` only collapses consecutive identical lines, so always run `sort file.txt | uniq` (or `sort -u file.txt`).
+- **Linux and macOS:** Writing `sort file.txt > file.txt` to sort a file in place—**warning:** shell redirection `> file.txt` truncates `file.txt` to zero bytes *before* `sort` opens it, erasing all your data! Always write to a separate file first or use `sort -o file.txt file.txt` (which safely reads the input before writing).
+- **Linux and macOS:** Using plain `sort` on numbers (`1`, `10`, `2`, `20`), which sorts lexicographically; pass `-n` for numeric sorting or `-h` for human-readable suffixes (`K`, `M`, `G`).
 
 ## See also
 - [sort](/command/sort)

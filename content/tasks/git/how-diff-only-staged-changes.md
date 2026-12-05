@@ -11,9 +11,9 @@ alsoAsked:
   - inspect changes ready to be committed
 category: git
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [git-diff, git-status]
-relatedTasks: [how-unstage-file-keep-edits]
+platforms: [ any ]
+commands: [ git-diff, git-status ]
+relatedTasks: [ how-unstage-file-keep-edits ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Plain `git diff` only compares unstaged edits against the staging area, so it ap
 git diff --staged
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Confirm that your changes are in the staging area:
    ```bash
    git status
@@ -43,14 +47,14 @@ git diff --staged
    ```
    > Prints each staged file path with insertion/deletion counts and a single summary line.
 
-## How it works
-Git tracks changes across three layers: `HEAD` (last commit), the index (staging area), and the working directory. Plain `git diff` compares the working directory to the index; after `git add`, both match, so the diff is empty. Passing `--staged` (or its synonym `--cached`) shifts the comparison to the index versus `HEAD`.
-
-## Variations
+#### Variations
 - Use the older synonym that behaves identically to `--staged`: `git diff --cached`
 - Inspect staged changes for a single file only: `git diff --staged -- src/auth.js`
 - View staged and unstaged changes combined against the last commit: `git diff HEAD`
 - Print only the list of staged file paths (useful in scripts or linters): `git diff --staged --name-only`
+
+## How it works
+Git tracks changes across three layers: `HEAD` (last commit), the index (staging area), and the working directory. Plain `git diff` compares the working directory to the index; after `git add`, both match, so the diff is empty. Passing `--staged` (or its synonym `--cached`) shifts the comparison to the index versus `HEAD`.
 
 ## Common mistakes
 - Assuming your edits disappeared because `git diff` printed nothing after `git add`; check `git status` and run `git diff --staged` to confirm they are staged.

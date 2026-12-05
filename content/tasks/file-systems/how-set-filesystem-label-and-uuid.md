@@ -2,16 +2,16 @@
 slug: how-set-filesystem-label-and-uuid
 question: How do I inspect or assign a filesystem label on ext4 or vfat/exfat drives?
 alsoAsked:
-- set filesystem label on ext4 or fat drive
-- check disk label and uuid in linux
-- change partition label with e2label
-- label exfat or vfat usb drive
-- view uuid and label of partition
+  - set filesystem label on ext4 or fat drive
+  - check disk label and uuid in linux
+  - change partition label with e2label
+  - label exfat or vfat usb drive
+  - view uuid and label of partition
 category: file-systems
 difficulty: intermediate
-supportedOS: [linux]
-commands: [blkid]
-relatedTasks: [how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab]
+platforms: [ unix ]
+commands: [ blkid ]
+relatedTasks: [ how-create-filesystem-on-partition, how-configure-persistent-mount-in-fstab ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Inspect labels and UUIDs with `sudo blkid /dev/sdXN`, and set an `ext4` label wi
 sudo blkid /dev/sdXN && sudo e2label /dev/sdXN my-ext4-label
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Inspect the current label, UUID, and filesystem type of the target partition.
 
 ```bash
@@ -44,18 +48,18 @@ sudo blkid /dev/sdXN
 ```
 > Displays `LABEL="backup-disk"` alongside the partition's `UUID` and `TYPE`.
 
-## How it works
-Filesystems store volume labels and UUIDs inside on-disk metadata headers (such as the `ext4` superblock or FAT/exFAT boot sector). `e2label` updates the `ext2`/`ext3`/`ext4` superblock label directly, while `blkid` reads and reports probes from device headers.
-
-## Variations
+#### Variations
 - For `vfat` (FAT32) or `exfat` filesystems, use `fatlabel` (from `dosfstools`) or `exfatlabel` (from `exfatprogs`) when available—for example `sudo exfatlabel /dev/sdXN MEDIA_STICK`.
 - Inspect all block devices and labels together with `lsblk -o NAME,FSTYPE,LABEL,UUID,MOUNTPOINT`.
 - Keep `ext4` labels concise (typically up to 16 characters) so tools and `/dev/disk/by-label/` links handle them reliably.
 
+## How it works
+Filesystems store volume labels and UUIDs inside on-disk metadata headers (such as the `ext4` superblock or FAT/exFAT boot sector). `e2label` updates the `ext2`/`ext3`/`ext4` superblock label directly, while `blkid` reads and reports probes from device headers.
+
 ## Common mistakes
-- **Warning:** Changing labels or UUIDs while a drive is actively mounted by `/dev/disk/by-label/...` or `/dev/disk/by-uuid/...` can break active mount references or `/etc/fstab` entries; update `/etc/fstab` and unmount first when modifying identifiers.
-- Using `e2label` on `exfat` or `vfat` partitions instead of a FAT/exFAT label utility.
-- Including spaces or slashes in labels without quoting or avoiding problematic characters in scripts and mount paths.
+- **Linux and macOS:** **Warning:** Changing labels or UUIDs while a drive is actively mounted by `/dev/disk/by-label/...` or `/dev/disk/by-uuid/...` can break active mount references or `/etc/fstab` entries; update `/etc/fstab` and unmount first when modifying identifiers.
+- **Linux and macOS:** Using `e2label` on `exfat` or `vfat` partitions instead of a FAT/exFAT label utility.
+- **Linux and macOS:** Including spaces or slashes in labels without quoting or avoiding problematic characters in scripts and mount paths.
 
 ## See also
 - [command](/command/e2label)

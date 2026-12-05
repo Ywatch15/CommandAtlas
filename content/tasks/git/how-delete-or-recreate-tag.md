@@ -11,9 +11,9 @@ alsoAsked:
   - undo git tag after pushing
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-tag, git-push, git-show]
-relatedTasks: [how-tag-release-version, how-delete-remote-branch, how-export-repo-zip-without-git-metadata]
+platforms: [ any ]
+commands: [ git-tag, git-push, git-show ]
+relatedTasks: [ how-tag-release-version, how-delete-remote-branch, how-export-repo-zip-without-git-metadata ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Delete the local tag with `git tag -d v1.0.0`, delete the remote tag with `git p
 git tag -d v1.0.0 && git push origin :refs/tags/v1.0.0
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify which commit the tag currently points to before removing it:
    ```bash
    git show v1.0.0 --stat
@@ -49,13 +53,13 @@ git tag -d v1.0.0 && git push origin :refs/tags/v1.0.0
    ```
    > Attaches `v1.0.0` to commit `a1b2c3d` and uploads the new tag to `origin`.
 
-## How it works
-Local tags under `.git/refs/tags/` and remote tags on `origin` are independent references. Deleting a tag locally does not remove it from the remote, and pushing a newly recreated tag with the same name fails unless the remote tag is deleted first (or overwritten).
-
-## Variations
+#### Variations
 - Delete the remote tag using `--delete` (when no branch shares the same name): `git push origin --delete v1.0.0`
 - Move a local-only (unpushed) tag directly in one step: `git tag -f -a v1.0.0 a1b2c3d -m "Release v1.0.0"`
 - Force your teammates' local clones to pull a moved tag cleanly: `git fetch --tags --force`
+
+## How it works
+Local tags under `.git/refs/tags/` and remote tags on `origin` are independent references. Deleting a tag locally does not remove it from the remote, and pushing a newly recreated tag with the same name fails unless the remote tag is deleted first (or overwritten).
 
 ## Common mistakes
 - Moving a release tag that users, package registries, or CI pipelines have already downloaded—**warning:** existing clones do not automatically overwrite local tags on a normal `git fetch`, leading to mismatched release builds and broken checksums. If a release is already public, publish a new patch tag (`v1.0.1`) instead of moving `v1.0.0`.

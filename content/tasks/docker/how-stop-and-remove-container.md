@@ -2,18 +2,18 @@
 slug: how-stop-and-remove-container
 question: How do I gracefully stop a running container and delete it afterward?
 alsoAsked:
-- stop and delete docker container
-- docker stop vs docker rm explained
-- remove running container forcefully docker rm -f
-- stop container and remove its anonymous volumes
-- delete stopped container by name or ID
-- why is container still listed after docker stop
-- clean up container after testing docker
+  - stop and delete docker container
+  - docker stop vs docker rm explained
+  - remove running container forcefully docker rm -f
+  - stop container and remove its anonymous volumes
+  - delete stopped container by name or ID
+  - why is container still listed after docker stop
+  - clean up container after testing docker
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-stop, docker-rm, docker-ps]
-relatedTasks: [how-run-container-in-background, how-list-running-and-stopped-containers]
+platforms: [ any ]
+commands: [ docker-stop, docker-rm, docker-ps ]
+relatedTasks: [ how-run-container-in-background, how-list-running-and-stopped-containers ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Stop the container cleanly with `docker stop <name-or-id>`, then remove its stop
 docker stop web-server && docker rm web-server
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the exact container name or ID before stopping or removing it:
    ```bash
    docker ps -a
@@ -49,13 +53,13 @@ docker stop web-server && docker rm web-server
    ```
    > Prints only the header row once removed.
 
-## How it works
-`docker stop` halts the container's processes—first sending `SIGTERM` so PID 1 can shut down cleanly, then `SIGKILL` after the timeout—leaving the container in `Exited` state on disk. `docker rm` deletes that stopped container's writable layer and configuration metadata, while leaving named volumes and the underlying image intact.
-
-## Variations
+#### Variations
 - Force-remove a running container in one command without waiting for graceful shutdown: `docker rm -f web-server`
 - Customize the grace timeout before `docker stop` falls back to `SIGKILL` (for example, 30 seconds): `docker stop -t 30 web-server`
 - Automatically remove a container the moment it exits instead of running `docker rm` manually: pass `--rm` to `docker run` (`docker run --rm ...`).
+
+## How it works
+`docker stop` halts the container's processes—first sending `SIGTERM` so PID 1 can shut down cleanly, then `SIGKILL` after the timeout—leaving the container in `Exited` state on disk. `docker rm` deletes that stopped container's writable layer and configuration metadata, while leaving named volumes and the underlying image intact.
 
 ## Common mistakes
 - Running `docker rm -f <container>` blindly on databases or stateful queues—**warning:** `-f` sends `SIGKILL` immediately without giving the process time to flush buffers or close transactions cleanly, which can corrupt unsaved data. Always run `docker stop <container>` first unless the container is completely hung.

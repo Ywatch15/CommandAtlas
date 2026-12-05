@@ -2,16 +2,16 @@
 slug: how-create-filesystem-on-partition
 question: How do I format a new partition with ext4 or exfat after verifying the target device?
 alsoAsked:
-- format partition as ext4 or exfat in linux
-- mkfs.ext4 and mkfs.exfat on partition
-- create filesystem on new disk partition
-- format usb or partition with exfat
-- mkfs new partition safely
+  - format partition as ext4 or exfat in linux
+  - mkfs.ext4 and mkfs.exfat on partition
+  - create filesystem on new disk partition
+  - format usb or partition with exfat
+  - mkfs new partition safely
 category: file-systems
 difficulty: advanced
-supportedOS: [linux]
-commands: [mkfs, lsblk, blkid]
-relatedTasks: [how-set-filesystem-label-and-uuid, how-configure-persistent-mount-in-fstab, how-check-and-repair-ext4-filesystem]
+platforms: [ unix ]
+commands: [ mkfs, lsblk, blkid ]
+relatedTasks: [ how-set-filesystem-label-and-uuid, how-configure-persistent-mount-in-fstab, how-check-and-repair-ext4-filesystem ]
 status: draft
 ---
 
@@ -22,7 +22,11 @@ Inspect `lsblk` to confirm the exact partition and ensure it is unmounted, then 
 lsblk -f && sudo mkfs.ext4 /dev/sdXN && sudo blkid /dev/sdXN
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. List all block devices and partitions to confirm the target partition name and size.
 
 ```bash
@@ -44,18 +48,18 @@ sudo blkid /dev/sdXN
 ```
 > Outputs the partition's new `UUID` and `TYPE="ext4"` (or `TYPE="exfat"`).
 
-## How it works
-`mkfs.<fstype>` writes fresh filesystem structures—such as superblocks, allocation bitmaps, and root directory entries—onto the target block device or partition. `lsblk` and `blkid` query the kernel block layer and `libblkid` cache/headers to confirm the resulting filesystem metadata.
-
-## Variations
+#### Variations
 - Format as `exfat` for cross-platform external drives (when `mkfs.exfat` / exfatprogs is installed): `sudo mkfs.exfat -n "DATA_DRIVE" /dev/sdXN`.
 - Assign an `ext4` volume label at creation time: `sudo mkfs.ext4 -L "app_data" /dev/sdXN`.
 - Invoke via the `mkfs` wrapper frontend: `sudo mkfs -t ext4 /dev/sdXN`.
 
+## How it works
+`mkfs.<fstype>` writes fresh filesystem structures—such as superblocks, allocation bitmaps, and root directory entries—onto the target block device or partition. `lsblk` and `blkid` query the kernel block layer and `libblkid` cache/headers to confirm the resulting filesystem metadata.
+
 ## Common mistakes
-- **Warning:** Formatting a partition erases its filesystem metadata and makes existing data inaccessible—double-check `lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,MODEL` and unmount any active mount first.
-- Passing a whole disk (`/dev/sda`) instead of a partition (`/dev/sda1`) when you intended to format only a single partition.
-- Running `mkfs.exfat` on a system where `exfatprogs` (`mkfs.exfat`) is not installed yet.
+- **Linux and macOS:** **Warning:** Formatting a partition erases its filesystem metadata and makes existing data inaccessible—double-check `lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,MODEL` and unmount any active mount first.
+- **Linux and macOS:** Passing a whole disk (`/dev/sda`) instead of a partition (`/dev/sda1`) when you intended to format only a single partition.
+- **Linux and macOS:** Running `mkfs.exfat` on a system where `exfatprogs` (`mkfs.exfat`) is not installed yet.
 
 ## See also
 - [command](/command/mkfs)

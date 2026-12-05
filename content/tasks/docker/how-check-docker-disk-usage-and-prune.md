@@ -2,18 +2,18 @@
 slug: how-check-docker-disk-usage-and-prune
 question: Docker is eating gigabytes of disk space—how do I see what is using it and clean up safely?
 alsoAsked:
-- check docker disk space usage docker system df
-- free up disk space used by docker safely
-- docker system prune dry run preview
-- reclaim disk space from unused docker images and cache
-- why is docker using so much disk space
-- clean up stopped containers and build cache docker
-- docker system df -v detailed breakdown
+  - check docker disk space usage docker system df
+  - free up disk space used by docker safely
+  - docker system prune dry run preview
+  - reclaim disk space from unused docker images and cache
+  - why is docker using so much disk space
+  - clean up stopped containers and build cache docker
+  - docker system df -v detailed breakdown
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-ps]
-relatedTasks: [how-list-and-delete-local-images, how-remove-all-stopped-containers, how-remove-dangling-none-images, how-clean-up-buildx-builder-cache]
+platforms: [ any ]
+commands: [ docker-ps ]
+relatedTasks: [ how-list-and-delete-local-images, how-remove-all-stopped-containers, how-remove-dangling-none-images, how-clean-up-buildx-builder-cache ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Inspect space across images, containers, volumes, and build cache with `docker s
 docker system df -v
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check a detailed breakdown of disk space consumed by images, containers, local volumes, and build cache:
    ```bash
    docker system df -v
@@ -49,13 +53,13 @@ docker system df -v
    ```
    > Shows updated `SIZE` and `RECLAIMABLE` columns across all Docker storage categories.
 
-## How it works
-Docker stores image layers, container writable layers, named/anonymous volumes, and BuildKit cache entries under its data root (`docker info --format '{{.DockerRootDir}}'`). `docker system df` queries those stores, and `docker system prune` removes stopped containers, unused networks, build cache, and images that have no container referencing them (with `-a` / `--all`, it also removes *all* unused images, not only dangling `<none>` ones).
-
-## Variations
+#### Variations
 - Also remove *all* unused images (not just dangling ones) after previewing with `--dry-run`: `docker system prune -a --dry-run` (then `docker system prune -a`)
 - Include unused volumes in a prune (destructive—only when you are certain no needed database or app data lives in unused volumes): `docker system prune --volumes --dry-run`
 - On Docker Desktop (macOS/Windows), also compact the Linux VM disk image after pruning if the host VM file stays large: quit Docker Desktop or adjust disk size/reclaim settings in Docker Desktop preferences.
+
+## How it works
+Docker stores image layers, container writable layers, named/anonymous volumes, and BuildKit cache entries under its data root (`docker info --format '{{.DockerRootDir}}'`). `docker system df` queries those stores, and `docker system prune` removes stopped containers, unused networks, build cache, and images that have no container referencing them (with `-a` / `--all`, it also removes *all* unused images, not only dangling `<none>` ones).
 
 ## Common mistakes
 - Running `docker system prune -a --volumes -f` without previewing first—**warning:** `--volumes` permanently deletes unused named volumes (which can hold database data from stopped or renamed projects), and `-a` removes cached base images you may want to keep locally. Always run `docker system df -v` and `--dry-run` first, and omit `--volumes` unless intentional.

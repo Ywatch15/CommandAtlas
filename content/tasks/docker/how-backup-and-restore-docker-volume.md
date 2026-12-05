@@ -11,9 +11,9 @@ alsoAsked:
   - archive docker volume safely
 category: docker
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [docker-run, docker-volume]
-relatedTasks: [how-find-and-remove-orphaned-volumes, how-export-and-load-image-offline]
+platforms: [ any ]
+commands: [ docker-run, docker-volume ]
+relatedTasks: [ how-find-and-remove-orphaned-volumes, how-export-and-load-image-offline ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Mount the named volume and your current host directory into a temporary Alpine c
 docker run --rm -v pg_data:/source:ro -v "$(pwd)":/backup alpine tar -czf /backup/pg_data.tar.gz -C /source .
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Verify the exact named volume exists (and stop any database container writing to it if you need a consistent snapshot):
    ```bash
    docker volume ls
@@ -43,13 +47,13 @@ docker run --rm -v pg_data:/source:ro -v "$(pwd)":/backup alpine tar -czf /backu
    ```
    > Creates `pg_data_restored` and extracts the archive contents directly into the volume root.
 
-## How it works
-Named Docker volumes live inside Docker's managed storage area (`/var/lib/docker/volumes/`), which is awkward or restricted to access directly on macOS, Windows, or rootless Linux. Mounting the volume alongside a host bind mount inside a minimal `alpine` container lets standard `tar` read and write permissions, ownership, and dotfiles cleanly across all platforms.
-
-## Variations
+#### Variations
 - Preview the contents of a volume backup archive before restoring: `tar -tzf pg_data.tar.gz | head -n 20`
 - On Windows PowerShell, use `${PWD}` instead of `$(pwd)`: `docker run --rm -v pg_data:/source:ro -v "${PWD}":/backup alpine tar -czf /backup/pg_data.tar.gz -C /source .`
 - Use database-native logical dumps (`pg_dump`, `mysqldump`) for live databases you cannot stop during backup.
+
+## How it works
+Named Docker volumes live inside Docker's managed storage area (`/var/lib/docker/volumes/`), which is awkward or restricted to access directly on macOS, Windows, or rootless Linux. Mounting the volume alongside a host bind mount inside a minimal `alpine` container lets standard `tar` read and write permissions, ownership, and dotfiles cleanly across all platforms.
 
 ## Common mistakes
 - Backing up a live database volume (PostgreSQL/MySQL/Redis) while the container is actively writing—**warning:** copying raw data files mid-write can produce a corrupted or unbootable database backup. Stop the database container briefly (or use `pg_dump`) before archiving the volume.

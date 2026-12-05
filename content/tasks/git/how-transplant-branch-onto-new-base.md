@@ -11,9 +11,9 @@ alsoAsked:
   - move subset of commits onto another branch
 category: git
 difficulty: advanced
-supportedOS: [linux, macos, windows]
-commands: [git-rebase, git-fetch, git-log, git-branch, git-push]
-relatedTasks: [how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-copy-single-commit-to-branch]
+platforms: [ any ]
+commands: [ git-rebase, git-fetch, git-log, git-branch, git-push ]
+relatedTasks: [ how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-force-push-safely-after-rebase, how-copy-single-commit-to-branch ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Preview your exact commit range first, then run `git rebase --onto origin/main <
 git rebase --onto origin/main feat/teammate feat/my-work
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Fetch the latest `origin/main` and list the exact commits that belong exclusively to your branch:
    ```bash
    git fetch origin && git log --oneline feat/teammate..feat/my-work
@@ -55,14 +59,14 @@ git rebase --onto origin/main feat/teammate feat/my-work
    ```
    > Verifies the remote branch has no unexpected commits from others before updating your PR branch.
 
-## How it works
-A standard `git rebase origin/main` replays *every* commit reachable from your branch that is not in `origin/main`—which would accidentally carry over your teammate's commits too. `git rebase --onto <new-base> <old-base> <branch>` separates the destination (`<new-base>`) from the cut point (`<old-base>`), replaying strictly the range `<old-base>..branch` onto `<new-base>`.
-
-## Variations
+#### Variations
 - Transplant using a specific commit hash as the old base (useful when your teammate's branch was already deleted or squash-merged into `main`): `git rebase --onto origin/main <last-teammate-commit-hash> feat/my-work`
 - Omit the third argument if you are already checked out on `feat/my-work`: `git rebase --onto origin/main feat/teammate`
 - Back out cleanly if unexpected conflicts appear mid-rebase: `git rebase --abort`
 - Delete your temporary safety branch once verified: `git branch -D backup/my-work`
+
+## How it works
+A standard `git rebase origin/main` replays *every* commit reachable from your branch that is not in `origin/main`—which would accidentally carry over your teammate's commits too. `git rebase --onto <new-base> <old-base> <branch>` separates the destination (`<new-base>`) from the cut point (`<old-base>`), replaying strictly the range `<old-base>..branch` onto `<new-base>`.
 
 ## Common mistakes
 - Mixing up the argument order in `git rebase --onto <new-base> <old-base> <branch>`; the destination always comes right after `--onto`, followed by the exclusive starting commit/branch to leave behind, followed by the branch to move. Always verify the range with `git log --oneline <old-base>..<branch>` first.

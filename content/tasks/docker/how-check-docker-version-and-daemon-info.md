@@ -2,18 +2,18 @@
 slug: how-check-docker-version-and-daemon-info
 question: How do I check my Docker version, storage driver, and whether the Docker daemon is running?
 alsoAsked:
-- check if docker daemon is running linux macos windows
-- docker version vs docker info explained
-- cannot connect to the docker daemon error fix
-- check docker storage driver and root directory
-- get docker client and server version numbers
-- check total CPUs and RAM available to docker
-- verify docker installation works from terminal
+  - check if docker daemon is running linux macos windows
+  - docker version vs docker info explained
+  - cannot connect to the docker daemon error fix
+  - check docker storage driver and root directory
+  - get docker client and server version numbers
+  - check total CPUs and RAM available to docker
+  - verify docker installation works from terminal
 category: docker
 difficulty: beginner
-supportedOS: [linux, macos, windows]
-commands: [docker-ps, docker-ps]
-relatedTasks: [how-monitor-container-cpu-and-ram-usage, how-check-docker-disk-usage-and-prune, how-switch-remote-docker-hosts-with-context]
+platforms: [ any ]
+commands: [ docker-ps, docker-ps ]
+relatedTasks: [ how-monitor-container-cpu-and-ram-usage, how-check-docker-disk-usage-and-prune, how-switch-remote-docker-hosts-with-context ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `docker version` to check client and daemon versions and connectivity, and `
 docker version && docker info --format '{{.ServerVersion}} | Driver: {{.Driver}} | CPUs: {{.NCPU}} | Mem: {{.MemTotal}}'
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check both the Docker CLI (`Client`) and background daemon (`Server`) versions and confirm daemon connectivity:
    ```bash
    docker version
@@ -43,13 +47,13 @@ docker version && docker info --format '{{.ServerVersion}} | Driver: {{.Driver}}
    ```
    > Prints just the selected daemon properties without scrolling through the full `docker info` output.
 
-## How it works
-`docker version` queries the local CLI binary and asks the configured Docker daemon (`dockerd` or Docker Desktop's engine) for its version info. `docker info` queries the daemon for runtime state, storage driver metadata, kernel/OS details, and resource limits enforced on the daemon host.
-
-## Variations
+#### Variations
 - Check only the client version even when the daemon is offline: `docker version --format '{{.Client.Version}}'`
 - On Linux, check and start the system `docker` service if the daemon is down: `systemctl is-active docker || sudo systemctl start docker`
 - In Windows PowerShell, double-quote `--format` templates (`"{{.Driver}}"`).
+
+## How it works
+`docker version` queries the local CLI binary and asks the configured Docker daemon (`dockerd` or Docker Desktop's engine) for its version info. `docker info` queries the daemon for runtime state, storage driver metadata, kernel/OS details, and resource limits enforced on the daemon host.
 
 ## Common mistakes
 - Seeing `Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?` on Linux and forgetting that either `docker` service needs starting (`sudo systemctl start docker`) or your user needs to be in the `docker` group and logged in again (`sudo usermod -aG docker "$USER"`).

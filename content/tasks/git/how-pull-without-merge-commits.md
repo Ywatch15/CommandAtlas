@@ -2,18 +2,18 @@
 slug: how-pull-without-merge-commits
 question: How do I pull remote updates while replaying my local commits cleanly on top instead of creating merge commits?
 alsoAsked:
-- git pull without merge commit
-- git pull rebase command
-- avoid automatic merge commits on git pull
-- keep linear history when pulling from github
-- replay local unpushed commits on top of origin
-- pull remote changes cleanly with rebase
-- fix divergent branches error when running git pull
+  - git pull without merge commit
+  - git pull rebase command
+  - avoid automatic merge commits on git pull
+  - keep linear history when pulling from github
+  - replay local unpushed commits on top of origin
+  - pull remote changes cleanly with rebase
+  - fix divergent branches error when running git pull
 category: git
 difficulty: intermediate
-supportedOS: [linux, macos, windows]
-commands: [git-pull, git-rebase, git-status, git-log]
-relatedTasks: [how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-fetch-updates-without-merging]
+platforms: [ any ]
+commands: [ git-pull, git-rebase, git-status, git-log ]
+relatedTasks: [ how-update-feature-branch-from-main, how-continue-or-abort-stuck-rebase, how-fetch-updates-without-merging ]
 status: draft
 ---
 
@@ -24,7 +24,11 @@ Run `git pull --rebase` to fetch incoming remote commits and replay your local u
 git pull --rebase
 ```
 
-## Steps
+## Platforms
+
+### Any shell
+
+#### Steps
 1. Check your branch status before pulling:
    ```bash
    git status
@@ -43,14 +47,14 @@ git pull --rebase
    ```
    > Displays a straight commit line with your local commits sitting cleanly above the latest remote commit and no `Merge branch '...'` commit.
 
-## How it works
-`git pull --rebase` runs `git fetch` followed by `git rebase` instead of `git merge`. It temporarily sets aside your local unpushed commits, fast-forwards your branch to the remote-tracking tip, and replays each local commit one by one on top of it.
-
-## Variations
+#### Variations
 - Automatically stash local uncommitted edits before rebasing and pop them afterward: `git pull --rebase --autostash`
 - Preserve local merge commits instead of flattening them during rebase (Git 2.18+): `git pull --rebase=merges`
 - Refuse both merges and rebases unless the branch can fast-forward cleanly: `git pull --ff-only`
 - Abort the pull if a rebase conflict occurs and restore your pre-pull branch state: `git rebase --abort`
+
+## How it works
+`git pull --rebase` runs `git fetch` followed by `git rebase` instead of `git merge`. It temporarily sets aside your local unpushed commits, fast-forwards your branch to the remote-tracking tip, and replays each local commit one by one on top of it.
 
 ## Common mistakes
 - Running `git pull --rebase` with uncommitted edits in tracked files without `--autostash`, which causes Git to abort with `cannot pull with rebase: You have unstaged changes`; commit, run `git stash`, or pass `--autostash`.

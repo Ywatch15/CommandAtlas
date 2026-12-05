@@ -9,12 +9,11 @@ alsoAsked:
   - mkdir -p flag explained
   - create multiple subdirectories at once linux
   - make directory without error if it already exists
-category: linux
+category: file-systems
 difficulty: beginner
-supportedOS: [linux, macos]
-commands: [mkdir, ls]
-relatedTasks:
-  [how-check-current-directory-and-move, how-create-empty-file, how-set-permissions-files-vs-folders]
+platforms: [ unix ]
+commands: [ mkdir, ls ]
+relatedTasks: [ how-check-current-directory-and-move, how-create-empty-file, how-set-permissions-files-vs-folders ]
 status: draft
 ---
 
@@ -25,7 +24,11 @@ Run `mkdir -p <path/to/nested/dir>` to create the target directory and any missi
 mkdir -p projects/api/src/routes
 ```
 
-## Steps
+## Platforms
+
+### Linux and macOS (bash, zsh)
+
+#### Steps
 1. Create the nested directory tree and print each created folder:
    ```bash
    mkdir -pv projects/api/src/routes
@@ -38,18 +41,18 @@ mkdir -p projects/api/src/routes
    ```
    > Prints the permissions, owner, and timestamp for `projects/api/src/routes`.
 
-## How it works
-Plain `mkdir` expects the immediate parent directory to exist and exits with an error if it does not—or if the target directory already exists. Passing `-p` (`--parents`) walks each segment of the path from left to right, creating missing directories as needed and exiting cleanly (`0`) if the path is already present.
-
-## Variations
+#### Variations
 - Create several sibling subfolders at once using Bash/Zsh brace expansion: `mkdir -p app/{src,tests,docs,scripts}`
 - Create a directory with restricted permissions (owner read/write/execute only): `mkdir -m 700 ~/.ssh/sockets`
 - Create a folder whose name contains spaces: `mkdir -p "Client Reports/2026"`
 
+## How it works
+Plain `mkdir` expects the immediate parent directory to exist and exits with an error if it does not—or if the target directory already exists. Passing `-p` (`--parents`) walks each segment of the path from left to right, creating missing directories as needed and exiting cleanly (`0`) if the path is already present.
+
 ## Common mistakes
-- Adding spaces inside brace expansion (writing `mkdir -p app/{src, tests}` instead of `app/{src,tests}`), which creates literal folders named `{src,` and `tests}`; never put unescaped spaces inside `{...}`.
-- Expecting `mkdir -p -m 700 a/b/c` to apply mode `700` to parent directories `a` and `b`; `-m` only sets permissions on the final directory (`c`), while intermediate parents use your default `umask`.
-- Forgetting `-p` inside automation scripts, causing the script to crash the second time it runs with `File exists`; always use `mkdir -p` for idempotent directory setup.
+- **Linux and macOS:** Adding spaces inside brace expansion (writing `mkdir -p app/{src, tests}` instead of `app/{src,tests}`), which creates literal folders named `{src,` and `tests}`; never put unescaped spaces inside `{...}`.
+- **Linux and macOS:** Expecting `mkdir -p -m 700 a/b/c` to apply mode `700` to parent directories `a` and `b`; `-m` only sets permissions on the final directory (`c`), while intermediate parents use your default `umask`.
+- **Linux and macOS:** Forgetting `-p` inside automation scripts, causing the script to crash the second time it runs with `File exists`; always use `mkdir -p` for idempotent directory setup.
 
 ## See also
 - [mkdir](/command/mkdir)
