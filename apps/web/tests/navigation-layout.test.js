@@ -63,7 +63,8 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 10);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 11);
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
   });
 
   it('omits How-to when no /how index route exists', () => {

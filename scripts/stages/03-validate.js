@@ -426,7 +426,8 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
 
 // ── Workflow validation ───────────────────────────────────────────────────────
 
-function validateWorkflow({ record, slugMap, categorySlugSet, failures }) {
+function validateWorkflow({ record, slugMap, categorySlugSet, failures, warnings }) {
+  const isStrict = process.argv.includes('--strict');
   const { frontmatter, slug, path: filePath } = record;
   const fm = frontmatter;
   const push = (rule, message, hint) => failures.push({ file: filePath, rule, message, hint });
@@ -478,6 +479,24 @@ function validateWorkflow({ record, slugMap, categorySlugSet, failures }) {
           `Step references unknown command slug "${step.command}".`,
           'Every step.command must match an existing command slug in the corpus.'
         );
+      }
+    }
+  }
+
+  // R09b: relatedWorkflows (warning by default, error under --strict)
+  if (Array.isArray(fm.relatedWorkflows)) {
+    for (const rel of fm.relatedWorkflows) {
+      if (!slugMap.has(rel)) {
+        const msg = `relatedWorkflows references unknown workflow slug "${rel}".`;
+        if (isStrict) {
+          push(
+            'R09-workflow-related-exist',
+            msg,
+            'Every entry in relatedWorkflows must match an existing workflow slug in content/workflows/.'
+          );
+        } else if (warnings) {
+          warnings.push(`⚠ [R09-workflow-related-exist] ${slug}: ${msg}`);
+        }
       }
     }
   }

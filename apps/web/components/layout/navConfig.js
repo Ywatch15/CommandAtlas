@@ -69,6 +69,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Interview', href: '/interview-prep' },
   { label: 'Practice', href: '/practice' },
   { label: 'Learning', href: '/learning' },
+  { label: 'Workflows', href: '/workflows' },
   { label: 'Bookmarks', href: '/bookmarks' },
   { label: 'Notes', href: '/notes' },
   { label: 'Profile', href: '/profile' },
