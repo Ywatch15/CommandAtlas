@@ -1451,7 +1451,9 @@ html[data-reduced-motion='reduce'] *::after {
 .ca-route-progress--completing {
   transform: scaleX(1);
   opacity: 0;
-  transition: transform 0.16s ease-out, opacity 0.22s ease-out 0.06s;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.22s ease-out 0.06s;
 }
 
 @keyframes ca-route-ease {

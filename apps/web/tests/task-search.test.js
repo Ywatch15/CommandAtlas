@@ -90,7 +90,7 @@ describe('Task Search — 20 Vague Queries, Type Ranking & Offline Empty Fallbac
       { q: 'how to see disk space left', expectedTask: 'how-see-disk-space', expectQuestion: true },
       {
         q: 'how can i upload a file to remote server',
-        expectedTask: 'how-copy-files-between-servers',
+        expectedTask: 'how-copy-files-over-ssh-with-scp',
         expectQuestion: true,
       },
       {
