@@ -10,7 +10,6 @@ import FacetSidebar from '@/components/search/FacetSidebar.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Chip from '@/components/ui/Chip.jsx';
 import Badge from '@/components/ui/Badge.jsx';
-import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
 import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
 import { getEmptyResultSuggestions } from '@/lib/search/fallbackTasks.js';
@@ -150,12 +149,8 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             Answers ({answerHits.length})
           </h2>
         </div>
-        <InfiniteFeed
-          items={answerHits}
-          getKey={(hit) => hit.slug}
-          storageKey={`search-ans:${query.trim()}`}
-          className="ca-stagger flex flex-col gap-3"
-          renderItem={(hit) => {
+        <div className="ca-stagger flex flex-col gap-3">
+          {answerHits.map((hit) => {
             const meta = Object.hasOwn(indexFacets, hit.slug) ? indexFacets[hit.slug] : {};
             const taskData = tasksMap.get(hit.slug) || {
               slug: hit.slug,
@@ -165,9 +160,9 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
               difficulty: meta.difficulty || '',
               supportedOS: meta.supportedOS || [],
             };
-            return <SearchResultRow command={taskData} hit={hit} />;
-          }}
-        />
+            return <SearchResultRow key={hit.slug} command={taskData} hit={hit} />;
+          })}
+        </div>
       </section>
     );
 
@@ -181,12 +176,8 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             </h2>
           </div>
         )}
-        <InfiniteFeed
-          items={commandHits}
-          getKey={(hit) => hit.slug}
-          storageKey={`search-cmd:${query.trim()}`}
-          className="ca-stagger flex flex-col gap-3"
-          renderItem={(hit) => {
+        <div className="ca-stagger flex flex-col gap-3">
+          {commandHits.map((hit) => {
             const meta = Object.hasOwn(indexFacets, hit.slug) ? indexFacets[hit.slug] : {};
             const cmdData = commandsMap.get(hit.slug) || {
               slug: hit.slug,
@@ -195,9 +186,9 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
               difficulty: meta.difficulty || '',
               supportedOS: meta.supportedOS || [],
             };
-            return <SearchResultRow command={cmdData} hit={hit} />;
-          }}
-        />
+            return <SearchResultRow key={hit.slug} command={cmdData} hit={hit} />;
+          })}
+        </div>
       </section>
     );
 

@@ -9,7 +9,6 @@ import Chip from '@/components/ui/Chip.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
-import HeroReveal from '@/components/home/HeroReveal.jsx';
 import RiftBoundary from '@/components/home/RiftBoundary.jsx';
 import {
   DISPLAY_PREFS_EVENT,
@@ -176,7 +175,6 @@ export default function HomePageClient({
 
   return (
     <AppShell>
-      <HeroReveal heroRef={heroRef} active={effectiveEffects === 'full'} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}

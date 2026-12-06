@@ -3,7 +3,6 @@ import { Suspense, useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import TopNav from './TopNav.jsx';
 import RouteProgressBar from './RouteProgressBar.jsx';
-import PullToRefresh from './PullToRefresh.jsx';
 import OnboardingDialog from '@/components/common/OnboardingDialog.jsx';
 import { ToastViewport } from '@/components/ui/Toast.jsx';
 import { initWarpedGrid } from '@/lib/effects/warpedGrid.js';
@@ -110,7 +109,6 @@ export default function AppShell({ children }) {
         <TopNav />
         <div className="app-shell-body">
           <main ref={mainRef} className="app-shell-main">
-            <PullToRefresh scrollContainerRef={mainRef} />
             <div key={pathname} className="ca-route-fade">
               {children}
             </div>
@@ -130,7 +128,6 @@ export default function AppShell({ children }) {
           padding: var(--space-page);
           padding-bottom: max(var(--space-page), env(safe-area-inset-bottom));
           overflow-y: auto;
-          overscroll-behavior-y: contain;
           min-width: 0;
         }
         @media (max-width: 768px) {

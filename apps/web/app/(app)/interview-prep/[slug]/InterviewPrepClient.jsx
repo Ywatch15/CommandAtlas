@@ -8,7 +8,6 @@ import TopicFilterBar from '@/components/common/TopicFilterBar.jsx';
 import QACard from '@/components/common/QACard.jsx';
 import ProgressRing from '@/components/ui/ProgressRing.jsx';
 import Card from '@/components/ui/Card.jsx';
-import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
 import { SkeletonCard, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import { parseBodySections, parseInterviewQuestions } from '@/lib/markdown.js';
@@ -424,24 +423,12 @@ export default function InterviewPrepClient({
                     label={`${topicMastered}/${topicTotal}`}
                   />
                 </div>
-                <InfiniteFeed
-                  items={items}
-                  getKey={(item) => item.cmd.slug}
-                  storageKey={`iq:${currentSlug}:${topic}`}
-                  className="flex flex-col gap-3"
-                  renderItem={(item) => renderCard(item)}
-                />
+                <div className="flex flex-col gap-3">{items.map(renderCard)}</div>
               </div>
             );
           })
         ) : (
-          <InfiniteFeed
-            items={sortedFlatItems}
-            getKey={(item) => item.cmd.slug}
-            storageKey={`iq:${currentSlug}:flat`}
-            className="flex flex-col gap-3 mb-10"
-            renderItem={(item) => renderCard(item)}
-          />
+          <div className="flex flex-col gap-3 mb-10">{sortedFlatItems.map(renderCard)}</div>
         )}
       </div>
     </AppShell>

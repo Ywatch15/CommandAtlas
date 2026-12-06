@@ -5,7 +5,6 @@ import AppShell from '@/components/layout/AppShell.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { Skeleton, useDelayedSkeleton } from '@/components/ui/Skeleton.jsx';
-import InfiniteFeed from '@/components/ui/InfiniteFeed.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import {
@@ -255,12 +254,8 @@ export default function BookmarksPageClient() {
             onAction={() => setActiveCollection('All')}
           />
         ) : (
-          <InfiniteFeed
-            items={visibleBookmarks}
-            getKey={(bm) => bm.commandSlug}
-            storageKey="bookmarks"
-            className="flex flex-col gap-3"
-            renderItem={(bm, idx) => {
+          <div className="flex flex-col gap-3">
+            {visibleBookmarks.map((bm, idx) => {
               const cmd = commandMap.get(bm.commandSlug);
               const bmCollection = bm.collection || DEFAULT_COLLECTION;
               const isDragging = draggedSlug === bm.commandSlug;
@@ -371,8 +366,8 @@ export default function BookmarksPageClient() {
                   </div>
                 </Card>
               );
-            }}
-          />
+            })}
+          </div>
         )}
       </div>
     </AppShell>
