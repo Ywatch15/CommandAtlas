@@ -44,11 +44,12 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.deepEqual(
       LEARN_LINKS.map((i) => i.label),
-      ['Learning paths', 'Workflows', 'Interview prep', 'Practice lab', 'Explain']
+      ['Learning paths', 'Workflows', 'Visualizers', 'Interview prep', 'Practice lab', 'Explain']
     );
     assert.equal(isAnyRouteActive('/learning', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/learn/git-mastery', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/workflows', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/visualizers', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/interview-prep/linux', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/practice/bash', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/explain', LEARN_LINKS), true);

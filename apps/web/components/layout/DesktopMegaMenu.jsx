@@ -137,8 +137,13 @@ export default function DesktopMegaMenu({ onOpenSearch }) {
                           : 'border-transparent hover:bg-hover hover:border-border-subtle'
                       )}
                     >
-                      <span className="text-[13px] font-medium text-text-primary leading-snug">
-                        {item.label}
+                      <span className="flex items-center gap-2 text-[13px] font-medium text-text-primary leading-snug">
+                        <span>{item.label}</span>
+                        {item.badge && (
+                          <span className="inline-flex items-center rounded-full border border-lime-400/40 bg-lime-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-lime-400">
+                            {item.badge}
+                          </span>
+                        )}
                       </span>
                       <span className="text-[11.5px] text-text-muted leading-snug truncate">
                         {item.description}
@@ -193,8 +198,13 @@ export default function DesktopMegaMenu({ onOpenSearch }) {
                           : 'border-transparent hover:bg-hover hover:border-border-subtle'
                       )}
                     >
-                      <span className="text-[13px] font-medium text-text-primary leading-snug">
-                        {item.label}
+                      <span className="flex items-center gap-2 text-[13px] font-medium text-text-primary leading-snug">
+                        <span>{item.label}</span>
+                        {item.badge && (
+                          <span className="inline-flex items-center rounded-full border border-lime-400/40 bg-lime-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-lime-400">
+                            {item.badge}
+                          </span>
+                        )}
                       </span>
                       <span className="text-[11.5px] text-text-muted leading-snug truncate">
                         {item.description}

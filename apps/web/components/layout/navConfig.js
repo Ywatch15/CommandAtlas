@@ -18,6 +18,13 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/workflows', '/workflow/'],
   },
   {
+    label: 'Visualizers',
+    href: '/visualizers',
+    badge: '40',
+    description: 'Interactive decision trees, pipelines, topologies, and state maps.',
+    matchPrefixes: ['/visualizers'],
+  },
+  {
     label: 'Interview prep',
     href: '/interview-prep/all',
     description: 'Flashcard drills and topic mastery assessments.',
