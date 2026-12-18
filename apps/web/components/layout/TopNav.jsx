@@ -119,7 +119,7 @@ export default function TopNav() {
             type="button"
             className="search-pill-desktop ca-press hidden sm:flex items-center justify-between"
             onClick={() => setIsSearchOpen(true)}
-            aria-label="Open command search palette"
+            title="Open command search palette"
           >
             <span className="search-placeholder">Search commands...</span>
             <Kbd aria-hidden="true">⌘K</Kbd>
