@@ -15,6 +15,7 @@ import Kbd from '@/components/ui/Kbd.jsx';
 import CategoryIcon from '@/components/ui/CategoryIcon.jsx';
 import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import { performSearch, loadSearchIndex } from '@/lib/search/index.js';
+import { matchError } from '@commandatlas/shared/errorMatcher.js';
 import { db } from '@/lib/db/index.js';
 import { isBookmarked, toggleBookmark } from '@/lib/db/user-data.js';
 import { getRecentVisits, navigateWithTransition } from '@/lib/recentHistory.js';
@@ -52,6 +53,8 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState([]);
   const [facetsMap, setFacetsMap] = useState({});
+  const [errorEntries, setErrorEntries] = useState([]);
+  const [errorHits, setErrorHits] = useState([]);
   const [answerHits, setAnswerHits] = useState([]);
   const [commandHits, setCommandHits] = useState([]);
   const [localCommands, setLocalCommands] = useState([]);
@@ -77,6 +80,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
       ]);
       if (!active) return;
       if (idx?.facets) setFacetsMap(idx.facets);
+      if (Array.isArray(idx?.errors)) setErrorEntries(idx.errors);
       if (cats.length > 0) setCategories(cats);
       setRecentItems((recentData.recent || []).slice(0, 5));
 
@@ -107,6 +111,20 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     if (!isOpen) return;
     const trimmed = query.trim();
     if (!trimmed) {
+      setAnswerHits([]);
+      setCommandHits([]);
+      setErrorHits([]);
+      return;
+    }
+
+    const isErrorMode = trimmed.startsWith('>');
+    const errorQuery = isErrorMode ? trimmed.slice(1).trim() : trimmed;
+    if (errorQuery && errorEntries.length > 0) {
+      setErrorHits(matchError(errorQuery, errorEntries));
+    } else {
+      setErrorHits([]);
+    }
+    if (isErrorMode) {
       setAnswerHits([]);
       setCommandHits([]);
       return;
@@ -154,7 +172,7 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
     return () => {
       isCurrent = false;
     };
-  }, [query, isOpen, localCommands, localTasks, facetsMap]);
+  }, [query, isOpen, localCommands, localTasks, facetsMap, errorEntries]);
 
   const filteredTopics = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -211,14 +229,48 @@ export default function CommandPalette({ isOpen, onClose, onOpenShortcuts }) {
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search commands, topics, pages, or paste a one-liner..."
+        placeholder='Search commands, topics, or prefix ">" to decode an error...'
       />
       <CommandList>
         <CommandEmpty>No matching commands, topics, or pages found.</CommandEmpty>
 
+        {errorHits.length > 0 && (
+          <CommandGroup heading="Decode Error">
+            {errorHits.map((hit) => (
+              <CommandItem
+                key={hit.slug}
+                value={`error-${hit.slug}-${hit.title}`}
+                onSelect={() => navigateAndClose(`/errors/${hit.slug}`)}
+              >
+                <span className="ca-cmdk-item-icon">!</span>
+                <span className="ca-cmdk-item-label">
+                  {hit.title}{' '}
+                  <span className="text-[11px] font-mono text-accent-primary ml-1">
+                    [{hit.confidence}]
+                  </span>
+                </span>
+                <CommandShortcut>{hit.tool || hit.category}</CommandShortcut>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+
         {/* Query Actions when typing */}
         {(trimmedQuery || activeCommandSlug) && (
           <CommandGroup heading="Quick Actions">
+            {trimmedQuery && !trimmedQuery.startsWith('>') && (
+              <CommandItem
+                value={`action-decode-error-${trimmedQuery}`}
+                onSelect={() => setQuery(`> ${trimmedQuery}`)}
+              >
+                <span className="ca-cmdk-item-icon">!</span>
+                <span className="ca-cmdk-item-label">
+                  Decode error <code className="ca-cmdk-inline-code">{trimmedQuery}</code>
+                </span>
+                <CommandShortcut>&gt; error</CommandShortcut>
+              </CommandItem>
+            )}
+
             {trimmedQuery && (
               <CommandItem
                 value={`action-explain-query-${trimmedQuery}`}

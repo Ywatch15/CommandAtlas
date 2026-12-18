@@ -1,13 +1,20 @@
-import { getAllCommands, getAllCategories, getAllWorkflows, getAllTasks } from '@/lib/content.js';
+import {
+  getAllCommands,
+  getAllCategories,
+  getAllWorkflows,
+  getAllTasks,
+  getAllErrors,
+} from '@/lib/content.js';
 
 export default async function sitemap() {
   const baseUrl = 'https://commandatlas.dev';
 
-  const [commands, categories, workflows, tasks] = await Promise.all([
+  const [commands, categories, workflows, tasks, errors] = await Promise.all([
     getAllCommands(),
     getAllCategories(),
     getAllWorkflows(),
     getAllTasks(),
+    getAllErrors(),
   ]);
 
   const commandUrls = commands.map((c) => ({
@@ -38,6 +45,13 @@ export default async function sitemap() {
     priority: 0.8,
   }));
 
+  const errorUrls = errors.map((errRec) => ({
+    url: `${baseUrl}/errors/${errRec.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
   return [
     {
       url: baseUrl,
@@ -65,6 +79,7 @@ export default async function sitemap() {
     },
     ...categoryUrls,
     ...taskUrls,
+    ...errorUrls,
     ...commandUrls,
     ...workflowUrls,
   ];

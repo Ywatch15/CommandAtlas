@@ -9,6 +9,7 @@ async function getBasePaths() {
     return {
       packsDir: path.resolve(process.cwd(), 'public', 'packs', 'commands'),
       taskPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'tasks'),
+      errorPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'errors'),
       manifestPath: publicManifest,
     };
   } catch {
@@ -16,6 +17,7 @@ async function getBasePaths() {
     return {
       packsDir: path.join(rootGenerated, 'packs', 'commands'),
       taskPacksDir: path.join(rootGenerated, 'packs', 'tasks'),
+      errorPacksDir: path.join(rootGenerated, 'packs', 'errors'),
       manifestPath: path.join(rootGenerated, 'manifests', 'latest.json'),
     };
   }
@@ -131,4 +133,44 @@ export async function getAllTasks() {
 export async function getTaskBySlug(slug) {
   const tasks = await getAllTasks();
   return tasks.find((t) => t.slug === slug) || null;
+}
+
+async function loadAllErrorPacks() {
+  try {
+    const { errorPacksDir, manifestPath } = await getBasePaths();
+    const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
+    const packs = [];
+    for (const entry of manifest.errorPacks || []) {
+      const packPath = path.join(errorPacksDir, `${entry.packId}.json`);
+      try {
+        const packData = JSON.parse(await fs.readFile(packPath, 'utf-8'));
+        packs.push(packData);
+      } catch {
+        // Error pack missing
+      }
+    }
+    return packs;
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllErrors() {
+  const packs = await loadAllErrorPacks();
+  const errors = [];
+  const seen = new Set();
+  for (const pack of packs) {
+    for (const errRec of pack.errors || []) {
+      if (!seen.has(errRec.slug)) {
+        seen.add(errRec.slug);
+        errors.push(errRec);
+      }
+    }
+  }
+  return errors.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+export async function getErrorBySlug(slug) {
+  const errors = await getAllErrors();
+  return errors.find((e) => e.slug === slug) || null;
 }

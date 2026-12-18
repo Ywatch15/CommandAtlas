@@ -281,3 +281,87 @@ export async function getTaskPackStatus() {
     };
   });
 }
+
+/**
+ * Downloads and installs an Error Decoder pack into IndexedDB.
+ */
+export async function downloadAndInstallErrorPack(packId, options = {}) {
+  const { onProgress } = options;
+  const manifest = await fetchManifest();
+  const errMeta = (manifest.errorPacks || []).find((p) => p.packId === packId);
+  if (!errMeta) {
+    throw new Error(`Error pack ${packId} not found in manifest`);
+  }
+
+  const recordKey = `errors:${packId}`;
+  const existing = await db.packs.get(recordKey);
+  if (existing && existing.version === errMeta.version) {
+    return;
+  }
+
+  const res = await fetch(errMeta.url);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch error pack at ${errMeta.url}`);
+  }
+  const text = await res.text();
+  const isValid = await verifyChecksum(text, errMeta.checksum);
+  if (!isValid) {
+    throw new Error(`Integrity check failed for error pack ${packId}`);
+  }
+
+  const data = JSON.parse(text);
+  const errors = data.errors || [];
+  const total = errors.length;
+  let completed = 0;
+
+  for (let i = 0; i < errors.length; i += CHUNK_SIZE) {
+    const batch = errors.slice(i, i + CHUNK_SIZE);
+    await db.transaction('rw', [db.errors], async () => {
+      for (const errRec of batch) await db.errors.put(errRec);
+    });
+    completed += batch.length;
+    if (onProgress) onProgress(completed, total);
+  }
+
+  await db.packs.put({
+    packId: recordKey,
+    version: errMeta.version,
+    installedAt: new Date().toISOString(),
+  });
+
+  if (onProgress) onProgress(total, total);
+}
+
+/**
+ * Removes an Error pack's records from IndexedDB.
+ */
+export async function removeErrorPack(packId) {
+  const errors = await db.errors.where('category').startsWith(packId).toArray();
+  const slugs = errors.map((e) => e.slug);
+  for (let i = 0; i < slugs.length; i += CHUNK_SIZE) {
+    await db.errors.bulkDelete(slugs.slice(i, i + CHUNK_SIZE));
+  }
+  await db.packs.delete(`errors:${packId}`);
+}
+
+/**
+ * Checks manifest errorPacks vs installed error packs in IndexedDB.
+ */
+export async function getErrorPackStatus() {
+  const manifest = await fetchManifest();
+  const installed = await getInstalledPacks();
+  const installedMap = new Map(installed.map((p) => [p.packId, p]));
+
+  return (manifest.errorPacks || []).map((p) => {
+    const inst = installedMap.get(`errors:${p.packId}`);
+    return {
+      packId: p.packId,
+      availableVersion: p.version,
+      installedVersion: inst ? inst.version : null,
+      isInstalled: !!inst,
+      isUpdateAvailable: inst ? inst.version < p.version : false,
+      size: p.size || 0,
+      count: p.count || 0,
+    };
+  });
+}

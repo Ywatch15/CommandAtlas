@@ -15,6 +15,9 @@ import {
   getTaskPackStatus,
   downloadAndInstallTaskPack,
   removeTaskPack,
+  getErrorPackStatus,
+  downloadAndInstallErrorPack,
+  removeErrorPack,
 } from '@/lib/db/packs.js';
 import { openOnboardingWizard } from '@/lib/onboarding.js';
 
@@ -27,6 +30,7 @@ function formatBytes(bytes) {
 export default function SettingsPageClient() {
   const [packs, setPacks] = useState([]);
   const [taskPacks, setTaskPacks] = useState([]);
+  const [errorPacks, setErrorPacks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [manifestError, setManifestError] = useState('');
   const [activeOp, setActiveOp] = useState(null); // { key, action, progress, error }
@@ -49,9 +53,14 @@ export default function SettingsPageClient() {
     setLoading(true);
     setManifestError('');
     try {
-      const [cmdStatus, tStatus] = await Promise.all([getPackStatus(), getTaskPackStatus()]);
+      const [cmdStatus, tStatus, eStatus] = await Promise.all([
+        getPackStatus(),
+        getTaskPackStatus(),
+        getErrorPackStatus(),
+      ]);
       setPacks(cmdStatus);
       setTaskPacks(tStatus);
+      setErrorPacks(eStatus);
       await refreshStorageEstimate();
     } catch {
       setManifestError('Unable to fetch pack manifest (you may be offline).');
@@ -68,7 +77,12 @@ export default function SettingsPageClient() {
     const key = `${kind}:${packId}`;
     setActiveOp({ key, action: 'installing', progress: 0, receivedBytes: 0, totalBytes: 0 });
     try {
-      const fn = kind === 'task' ? downloadAndInstallTaskPack : downloadAndInstallPack;
+      const fn =
+        kind === 'task'
+          ? downloadAndInstallTaskPack
+          : kind === 'error'
+            ? downloadAndInstallErrorPack
+            : downloadAndInstallPack;
       await fn(packId, {
         onByteProgress: (receivedBytes, totalBytes) => {
           setActiveOp((prev) => {
@@ -93,7 +107,7 @@ export default function SettingsPageClient() {
       });
       await loadPacks();
       showToast({
-        title: `Installed ${kind === 'task' ? 'task' : ''} ${packId} pack`.replace(/\s+/g, ' '),
+        title: `Installed ${kind === 'command' ? '' : kind} ${packId} pack`.replace(/\s+/g, ' '),
         description: 'Available for offline search and browsing.',
         variant: 'success',
       });
@@ -108,7 +122,7 @@ export default function SettingsPageClient() {
     const key = `${kind}:${packId}`;
     setActiveOp({ key, action: 'removing', progress: 0 });
     try {
-      const fn = kind === 'task' ? removeTaskPack : removePack;
+      const fn = kind === 'task' ? removeTaskPack : kind === 'error' ? removeErrorPack : removePack;
       await fn(packId);
       await loadPacks();
       showToast({ title: `Removed ${packId} pack` });
@@ -131,8 +145,14 @@ export default function SettingsPageClient() {
     }
   };
 
+  const handleInstallAllErrors = async () => {
+    for (const pack of errorPacks.filter((p) => !p.isInstalled)) {
+      await handleInstall(pack.packId, 'error');
+    }
+  };
+
   const storageSummary = useMemo(() => {
-    const combined = [...packs, ...taskPacks];
+    const combined = [...packs, ...taskPacks, ...errorPacks];
     const installedPacks = combined.filter((p) => p.isInstalled);
     const installedBytes = installedPacks.reduce((sum, p) => sum + (p.size || 0), 0);
     const totalBytes = combined.reduce((sum, p) => sum + (p.size || 0), 0);
@@ -144,7 +164,7 @@ export default function SettingsPageClient() {
       totalBytes,
       pct,
     };
-  }, [packs, taskPacks]);
+  }, [packs, taskPacks, errorPacks]);
 
   const renderPackRow = (pack, kind) => {
     const key = `${kind}:${pack.packId}`;
@@ -341,6 +361,35 @@ export default function SettingsPageClient() {
             </div>
             <div className="flex flex-col gap-2.5">
               {taskPacks.map((tp) => renderPackRow(tp, 'task'))}
+            </div>
+          </section>
+        )}
+
+        {/* Error Decoder Packs */}
+        {!loading && !manifestError && errorPacks.length > 0 && (
+          <section aria-label="Offline error packs" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[19px] font-medium text-text-primary m-0">
+                  Error Decoder Packs
+                </h2>
+                <p className="text-[13px] text-text-secondary mt-0.5 mb-0">
+                  Download error decoder guides (`/errors/*`) for instant offline troubleshooting.
+                </p>
+              </div>
+              {errorPacks.some((p) => !p.isInstalled) && (
+                <button
+                  type="button"
+                  onClick={handleInstallAllErrors}
+                  disabled={Boolean(activeOp)}
+                  className="ca-press ca-btn-primary min-h-[40px] px-4 py-1.5 rounded-[var(--radius-sm)] text-[13px] font-medium cursor-pointer disabled:opacity-50"
+                >
+                  Install All Error Packs
+                </button>
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {errorPacks.map((ep) => renderPackRow(ep, 'error'))}
             </div>
           </section>
         )}

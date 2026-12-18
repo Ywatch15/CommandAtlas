@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import AppShell from '@/components/layout/AppShell.jsx';
 import SearchBar from '@/components/search/SearchBar.jsx';
+import ErrorDecoderBox from '@/components/errors/ErrorDecoderBox.jsx';
 import SearchResultRow from '@/components/search/SearchResultRow.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import FacetSidebar from '@/components/search/FacetSidebar.jsx';
@@ -206,6 +207,9 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             Search Commands &amp; Answers
           </h1>
           <SearchBar value={query} onChange={handleQueryChange} />
+          <div className="mt-4">
+            <ErrorDecoderBox compact />
+          </div>
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 md:gap-6 items-stretch md:items-start w-full">

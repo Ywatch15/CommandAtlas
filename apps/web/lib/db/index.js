@@ -22,3 +22,7 @@ db.version(2).stores({
 db.version(3).stores({
   tasks: 'slug, category',
 });
+
+db.version(4).stores({
+  errors: 'slug, category',
+});

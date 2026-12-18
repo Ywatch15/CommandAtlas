@@ -10,6 +10,7 @@ import Kbd from '@/components/ui/Kbd.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import RiftBoundary from '@/components/home/RiftBoundary.jsx';
+import ErrorDecoderBox from '@/components/errors/ErrorDecoderBox.jsx';
 import {
   DISPLAY_PREFS_EVENT,
   loadDisplayPrefs,
@@ -271,6 +272,11 @@ export default function HomePageClient({
               />
             </div>
           )}
+        </section>
+
+        {/* Error Decoder (Paste an Error) */}
+        <section aria-label="Error decoder" className="mb-8">
+          <ErrorDecoderBox compact />
         </section>
 
         {/* Continue Where You Left Off + Recently Viewed (Local Only) */}

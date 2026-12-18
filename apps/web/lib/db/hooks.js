@@ -232,3 +232,45 @@ export function useIndexedDBTask(slug, staticTask, staticAllCategories = []) {
 
   return { task, allCategories, loading };
 }
+
+export function useIndexedDBError(slug, staticError, staticAllCategories = []) {
+  const [errorRecord, setErrorRecord] = useState(staticError);
+  const [allCategories, setAllCategories] = useState(staticAllCategories || []);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      const offline = isClientOffline();
+      try {
+        const [localErr, localAllCats] = await Promise.all([
+          db.errors.get(slug),
+          db.categories.toArray(),
+        ]);
+
+        if (!active) return;
+
+        setErrorRecord(offline ? localErr || null : localErr || staticError);
+        setAllCategories(resolveCatalogItems(staticAllCategories, localAllCats, offline));
+      } catch {
+        if (!active) return;
+        if (offline) {
+          setErrorRecord(null);
+          setAllCategories([]);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    load();
+    const unsub = subscribeOnlineStatus(load);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [slug, staticError, staticAllCategories]);
+
+  return { errorRecord, allCategories, loading };
+}
