@@ -70,22 +70,24 @@ export function normaliseErrorInput(raw) {
   s = s.replace(/<x>/g, PLACEHOLDER);
 
   // Quoted strings (double, single, backtick) -> placeholder
-  s = s.replace(/"(?:[^"\\]|\\.)*"/g, ` ${PLACEHOLDER} `);
-  s = s.replace(/'(?:[^'\\]|\\.)*'/g, ` ${PLACEHOLDER} `);
-  s = s.replace(/`(?:[^`\\]|\\.)*`/g, ` ${PLACEHOLDER} `);
+  s = s.replace(/"(?:[^"\\]|\\.)*"/g, PLACEHOLDER);
+  s = s.replace(/'(?:[^'\\]|\\.)*'/g, PLACEHOLDER);
+  s = s.replace(/`(?:[^`\\]|\\.)*`/g, PLACEHOLDER);
 
   // Windows UNC & drive paths (e.g. C:\Users\foo\bar.txt, \\server\share\file)
-  s = s.replace(/(?:[a-z]:\\|\\\\)[^\s'"`),;]+/g, ` ${PLACEHOLDER} `);
+  s = s.replace(/(?:[a-z]:\\|\\\\)[^\s'"`),;]+/g, PLACEHOLDER);
 
   // Unix absolute / relative paths (e.g. /var/log/syslog, ./foo/bar, ~/.ssh/id_ed25519)
-  // Avoid clobbering URLs' scheme or simple flags; match ~/... or ./../... or /seg/seg or /seg
-  s = s.replace(/(?:~|\.{1,2})?\/(?:[\w.@-]+\/)*[\w.@-]+/g, ` ${PLACEHOLDER} `);
+  s = s.replace(/(?:~|\.{1,2})?\/(?:[\w.@-]+\/)*[\w.@-]+/g, PLACEHOLDER);
 
   // UUIDs
   s = s.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, PLACEHOLDER);
 
   // IPv4 (with optional :port)
   s = s.replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, PLACEHOLDER);
+
+  // user@host -> <x>@<x>
+  s = s.replace(new RegExp(`[a-z0-9._-]+@${PLACEHOLDER}`, 'g'), `${PLACEHOLDER}@${PLACEHOLDER}`);
 
   // Hex hashes / addresses (7+ hex chars, optional 0x prefix)
   s = s.replace(/\b(?:0x)?[0-9a-f]{7,}\b/g, (match) =>
@@ -172,7 +174,9 @@ function isMeaningfulContainment(shorter, longer) {
   const stripped = shorter.replace(/<x>/g, '').trim();
   if (stripped.length < 8) return false;
   const tokens = tokenizeErrorWords(shorter);
-  if (tokens.length < 2) return false;
+  if (tokens.length < 2 && !(tokens.length === 1 && tokens[0].length >= 9)) {
+    return false;
+  }
   return longer.includes(shorter);
 }
 

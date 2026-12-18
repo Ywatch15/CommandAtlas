@@ -7,7 +7,7 @@ platforms: [any]
 difficulty: intermediate
 signatures:
   - "CrashLoopBackOff"
-  - "Back-off restarting failed container <x> in pod <x>"
+  - "Back-off restarting failed container"
   - "OOMKilled"
 alsoSeenAs:
   - "kubernetes pod keeps restarting in CrashLoopBackOff"

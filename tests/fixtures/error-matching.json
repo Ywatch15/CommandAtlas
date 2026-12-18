@@ -1,0 +1,440 @@
+{
+  "positive": [
+    {
+      "input": "alex@203.0.113.10: Permission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "ubuntu@54.182.19.44: Permission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "ec2-user@prod-bastion.internal: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "Permission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "debug1: Authentications that can continue: publickey\ndebug1: No more authentication methods to try.\nroot@10.0.4.12: Permission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "\u001b[31mgit@github.com: Permission denied (publickey).\u001b[0m",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "ssh -i C:\\Users\\alex\\.ssh\\id_ed25519 deploy@192.168.1.50\ndeploy@192.168.1.50: Permission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "No more authentication methods to try.",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "ssh fails to log in with publickey error",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "remote server refuses ssh key authentication",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+    {
+      "input": "fatal: Could not read from remote repository.\nPlease make sure you have the correct access rights\nPermission denied (publickey).",
+      "expectedSlug": "err-ssh-permission-denied-publickey"
+    },
+
+    {
+      "input": "fatal: not a git repository (or any of the parent directories): .git",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "fatal: not a git repository (or any parent up to mount point /home/alex)",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "fatal: not a git repository (or any parent up to mount point /mnt/c/Users/dev)",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "fatal: this operation must be run in a work tree",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "\u001b[1;31mfatal: not a git repository (or any of the parent directories): .git\u001b[0m",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "$ git status\nfatal: not a git repository (or any of the parent directories): .git",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "git : fatal: not a git repository (or any of the parent directories): .git\nAt line:1 char:1",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "fatal: not a git repository (or any parent up to mount point /srv/builds)",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "git says current folder is not a git repo",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+    {
+      "input": "missing .git folder in repository",
+      "expectedSlug": "err-git-not-a-git-repository"
+    },
+
+    {
+      "input": "No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "write error: No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "mkdir: cannot create directory '/var/lib/docker/tmp': No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "mkdir: cannot create directory '/tmp/build-98124': No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "Error: ENOSPC: no space left on device, write",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "tar: /backups/app-2026-12-18.tar.gz: Cannot write: No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "OSError: [Errno 28] No space left on device\n  File \"/app/worker.py\", line 44, in flush\n    f.write(buf)",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "cat: write error: No space left on device",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "enospc error when writing files or installing packages",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+    {
+      "input": "disk is 100 percent full",
+      "expectedSlug": "err-no-space-left-on-device"
+    },
+
+    {
+      "input": "bash: ./deploy.sh: Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "bash: /usr/local/bin/mytool: Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "Error: EACCES: permission denied, open '/data/state.json'",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "EACCES: permission denied, open 'C:\\ProgramData\\app\\config.json'\n    at Object.openSync (node:fs:581:18)",
+      "expectedSlug": "err-permission-denied"
+    },
+    { "input": "Access is denied.", "expectedSlug": "err-permission-denied" },
+    {
+      "input": "touch: cannot touch '/etc/nginx/conf.d/app.conf': Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "cp: cannot create regular file '/var/www/html/index.html': Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "cat: /etc/shadow: Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "cannot open '/root/secret.txt' for reading: Permission denied",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "eacces permission denied when running script or opening file",
+      "expectedSlug": "err-permission-denied"
+    },
+    {
+      "input": "cannot execute binary or script without chmod +x",
+      "expectedSlug": "err-permission-denied"
+    },
+
+    {
+      "input": "bash: kubectl: command not found",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "bash: jq: command not found",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "zsh: command not found: nvm",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "zsh: command not found: poetry",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "'python3' is not recognized as an internal or external command,\noperable program or batch file.",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "terraform : The term 'terraform' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "nonexistent_cmd_xyz : The term 'nonexistent_cmd_xyz' is not recognized as the name of a cmdlet, function, script file, or operable program.\nAt line:1 char:1",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "\u001b[33mbash: docker-compose: command not found\u001b[0m",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "executable not in PATH environment variable",
+      "expectedSlug": "err-command-not-found"
+    },
+    {
+      "input": "exit code 127 command not found",
+      "expectedSlug": "err-command-not-found"
+    },
+
+    {
+      "input": "Error: listen EADDRINUSE: address already in use :::3000",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "Error: listen EADDRINUSE: address already in use 127.0.0.1:8080\n    at Server.setupListenHandle (node:net:1898:16)",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "OSError: [Errno 98] Address already in use",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "nginx: [emerg] bind() to 0.0.0.0:443 failed (98: Address already in use)",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "listen tcp :8080: bind: address already in use",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "listen tcp 127.0.0.1:5432: bind: address already in use",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "port is already in use by another process",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "server fails to start because port 3000 or 8080 is busy",
+      "expectedSlug": "err-address-already-in-use"
+    },
+    {
+      "input": "eaddrinuse when starting node python or nginx",
+      "expectedSlug": "err-address-already-in-use"
+    },
+
+    {
+      "input": "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "Cannot connect to the Docker daemon at unix:///Users/alex/.docker/run/docker.sock. Is the docker daemon running?",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "Cannot connect to the Docker daemon at tcp://127.0.0.1:2375. Is the docker daemon running?",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.45/containers/json\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "docker: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?.",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "docker daemon is not running",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "cannot connect to docker.sock",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "docker desktop linux engine pipe not found on windows",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+    {
+      "input": "docker ps fails because docker service is stopped",
+      "expectedSlug": "err-docker-daemon-not-running"
+    },
+
+    {
+      "input": "myapp-6d9f8c7b4-xk2pq    0/1     CrashLoopBackOff   5 (38s ago)     4m    10.244.2.19   worker-02",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    { "input": "CrashLoopBackOff", "expectedSlug": "err-k8s-crashloopbackoff" },
+    {
+      "input": "Warning  BackOff  2m (x8 over 5m)  kubelet  Back-off restarting failed container api in pod api-7f8b9c-abcde_default(a1b2c3d4-1111-2222-3333-444455556666)",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    {
+      "input": "Back-off restarting failed container worker in pod worker-0",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    {
+      "input": "Last State:     Terminated\n      Reason:       OOMKilled\n      Exit Code:    137",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    { "input": "OOMKilled", "expectedSlug": "err-k8s-crashloopbackoff" },
+    {
+      "input": "kubernetes pod keeps restarting in CrashLoopBackOff",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    {
+      "input": "container exits immediately after starting in k8s",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    {
+      "input": "pod terminated with exit code 1 or 137",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+    {
+      "input": "NAME                     READY   STATUS             RESTARTS   AGE\nbilling-5f8d9c7b6-9x2pq  0/1     CrashLoopBackOff   12         19m",
+      "expectedSlug": "err-k8s-crashloopbackoff"
+    },
+
+    { "input": "ImagePullBackOff", "expectedSlug": "err-k8s-imagepullbackoff" },
+    { "input": "ErrImagePull", "expectedSlug": "err-k8s-imagepullbackoff" },
+    {
+      "input": "myapp-6d9f8c7b4-p3q8w    0/1     ImagePullBackOff   0               4m    10.244.1.14   worker-01",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "myapp-6d9f8c7b4-p3q8w    0/1     ErrImagePull       0               1m    10.244.1.14   worker-01",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "Warning  Failed  42s  kubelet  Failed to pull image \"ghcr.io/org/myapp:v2.4.1\": rpc error: code = NotFound desc = failed to pull and unpack image",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "Warning  BackOff  1m  kubelet  Back-off pulling image \"nginx:1.99.9-alpine\"",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "Failed to pull image \"123456789012.dkr.ecr.us-east-1.amazonaws.com/api:latest\": rpc error: code = Unknown",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "kubernetes cannot pull container image",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "pod stuck in ImagePullBackOff or ErrImagePull",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+    {
+      "input": "manifest unknown or unauthorized when pulling image in k8s",
+      "expectedSlug": "err-k8s-imagepullbackoff"
+    },
+
+    {
+      "input": "The connection to the server localhost:8080 was refused - did you specify the right host or port?",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "The connection to the server 192.168.49.2:8443 was refused - did you specify the right host or port?",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "Unable to connect to the server: dial tcp 127.0.0.1:6443: connect: connection refused",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "Unable to connect to the server: dial tcp 10.0.0.15:6443: connect: connection refused",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "Get \"http://localhost:8080/api?timeout=32s\": dial tcp 127.0.0.1:8080: connect: connection refused",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "E1218 09:30:12.114021   14210 memcache.go:265] couldn't get current server API group list: Get \"http://localhost:8080/api?timeout=32s\": dial tcp 127.0.0.1:8080: connect: connection refused",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "kubectl defaults to localhost 8080 and fails",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "missing kubeconfig file for kubectl",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "kubectl cannot connect to kubernetes api server",
+      "expectedSlug": "err-kubectl-connection-refused"
+    },
+    {
+      "input": "Unable to connect to the server: dial tcp [::1]:8080: connect: connection refused",
+      "expectedSlug": "err-kubectl-connection-refused"
+    }
+  ],
+  "negative": [
+    "",
+    "   ",
+    "hello world",
+    "how do i list files in linux",
+    "git commit -m 'initial commit'",
+    "npm run build completed successfully in 12s",
+    "200 OK GET /api/health 1ms",
+    "something went wrong please help",
+    "my computer is slow today",
+    "at Object.openSync (node:fs:581:18)",
+    "at Module._compile (node:internal/modules/cjs/loader:1364:14)",
+    "Traceback (most recent call last):",
+    "  File \"/app/main.py\", line 12, in <module>",
+    "TypeError: Cannot read properties of undefined (reading 'map')",
+    "ReferenceError: fooBarBaz is not defined",
+    "NullPointerException at com.example.Service.run",
+    "404 Not Found nginx/1.24.0",
+    "502 Bad Gateway upstream prematurely closed connection",
+    "SyntaxError: Unexpected token '}' in JSON at position 42",
+    "SSL certificate problem: unable to get local issuer certificate",
+    "psql: error: connection to server at 127.0.0.1, port 5432 failed: FATAL: password authentication failed",
+    "ModuleNotFoundError: No module named 'requests'",
+    "java.lang.OutOfMemoryError: Java heap space",
+    "Segmentation fault (core dumped)",
+    "429 Too Many Requests Retry-After: 60",
+    "sudo: a password is required",
+    "docker build -t myapp:latest .",
+    "kubectl get pods --all-namespaces",
+    "warning: LF will be replaced by CRLF the next time Git touches it",
+    "Already up to date.",
+    "Everything up-to-date",
+    "   ^~~~"
+  ]
+}

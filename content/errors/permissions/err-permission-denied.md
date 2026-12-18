@@ -7,9 +7,10 @@ platforms: [any]
 difficulty: beginner
 signatures:
   - "bash: <x>: Permission denied"
+  - "<x>: Permission denied"
+  - "<x>: cannot <x>: Permission denied"
   - "EACCES: permission denied, open <x>"
   - "Access is denied."
-  - "cannot open <x> for reading: Permission denied"
   - "cannot create regular file <x>: Permission denied"
 alsoSeenAs:
   - "eacces permission denied when running script or opening file"
