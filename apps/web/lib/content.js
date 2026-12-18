@@ -217,3 +217,19 @@ export async function getBuilderByCommand(slug) {
   const builders = await getAllBuilders();
   return builders.find((b) => (b.command || b.slug) === slug) || null;
 }
+
+export async function getAtlasData() {
+  try {
+    const publicAtlas = path.resolve(process.cwd(), 'public', 'atlas.json');
+    try {
+      const raw = await fs.readFile(publicAtlas, 'utf-8');
+      return JSON.parse(raw);
+    } catch {
+      const rootAtlas = path.resolve(process.cwd(), '..', '..', 'generated', 'atlas.json');
+      const raw = await fs.readFile(rootAtlas, 'utf-8');
+      return JSON.parse(raw);
+    }
+  } catch {
+    return { width: 840, height: 540, nodes: [], edges: [], badges: [] };
+  }
+}

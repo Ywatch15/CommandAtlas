@@ -43,6 +43,12 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/review'],
   },
   {
+    label: 'Mastery atlas',
+    href: '/atlas',
+    description: '21-topic constellation map, mastery breakdown, streak & badges.',
+    matchPrefixes: ['/atlas'],
+  },
+  {
     label: 'Explain',
     href: '/explain',
     description: 'Deconstruct flags, pipes, and destructive options.',
@@ -88,6 +94,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Interview', href: '/interview-prep' },
   { label: 'Practice', href: '/practice' },
   { label: 'Review', href: '/review' },
+  { label: 'Atlas', href: '/atlas' },
   { label: 'Learning', href: '/learning' },
   { label: 'Workflows', href: '/workflows' },
   { label: 'Errors', href: '/errors' },

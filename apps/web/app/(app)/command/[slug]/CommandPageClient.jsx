@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import CommandHeader from '@/components/command/CommandHeader.jsx';
@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/Sheet.jsx';
 import { showToast } from '@/components/ui/Toast.jsx';
 import ReadingProgressBar from '@/components/ui/ReadingProgressBar.jsx';
+import { recordCommandView20s } from '@/lib/db/atlas.js';
 import {
   Skeleton,
   SkeletonText,
@@ -115,6 +116,18 @@ export default function CommandPageClient({
   const { command, loading } = useIndexedDBCommand(slug, staticCommand, staticAllCategories);
   const showSkeleton = useDelayedSkeleton(loading && !command, 150);
   const [tocSheetOpen, setTocSheetOpen] = useState(false);
+
+  // Record 20+ second command view for Mastery Atlas & Streak
+  useEffect(() => {
+    if (!slug || !command) return undefined;
+    const topic = command.frontmatter?.category || command.category || '';
+    const timer = setTimeout(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        recordCommandView20s(slug, topic).catch(() => {});
+      }
+    }, 20000);
+    return () => clearTimeout(timer);
+  }, [slug, command]);
 
   const syntaxPreviewCode = command
     ? extractCodeBlock(parseBodySections(command.body || '')['Syntax'] || '')

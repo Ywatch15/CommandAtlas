@@ -29,6 +29,7 @@ const CORE_PAGES = [
   { label: 'Practice Labs', href: '/practice', shortcut: 'g p', icon: '>_ ' },
   { label: 'Interview Prep', href: '/interview-prep', shortcut: 'g i', icon: '?' },
   { label: 'Review Deck', href: '/review', shortcut: '/review', icon: '↻' },
+  { label: 'Mastery Atlas', href: '/atlas', shortcut: '/atlas', icon: '✦' },
   { label: 'Compare Commands', href: '/compare', shortcut: '/compare', icon: '⇄' },
   { label: 'Error Decoder', href: '/errors', shortcut: '/errors', icon: '!' },
   { label: 'Learning Paths', href: '/learning', shortcut: '/learning', icon: '★' },
