@@ -24,11 +24,12 @@
     "test:integration": "node --test apps/web/tests/api-auth.test.js",
     "test:content": "node --test scripts/tests/link-graph.test.js",
     "test:security": "node --test tests/security/*.test.js",
+    "test:smoke": "node apps/web/tests/e2e-smoke.mjs",
     "lint": "eslint . --ext .js,.jsx",
     "lint:fix": "eslint . --ext .js,.jsx --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run lint && npm run format:check && npm test && npm run test:security",
+    "verify": "npm run lint && npm run format:check && npm test && npm run test:security && npm run build:web",
     "prepare": "husky || true"
   },
   "devDependencies": {

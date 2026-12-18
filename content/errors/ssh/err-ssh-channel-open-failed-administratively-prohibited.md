@@ -15,7 +15,7 @@ alsoSeenAs:
 - administratively prohibited open failed
 commands: [ssh, sshd]
 relatedTasks: []
-relatedErrors: [err-ssh-remote-port-forwarding-failed, err-ssh-bind-address-already-in-use, err-ssh-connection-refused]
+relatedErrors: [err-ssh-bind-address-already-in-use, err-ssh-connection-refused]
 status: draft
 ---
 

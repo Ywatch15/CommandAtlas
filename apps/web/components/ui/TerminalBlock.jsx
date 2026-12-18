@@ -217,7 +217,10 @@ export default function TerminalBlock({
       </div>
 
       {/* Code Content */}
-      <pre className="m-0 py-3.5 overflow-x-auto font-mono text-[13.5px] leading-[1.6]">
+      <pre
+        tabIndex={0}
+        className="m-0 py-3.5 overflow-x-auto font-mono text-[13.5px] leading-[1.6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary"
+      >
         <code className={`language-${language} block`}>
           {lines.map((line, lineIdx) => {
             const lineNum = lineIdx + 1;

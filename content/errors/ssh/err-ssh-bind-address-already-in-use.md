@@ -15,7 +15,7 @@ alsoSeenAs:
 - port conflict on ssh tunnel
 commands: [ssh, autossh]
 relatedTasks: []
-relatedErrors: [err-ssh-remote-port-forwarding-failed, err-ssh-channel-open-failed-administratively-prohibited]
+relatedErrors: [err-ssh-channel-open-failed-administratively-prohibited]
 status: draft
 ---
 
