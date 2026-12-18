@@ -6,6 +6,7 @@ apps/web/.next-verify/
 apps/web/public/packs/
 apps/web/public/search-index/
 apps/web/public/manifests/
+apps/web/public/atlas.json
 node_modules/
 **/node_modules/
 content/**
