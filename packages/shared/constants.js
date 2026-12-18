@@ -150,6 +150,35 @@ export const REQUIRED_TASK_SECTIONS = Object.freeze([
   'See also',
 ]);
 
+// ── Error decoder constants & schema (CONTENT_GUIDELINES.md §6c / §7c) ────────
+export const ERROR_SLUG_PREFIX = 'err-';
+export const MIN_ERROR_SIGNATURES = 1;
+export const MAX_ERROR_SIGNATURES = 6;
+export const MIN_ERROR_ALSO_SEEN_AS = 3;
+export const MAX_ERROR_ALSO_SEEN_AS = 8;
+
+export const REQUIRED_ERROR_FIELDS = Object.freeze([
+  'slug',
+  'title',
+  'tool',
+  'category',
+  'platforms',
+  'difficulty',
+  'signatures',
+  'alsoSeenAs',
+  'commands',
+  'status',
+]);
+
+export const REQUIRED_ERROR_SECTIONS = Object.freeze([
+  'What it means',
+  'Likely causes',
+  'How to fix it',
+  'See also',
+]);
+
+export const OPTIONAL_ERROR_SECTIONS = Object.freeze(['Platform notes', 'Prevent it']);
+
 // ── Required command body sections (CONTENT_GUIDELINES.md §7) ─────────────────
 // Order is enforced — the pipeline checks both presence AND sequence.
 export const REQUIRED_COMMAND_SECTIONS = Object.freeze([

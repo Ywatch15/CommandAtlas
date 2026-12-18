@@ -62,7 +62,7 @@ export default async function genSearch(context, _options) {
   const searchDir = path.join(context.generatedDir, 'search-index');
   await fs.mkdir(searchDir, { recursive: true });
 
-  const globalIndex = { tokens: {}, trigrams: {}, facets: {}, synonyms: {} };
+  const globalIndex = { tokens: {}, trigrams: {}, facets: {}, synonyms: {}, errors: [] };
   const perPackIndexes = new Map();
 
   // Load curated synonyms map if present (validated in stage 03)
@@ -142,6 +142,41 @@ export default async function genSearch(context, _options) {
             tags: fm.tags || [],
           };
         }
+      }
+      continue;
+    }
+
+    if (record.type === 'error') {
+      const topCategory = (fm.category || record.category || '').split('/')[0];
+      globalIndex.errors.push({
+        slug,
+        title: fm.title || slug,
+        tool: fm.tool || '',
+        category: topCategory,
+        signatures: Array.isArray(fm.signatures) ? fm.signatures : [],
+        alsoSeenAs: Array.isArray(fm.alsoSeenAs) ? fm.alsoSeenAs : [],
+      });
+
+      for (const phrase of [
+        fm.title || '',
+        fm.tool || '',
+        ...(Array.isArray(fm.signatures) ? fm.signatures : []),
+        ...(Array.isArray(fm.alsoSeenAs) ? fm.alsoSeenAs : []),
+      ]) {
+        for (const t of tokenizeText(phrase)) {
+          addTokenToIndex(packIdx, t, slug, FIELD_BOOST.INTENT_PHRASES);
+        }
+      }
+
+      if (!packIdx.facets[slug]) {
+        packIdx.facets[slug] = {
+          type: 'error',
+          title: fm.title || slug,
+          tool: fm.tool || '',
+          category: topCategory,
+          difficulty: fm.difficulty,
+          platforms: fm.platforms || [],
+        };
       }
       continue;
     }
@@ -246,6 +281,9 @@ export default async function genSearch(context, _options) {
       }
       result.synonyms = sortedSyn;
     }
+    if (Array.isArray(indexObj.errors) && indexObj.errors.length > 0) {
+      result.errors = [...indexObj.errors].sort((a, b) => a.slug.localeCompare(b.slug));
+    }
     return result;
   }
 
@@ -275,14 +313,20 @@ export default async function genSearch(context, _options) {
     await fs.writeFile(packIdxPath, JSON.stringify(sortIndexObject(packIdx)), 'utf-8');
   }
 
+  const errorIndexJson = JSON.stringify(sortedGlobalIndex.errors || []);
+  const errorRawBytes = Buffer.byteLength(errorIndexJson, 'utf-8');
+  const errorGzipBytes = zlib.gzipSync(Buffer.from(errorIndexJson, 'utf-8')).length;
+
   context.searchIndexes = perPackIndexes;
   context.globalSearchIndex = globalIndex;
   context.globalSearchStats = {
     rawBytes,
     gzipBytes,
+    errorRawBytes,
+    errorGzipBytes,
     budgetBytes: GLOBAL_SEARCH_INDEX_BUDGET_BYTES,
   };
   process.stdout.write(
-    ` → search indexes generated (${perPackIndexes.size} pack(s), global ${(gzipBytes / 1024).toFixed(1)}KB gzip / ${(rawBytes / 1024).toFixed(1)}KB raw)`
+    ` → search indexes generated (${perPackIndexes.size} pack(s), global ${(gzipBytes / 1024).toFixed(1)}KB gzip / ${(rawBytes / 1024).toFixed(1)}KB raw, errors ${(errorGzipBytes / 1024).toFixed(2)}KB gzip / ${(errorRawBytes / 1024).toFixed(2)}KB raw)`
   );
 }

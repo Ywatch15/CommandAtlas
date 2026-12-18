@@ -38,16 +38,25 @@ import {
   REQUIRED_WORKFLOW_FIELDS,
   REQUIRED_CATEGORY_FIELDS,
   REQUIRED_TASK_FIELDS,
+  REQUIRED_ERROR_FIELDS,
   REQUIRED_COMMAND_SECTIONS,
   REQUIRED_TASK_SECTIONS,
+  REQUIRED_ERROR_SECTIONS,
+  OPTIONAL_ERROR_SECTIONS,
   TASK_SLUG_PREFIX,
+  ERROR_SLUG_PREFIX,
   MIN_TASK_ALSO_ASKED,
+  MIN_ERROR_SIGNATURES,
+  MAX_ERROR_SIGNATURES,
+  MIN_ERROR_ALSO_SEEN_AS,
+  MAX_ERROR_ALSO_SEEN_AS,
   DIFFICULTY,
   STATUS,
   SUPPORTED_OS,
   SUPPORTED_SHELL,
   VALID_CATEGORY_SLUGS,
 } from '../../packages/shared/constants.js';
+import { normaliseErrorInput } from '../../packages/shared/errorMatcher.js';
 
 /**
  * @param {object} context
@@ -63,14 +72,17 @@ export default async function validate(context, _options) {
   // Build slug → record map for cross-reference checks (R08, R09, R10).
   const slugMap = buildSlugMap(records, failures);
   const categorySlugSet = new Set(records.filter((r) => r.type === 'category').map((r) => r.slug));
+  const errorSignatureMap = new Map();
 
   for (const record of records) {
-    const ctx = { record, slugMap, categorySlugSet, failures, warnings };
+    const ctx = { record, slugMap, categorySlugSet, errorSignatureMap, failures, warnings };
 
     if (record.type === 'command') {
       validateCommand(ctx);
     } else if (record.type === 'task') {
       validateTask(ctx);
+    } else if (record.type === 'error') {
+      validateError(ctx);
     } else if (record.type === 'workflow') {
       validateWorkflow(ctx);
     } else if (record.type === 'category') {
@@ -105,10 +117,11 @@ export default async function validate(context, _options) {
 
   const commandCount = records.filter((r) => r.type === 'command').length;
   const taskCount = records.filter((r) => r.type === 'task').length;
+  const errorCount = records.filter((r) => r.type === 'error').length;
   const workflowCount = records.filter((r) => r.type === 'workflow').length;
   const categoryCount = records.filter((r) => r.type === 'category').length;
   process.stdout.write(
-    ` → ${commandCount} command(s), ${taskCount} task(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'} — all valid`
+    ` → ${commandCount} command(s), ${taskCount} task(s), ${errorCount} error(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'} — all valid`
   );
 }
 
@@ -421,6 +434,244 @@ function validateTask({ record, slugMap, categorySlugSet, failures, warnings }) 
     warnings.push(
       `⚠ [R16-min-also-asked] ${slug}: alsoAsked has ${count} phrase(s); at least ${MIN_TASK_ALSO_ASKED} recommended.`
     );
+  }
+}
+
+// ── Error validation ──────────────────────────────────────────────────────────
+
+function validateError({
+  record,
+  slugMap,
+  categorySlugSet,
+  errorSignatureMap,
+  failures,
+  warnings,
+}) {
+  const isStrict = process.argv.includes('--strict');
+  const { frontmatter, body, slug, path: filePath } = record;
+  const fm = frontmatter;
+  const push = (rule, message, hint) => failures.push({ file: filePath, rule, message, hint });
+  const pushStrictOrWarn = (rule, message, hint) => {
+    if (isStrict) {
+      push(rule, message, hint);
+    } else {
+      warnings.push(`⚠ [${rule}] ${slug}: ${message}`);
+    }
+  };
+
+  if (fm.slug !== slug) {
+    push(
+      'R01-slug-filename-match',
+      `Frontmatter slug "${fm.slug}" does not match filename "${slug}.md".`,
+      'The slug: field must exactly match the filename without the .md extension.'
+    );
+  }
+
+  if (fm.slug && !isValidSlugFormat(fm.slug)) {
+    push(
+      'R02-slug-format',
+      `Slug "${fm.slug}" contains invalid characters. Must be lowercase, hyphen-separated, ASCII only.`,
+      'Example: err-ssh-permission-denied-publickey'
+    );
+  }
+
+  if (fm.slug && !String(fm.slug).startsWith(ERROR_SLUG_PREFIX)) {
+    push(
+      'R03-error-slug-prefix',
+      `Error slug "${fm.slug}" must start with "${ERROR_SLUG_PREFIX}".`,
+      'Error files use err-<slug>.md and slug: err-<slug>.'
+    );
+  }
+
+  for (const field of REQUIRED_ERROR_FIELDS) {
+    const val = fm[field];
+    const missingArray =
+      Array.isArray(val) &&
+      val.length === 0 &&
+      (field === 'commands' || field === 'platforms' || field === 'signatures');
+    if (val === undefined || val === null || val === '' || missingArray) {
+      push(
+        'R05-required-fields',
+        `Missing required error field: "${field}".`,
+        `Required error fields: ${REQUIRED_ERROR_FIELDS.join(', ')}`
+      );
+    }
+  }
+
+  if (fm.difficulty && !Object.values(DIFFICULTY).includes(fm.difficulty)) {
+    push(
+      'R06-field-enum-values',
+      `Invalid difficulty "${fm.difficulty}". Must be one of: ${Object.values(DIFFICULTY).join(', ')}.`,
+      null
+    );
+  }
+  if (fm.status && !Object.values(STATUS).includes(fm.status)) {
+    push(
+      'R06-field-enum-values',
+      `Invalid status "${fm.status}". Must be one of: ${Object.values(STATUS).join(', ')}.`,
+      null
+    );
+  }
+  if (fm.platforms !== undefined) {
+    if (!Array.isArray(fm.platforms) || fm.platforms.length === 0) {
+      push('R05-required-fields', 'Error "platforms" must be a non-empty array.', null);
+    } else {
+      const validPlatforms = ['any', 'unix', 'powershell', 'cmd'];
+      for (const p of fm.platforms) {
+        if (!validPlatforms.includes(p)) {
+          push(
+            'R06-field-enum-values',
+            `Invalid platforms value "${p}". Must be one of: ${validPlatforms.join(', ')}.`,
+            null
+          );
+        }
+      }
+      if (fm.platforms.includes('any') && fm.platforms.length > 1) {
+        push(
+          'R06-field-enum-values',
+          'Error "platforms" cannot combine "any" with other platform names.',
+          'Use [any] or a subset of [unix, powershell, cmd].'
+        );
+      }
+    }
+  }
+
+  validateCategoryField(fm.category, filePath, failures);
+  if (fm.category && record.folder) {
+    const topLevel = fm.category.split('/')[0];
+    if (topLevel !== record.folder) {
+      push(
+        'R07-category-canonicalized',
+        `Error category "${fm.category}" does not match folder "${record.folder}/".`,
+        `Place this file under content/errors/${topLevel}/ or update category to match.`
+      );
+    }
+  }
+  validateCategoryFileExists(fm.category, filePath, categorySlugSet, failures);
+
+  // Signatures: 1-6 non-empty strings, globally unique after normalisation
+  if (fm.signatures !== undefined) {
+    if (
+      !Array.isArray(fm.signatures) ||
+      fm.signatures.length < MIN_ERROR_SIGNATURES ||
+      fm.signatures.length > MAX_ERROR_SIGNATURES
+    ) {
+      push(
+        'R18-error-signatures',
+        `Error "signatures" must contain ${MIN_ERROR_SIGNATURES}–${MAX_ERROR_SIGNATURES} strings.`,
+        null
+      );
+    } else {
+      for (const sig of fm.signatures) {
+        if (typeof sig !== 'string' || !sig.trim()) {
+          push('R18-error-signatures', 'Each error signature must be a non-empty string.', null);
+          continue;
+        }
+        const normSig = normaliseErrorInput(sig);
+        if (!normSig) {
+          push('R18-error-signatures', `Signature "${sig}" normalises to empty string.`, null);
+          continue;
+        }
+        const owner = errorSignatureMap.get(normSig);
+        if (owner && owner !== slug) {
+          push(
+            'R18-duplicate-error-signature',
+            `Duplicate normalised error signature "${normSig}" already defined in "${owner}".`,
+            'Each error signature must uniquely identify one error entry.'
+          );
+        } else if (!owner) {
+          errorSignatureMap.set(normSig, slug);
+        }
+      }
+    }
+  }
+
+  // alsoSeenAs: 3-8 strings (fewer than 3 is warning, error under --strict)
+  if (!Array.isArray(fm.alsoSeenAs) || fm.alsoSeenAs.length < MIN_ERROR_ALSO_SEEN_AS) {
+    const count = Array.isArray(fm.alsoSeenAs) ? fm.alsoSeenAs.length : 0;
+    pushStrictOrWarn(
+      'R19-min-error-also-seen-as',
+      `alsoSeenAs has ${count} phrase(s); at least ${MIN_ERROR_ALSO_SEEN_AS} required.`,
+      null
+    );
+  } else if (fm.alsoSeenAs.length > MAX_ERROR_ALSO_SEEN_AS) {
+    push(
+      'R19-max-error-also-seen-as',
+      `alsoSeenAs has ${fm.alsoSeenAs.length} phrase(s); maximum is ${MAX_ERROR_ALSO_SEEN_AS}.`,
+      null
+    );
+  }
+
+  // commands must resolve to known command slugs (error)
+  if (fm.commands !== undefined && !Array.isArray(fm.commands)) {
+    push('R05-required-fields', 'Error "commands" field must be an array of command slugs.', null);
+  } else if (Array.isArray(fm.commands)) {
+    for (const cmdSlug of fm.commands) {
+      const target = slugMap.get(cmdSlug);
+      if (!target || target.type !== 'command') {
+        push(
+          'R08-error-commands-exist',
+          `Error references unknown command slug "${cmdSlug}".`,
+          'Every entry in commands must match an existing command slug in content/commands/.'
+        );
+      }
+    }
+  }
+
+  // relatedTasks / relatedErrors: warning (error under --strict)
+  if (Array.isArray(fm.relatedTasks)) {
+    for (const relSlug of fm.relatedTasks) {
+      const target = slugMap.get(relSlug);
+      if (!target || target.type !== 'task') {
+        pushStrictOrWarn(
+          'R08-error-related-tasks',
+          `relatedTasks references unknown task slug "${relSlug}".`,
+          null
+        );
+      }
+    }
+  }
+  if (Array.isArray(fm.relatedErrors)) {
+    for (const relSlug of fm.relatedErrors) {
+      const target = slugMap.get(relSlug);
+      if (!target || target.type !== 'error') {
+        pushStrictOrWarn(
+          'R08-error-related-errors',
+          `relatedErrors references unknown error slug "${relSlug}".`,
+          null
+        );
+      }
+    }
+  }
+
+  // Body section presence & order (including optional Platform notes & Prevent it before See also)
+  const fullOrder = [
+    'What it means',
+    'Likely causes',
+    'How to fix it',
+    ...OPTIONAL_ERROR_SECTIONS,
+    'See also',
+  ];
+  validateBodySections(body, REQUIRED_ERROR_SECTIONS, filePath, failures, {
+    hintMissing: `Required error sections in order: ${REQUIRED_ERROR_SECTIONS.map((s) => `## ${s}`).join(', ')}`,
+  });
+
+  // Also verify optional sections, if present, follow the full canonical order
+  const headingPattern = /^##\s+(.+)$/gm;
+  const foundOrder = [];
+  let m;
+  while ((m = headingPattern.exec(body)) !== null) {
+    const h = m[1].trim();
+    if (fullOrder.includes(h)) foundOrder.push(h);
+  }
+  for (let i = 1; i < foundOrder.length; i++) {
+    if (fullOrder.indexOf(foundOrder[i]) < fullOrder.indexOf(foundOrder[i - 1])) {
+      push(
+        'R13-body-sections-ordered',
+        `Section "## ${foundOrder[i]}" appears before "## ${foundOrder[i - 1]}", violating required order.`,
+        `Required order: ${fullOrder.map((s) => `"${s}"`).join(' → ')}`
+      );
+    }
   }
 }
 

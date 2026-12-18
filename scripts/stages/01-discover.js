@@ -61,6 +61,7 @@ export default async function discover(context, _options) {
 
   const commandsDir = path.join(contentDir, 'commands');
   const tasksDir = path.join(contentDir, 'tasks');
+  const errorsDir = path.join(contentDir, 'errors');
   const workflowsDir = path.join(contentDir, 'workflows');
   const categoriesDir = path.join(contentDir, 'categories');
 
@@ -69,6 +70,7 @@ export default async function discover(context, _options) {
 
   await discoverTopicScopedFiles(commandsDir, 'command', 'commands', files, errors);
   await discoverTopicScopedFiles(tasksDir, 'task', 'tasks', files, errors);
+  await discoverTopicScopedFiles(errorsDir, 'error', 'errors', files, errors);
 
   // ── Discover workflows ─────────────────────────────────────────────────────
   const workflowFiles = await safeReadDir(workflowsDir);
@@ -114,11 +116,12 @@ export default async function discover(context, _options) {
 
   const commandCount = files.filter((f) => f.type === 'command').length;
   const taskCount = files.filter((f) => f.type === 'task').length;
+  const errorCount = files.filter((f) => f.type === 'error').length;
   const workflowCount = files.filter((f) => f.type === 'workflow').length;
   const categoryCount = files.filter((f) => f.type === 'category').length;
 
   process.stdout.write(
-    ` → ${commandCount} command(s), ${taskCount} task(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'}`
+    ` → ${commandCount} command(s), ${taskCount} task(s), ${errorCount} error(s), ${workflowCount} workflow(s), ${categoryCount} categor${categoryCount === 1 ? 'y' : 'ies'}`
   );
 }
 

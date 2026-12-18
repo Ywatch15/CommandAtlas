@@ -6,9 +6,11 @@ export default async function genPacks(context, _options) {
   await fs.mkdir(path.join(packsDir, 'commands'), { recursive: true });
   await fs.mkdir(path.join(packsDir, 'workflows'), { recursive: true });
   await fs.mkdir(path.join(packsDir, 'tasks'), { recursive: true });
+  await fs.mkdir(path.join(packsDir, 'errors'), { recursive: true });
 
   const packMap = new Map();
   const taskPackMap = new Map();
+  const errorPackMap = new Map();
 
   const getOrCreatePack = (packId) => {
     if (!packMap.has(packId)) {
@@ -30,6 +32,16 @@ export default async function genPacks(context, _options) {
       });
     }
     return taskPackMap.get(packId);
+  };
+
+  const getOrCreateErrorPack = (packId) => {
+    if (!errorPackMap.has(packId)) {
+      errorPackMap.set(packId, {
+        packId,
+        errors: [],
+      });
+    }
+    return errorPackMap.get(packId);
   };
 
   // Build reverse "usedInWorkflows" lookup map
@@ -84,6 +96,26 @@ export default async function genPacks(context, _options) {
         frontmatter: record.frontmatter,
         body: record.body,
       });
+    } else if (record.type === 'error') {
+      const topLevel = record.frontmatter.category?.split('/')[0] ?? record.folder ?? 'unknown';
+      const errorPack = getOrCreateErrorPack(topLevel);
+      errorPack.errors.push({
+        slug: record.slug,
+        title: record.frontmatter.title,
+        tool: record.frontmatter.tool,
+        category: record.frontmatter.category,
+        platforms: record.frontmatter.platforms || [],
+        difficulty: record.frontmatter.difficulty,
+        signatures: record.frontmatter.signatures || [],
+        alsoSeenAs: record.frontmatter.alsoSeenAs || [],
+        commands: record.frontmatter.commands || [],
+        relatedTasks: record.frontmatter.relatedTasks || [],
+        relatedErrors: record.frontmatter.relatedErrors || [],
+        status: record.frontmatter.status,
+        contentVersion: record.contentVersion,
+        frontmatter: record.frontmatter,
+        body: record.body,
+      });
     } else if (record.type === 'workflow') {
       const topLevel = record.frontmatter.category?.split('/')[0] ?? 'unknown';
       const pack = getOrCreatePack(topLevel);
@@ -129,7 +161,15 @@ export default async function genPacks(context, _options) {
     await fs.writeFile(taskPath, JSON.stringify(taskPackData, null, 2), 'utf-8');
   }
 
+  for (const [packId, errorPackData] of errorPackMap) {
+    const errorPath = path.join(packsDir, 'errors', `${packId}.json`);
+    await fs.writeFile(errorPath, JSON.stringify(errorPackData, null, 2), 'utf-8');
+  }
+
   context.packs = packMap;
   context.taskPacks = taskPackMap;
-  process.stdout.write(` → ${packMap.size} pack(s), ${taskPackMap.size} task pack(s) written`);
+  context.errorPacks = errorPackMap;
+  process.stdout.write(
+    ` → ${packMap.size} pack(s), ${taskPackMap.size} task pack(s), ${errorPackMap.size} error pack(s) written`
+  );
 }
