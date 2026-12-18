@@ -117,7 +117,8 @@ async function main() {
         const text = msg.text();
         if (
           offlineMode &&
-          (text.includes('ERR_INTERNET_DISCONNECTED') || text.includes('Failed to fetch RSC payload'))
+          (text.includes('ERR_INTERNET_DISCONNECTED') ||
+            text.includes('Failed to fetch RSC payload'))
         ) {
           return;
         }

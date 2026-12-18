@@ -1,0 +1,724 @@
+{
+  "width": 840,
+  "height": 540,
+  "nodes": [
+    {
+      "slug": "bash",
+      "name": "Bash",
+      "description": "Bash shell built-in commands and scripting constructs. These are not external programs but features of the Bash shell itself, available in any Bash session without additional installation.\n",
+      "totals": {
+        "commands": 13,
+        "tasks": 17,
+        "workflows": 0,
+        "errors": 1,
+        "practice": 26,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "cd",
+      "practiceCommandSlug": "bg",
+      "x": 340.7,
+      "y": 68
+    },
+    {
+      "slug": "cloud-cli",
+      "name": "Cloud CLI",
+      "description": "Cloud provider CLI tools for managing infrastructure, services, and deployments from the command line. Covers AWS CLI, gcloud, and Azure CLI patterns.\n",
+      "totals": {
+        "commands": 31,
+        "tasks": 0,
+        "workflows": 2,
+        "errors": 0,
+        "practice": 60,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "aws-configure",
+      "practiceCommandSlug": "aws-configure",
+      "x": 772,
+      "y": 472
+    },
+    {
+      "slug": "cron",
+      "name": "Cron",
+      "description": "Scheduled task management with cron, at, and related utilities. Covers crontab syntax, scheduling patterns, and best practices for reliable job scheduling.\n",
+      "totals": {
+        "commands": 7,
+        "tasks": 1,
+        "workflows": 1,
+        "errors": 0,
+        "practice": 14,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "atq",
+      "practiceCommandSlug": "anacron",
+      "x": 695.9,
+      "y": 68
+    },
+    {
+      "slug": "devops-utilities",
+      "name": "DevOps Utilities",
+      "description": "Cross-cutting DevOps tools for CI/CD, infrastructure management, monitoring, and deployment automation. These utilities bridge development and operations workflows.\n",
+      "totals": {
+        "commands": 18,
+        "tasks": 0,
+        "workflows": 4,
+        "errors": 0,
+        "practice": 36,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "helm-list",
+      "practiceCommandSlug": "ansible",
+      "x": 573.9,
+      "y": 344.7
+    },
+    {
+      "slug": "docker",
+      "name": "Docker",
+      "description": "Docker container management commands for building, running, inspecting, and orchestrating containerized applications. All commands are subcommands of the docker CLI binary.\n",
+      "totals": {
+        "commands": 25,
+        "tasks": 51,
+        "workflows": 4,
+        "errors": 1,
+        "practice": 50,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "docker-cp",
+      "practiceCommandSlug": "docker-attach",
+      "x": 702,
+      "y": 472
+    },
+    {
+      "slug": "file-systems",
+      "name": "File Systems",
+      "description": "File system management commands for mounting, unmounting, checking, and inspecting disk usage and filesystem state. Covers both traditional and modern Linux file systems.\n",
+      "totals": {
+        "commands": 21,
+        "tasks": 59,
+        "workflows": 4,
+        "errors": 1,
+        "practice": 42,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "blkid",
+      "practiceCommandSlug": "blkid",
+      "x": 367.8,
+      "y": 148.8
+    },
+    {
+      "slug": "git",
+      "name": "Git",
+      "description": "Git version control commands for tracking changes, collaborating on code, managing branches, and maintaining project history. Every command in this category is invoked as a subcommand of the `git` binary and carries a fully-qualified slug (e.g. git-commit, git-clone) to guarantee global uniqueness.\n",
+      "totals": {
+        "commands": 32,
+        "tasks": 53,
+        "workflows": 4,
+        "errors": 1,
+        "practice": 64,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "git-add",
+      "practiceCommandSlug": "git-add",
+      "x": 68,
+      "y": 472
+    },
+    {
+      "slug": "kernel",
+      "name": "Kernel",
+      "description": "Linux kernel interaction commands for tuning kernel parameters, loading modules, and inspecting kernel state. These commands modify or query the running kernel directly.\n",
+      "totals": {
+        "commands": 10,
+        "tasks": 12,
+        "workflows": 0,
+        "errors": 0,
+        "practice": 20,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "lsmod",
+      "practiceCommandSlug": "depmod",
+      "x": 412.3,
+      "y": 462.4
+    },
+    {
+      "slug": "kubernetes",
+      "name": "Kubernetes",
+      "description": "Kubernetes cluster management commands using kubectl and related tools. Covers pod lifecycle, deployments, services, configuration, and cluster operations.\n",
+      "totals": {
+        "commands": 21,
+        "tasks": 0,
+        "workflows": 3,
+        "errors": 3,
+        "practice": 42,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "kubectl-annotate",
+      "practiceCommandSlug": "kubectl-annotate",
+      "x": 588.4,
+      "y": 459.3
+    },
+    {
+      "slug": "linux",
+      "name": "Linux",
+      "description": "Core Linux command-line tools for file management, text processing, process control, and system administration. The commands in this category run on Linux and most Unix systems; macOS support is noted per command where it differs.\n",
+      "totals": {
+        "commands": 20,
+        "tasks": 16,
+        "workflows": 2,
+        "errors": 0,
+        "practice": 40,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "alias",
+      "practiceCommandSlug": "alias",
+      "x": 468.7,
+      "y": 222
+    },
+    {
+      "slug": "networking",
+      "name": "Networking",
+      "description": "Network diagnostic, configuration, and transfer commands for inspecting connectivity, managing interfaces, transferring data, and troubleshooting network issues from the command line.\n",
+      "totals": {
+        "commands": 26,
+        "tasks": 27,
+        "workflows": 7,
+        "errors": 1,
+        "practice": 52,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "host",
+      "practiceCommandSlug": "arp",
+      "x": 429,
+      "y": 313.2
+    },
+    {
+      "slug": "package-managers",
+      "name": "Package Managers",
+      "description": "System and language package management commands for installing, updating, removing, and querying software packages across distributions and ecosystems.\n",
+      "totals": {
+        "commands": 9,
+        "tasks": 0,
+        "workflows": 1,
+        "errors": 0,
+        "practice": 18,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "apk",
+      "practiceCommandSlug": "apk",
+      "x": 317.4,
+      "y": 384.8
+    },
+    {
+      "slug": "permissions",
+      "name": "Permissions",
+      "description": "File permission and ownership commands for controlling access to files and directories on Unix-like systems. Understanding permissions is fundamental to system security.\n",
+      "totals": {
+        "commands": 19,
+        "tasks": 29,
+        "workflows": 3,
+        "errors": 1,
+        "practice": 31,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "chgrp",
+      "practiceCommandSlug": "chattr",
+      "x": 266.4,
+      "y": 183.6
+    },
+    {
+      "slug": "powershell",
+      "name": "PowerShell",
+      "description": "PowerShell cmdlets and scripting constructs for Windows and cross-platform system administration. PowerShell operates on objects rather than text streams, offering a fundamentally different approach from traditional Unix shells.\n",
+      "totals": {
+        "commands": 24,
+        "tasks": 0,
+        "workflows": 2,
+        "errors": 0,
+        "practice": 48,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "add-content",
+      "practiceCommandSlug": "add-content",
+      "x": 68,
+      "y": 68
+    },
+    {
+      "slug": "processes",
+      "name": "Processes",
+      "description": "Process management commands for inspecting, controlling, and terminating running processes. Essential for system monitoring, debugging, and resource management.\n",
+      "totals": {
+        "commands": 17,
+        "tasks": 49,
+        "workflows": 3,
+        "errors": 0,
+        "practice": 34,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "free",
+      "practiceCommandSlug": "free",
+      "x": 409.4,
+      "y": 159.4
+    },
+    {
+      "slug": "regex",
+      "name": "Regex",
+      "description": "Regular expression syntax, patterns, and command-line tools for pattern matching. Covers POSIX BRE/ERE, PCRE, and practical regex usage in grep, sed, awk, and other tools.\n",
+      "totals": {
+        "commands": 8,
+        "tasks": 0,
+        "workflows": 0,
+        "errors": 0,
+        "practice": 16,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "regex-alternation",
+      "practiceCommandSlug": "regex-alternation",
+      "x": 619,
+      "y": 150.6
+    },
+    {
+      "slug": "shell-scripting",
+      "name": "Shell Scripting",
+      "description": "Shell scripting constructs, patterns, and utilities for writing robust automation scripts. Covers control flow, variable handling, argument parsing, and scripting best practices.\n",
+      "totals": {
+        "commands": 16,
+        "tasks": 0,
+        "workflows": 2,
+        "errors": 0,
+        "practice": 32,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "case",
+      "practiceCommandSlug": "case",
+      "x": 421.8,
+      "y": 90.3
+    },
+    {
+      "slug": "ssh",
+      "name": "SSH",
+      "description": "Secure Shell commands for remote access, file transfer, tunneling, and key management. SSH is the foundation of secure remote system administration.\n",
+      "totals": {
+        "commands": 10,
+        "tasks": 21,
+        "workflows": 4,
+        "errors": 29,
+        "practice": 20,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "scp",
+      "practiceCommandSlug": "autossh",
+      "x": 666.4,
+      "y": 346.7
+    },
+    {
+      "slug": "system-calls",
+      "name": "System Calls",
+      "description": "Linux system call interfaces accessible from the command line and shell scripts. Understanding system calls bridges the gap between shell usage and operating system internals.\n",
+      "totals": {
+        "commands": 8,
+        "tasks": 0,
+        "workflows": 0,
+        "errors": 0,
+        "practice": 16,
+        "interview": 0
+      },
+      "firstBeginnerCommand": null,
+      "practiceCommandSlug": "syscall-device-control",
+      "x": 341.1,
+      "y": 231.8
+    },
+    {
+      "slug": "text-processing",
+      "name": "Text Processing",
+      "description": "Text manipulation and transformation commands for filtering, reformatting, sorting, and analyzing text data. The foundation of Unix pipeline-based data processing.\n",
+      "totals": {
+        "commands": 21,
+        "tasks": 9,
+        "workflows": 4,
+        "errors": 0,
+        "practice": 42,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "cat",
+      "practiceCommandSlug": "awk",
+      "x": 530.3,
+      "y": 165.2
+    },
+    {
+      "slug": "unix",
+      "name": "Unix",
+      "description": "Core Unix commands and concepts shared across BSD, macOS, and other POSIX-compliant systems. Commands here work on any Unix-like OS, not just Linux.\n",
+      "totals": {
+        "commands": 17,
+        "tasks": 5,
+        "workflows": 2,
+        "errors": 0,
+        "practice": 34,
+        "interview": 0
+      },
+      "firstBeginnerCommand": "bzip2",
+      "practiceCommandSlug": "bc",
+      "x": 484.5,
+      "y": 86.4
+    }
+  ],
+  "edges": [
+    {
+      "source": "bash",
+      "target": "file-systems",
+      "weight": 8
+    },
+    {
+      "source": "bash",
+      "target": "linux",
+      "weight": 4
+    },
+    {
+      "source": "bash",
+      "target": "processes",
+      "weight": 8
+    },
+    {
+      "source": "bash",
+      "target": "shell-scripting",
+      "weight": 8
+    },
+    {
+      "source": "cloud-cli",
+      "target": "ssh",
+      "weight": 2
+    },
+    {
+      "source": "cron",
+      "target": "linux",
+      "weight": 2
+    },
+    {
+      "source": "devops-utilities",
+      "target": "docker",
+      "weight": 2
+    },
+    {
+      "source": "devops-utilities",
+      "target": "kubernetes",
+      "weight": 8
+    },
+    {
+      "source": "devops-utilities",
+      "target": "linux",
+      "weight": 2
+    },
+    {
+      "source": "devops-utilities",
+      "target": "networking",
+      "weight": 2
+    },
+    {
+      "source": "devops-utilities",
+      "target": "text-processing",
+      "weight": 6
+    },
+    {
+      "source": "docker",
+      "target": "kubernetes",
+      "weight": 2
+    },
+    {
+      "source": "file-systems",
+      "target": "linux",
+      "weight": 4
+    },
+    {
+      "source": "file-systems",
+      "target": "networking",
+      "weight": 4
+    },
+    {
+      "source": "file-systems",
+      "target": "permissions",
+      "weight": 9
+    },
+    {
+      "source": "file-systems",
+      "target": "processes",
+      "weight": 6
+    },
+    {
+      "source": "file-systems",
+      "target": "shell-scripting",
+      "weight": 2
+    },
+    {
+      "source": "file-systems",
+      "target": "system-calls",
+      "weight": 4
+    },
+    {
+      "source": "file-systems",
+      "target": "text-processing",
+      "weight": 4
+    },
+    {
+      "source": "file-systems",
+      "target": "unix",
+      "weight": 10
+    },
+    {
+      "source": "kernel",
+      "target": "linux",
+      "weight": 4
+    },
+    {
+      "source": "kubernetes",
+      "target": "networking",
+      "weight": 2
+    },
+    {
+      "source": "kubernetes",
+      "target": "ssh",
+      "weight": 2
+    },
+    {
+      "source": "linux",
+      "target": "networking",
+      "weight": 6
+    },
+    {
+      "source": "linux",
+      "target": "package-managers",
+      "weight": 4
+    },
+    {
+      "source": "linux",
+      "target": "permissions",
+      "weight": 6
+    },
+    {
+      "source": "linux",
+      "target": "processes",
+      "weight": 6
+    },
+    {
+      "source": "linux",
+      "target": "regex",
+      "weight": 14
+    },
+    {
+      "source": "linux",
+      "target": "shell-scripting",
+      "weight": 10
+    },
+    {
+      "source": "linux",
+      "target": "ssh",
+      "weight": 6
+    },
+    {
+      "source": "linux",
+      "target": "system-calls",
+      "weight": 8
+    },
+    {
+      "source": "linux",
+      "target": "text-processing",
+      "weight": 16
+    },
+    {
+      "source": "linux",
+      "target": "unix",
+      "weight": 14
+    },
+    {
+      "source": "networking",
+      "target": "package-managers",
+      "weight": 2
+    },
+    {
+      "source": "networking",
+      "target": "processes",
+      "weight": 4
+    },
+    {
+      "source": "networking",
+      "target": "system-calls",
+      "weight": 6
+    },
+    {
+      "source": "permissions",
+      "target": "system-calls",
+      "weight": 4
+    },
+    {
+      "source": "processes",
+      "target": "shell-scripting",
+      "weight": 8
+    },
+    {
+      "source": "processes",
+      "target": "system-calls",
+      "weight": 4
+    },
+    {
+      "source": "processes",
+      "target": "unix",
+      "weight": 6
+    },
+    {
+      "source": "regex",
+      "target": "text-processing",
+      "weight": 28
+    },
+    {
+      "source": "shell-scripting",
+      "target": "system-calls",
+      "weight": 2
+    },
+    {
+      "source": "shell-scripting",
+      "target": "text-processing",
+      "weight": 8
+    },
+    {
+      "source": "text-processing",
+      "target": "unix",
+      "weight": 24
+    }
+  ],
+  "badges": [
+    {
+      "id": "first-command",
+      "title": "First Footstep",
+      "description": "View your first command for 20+ seconds.",
+      "rule": {
+        "metric": "commandsViewed",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "ten-commands",
+      "title": "CLI Explorer",
+      "description": "View 10 distinct commands for 20+ seconds.",
+      "rule": {
+        "metric": "commandsViewed",
+        "threshold": 10
+      }
+    },
+    {
+      "id": "fifty-commands",
+      "title": "Shell Cartographer",
+      "description": "View 50 distinct commands for 20+ seconds.",
+      "rule": {
+        "metric": "commandsViewed",
+        "threshold": 50
+      }
+    },
+    {
+      "id": "first-practice",
+      "title": "Hands-On Solver",
+      "description": "Solve your first practice problem.",
+      "rule": {
+        "metric": "practiceSolved",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "ten-practice",
+      "title": "Lab Regular",
+      "description": "Solve 10 practice problems.",
+      "rule": {
+        "metric": "practiceSolved",
+        "threshold": 10
+      }
+    },
+    {
+      "id": "first-review",
+      "title": "Memory Spark",
+      "description": "Advance 1 Review Deck card into Good or Easy.",
+      "rule": {
+        "metric": "reviewGoodEasy",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "twenty-review",
+      "title": "Spaced Retention",
+      "description": "Advance 20 Review Deck cards into Good or Easy.",
+      "rule": {
+        "metric": "reviewGoodEasy",
+        "threshold": 20
+      }
+    },
+    {
+      "id": "first-task",
+      "title": "Problem Solver",
+      "description": "Open your first How-To task guide.",
+      "rule": {
+        "metric": "tasksOpened",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "first-workflow",
+      "title": "Runbook Runner",
+      "description": "Complete your first multi-step workflow.",
+      "rule": {
+        "metric": "workflowsCompleted",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "streak-3",
+      "title": "Three-Day Rhythm",
+      "description": "Maintain a 3-day learning streak.",
+      "rule": {
+        "metric": "streakDays",
+        "threshold": 3
+      }
+    },
+    {
+      "id": "streak-7",
+      "title": "Full Week Streak",
+      "description": "Maintain a 7-day learning streak.",
+      "rule": {
+        "metric": "streakDays",
+        "threshold": 7
+      }
+    },
+    {
+      "id": "streak-30",
+      "title": "Monthly Navigator",
+      "description": "Maintain a 30-day learning streak.",
+      "rule": {
+        "metric": "streakDays",
+        "threshold": 30
+      }
+    },
+    {
+      "id": "first-topic-50",
+      "title": "Topic Halfway",
+      "description": "Reach 50% mastery in at least 1 topic.",
+      "rule": {
+        "metric": "topicsMastered",
+        "threshold": 1
+      }
+    },
+    {
+      "id": "ssh-mastery",
+      "title": "SSH Specialist",
+      "description": "Reach 75% mastery in SSH.",
+      "rule": {
+        "metric": "topicMastery",
+        "topic": "ssh",
+        "threshold": 75
+      }
+    },
+    {
+      "id": "git-mastery",
+      "title": "Git Navigator",
+      "description": "Reach 75% mastery in Git.",
+      "rule": {
+        "metric": "topicMastery",
+        "topic": "git",
+        "threshold": 75
+      }
+    }
+  ]
+}
