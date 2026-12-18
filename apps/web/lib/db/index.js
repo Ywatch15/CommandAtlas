@@ -30,3 +30,7 @@ db.version(4).stores({
 db.version(5).stores({
   reviewDeck: 'id, deck, due, suspended, pendingSync',
 });
+
+db.version(6).stores({
+  builders: 'slug, category',
+});

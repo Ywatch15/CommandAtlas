@@ -171,6 +171,9 @@ jobs:
       - name: Run Review Deck E2E & Axe checks
         run: node apps/web/tests/e2e-review-deck.mjs
 
+      - name: Run Command Builder E2E & Axe checks
+        run: node apps/web/tests/e2e-command-builder.mjs
+
       - name: Run Lighthouse budget check (non-blocking)
         continue-on-error: true
         run: node apps/web/tests/lighthouse-check.mjs

@@ -10,6 +10,7 @@ async function getBasePaths() {
       packsDir: path.resolve(process.cwd(), 'public', 'packs', 'commands'),
       taskPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'tasks'),
       errorPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'errors'),
+      builderPacksDir: path.resolve(process.cwd(), 'public', 'packs', 'builders'),
       manifestPath: publicManifest,
     };
   } catch {
@@ -18,6 +19,7 @@ async function getBasePaths() {
       packsDir: path.join(rootGenerated, 'packs', 'commands'),
       taskPacksDir: path.join(rootGenerated, 'packs', 'tasks'),
       errorPacksDir: path.join(rootGenerated, 'packs', 'errors'),
+      builderPacksDir: path.join(rootGenerated, 'packs', 'builders'),
       manifestPath: path.join(rootGenerated, 'manifests', 'latest.json'),
     };
   }
@@ -173,4 +175,45 @@ export async function getAllErrors() {
 export async function getErrorBySlug(slug) {
   const errors = await getAllErrors();
   return errors.find((e) => e.slug === slug) || null;
+}
+
+async function loadAllBuilderPacks() {
+  try {
+    const { builderPacksDir, manifestPath } = await getBasePaths();
+    const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
+    const packs = [];
+    for (const entry of manifest.builderPacks || []) {
+      const packPath = path.join(builderPacksDir, `${entry.packId}.json`);
+      try {
+        const packData = JSON.parse(await fs.readFile(packPath, 'utf-8'));
+        packs.push(packData);
+      } catch {
+        // Builder pack missing
+      }
+    }
+    return packs;
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllBuilders() {
+  const packs = await loadAllBuilderPacks();
+  const builders = [];
+  const seen = new Set();
+  for (const pack of packs) {
+    for (const b of pack.builders || []) {
+      const slug = b.command || b.slug;
+      if (!seen.has(slug)) {
+        seen.add(slug);
+        builders.push(b);
+      }
+    }
+  }
+  return builders.sort((a, b) => (a.command || '').localeCompare(b.command || ''));
+}
+
+export async function getBuilderByCommand(slug) {
+  const builders = await getAllBuilders();
+  return builders.find((b) => (b.command || b.slug) === slug) || null;
 }

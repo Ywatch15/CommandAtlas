@@ -9,6 +9,7 @@ import RelatedCommandsRail from '@/components/command/RelatedCommandsRail.jsx';
 import Card from '@/components/ui/Card.jsx';
 import Callout from '@/components/ui/Callout.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
+import CommandBuilderPanel from '@/components/builder/CommandBuilderPanel.jsx';
 import SectionTOC from '@/components/ui/SectionTOC.jsx';
 import Tabs from '@/components/ui/Tabs.jsx';
 import Kbd from '@/components/ui/Kbd.jsx';
@@ -107,6 +108,7 @@ export default function CommandPageClient({
   slug,
   staticCommand,
   staticAllCategories,
+  staticBuilder = null,
   prevCommand = null,
   nextCommand = null,
 }) {
@@ -169,13 +171,14 @@ export default function CommandPageClient({
   const tocItems = useMemo(() => {
     const items = [];
     if (syntaxCode) items.push({ id: 'sec-syntax', label: 'Syntax' });
+    if (staticBuilder) items.push({ id: 'sec-build-it', label: 'Build it' });
     if (sections['Flags']) items.push({ id: 'sec-flags', label: 'Flags' });
     for (const name of orderedSectionNames) {
       items.push({ id: toSectionId(name), label: name });
     }
     items.push({ id: 'sec-notes', label: 'Personal Notes' });
     return items;
-  }, [syntaxCode, sections, orderedSectionNames]);
+  }, [syntaxCode, staticBuilder, sections, orderedSectionNames]);
 
   const jumpToNotes = () => {
     const section = document.getElementById('sec-notes');
@@ -365,6 +368,24 @@ export default function CommandPageClient({
                 highlightLines={[1]}
                 className="my-4"
               />
+            </section>
+          )}
+
+          {/* Build It Interactive Builder Section */}
+          {staticBuilder && (
+            <section id="sec-build-it" className="mb-10 scroll-mt-28">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 className="font-display text-[20px] font-medium text-text-primary m-0">
+                  Build it
+                </h2>
+                <Link
+                  href={`/build/${slug}`}
+                  className="text-[12.5px] font-mono text-accent-primary hover:underline"
+                >
+                  Open full builder &rarr;
+                </Link>
+              </div>
+              <CommandBuilderPanel builder={staticBuilder} commandRecord={command} compact />
             </section>
           )}
 

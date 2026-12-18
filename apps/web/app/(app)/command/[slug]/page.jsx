@@ -1,4 +1,9 @@
-import { getAllCommands, getCommandBySlug, getAllCategories } from '@/lib/content.js';
+import {
+  getAllCommands,
+  getCommandBySlug,
+  getAllCategories,
+  getBuilderByCommand,
+} from '@/lib/content.js';
 import CommandPageClient from './CommandPageClient.jsx';
 
 export async function generateStaticParams() {
@@ -10,9 +15,12 @@ export async function generateStaticParams() {
 
 export default async function CommandPage({ params }) {
   const { slug } = params;
-  const allCommands = await getAllCommands();
+  const [allCommands, staticBuilder, staticAllCategories] = await Promise.all([
+    getAllCommands(),
+    getBuilderByCommand(slug),
+    getAllCategories(),
+  ]);
   const staticCommand = allCommands.find((c) => c.slug === slug) || (await getCommandBySlug(slug));
-  const staticAllCategories = await getAllCategories();
 
   let prevCommand = null;
   let nextCommand = null;
@@ -45,6 +53,7 @@ export default async function CommandPage({ params }) {
       slug={slug}
       staticCommand={staticCommand}
       staticAllCategories={staticAllCategories}
+      staticBuilder={staticBuilder}
       prevCommand={prevCommand}
       nextCommand={nextCommand}
     />

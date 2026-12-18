@@ -186,8 +186,15 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
               category: meta.category || '',
               difficulty: meta.difficulty || '',
               supportedOS: meta.supportedOS || [],
+              hasBuilder: Boolean(meta.hasBuilder),
             };
-            return <SearchResultRow key={hit.slug} command={cmdData} hit={hit} />;
+            return (
+              <SearchResultRow
+                key={hit.slug}
+                command={{ ...cmdData, hasBuilder: Boolean(meta.hasBuilder || cmdData.hasBuilder) }}
+                hit={hit}
+              />
+            );
           })}
         </div>
       </section>

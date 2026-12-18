@@ -69,6 +69,8 @@ export default function SearchResultRow({ command, hit = null, onClick }) {
               <span>{cmdSlug}</span>
             </Chip>
           ))}
+          {command?.hasBuilder && <Badge variant="accent">Build it</Badge>}
+          {command?.hasBuilder && <Badge variant="accent">Build it</Badge>}
           {difficulty && (
             <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
               {difficulty}
@@ -111,6 +113,8 @@ export default function SearchResultRow({ command, hit = null, onClick }) {
 
       {(difficulty || osList.length > 0) && (
         <div className="flex flex-wrap items-center gap-1.5 mt-1">
+          {command?.hasBuilder && <Badge variant="accent">Build it</Badge>}
+          {command?.hasBuilder && <Badge variant="accent">Build it</Badge>}
           {difficulty && (
             <Badge variant={DIFF_VARIANT[diffKey] || 'default'} className="capitalize">
               {difficulty}
