@@ -12,6 +12,7 @@ import { getCurrentUser, clearAuthSession } from '@/lib/auth.js';
 import { getSyncStatus, subscribeSyncStatus, triggerSync, SyncStatus } from '@/lib/db/sync.js';
 import { db } from '@/lib/db/index.js';
 import { computeActivityStats, toLocalDateKey } from '@/lib/activityStats.js';
+import { getDueDeckSummary } from '@/lib/db/reviewDeck.js';
 
 const LEVEL_CLASSES = [
   'bg-recessed border-border-subtle',
@@ -37,6 +38,7 @@ export default function ProfilePageClient() {
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [pendingCount, setPendingCount] = useState(0);
   const [localTotals, setLocalTotals] = useState({ bookmarks: 0, notes: 0, progress: 0 });
+  const [reviewStats, setReviewStats] = useState({ totalCards: 0, dueCount: 0 });
   const [activityStats, setActivityStats] = useState(() => computeActivityStats({}));
   const [loadingActivity, setLoadingActivity] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -45,13 +47,15 @@ export default function ProfilePageClient() {
     setLoadingActivity(true);
     setLoadError('');
     try {
-      const [bookmarks, notes, progress, activityRow, recentRow] = await Promise.all([
+      const [bookmarks, notes, progress, activityRow, recentRow, deckSummary] = await Promise.all([
         db.bookmarksLocal.toArray(),
         db.notesLocal.toArray(),
         db.progressLocal.toArray(),
         db.meta.get('activity_days'),
         db.meta.get('recent_history'),
+        getDueDeckSummary().catch(() => ({ totalCards: 0, dueCount: 0 })),
       ]);
+      setReviewStats({ totalCards: deckSummary.totalCards, dueCount: deckSummary.dueCount });
 
       const dayCounts = {};
       if (activityRow?.value && typeof activityRow.value === 'object') {
@@ -194,6 +198,9 @@ export default function ProfilePageClient() {
                 </div>
                 <div className="font-mono text-[22px] font-semibold text-text-primary mt-1">
                   {localTotals.bookmarks + localTotals.notes + localTotals.progress}
+                </div>
+                <div className="text-[11px] font-mono text-text-muted mt-1">
+                  Review: {reviewStats.dueCount} due / {reviewStats.totalCards} cards
                 </div>
               </div>
             </div>

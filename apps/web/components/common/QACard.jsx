@@ -6,6 +6,8 @@ import Badge from '@/components/ui/Badge.jsx';
 import CommandIcon from '@/components/ui/CommandIcon.jsx';
 import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import { parseAndSanitizeMarkdown } from '@/lib/markdown.js';
+import { db } from '@/lib/db/index.js';
+import { addCardToDeck } from '@/lib/db/reviewDeck.js';
 
 const DIFF_VARIANT = {
   beginner: 'beginner',
@@ -57,6 +59,7 @@ export default function QACard({
   const [tryStatus, setTryStatus] = useState({});
   const [localRevealed, setLocalRevealed] = useState({});
   const [localConfidence, setLocalConfidence] = useState({});
+  const [inDeckIds, setInDeckIds] = useState(() => new Set());
 
   // Reset per-question disclosure and quick-check inputs cleanly when switching commands
   useEffect(() => {
@@ -67,6 +70,21 @@ export default function QACard({
     setTryStatus({});
     setLocalRevealed({});
   }, [commandSlug]);
+
+  useEffect(() => {
+    if (mode !== 'interview' || !commandSlug) return;
+    let active = true;
+    db.reviewDeck
+      .filter((c) => c.sourceSlug === commandSlug)
+      .toArray()
+      .then((rows) => {
+        if (active) setInDeckIds(new Set(rows.map((r) => r.id)));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mode, commandSlug]);
 
   if (mode === 'interview') {
     const isQuestionRevealed = (idx) => {
@@ -184,6 +202,30 @@ export default function QACard({
                           </div>
 
                           <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border-subtle/70">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const cardId = `${commandSlug}:${idx}`;
+                                await addCardToDeck({
+                                  id: cardId,
+                                  front: pair.question,
+                                  back: pair.answer,
+                                  deck: (topic || 'general').split('/')[0],
+                                  sourceType: 'interview',
+                                  sourceSlug: commandSlug,
+                                });
+                                setInDeckIds((prev) => new Set([...prev, cardId]));
+                              }}
+                              className={`ca-press min-h-[36px] px-3 py-1 rounded-[var(--radius-sm)] border text-[12px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                                inDeckIds.has(`${commandSlug}:${idx}`)
+                                  ? 'bg-accent-primary/15 border-accent-primary/45 text-accent-primary'
+                                  : 'bg-recessed border-border-subtle text-text-secondary hover:bg-hover hover:text-text-primary'
+                              }`}
+                            >
+                              {inDeckIds.has(`${commandSlug}:${idx}`)
+                                ? '✓ In deck'
+                                : '+ Add to deck'}
+                            </button>
                             <button
                               type="button"
                               onClick={() => markConfidence(idx, 'review-again')}

@@ -168,6 +168,9 @@ jobs:
       - name: Run Error Decoder E2E & Axe checks
         run: node apps/web/tests/e2e-error-decoder.mjs
 
+      - name: Run Review Deck E2E & Axe checks
+        run: node apps/web/tests/e2e-review-deck.mjs
+
       - name: Run Lighthouse budget check (non-blocking)
         continue-on-error: true
         run: node apps/web/tests/lighthouse-check.mjs

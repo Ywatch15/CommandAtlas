@@ -44,8 +44,17 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.deepEqual(
       LEARN_LINKS.map((i) => i.label),
-      ['Learning paths', 'Workflows', 'Visualizers', 'Interview prep', 'Practice lab', 'Explain']
+      [
+        'Learning paths',
+        'Workflows',
+        'Visualizers',
+        'Interview prep',
+        'Practice lab',
+        'Review deck',
+        'Explain',
+      ]
     );
+    assert.equal(isAnyRouteActive('/review', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/learning', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/learn/git-mastery', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/workflows', LEARN_LINKS), true);
@@ -69,9 +78,10 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 12);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 13);
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/errors'));
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/review'));
   });
 
   it('omits How-to when no /how index route exists', () => {

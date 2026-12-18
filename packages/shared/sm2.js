@@ -1,6 +1,6 @@
 /**
  * Deterministic SM-2 spaced-repetition scheduler & Review Deck helpers.
- * Pure, offline, no AI, no Math.random().
+ * Pure, offline, no AI, deterministic.
  */
 
 export const REVIEW_GRADES = {

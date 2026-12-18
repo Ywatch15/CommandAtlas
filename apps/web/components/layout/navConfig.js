@@ -37,6 +37,12 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/practice'],
   },
   {
+    label: 'Review deck',
+    href: '/review',
+    description: 'Spaced-repetition flashcards from Interview Q&A and Practice.',
+    matchPrefixes: ['/review'],
+  },
+  {
     label: 'Explain',
     href: '/explain',
     description: 'Deconstruct flags, pipes, and destructive options.',
@@ -81,6 +87,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Explain', href: '/explain' },
   { label: 'Interview', href: '/interview-prep' },
   { label: 'Practice', href: '/practice' },
+  { label: 'Review', href: '/review' },
   { label: 'Learning', href: '/learning' },
   { label: 'Workflows', href: '/workflows' },
   { label: 'Errors', href: '/errors' },

@@ -11,6 +11,7 @@ import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import RiftBoundary from '@/components/home/RiftBoundary.jsx';
 import ErrorDecoderBox from '@/components/errors/ErrorDecoderBox.jsx';
+import { REVIEW_DECK_EVENT, getDueDeckSummary } from '@/lib/db/reviewDeck.js';
 import {
   DISPLAY_PREFS_EVENT,
   loadDisplayPrefs,
@@ -48,6 +49,7 @@ export default function HomePageClient({
   const [errorMsg, setErrorMsg] = useState('');
   const [typedText, setTypedText] = useState(TYPED_SNIPPETS[0]);
   const [recentState, setRecentState] = useState({ recent: [], lastVisited: null });
+  const [deckSummary, setDeckSummary] = useState({ totalCards: 0, dueCount: 0 });
   const [todayKey, setTodayKey] = useState('');
   const [effectiveEffects, setEffectiveEffects] = useState(null);
   const [isDesktopWidth, setIsDesktopWidth] = useState(false);
@@ -84,12 +86,24 @@ export default function HomePageClient({
     };
     checkDesktop();
 
+    const refreshDue = () => {
+      getDueDeckSummary(latestPrefs.reviewNewLimit || 20)
+        .then((summary) => {
+          if (active)
+            setDeckSummary({ totalCards: summary.totalCards, dueCount: summary.dueCount });
+        })
+        .catch(() => {});
+    };
+    refreshDue();
+
+    window.addEventListener(REVIEW_DECK_EVENT, refreshDue);
     window.addEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
     window.addEventListener('resize', checkDesktop, { passive: true });
     document.addEventListener('visibilitychange', recomputeEffects);
 
     return () => {
       active = false;
+      window.removeEventListener(REVIEW_DECK_EVENT, refreshDue);
       window.removeEventListener(DISPLAY_PREFS_EVENT, onPrefsUpdate);
       window.removeEventListener('resize', checkDesktop);
       document.removeEventListener('visibilitychange', recomputeEffects);
@@ -277,6 +291,29 @@ export default function HomePageClient({
         {/* Error Decoder (Paste an Error) */}
         <section aria-label="Error decoder" className="mb-8">
           <ErrorDecoderBox compact />
+        </section>
+
+        {/* Review Deck Due Today Strip */}
+        <section aria-label="Review deck due today" className="mb-8">
+          <Card className="p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent-primary">
+                Due today
+              </span>
+              <span className="text-[13.5px] text-text-primary font-medium">
+                {deckSummary.dueCount} flashcard{deckSummary.dueCount === 1 ? '' : 's'} due
+              </span>
+              <span className="text-[12px] font-mono text-text-muted">
+                ({deckSummary.totalCards} in deck)
+              </span>
+            </div>
+            <Link
+              href="/review"
+              className="text-[12.5px] font-mono font-medium text-accent-primary hover:underline no-underline"
+            >
+              {deckSummary.dueCount > 0 ? 'Start Review →' : 'Open Review Deck →'}
+            </Link>
+          </Card>
         </section>
 
         {/* Continue Where You Left Off + Recently Viewed (Local Only) */}
