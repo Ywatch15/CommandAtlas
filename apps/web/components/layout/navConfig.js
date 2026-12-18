@@ -56,6 +56,12 @@ export const TOOLS_LINKS = [
     description: 'Instant offline command & task finder (⌘K).',
   },
   {
+    label: 'Error decoder',
+    href: '/errors',
+    description: 'Paste terminal errors to decode root causes & fixes offline.',
+    matchPrefixes: ['/errors'],
+  },
+  {
     label: 'Bookmarks',
     href: '/bookmarks',
     description: 'Saved commands, collections, and custom order.',
@@ -77,6 +83,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Practice', href: '/practice' },
   { label: 'Learning', href: '/learning' },
   { label: 'Workflows', href: '/workflows' },
+  { label: 'Errors', href: '/errors' },
   { label: 'Bookmarks', href: '/bookmarks' },
   { label: 'Notes', href: '/notes' },
   { label: 'Profile', href: '/profile' },

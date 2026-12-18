@@ -56,16 +56,22 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.deepEqual(
       TOOLS_LINKS.map((i) => i.label),
-      ['Compare', 'Search', 'Bookmarks', 'Notes']
+      ['Compare', 'Search', 'Error decoder', 'Bookmarks', 'Notes']
     );
     assert.equal(isAnyRouteActive('/compare', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/errors', TOOLS_LINKS), true);
+    assert.equal(
+      isAnyRouteActive('/errors/err-ssh-permission-denied-publickey', TOOLS_LINKS),
+      true
+    );
     assert.equal(isAnyRouteActive('/bookmarks', TOOLS_LINKS), true);
     assert.equal(isAnyRouteActive('/notes', TOOLS_LINKS), true);
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 11);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 12);
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/errors'));
   });
 
   it('omits How-to when no /how index route exists', () => {
