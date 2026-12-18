@@ -71,6 +71,7 @@ import genSearch from './stages/06-gen-search.js';
 import genManifest from './stages/07-gen-manifest.js';
 import genStats from './stages/08-gen-stats.js';
 import genCatmeta from './stages/09-gen-catmeta.js';
+import genAtlas from './stages/10-gen-atlas.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -162,6 +163,7 @@ async function main() {
     await runStage('07-gen-manifest', genManifest, context, options);
     await runStage('08-gen-stats', genStats, context, options);
     await runStage('09-gen-catmeta', genCatmeta, context, options);
+    await runStage('10-gen-atlas', genAtlas, context, options);
 
     const elapsed = Date.now() - allStart;
     console.log(`\nBuild complete — ${elapsed}ms total.`);

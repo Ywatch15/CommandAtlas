@@ -1,0 +1,93 @@
+badges:
+  - id: first-command
+    title: First Footstep
+    description: View your first command for 20+ seconds.
+    rule:
+      metric: commandsViewed
+      threshold: 1
+  - id: ten-commands
+    title: CLI Explorer
+    description: View 10 distinct commands for 20+ seconds.
+    rule:
+      metric: commandsViewed
+      threshold: 10
+  - id: fifty-commands
+    title: Shell Cartographer
+    description: View 50 distinct commands for 20+ seconds.
+    rule:
+      metric: commandsViewed
+      threshold: 50
+  - id: first-practice
+    title: Hands-On Solver
+    description: Solve your first practice problem.
+    rule:
+      metric: practiceSolved
+      threshold: 1
+  - id: ten-practice
+    title: Lab Regular
+    description: Solve 10 practice problems.
+    rule:
+      metric: practiceSolved
+      threshold: 10
+  - id: first-review
+    title: Memory Spark
+    description: Advance 1 Review Deck card into Good or Easy.
+    rule:
+      metric: reviewGoodEasy
+      threshold: 1
+  - id: twenty-review
+    title: Spaced Retention
+    description: Advance 20 Review Deck cards into Good or Easy.
+    rule:
+      metric: reviewGoodEasy
+      threshold: 20
+  - id: first-task
+    title: Problem Solver
+    description: Open your first How-To task guide.
+    rule:
+      metric: tasksOpened
+      threshold: 1
+  - id: first-workflow
+    title: Runbook Runner
+    description: Complete your first multi-step workflow.
+    rule:
+      metric: workflowsCompleted
+      threshold: 1
+  - id: streak-3
+    title: Three-Day Rhythm
+    description: Maintain a 3-day learning streak.
+    rule:
+      metric: streakDays
+      threshold: 3
+  - id: streak-7
+    title: Full Week Streak
+    description: Maintain a 7-day learning streak.
+    rule:
+      metric: streakDays
+      threshold: 7
+  - id: streak-30
+    title: Monthly Navigator
+    description: Maintain a 30-day learning streak.
+    rule:
+      metric: streakDays
+      threshold: 30
+  - id: first-topic-50
+    title: Topic Halfway
+    description: Reach 50% mastery in at least 1 topic.
+    rule:
+      metric: topicsMastered
+      threshold: 1
+  - id: ssh-mastery
+    title: SSH Specialist
+    description: Reach 75% mastery in SSH.
+    rule:
+      metric: topicMastery
+      topic: ssh
+      threshold: 75
+  - id: git-mastery
+    title: Git Navigator
+    description: Reach 75% mastery in Git.
+    rule:
+      metric: topicMastery
+      topic: git
+      threshold: 75

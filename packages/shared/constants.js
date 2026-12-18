@@ -194,6 +194,28 @@ export const REQUIRED_BUILDER_FIELDS = Object.freeze([
   'status',
 ]);
 
+// ── Mastery Atlas weights, streak & badges ────────────────────────────────────
+export const MASTERY_WEIGHTS = Object.freeze({
+  commands: 0.3,
+  practice: 0.25,
+  review: 0.25,
+  tasks: 0.1,
+  workflows: 0.1,
+});
+
+export const STREAK_FREEZE_PERIOD_DAYS = 7;
+
+export const BADGE_METRICS = Object.freeze([
+  'commandsViewed',
+  'practiceSolved',
+  'reviewGoodEasy',
+  'tasksOpened',
+  'workflowsCompleted',
+  'streakDays',
+  'topicsMastered',
+  'topicMastery',
+]);
+
 // ── Required command body sections (CONTENT_GUIDELINES.md §7) ─────────────────
 // Order is enforced — the pipeline checks both presence AND sequence.
 export const REQUIRED_COMMAND_SECTIONS = Object.freeze([

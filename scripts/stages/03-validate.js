@@ -43,6 +43,7 @@ import {
   MIN_BUILDER_EXAMPLES,
   BUILDER_QUOTE_MODES,
   BUILDER_JOINERS,
+  BADGE_METRICS,
   REQUIRED_COMMAND_SECTIONS,
   REQUIRED_TASK_SECTIONS,
   REQUIRED_ERROR_SECTIONS,
@@ -106,6 +107,7 @@ export default async function validate(context, _options) {
   // R17: Validate content/search/synonyms.yaml if present
   if (context.contentDir) {
     await validateSynonymsFile(context.contentDir, records, slugMap, failures);
+    await validateBadgesFile(context.contentDir, categorySlugSet, failures);
   }
 
   if (warnings.length > 0) {
@@ -1219,6 +1221,97 @@ async function validateSynonymsFile(contentDir, records, slugMap, failures) {
           hint: 'Every synonym target must be an existing command slug or canonical tag.',
         });
       }
+    }
+  }
+}
+
+/**
+ * validateBadgesFile — R20.
+ * Verifies content/badges.yaml rules: valid metric, positive threshold, and valid optional topic.
+ */
+async function validateBadgesFile(contentDir, categorySlugSet, failures) {
+  const badgesPath = path.join(contentDir, 'badges.yaml');
+  let raw;
+  try {
+    raw = await fs.readFile(badgesPath, 'utf-8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return;
+    failures.push({
+      file: badgesPath,
+      rule: 'R20-badges-valid',
+      message: `Unable to read badges file: ${err.message}`,
+      hint: null,
+    });
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = parseYaml(raw);
+  } catch (err) {
+    failures.push({
+      file: badgesPath,
+      rule: 'R20-badges-valid',
+      message: `Invalid YAML in badges.yaml: ${err.message}`,
+      hint: null,
+    });
+    return;
+  }
+
+  const list = parsed?.badges;
+  if (!Array.isArray(list)) {
+    failures.push({
+      file: badgesPath,
+      rule: 'R20-badges-valid',
+      message: 'badges.yaml must define a top-level "badges:" array.',
+      hint: null,
+    });
+    return;
+  }
+
+  const ids = new Set();
+  for (const b of list) {
+    if (!b || !b.id || !b.title || !b.description || !b.rule) {
+      failures.push({
+        file: badgesPath,
+        rule: 'R20-badges-valid',
+        message: 'Every badge must have id, title, description, and rule.',
+        hint: null,
+      });
+      continue;
+    }
+    if (ids.has(b.id)) {
+      failures.push({
+        file: badgesPath,
+        rule: 'R20-badges-duplicate-id',
+        message: `Duplicate badge id "${b.id}".`,
+        hint: null,
+      });
+    }
+    ids.add(b.id);
+    if (!BADGE_METRICS.includes(b.rule.metric)) {
+      failures.push({
+        file: badgesPath,
+        rule: 'R20-badges-unknown-metric',
+        message: `Badge "${b.id}" uses unknown metric "${b.rule.metric}".`,
+        hint: `Valid metrics: ${BADGE_METRICS.join(', ')}`,
+      });
+    }
+    if (typeof b.rule.threshold !== 'number' || b.rule.threshold <= 0) {
+      failures.push({
+        file: badgesPath,
+        rule: 'R20-badges-threshold',
+        message: `Badge "${b.id}" must have a positive numeric threshold.`,
+        hint: null,
+      });
+    }
+    if (b.rule.topic && !categorySlugSet.has(b.rule.topic)) {
+      failures.push({
+        file: badgesPath,
+        rule: 'R20-badges-unknown-topic',
+        message: `Badge "${b.id}" references unknown topic "${b.rule.topic}".`,
+        hint: null,
+      });
     }
   }
 }
