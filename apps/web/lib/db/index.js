@@ -26,3 +26,7 @@ db.version(3).stores({
 db.version(4).stores({
   errors: 'slug, category',
 });
+
+db.version(5).stores({
+  reviewDeck: 'id, deck, due, suspended, pendingSync',
+});

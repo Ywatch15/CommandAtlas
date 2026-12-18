@@ -1,6 +1,7 @@
 import { db } from './index.js';
 import { getAuthToken } from '../auth.js';
 import { apiFetch } from '../api-client.js';
+import { decodeReviewProgressSlug, encodeReviewProgressSlug } from '@commandatlas/shared/sm2.js';
 
 export const SyncStatus = {
   IDLE: 'idle',
@@ -94,6 +95,10 @@ export async function triggerSync() {
 
     const pendingNotes = await db.notesLocal.filter((item) => Boolean(item.pendingSync)).toArray();
 
+    const pendingReviewCards = await db.reviewDeck
+      .filter((item) => Boolean(item.pendingSync))
+      .toArray();
+
     // 1. Push pending local changes
     const pushRes = await apiFetch('/api/sync/push', {
       method: 'POST',
@@ -105,6 +110,12 @@ export async function triggerSync() {
       body: JSON.stringify({
         bookmarks: pendingBookmarks,
         notes: pendingNotes,
+        reviewCards: pendingReviewCards.map((c) => ({
+          id: c.id,
+          pathSlug: encodeReviewProgressSlug(c),
+          stepIndex: c.box || 0,
+          updatedAt: c.updatedAt,
+        })),
       }),
     });
 
@@ -120,12 +131,15 @@ export async function triggerSync() {
     }
 
     // Mark pending local changes synced
-    await db.transaction('rw', db.bookmarksLocal, db.notesLocal, async () => {
+    await db.transaction('rw', db.bookmarksLocal, db.notesLocal, db.reviewDeck, async () => {
       for (const bm of pendingBookmarks) {
         await db.bookmarksLocal.update(bm.commandSlug, { pendingSync: false });
       }
       for (const n of pendingNotes) {
         await db.notesLocal.update(n.commandSlug, { pendingSync: false });
+      }
+      for (const rc of pendingReviewCards) {
+        await db.reviewDeck.update(rc.id, { pendingSync: false });
       }
     });
 
@@ -137,9 +151,9 @@ export async function triggerSync() {
     });
 
     if (pullRes.ok) {
-      const { bookmarks = [], notes = [] } = await pullRes.json();
+      const { bookmarks = [], notes = [], progress = [] } = await pullRes.json();
 
-      await db.transaction('rw', db.bookmarksLocal, db.notesLocal, async () => {
+      await db.transaction('rw', db.bookmarksLocal, db.notesLocal, db.reviewDeck, async () => {
         for (const bm of bookmarks) {
           const local = await db.bookmarksLocal.get(bm.commandSlug);
           if (!local) {
@@ -158,6 +172,19 @@ export async function triggerSync() {
               commandSlug: note.commandSlug,
               content: note.content,
               updatedAt: note.updatedAt,
+              pendingSync: false,
+            });
+          }
+        }
+
+        for (const prog of progress) {
+          const decoded = decodeReviewProgressSlug(prog.pathSlug, prog.stepIndex, prog.completedAt);
+          if (!decoded) continue;
+          const local = await db.reviewDeck.get(decoded.id);
+          if (!local || new Date(decoded.updatedAt) > new Date(local.updatedAt || 0)) {
+            await db.reviewDeck.put({
+              ...(local || {}),
+              ...decoded,
               pendingSync: false,
             });
           }

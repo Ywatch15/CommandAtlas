@@ -11,6 +11,7 @@ export const DEFAULT_DISPLAY_PREFS = {
   effects: 'full', // 'full' | 'reduced' | 'off'
   reducedMotion: false,
   highContrast: false,
+  reviewNewLimit: 20, // new flashcards per day (default 20)
 };
 
 const VALID_SIZES = new Set(['sm', 'md', 'lg', 'xl']);
@@ -25,6 +26,10 @@ export function normalizeDisplayPrefs(raw) {
     effects: VALID_EFFECTS.has(obj.effects) ? obj.effects : DEFAULT_DISPLAY_PREFS.effects,
     reducedMotion: Boolean(obj.reducedMotion),
     highContrast: Boolean(obj.highContrast),
+    reviewNewLimit:
+      Number.isFinite(Number(obj.reviewNewLimit)) && Number(obj.reviewNewLimit) >= 1
+        ? Math.min(200, Math.round(Number(obj.reviewNewLimit)))
+        : DEFAULT_DISPLAY_PREFS.reviewNewLimit,
   };
 }
 

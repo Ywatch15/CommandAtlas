@@ -88,6 +88,24 @@ export default function DisplayPrefsControls({ onUpdate = null }) {
         />
       </div>
 
+      <div className="flex flex-col gap-2">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+          Review New Cards / Day
+        </span>
+        <SegmentedControl
+          value={String(prefs.reviewNewLimit ?? 20)}
+          onChange={(val) => updatePref({ reviewNewLimit: Number(val) })}
+          ariaLabel="Daily new review cards limit"
+          className="w-full"
+          options={[
+            { value: '10', label: '10' },
+            { value: '20', label: '20' },
+            { value: '30', label: '30' },
+            { value: '50', label: '50' },
+          ]}
+        />
+      </div>
+
       <div className="flex flex-col gap-3 pt-2 border-t border-border-subtle">
         <label className="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer">
           <div>

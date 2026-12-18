@@ -21,11 +21,14 @@ export async function POST(request) {
 
     const bookmarks = body.bookmarks ?? [];
     const notes = body.notes ?? [];
+    const reviewCards = body.reviewCards ?? [];
     if (
       !Array.isArray(bookmarks) ||
       !Array.isArray(notes) ||
+      !Array.isArray(reviewCards) ||
       bookmarks.length > MAX_SYNC_BATCH_SIZE ||
-      notes.length > MAX_SYNC_BATCH_SIZE
+      notes.length > MAX_SYNC_BATCH_SIZE ||
+      reviewCards.length > MAX_SYNC_BATCH_SIZE
     ) {
       return Response.json({ error: 'Invalid sync payload bounds' }, { status: 400 });
     }
@@ -80,6 +83,45 @@ export async function POST(request) {
             },
           });
         }
+      }
+    }
+
+    for (const rc of reviewCards) {
+      if (
+        !rc ||
+        typeof rc !== 'object' ||
+        typeof rc.id !== 'string' ||
+        typeof rc.pathSlug !== 'string' ||
+        !rc.pathSlug.startsWith('rd:') ||
+        rc.pathSlug.length > 200
+      ) {
+        continue;
+      }
+      const prefix = `rd:${rc.id}|`;
+      const existingProg = await prisma.learningProgress.findFirst({
+        where: { userId: user.id, pathSlug: { startsWith: prefix } },
+      });
+      const completedAt = rc.updatedAt ? new Date(rc.updatedAt) : new Date();
+      if (existingProg) {
+        if (completedAt > existingProg.completedAt) {
+          await prisma.learningProgress.update({
+            where: { id: existingProg.id },
+            data: {
+              pathSlug: rc.pathSlug,
+              stepIndex: Number(rc.stepIndex) || 0,
+              completedAt,
+            },
+          });
+        }
+      } else {
+        await prisma.learningProgress.create({
+          data: {
+            userId: user.id,
+            pathSlug: rc.pathSlug,
+            stepIndex: Number(rc.stepIndex) || 0,
+            completedAt,
+          },
+        });
       }
     }
 

@@ -10,8 +10,9 @@ export async function GET(request) {
 
     const bookmarks = await prisma.bookmark.findMany({ where: { userId: user.id } });
     const notes = await prisma.note.findMany({ where: { userId: user.id } });
+    const progress = await prisma.learningProgress.findMany({ where: { userId: user.id } });
 
-    return Response.json({ bookmarks, notes }, { status: 200 });
+    return Response.json({ bookmarks, notes, progress }, { status: 200 });
   } catch {
     return Response.json({ error: 'Server error' }, { status: 500 });
   }
