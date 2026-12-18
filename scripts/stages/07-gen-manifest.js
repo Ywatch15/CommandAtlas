@@ -17,6 +17,7 @@ export default async function genManifest(context, _options) {
   const packs = [];
   const taskPacks = [];
   const errorPacks = [];
+  const builderPacks = [];
 
   if (context.packs) {
     for (const [packId, packData] of context.packs.entries()) {
@@ -87,12 +88,35 @@ export default async function genManifest(context, _options) {
     }
   }
 
+  if (context.builderPacks) {
+    for (const [packId, builderPackData] of context.builderPacks.entries()) {
+      const packText = JSON.stringify(builderPackData, null, 2);
+      const checksum = crypto.createHash('sha256').update(packText).digest('hex');
+      const size = Buffer.byteLength(packText, 'utf-8');
+
+      let packVersion = 1;
+      for (const b of builderPackData.builders || []) {
+        if (b.contentVersion > packVersion) packVersion = b.contentVersion;
+      }
+
+      builderPacks.push({
+        packId,
+        version: packVersion,
+        size,
+        checksum,
+        count: (builderPackData.builders || []).length,
+        url: `/packs/builders/${packId}.json`,
+      });
+    }
+  }
+
   const manifest = {
     version: globalVersion,
     generatedAt: new Date().toISOString(),
     packs,
     taskPacks,
     errorPacks,
+    builderPacks,
   };
 
   await fs.writeFile(

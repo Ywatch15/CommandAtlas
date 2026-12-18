@@ -62,6 +62,7 @@ export default async function discover(context, _options) {
   const commandsDir = path.join(contentDir, 'commands');
   const tasksDir = path.join(contentDir, 'tasks');
   const errorsDir = path.join(contentDir, 'errors');
+  const buildersDir = path.join(contentDir, 'builders');
   const workflowsDir = path.join(contentDir, 'workflows');
   const categoriesDir = path.join(contentDir, 'categories');
 
@@ -92,6 +93,28 @@ export default async function discover(context, _options) {
 
     const slug = filename.replace(/\.md$/, '');
     files.push({ path: filePath, type: 'workflow', slug, folder: null });
+  }
+
+  // ── Discover builders ──────────────────────────────────────────────────────
+  const builderFiles = await safeReadDir(buildersDir);
+  for (const filename of builderFiles) {
+    if (filename === '.gitkeep') continue;
+    if (!filename.endsWith('.md')) continue;
+
+    const filePath = path.join(buildersDir, filename);
+    const fileStat = await fs.stat(filePath);
+    if (fileStat.isDirectory()) {
+      errors.push({
+        file: filePath,
+        rule: 'folder-structure',
+        message: 'Builders must be flat under content/builders/ — no sub-folders allowed.',
+        hint: 'Place builder files directly at content/builders/<command-slug>.md.',
+      });
+      continue;
+    }
+
+    const slug = filename.replace(/\.md$/, '');
+    files.push({ path: filePath, type: 'builder', slug, folder: null });
   }
 
   // ── Discover categories ────────────────────────────────────────────────────

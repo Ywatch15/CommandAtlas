@@ -7,10 +7,12 @@ export default async function genPacks(context, _options) {
   await fs.mkdir(path.join(packsDir, 'workflows'), { recursive: true });
   await fs.mkdir(path.join(packsDir, 'tasks'), { recursive: true });
   await fs.mkdir(path.join(packsDir, 'errors'), { recursive: true });
+  await fs.mkdir(path.join(packsDir, 'builders'), { recursive: true });
 
   const packMap = new Map();
   const taskPackMap = new Map();
   const errorPackMap = new Map();
+  const builderPackMap = new Map();
 
   const getOrCreatePack = (packId) => {
     if (!packMap.has(packId)) {
@@ -43,6 +45,23 @@ export default async function genPacks(context, _options) {
     }
     return errorPackMap.get(packId);
   };
+
+  const getOrCreateBuilderPack = (packId) => {
+    if (!builderPackMap.has(packId)) {
+      builderPackMap.set(packId, {
+        packId,
+        builders: [],
+      });
+    }
+    return builderPackMap.get(packId);
+  };
+
+  const commandCategoryMap = new Map();
+  for (const record of context.records) {
+    if (record.type === 'command') {
+      commandCategoryMap.set(record.slug, record.frontmatter?.category?.split('/')[0] ?? 'unknown');
+    }
+  }
 
   // Build reverse "usedInWorkflows" lookup map
   const commandToWorkflowsMap = new Map();
@@ -116,6 +135,17 @@ export default async function genPacks(context, _options) {
         frontmatter: record.frontmatter,
         body: record.body,
       });
+    } else if (record.type === 'builder') {
+      const cmdSlug = record.frontmatter?.command || record.slug;
+      const topLevel = commandCategoryMap.get(cmdSlug) || 'general';
+      const builderPack = getOrCreateBuilderPack(topLevel);
+      builderPack.builders.push({
+        slug: cmdSlug,
+        command: cmdSlug,
+        category: topLevel,
+        contentVersion: record.contentVersion,
+        ...record.frontmatter,
+      });
     } else if (record.type === 'workflow') {
       const topLevel = record.frontmatter.category?.split('/')[0] ?? 'unknown';
       const pack = getOrCreatePack(topLevel);
@@ -166,10 +196,16 @@ export default async function genPacks(context, _options) {
     await fs.writeFile(errorPath, JSON.stringify(errorPackData, null, 2), 'utf-8');
   }
 
+  for (const [packId, builderPackData] of builderPackMap) {
+    const builderPath = path.join(packsDir, 'builders', `${packId}.json`);
+    await fs.writeFile(builderPath, JSON.stringify(builderPackData, null, 2), 'utf-8');
+  }
+
   context.packs = packMap;
   context.taskPacks = taskPackMap;
   context.errorPacks = errorPackMap;
+  context.builderPacks = builderPackMap;
   process.stdout.write(
-    ` → ${packMap.size} pack(s), ${taskPackMap.size} task pack(s), ${errorPackMap.size} error pack(s) written`
+    ` → ${packMap.size} pack(s), ${taskPackMap.size} task pack(s), ${errorPackMap.size} error pack(s), ${builderPackMap.size} builder pack(s) written`
   );
 }

@@ -179,6 +179,21 @@ export const REQUIRED_ERROR_SECTIONS = Object.freeze([
 
 export const OPTIONAL_ERROR_SECTIONS = Object.freeze(['Platform notes', 'Prevent it']);
 
+// ── Command Builder schema (CONTENT_GUIDELINES.md §6d) ────────────────────────
+export const MIN_BUILDER_EXAMPLES = 3;
+export const BUILDER_QUOTE_MODES = Object.freeze(['auto', 'always', 'never']);
+export const BUILDER_JOINERS = Object.freeze(['space', 'equals']);
+export const REQUIRED_BUILDER_FIELDS = Object.freeze([
+  'command',
+  'base',
+  'platforms',
+  'arguments',
+  'options',
+  'presets',
+  'examples',
+  'status',
+]);
+
 // ── Required command body sections (CONTENT_GUIDELINES.md §7) ─────────────────
 // Order is enforced — the pipeline checks both presence AND sequence.
 export const REQUIRED_COMMAND_SECTIONS = Object.freeze([

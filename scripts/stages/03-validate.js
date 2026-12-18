@@ -39,6 +39,10 @@ import {
   REQUIRED_CATEGORY_FIELDS,
   REQUIRED_TASK_FIELDS,
   REQUIRED_ERROR_FIELDS,
+  REQUIRED_BUILDER_FIELDS,
+  MIN_BUILDER_EXAMPLES,
+  BUILDER_QUOTE_MODES,
+  BUILDER_JOINERS,
   REQUIRED_COMMAND_SECTIONS,
   REQUIRED_TASK_SECTIONS,
   REQUIRED_ERROR_SECTIONS,
@@ -57,6 +61,7 @@ import {
   VALID_CATEGORY_SLUGS,
 } from '../../packages/shared/constants.js';
 import { normaliseErrorInput } from '../../packages/shared/errorMatcher.js';
+import { assembleCommand } from '../../packages/shared/commandBuilder.js';
 
 /**
  * @param {object} context
@@ -83,6 +88,8 @@ export default async function validate(context, _options) {
       validateTask(ctx);
     } else if (record.type === 'error') {
       validateError(ctx);
+    } else if (record.type === 'builder') {
+      validateBuilder(ctx);
     } else if (record.type === 'workflow') {
       validateWorkflow(ctx);
     } else if (record.type === 'category') {
@@ -133,8 +140,23 @@ export default async function validate(context, _options) {
  */
 function buildSlugMap(records, failures) {
   const map = new Map();
+  const builderSlugs = new Map();
   for (const record of records) {
     if (record.type === 'category') continue; // categories have a separate namespace
+    if (record.type === 'builder') {
+      const existingBuilder = builderSlugs.get(record.slug);
+      if (existingBuilder) {
+        failures.push({
+          file: record.path,
+          rule: 'R04-slug-globally-unique',
+          message: `Duplicate builder slug "${record.slug}" — also used by ${existingBuilder.path}`,
+          hint: 'Each command may have at most one builder file.',
+        });
+      } else {
+        builderSlugs.set(record.slug, record);
+      }
+      continue;
+    }
 
     const existing = map.get(record.slug);
     if (existing) {
@@ -670,6 +692,149 @@ function validateError({
         'R13-body-sections-ordered',
         `Section "## ${foundOrder[i]}" appears before "## ${foundOrder[i - 1]}", violating required order.`,
         `Required order: ${fullOrder.map((s) => `"${s}"`).join(' → ')}`
+      );
+    }
+  }
+}
+
+// ── Builder validation ────────────────────────────────────────────────────────
+
+function validateBuilder({ record, slugMap, failures }) {
+  const { frontmatter, slug, path: filePath } = record;
+  const fm = frontmatter || {};
+  const push = (rule, message, hint) => failures.push({ file: filePath, rule, message, hint });
+
+  for (const field of REQUIRED_BUILDER_FIELDS) {
+    if (!(field in fm) || fm[field] === undefined || fm[field] === null || fm[field] === '') {
+      push('R05-required-fields', `Missing required builder field: "${field}".`, null);
+    }
+  }
+
+  if (fm.command && fm.command !== slug) {
+    push(
+      'R01-slug-filename-match',
+      `Builder command "${fm.command}" does not match filename "${slug}.md".`,
+      null
+    );
+  }
+
+  const cmdRec = fm.command ? slugMap.get(fm.command) : null;
+  if (fm.command && (!cmdRec || cmdRec.type !== 'command')) {
+    push(
+      'R08-builder-command-exists',
+      `Builder references unknown command slug "${fm.command}".`,
+      'The command field must match an existing command under content/commands/.'
+    );
+  }
+
+  if (fm.status && !Object.values(STATUS).includes(fm.status)) {
+    push('R06-field-enum-values', `Invalid builder status "${fm.status}".`, null);
+  }
+
+  const ids = new Set();
+  const positions = new Set();
+
+  if (Array.isArray(fm.arguments)) {
+    for (const arg of fm.arguments) {
+      if (!arg || !arg.id) {
+        push('R19-builder-schema', 'Every builder argument must have an "id".', null);
+        continue;
+      }
+      if (ids.has(arg.id)) {
+        push('R19-builder-duplicate-id', `Duplicate builder id "${arg.id}".`, null);
+      }
+      ids.add(arg.id);
+      if (typeof arg.position !== 'number' || !Number.isInteger(arg.position)) {
+        push('R19-builder-position', `Argument "${arg.id}" must have an integer position.`, null);
+      } else if (positions.has(arg.position)) {
+        push(
+          'R19-builder-duplicate-position',
+          `Duplicate argument position ${arg.position} on "${arg.id}".`,
+          null
+        );
+      } else {
+        positions.add(arg.position);
+      }
+      if (arg.quote && !BUILDER_QUOTE_MODES.includes(arg.quote)) {
+        push('R06-field-enum-values', `Invalid quote mode "${arg.quote}" on "${arg.id}".`, null);
+      }
+    }
+  }
+
+  if (Array.isArray(fm.options)) {
+    for (const opt of fm.options) {
+      if (!opt || !opt.id) {
+        push('R19-builder-schema', 'Every builder option must have an "id".', null);
+        continue;
+      }
+      if (ids.has(opt.id)) {
+        push('R19-builder-duplicate-id', `Duplicate builder id "${opt.id}".`, null);
+      }
+      ids.add(opt.id);
+      if (opt.joiner && !BUILDER_JOINERS.includes(opt.joiner)) {
+        push('R06-field-enum-values', `Invalid joiner "${opt.joiner}" on "${opt.id}".`, null);
+      }
+    }
+
+    for (const opt of fm.options) {
+      if (!opt || !opt.id) continue;
+      for (const reqId of opt.requires || []) {
+        if (!ids.has(reqId)) {
+          push(
+            'R19-builder-unknown-ref',
+            `Option "${opt.id}" requires unknown id "${reqId}".`,
+            null
+          );
+        }
+      }
+      for (const confId of opt.conflictsWith || []) {
+        if (!ids.has(confId)) {
+          push(
+            'R19-builder-unknown-ref',
+            `Option "${opt.id}" conflictsWith unknown id "${confId}".`,
+            null
+          );
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(fm.presets)) {
+    for (const preset of fm.presets) {
+      for (const key of Object.keys(preset?.values || {})) {
+        if (!ids.has(key)) {
+          push(
+            'R19-builder-unknown-ref',
+            `Preset "${preset?.label || 'unnamed'}" references unknown id "${key}".`,
+            null
+          );
+        }
+      }
+    }
+  }
+
+  const examples = Array.isArray(fm.examples) ? fm.examples : [];
+  if (examples.length < MIN_BUILDER_EXAMPLES) {
+    push(
+      'R19-builder-min-examples',
+      `Builder "${slug}" has ${examples.length} example(s); at least ${MIN_BUILDER_EXAMPLES} required.`,
+      null
+    );
+  }
+
+  for (let i = 0; i < examples.length; i += 1) {
+    const ex = examples[i];
+    for (const key of Object.keys(ex?.values || {})) {
+      if (!ids.has(key)) {
+        push('R19-builder-unknown-ref', `Example #${i + 1} references unknown id "${key}".`, null);
+      }
+    }
+    const { command: actual } = assembleCommand(fm, ex?.values || {});
+    if (actual !== ex?.expect) {
+      push(
+        'R19-builder-example-mismatch',
+        `Example #${i + 1} assembled "${actual}" !== expected "${ex?.expect}".`,
+        null
       );
     }
   }

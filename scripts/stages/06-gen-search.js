@@ -86,8 +86,12 @@ export default async function genSearch(context, _options) {
     }
   }
 
+  const builderCommandSlugs = new Set(
+    context.records.filter((r) => r.type === 'builder').map((r) => r.frontmatter?.command || r.slug)
+  );
+
   for (const record of context.records) {
-    if (record.type === 'category') continue;
+    if (record.type === 'category' || record.type === 'builder') continue;
 
     const slug = record.slug;
     const fm = record.frontmatter || {};
@@ -252,6 +256,7 @@ export default async function genSearch(context, _options) {
           difficulty: fm.difficulty,
           supportedOS: fm.supportedOS || [],
           tags: fm.tags || [],
+          ...(builderCommandSlugs.has(slug) ? { hasBuilder: true } : {}),
         };
       }
     }
