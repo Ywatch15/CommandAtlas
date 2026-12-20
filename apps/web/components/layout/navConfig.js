@@ -74,6 +74,12 @@ export const TOOLS_LINKS = [
     matchPrefixes: ['/errors'],
   },
   {
+    label: 'Command builder',
+    href: '/build',
+    description: 'Assemble multi-flag CLI commands interactively offline.',
+    matchPrefixes: ['/build'],
+  },
+  {
     label: 'Bookmarks',
     href: '/bookmarks',
     description: 'Saved commands, collections, and custom order.',
@@ -99,6 +105,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Workflows', href: '/workflows' },
   { label: 'Visualizers', href: '/visualizers' },
   { label: 'Errors', href: '/errors' },
+  { label: 'Builder', href: '/build' },
   { label: 'Bookmarks', href: '/bookmarks' },
   { label: 'Notes', href: '/notes' },
   { label: 'Profile', href: '/profile' },
@@ -131,6 +138,7 @@ export const MOBILE_DRAWER_GROUPS = [
     items: [
       { label: 'Compare', href: '/compare' },
       { label: 'Error decoder', href: '/errors' },
+      { label: 'Command builder', href: '/build' },
       { label: 'Bookmarks', href: '/bookmarks' },
       { label: 'Notes', href: '/notes' },
     ],

@@ -67,9 +67,11 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.deepEqual(
       TOOLS_LINKS.map((i) => i.label),
-      ['Compare', 'Search', 'Error decoder', 'Bookmarks', 'Notes']
+      ['Compare', 'Search', 'Error decoder', 'Command builder', 'Bookmarks', 'Notes']
     );
     assert.equal(isAnyRouteActive('/compare', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/build', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/build/grep', TOOLS_LINKS), true);
     assert.equal(isAnyRouteActive('/errors', TOOLS_LINKS), true);
     assert.equal(
       isAnyRouteActive('/errors/err-ssh-permission-denied-publickey', TOOLS_LINKS),
@@ -80,10 +82,11 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 15);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 16);
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/visualizers'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/errors'));
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/build'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/review'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/atlas'));
   });

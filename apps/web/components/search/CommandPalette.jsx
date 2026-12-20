@@ -32,6 +32,7 @@ const CORE_PAGES = [
   { label: 'Mastery Atlas', href: '/atlas', shortcut: '/atlas', icon: '✦' },
   { label: 'Compare Commands', href: '/compare', shortcut: '/compare', icon: '⇄' },
   { label: 'Error Decoder', href: '/errors', shortcut: '/errors', icon: '!' },
+  { label: 'Command Builder', href: '/build', shortcut: '/build', icon: '⚒' },
   { label: 'Learning Paths', href: '/learning', shortcut: '/learning', icon: '★' },
   { label: 'Bookmarks & Notes', href: '/bookmarks', shortcut: '/bookmarks', icon: '☆' },
   { label: 'Settings & Sync', href: '/settings', shortcut: '/settings', icon: '⚙' },
