@@ -75,10 +75,10 @@
       "name": "Docker",
       "description": "Docker container management commands for building, running, inspecting, and orchestrating containerized applications. All commands are subcommands of the docker CLI binary.\n",
       "totals": {
-        "commands": 25,
+        "commands": 26,
         "tasks": 51,
         "workflows": 4,
-        "errors": 1,
+        "errors": 16,
         "practice": 50,
         "interview": 0
       },
@@ -109,12 +109,12 @@
       "name": "Git",
       "description": "Git version control commands for tracking changes, collaborating on code, managing branches, and maintaining project history. Every command in this category is invoked as a subcommand of the `git` binary and carries a fully-qualified slug (e.g. git-commit, git-clone) to guarantee global uniqueness.\n",
       "totals": {
-        "commands": 32,
+        "commands": 33,
         "tasks": 53,
         "workflows": 4,
-        "errors": 1,
-        "practice": 64,
-        "interview": 0
+        "errors": 16,
+        "practice": 65,
+        "interview": 1
       },
       "firstBeginnerCommand": "git-add",
       "practiceCommandSlug": "git-add",
@@ -143,10 +143,10 @@
       "name": "Kubernetes",
       "description": "Kubernetes cluster management commands using kubectl and related tools. Covers pod lifecycle, deployments, services, configuration, and cluster operations.\n",
       "totals": {
-        "commands": 21,
+        "commands": 23,
         "tasks": 0,
         "workflows": 3,
-        "errors": 3,
+        "errors": 15,
         "practice": 42,
         "interview": 0
       },

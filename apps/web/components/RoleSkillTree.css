@@ -1,0 +1,213 @@
+.rst-root {
+  --rst-bg: #050505;
+  --rst-surface: #0c0c0c;
+  --rst-border: #242424;
+  --rst-text: #f5f5f5;
+  --rst-muted: #9a9a9a;
+  --rst-lime: #a3e635;
+  --rst-lime-soft: rgba(163, 230, 53, 0.14);
+
+  background: var(--rst-bg);
+  color: var(--rst-text);
+  border: 1px solid var(--rst-border);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.rst-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.rst-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--rst-lime);
+  font-weight: 700;
+}
+
+.rst-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.rst-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  color: var(--rst-muted);
+}
+
+.rst-meter {
+  min-width: 200px;
+  font-size: 0.82rem;
+  color: var(--rst-lime);
+  font-weight: 600;
+}
+
+.rst-track {
+  margin-top: 6px;
+  height: 8px;
+  border-radius: 999px;
+  background: #181818;
+  border: 1px solid var(--rst-border);
+  overflow: hidden;
+}
+
+.rst-fill {
+  height: 100%;
+  background: var(--rst-lime);
+}
+
+.rst-role-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rst-role-btn {
+  background: var(--rst-surface);
+  color: var(--rst-muted);
+  border: 1px solid var(--rst-border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.rst-role-btn.is-active {
+  background: var(--rst-lime);
+  color: #050505;
+  border-color: var(--rst-lime);
+  font-weight: 700;
+}
+
+.rst-svg-wrap {
+  background: #000000;
+  border: 1px solid var(--rst-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  padding: 8px;
+}
+
+.rst-svg {
+  display: block;
+}
+
+.rst-edge {
+  stroke: #333333;
+  stroke-width: 2;
+}
+
+.rst-edge.is-unlocked {
+  stroke: var(--rst-lime);
+}
+
+.rst-node-g {
+  cursor: pointer;
+}
+
+.rst-box {
+  fill: var(--rst-surface);
+  stroke-width: 1.6;
+}
+
+.rst-box.is-locked {
+  stroke: #2e2e2e;
+  stroke-dasharray: 5 4;
+}
+
+.rst-box.is-ready {
+  stroke: #ffffff;
+}
+
+.rst-box.is-done {
+  stroke: var(--rst-lime);
+  fill: #131c06;
+}
+
+.rst-tag {
+  fill: var(--rst-lime);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rst-node-title {
+  fill: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rst-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.rst-card {
+  background: var(--rst-surface);
+  border: 1px solid var(--rst-border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.rst-card.is-done {
+  border-color: rgba(163, 230, 53, 0.55);
+}
+
+.rst-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rst-card-top h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.rst-toggle-btn {
+  background: var(--rst-lime-soft);
+  color: var(--rst-lime);
+  border: 1px solid rgba(163, 230, 53, 0.45);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rst-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rst-link-primary,
+.rst-link-secondary {
+  font-size: 0.78rem;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+
+.rst-link-primary {
+  background: var(--rst-lime);
+  color: #050505;
+  font-weight: 700;
+}
+
+.rst-link-secondary {
+  background: #000000;
+  color: var(--rst-text);
+  border: 1px solid #333333;
+}
