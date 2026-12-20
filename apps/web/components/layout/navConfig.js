@@ -97,11 +97,52 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Atlas', href: '/atlas' },
   { label: 'Learning', href: '/learning' },
   { label: 'Workflows', href: '/workflows' },
+  { label: 'Visualizers', href: '/visualizers' },
   { label: 'Errors', href: '/errors' },
   { label: 'Bookmarks', href: '/bookmarks' },
   { label: 'Notes', href: '/notes' },
   { label: 'Profile', href: '/profile' },
   { label: 'Settings', href: '/settings' },
+];
+
+export const MOBILE_DRAWER_GROUPS = [
+  {
+    id: 'browse',
+    label: 'Browse',
+    items: [{ label: 'Categories', href: '/categories' }],
+  },
+  {
+    id: 'learn',
+    label: 'Learn',
+    items: [
+      { label: 'Learning paths', href: '/learning' },
+      { label: 'Workflows', href: '/workflows' },
+      { label: 'Visualizers', href: '/visualizers', badge: '40' },
+      { label: 'Interview prep', href: '/interview-prep' },
+      { label: 'Practice lab', href: '/practice' },
+      { label: 'Review deck', href: '/review' },
+      { label: 'Mastery atlas', href: '/atlas' },
+      { label: 'Explain', href: '/explain' },
+    ],
+  },
+  {
+    id: 'tools',
+    label: 'Tools',
+    items: [
+      { label: 'Compare', href: '/compare' },
+      { label: 'Error decoder', href: '/errors' },
+      { label: 'Bookmarks', href: '/bookmarks' },
+      { label: 'Notes', href: '/notes' },
+    ],
+  },
+  {
+    id: 'account',
+    label: 'Account',
+    items: [
+      { label: 'Profile', href: '/profile' },
+      { label: 'Settings', href: '/settings' },
+    ],
+  },
 ];
 
 // Only expose How-to top-level link when a dedicated /how index route exists.

@@ -9,7 +9,7 @@ import InstallAppButton from '@/components/common/InstallAppButton.jsx';
 import DisplayMenu from '@/components/layout/DisplayMenu.jsx';
 import DesktopMegaMenu from '@/components/layout/DesktopMegaMenu.jsx';
 import AccountMenu from '@/components/layout/AccountMenu.jsx';
-import { MOBILE_DRAWER_LINKS } from '@/components/layout/navConfig.js';
+import { MOBILE_DRAWER_GROUPS } from '@/components/layout/navConfig.js';
 import Kbd from '@/components/ui/Kbd.jsx';
 import { useGlobalKeybindings } from '@/lib/hooks/useGlobalKeybindings.js';
 import { navigateWithTransition } from '@/lib/recentHistory.js';
@@ -20,6 +20,16 @@ export default function TopNav() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openDrawerGroups, setOpenDrawerGroups] = useState(() => ({
+    browse: true,
+    learn: true,
+    tools: false,
+    account: false,
+  }));
+
+  const toggleDrawerGroup = (groupId) => {
+    setOpenDrawerGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
   const [hiddenOnMobile, setHiddenOnMobile] = useState(false);
   const lastScrollYRef = useRef(0);
 
@@ -213,20 +223,43 @@ export default function TopNav() {
               <SyncStatusIndicator />
             </div>
             <div className="drawer-links">
-              {MOBILE_DRAWER_LINKS.map((link) => {
-                const isActive =
-                  pathname === link.href ||
-                  pathname?.startsWith(`${link.href}/`) ||
-                  (link.href === '/categories' && pathname?.startsWith('/category/'));
+              {MOBILE_DRAWER_GROUPS.map((group) => {
+                const isGroupOpen = Boolean(openDrawerGroups[group.id]);
                 return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`drawer-link ${isActive ? 'active' : ''}`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
+                  <div key={group.id} className="drawer-group">
+                    <button
+                      type="button"
+                      className="drawer-group-toggle"
+                      aria-expanded={isGroupOpen}
+                      onClick={() => toggleDrawerGroup(group.id)}
+                    >
+                      <span>{group.label}</span>
+                      <span className="drawer-group-chevron" aria-hidden="true">
+                        {isGroupOpen ? '▾' : '▸'}
+                      </span>
+                    </button>
+                    {isGroupOpen && (
+                      <div className="drawer-group-items">
+                        {group.items.map((link) => {
+                          const isActive =
+                            pathname === link.href ||
+                            pathname?.startsWith(`${link.href}/`) ||
+                            (link.href === '/categories' && pathname?.startsWith('/category/'));
+                          return (
+                            <Link
+                              key={link.href}
+                              href={link.href}
+                              className={`drawer-link ${isActive ? 'active' : ''}`}
+                              onClick={() => setIsMenuOpen(false)}
+                            >
+                              <span>{link.label}</span>
+                              {link.badge && <span className="drawer-badge">{link.badge}</span>}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -388,6 +421,43 @@ export default function TopNav() {
         .drawer-links {
           display: flex;
           flex-direction: column;
+        }
+
+        .drawer-group {
+          border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .drawer-group-toggle {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 11px 16px;
+          background: transparent;
+          border: none;
+          color: var(--text-muted);
+          font-size: 11.5px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          cursor: pointer;
+        }
+
+        .drawer-group-toggle:hover {
+          color: var(--text-primary);
+        }
+
+        .drawer-group-items {
+          display: flex;
+          flex-direction: column;
+          padding-bottom: 4px;
+        }
+
+        .drawer-badge {
+          margin-left: auto;
+          font-family: var(--font-mono);
+          font-size: 11px;
+          color: var(--accent-primary);
         }
 
         .drawer-install-wrap {

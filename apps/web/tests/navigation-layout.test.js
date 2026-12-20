@@ -80,8 +80,9 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 14);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 15);
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/visualizers'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/errors'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/review'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/atlas'));
