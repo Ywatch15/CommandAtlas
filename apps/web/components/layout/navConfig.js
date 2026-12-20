@@ -12,6 +12,18 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/learning', '/learn/'],
   },
   {
+    label: 'Roadmaps',
+    href: '/roadmaps',
+    description: 'Visual role skill trees for Backend SDE and DevOps/SRE.',
+    matchPrefixes: ['/roadmaps'],
+  },
+  {
+    label: 'SVG Sandboxes',
+    href: '/sandboxes/pipe-workbench',
+    description: 'Interactive pipe, chmod/cron, Git DAG, and SSH tunnel labs.',
+    matchPrefixes: ['/sandboxes'],
+  },
+  {
     label: 'Workflows',
     href: '/workflows',
     description: 'Real-world multi-command pipelines and incident runbooks.',
@@ -102,6 +114,8 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Review', href: '/review' },
   { label: 'Atlas', href: '/atlas' },
   { label: 'Learning', href: '/learning' },
+  { label: 'Roadmaps', href: '/roadmaps' },
+  { label: 'Sandboxes', href: '/sandboxes/pipe-workbench' },
   { label: 'Workflows', href: '/workflows' },
   { label: 'Visualizers', href: '/visualizers' },
   { label: 'Errors', href: '/errors' },
