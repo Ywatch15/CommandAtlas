@@ -9,9 +9,11 @@ import NetworkingShowcase from '@/components/visuals/networking/NetworkingShowca
 import PermissionsShowcase from '@/components/visuals/permissions/PermissionsShowcase.jsx';
 import SshShowcase from '@/components/visuals/sshDag/SshShowcase.jsx';
 import DockerShowcase from '@/components/visuals/docker/DockerShowcase.jsx';
+import StorageAtlas from '@/components/visuals/storageDag/StorageAtlas.jsx';
+import KubectlShowcase from '@/components/visuals/kubectl/KubectlShowcase.jsx';
 
 export default function VisualsClient() {
-  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'docker'
+  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'docker' | 'storage' | 'kubectl'
   const [id, setId] = useState('git-merge');
   const [tab, setTab] = useState('viz');
   const [q, setQ] = useState('');
@@ -32,6 +34,10 @@ export default function VisualsClient() {
       setSuite('ssh');
     } else if (hash === 'docker') {
       setSuite('docker');
+    } else if (hash === 'storage') {
+      setSuite('storage');
+    } else if (hash === 'kubectl') {
+      setSuite('kubectl');
     } else if (hash && GIT_DAG_COMMANDS.some((c) => c.id === hash)) {
       setSuite('git');
       setId(hash);
@@ -54,7 +60,11 @@ export default function VisualsClient() {
                 ? '#ssh'
                 : suite === 'docker'
                   ? '#docker'
-                  : `#${id}`
+                  : suite === 'storage'
+                    ? '#storage'
+                    : suite === 'kubectl'
+                      ? '#kubectl'
+                      : `#${id}`
     );
   }, [suite, id]);
 
@@ -207,6 +217,36 @@ export default function VisualsClient() {
           >
             Docker DAG
           </button>
+          <button
+            type="button"
+            onClick={() => setSuite('storage')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'storage'
+                ? isLight
+                  ? 'bg-teal-600 text-white border-teal-600'
+                  : 'bg-teal-400 text-slate-950 border-teal-400'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Storage DAG (28)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSuite('kubectl')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'kubectl'
+                ? isLight
+                  ? 'bg-sky-700 text-white border-sky-700'
+                  : 'bg-cyan-500 text-slate-950 border-cyan-500'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            kubectl DAG (23)
+          </button>
         </div>
         <button
           type="button"
@@ -249,6 +289,16 @@ export default function VisualsClient() {
         />
       ) : suite === 'docker' ? (
         <DockerShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'storage' ? (
+        <StorageAtlas
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'kubectl' ? (
+        <KubectlShowcase
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
