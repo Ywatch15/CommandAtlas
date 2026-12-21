@@ -155,3 +155,7 @@ build/
 #   packages/shared — committed schema/constants source
 # ---------------------------------------------------------------------------
 .next-verify/
+
+# Local reference archives
+interactive-3d-git-dag.zip
+interactive-3d-bash-dag.zip
