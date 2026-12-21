@@ -7,14 +7,14 @@
       "name": "Bash",
       "description": "Bash shell built-in commands and scripting constructs. These are not external programs but features of the Bash shell itself, available in any Bash session without additional installation.\n",
       "totals": {
-        "commands": 13,
+        "commands": 14,
         "tasks": 17,
         "workflows": 0,
-        "errors": 1,
+        "errors": 12,
         "practice": 26,
         "interview": 0
       },
-      "firstBeginnerCommand": "cd",
+      "firstBeginnerCommand": "bash",
       "practiceCommandSlug": "bg",
       "x": 340.7,
       "y": 68
@@ -95,7 +95,7 @@
         "commands": 21,
         "tasks": 59,
         "workflows": 4,
-        "errors": 1,
+        "errors": 11,
         "practice": 42,
         "interview": 0
       },
@@ -177,10 +177,10 @@
       "name": "Networking",
       "description": "Network diagnostic, configuration, and transfer commands for inspecting connectivity, managing interfaces, transferring data, and troubleshooting network issues from the command line.\n",
       "totals": {
-        "commands": 26,
+        "commands": 27,
         "tasks": 27,
         "workflows": 7,
-        "errors": 1,
+        "errors": 13,
         "practice": 52,
         "interview": 0
       },
@@ -214,7 +214,7 @@
         "commands": 19,
         "tasks": 29,
         "workflows": 3,
-        "errors": 1,
+        "errors": 9,
         "practice": 31,
         "interview": 0
       },

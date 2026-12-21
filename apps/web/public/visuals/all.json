@@ -1,0 +1,612 @@
+{
+  "scenarios": [
+    {
+      "id": "branch-and-commit",
+      "title": "Branching and Making Commits",
+      "engine": "git-graph",
+      "commands": ["git-branch", "git-switch", "git-commit"],
+      "level": "beginner",
+      "summary": "See how creating a feature branch isolates new commits from main while advancing its own branch pointer.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Start with an initial commit c1 on the main branch.",
+          "highlight": ["c1", "main"]
+        },
+        {
+          "op": "commit \"add router\"",
+          "caption": "Make a second commit c2 on main; main advances to c2.",
+          "highlight": ["c2", "main"]
+        },
+        {
+          "op": "switch -c feat/auth",
+          "caption": "Create and switch to feat/auth pointing at c2.",
+          "highlight": ["feat/auth"]
+        },
+        {
+          "op": "commit \"login form\"",
+          "caption": "Commit c3 on feat/auth; main stays safely at c2.",
+          "highlight": ["c3", "feat/auth"]
+        },
+        {
+          "op": "switch main",
+          "caption": "Switch HEAD back to main at c2 without affecting feat/auth.",
+          "highlight": ["main", "c2"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    },
+    {
+      "id": "cherry-pick-hotfix",
+      "title": "Cherry-Pick a Hotfix Commit",
+      "engine": "git-graph",
+      "commands": ["git-cherry-pick", "git-branch", "git-commit"],
+      "level": "advanced",
+      "summary": "Copy a single bug-fix commit from a feature branch onto main without merging unfinished work.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Start with c1 on main.",
+          "highlight": ["c1"]
+        },
+        {
+          "op": "switch -c feat/payments",
+          "caption": "Create feat/payments from c1.",
+          "highlight": ["feat/payments"]
+        },
+        {
+          "op": "commit \"wip checkout\"",
+          "caption": "Commit unfinished feature work c2 on feat/payments.",
+          "highlight": ["c2"]
+        },
+        {
+          "op": "commit \"fix null tax\"",
+          "caption": "Commit urgent bug fix c3 on feat/payments.",
+          "highlight": ["c3"]
+        },
+        {
+          "op": "switch main",
+          "caption": "Switch back to main at c1.",
+          "highlight": ["main"]
+        },
+        {
+          "op": "cherry-pick c3",
+          "caption": "Apply c3's changes onto main as new commit c4 without merging c2.",
+          "highlight": ["c4", "main"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 6
+    },
+    {
+      "id": "merge-fast-forward",
+      "title": "Fast-Forward Merge",
+      "engine": "git-graph",
+      "commands": ["git-merge", "git-branch", "git-commit"],
+      "level": "beginner",
+      "summary": "Watch main fast-forward directly to the feature tip when no divergent commits exist on main.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Initialize repository with c1 on main.",
+          "highlight": ["c1", "main"]
+        },
+        {
+          "op": "checkout -b feat/ui",
+          "caption": "Create and switch to feat/ui from c1.",
+          "highlight": ["feat/ui"]
+        },
+        {
+          "op": "commit \"card layout\"",
+          "caption": "Add commit c2 on feat/ui.",
+          "highlight": ["c2"]
+        },
+        {
+          "op": "commit \"theme tokens\"",
+          "caption": "Add commit c3 on feat/ui; main is still an ancestor at c1.",
+          "highlight": ["c3"]
+        },
+        {
+          "op": "checkout main",
+          "caption": "Switch back to main at c1.",
+          "highlight": ["main", "c1"]
+        },
+        {
+          "op": "merge feat/ui",
+          "caption": "Fast-forward main directly to c3 without creating a merge commit.",
+          "highlight": ["main", "c3"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 6
+    },
+    {
+      "id": "merge-no-ff",
+      "title": "Three-Way Merge (--no-ff)",
+      "engine": "git-graph",
+      "commands": ["git-merge", "git-branch", "git-commit"],
+      "level": "intermediate",
+      "summary": "Preserve feature branch topology with a two-parent merge commit using --no-ff.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Start with c1 on main.",
+          "highlight": ["c1"]
+        },
+        {
+          "op": "switch -c feat/api",
+          "caption": "Branch off c1 onto feat/api.",
+          "highlight": ["feat/api"]
+        },
+        {
+          "op": "commit \"add endpoint\"",
+          "caption": "Commit c2 on feat/api.",
+          "highlight": ["c2"]
+        },
+        {
+          "op": "switch main",
+          "caption": "Return to main and advance it independently.",
+          "highlight": ["main"]
+        },
+        {
+          "op": "commit \"hotfix config\"",
+          "caption": "Commit c3 on main; histories have now diverged.",
+          "highlight": ["c3"]
+        },
+        {
+          "op": "merge --no-ff feat/api",
+          "caption": "Create merge commit c4 on main with two parents (c3 and c2).",
+          "highlight": ["c4", "main"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 6
+    },
+    {
+      "id": "rebase-onto-main",
+      "title": "Rebase Feature Branch onto Main",
+      "engine": "git-graph",
+      "commands": ["git-rebase", "git-branch", "git-commit"],
+      "level": "intermediate",
+      "summary": "Replay feature commits on top of the latest main commit for a linear history, leaving old commits orphaned.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Start with c1 on main.",
+          "highlight": ["c1"]
+        },
+        {
+          "op": "switch -c feat/search",
+          "caption": "Create feat/search from c1.",
+          "highlight": ["feat/search"]
+        },
+        {
+          "op": "commit \"index builder\"",
+          "caption": "Commit c2 on feat/search.",
+          "highlight": ["c2"]
+        },
+        {
+          "op": "switch main",
+          "caption": "Switch back to main.",
+          "highlight": ["main"]
+        },
+        {
+          "op": "commit \"bump deps\"",
+          "caption": "Advance main to c3 while feat/search is in progress.",
+          "highlight": ["c3"]
+        },
+        {
+          "op": "switch feat/search",
+          "caption": "Switch to feat/search before rebasing.",
+          "highlight": ["feat/search"]
+        },
+        {
+          "op": "rebase main",
+          "caption": "Replay c2 as new commit c4 on top of c3; original c2 becomes orphaned.",
+          "highlight": ["c4", "feat/search"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 7
+    },
+    {
+      "id": "reset-hard-head",
+      "title": "Reset Branch Pointer (reset --hard)",
+      "engine": "git-graph",
+      "commands": ["git-reset", "git-commit"],
+      "level": "intermediate",
+      "summary": "Move the current branch pointer backward with git reset --hard HEAD~1 and observe unreachable commits.",
+      "steps": [
+        {
+          "op": "init \"init repo\"",
+          "caption": "Start with c1 on main.",
+          "highlight": ["c1"]
+        },
+        {
+          "op": "commit \"add auth\"",
+          "caption": "Commit c2 on main.",
+          "highlight": ["c2"]
+        },
+        {
+          "op": "commit \"debug log\"",
+          "caption": "Accidentally commit c3 on main.",
+          "highlight": ["c3"]
+        },
+        {
+          "op": "reset --hard HEAD~1",
+          "caption": "Move main and HEAD back to c2; c3 becomes orphaned (unreachable).",
+          "highlight": ["c2", "main"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 4
+    },
+    {
+      "id": "chmod-600",
+      "title": "Private SSH Key & Secret Mode (600)",
+      "engine": "permission-cube",
+      "commands": ["chmod"],
+      "level": "beginner",
+      "summary": "Lock down private keys and .env secrets to 600 so group and other users have zero access.",
+      "steps": [
+        {
+          "op": "init 644",
+          "caption": "Start with 644 where group and other users can still read the file.",
+          "highlight": ["group-r", "other-r"]
+        },
+        {
+          "op": "chmod 600",
+          "caption": "Clear group and other bits to 00 so only the owner can read and write.",
+          "highlight": ["owner-r", "owner-w"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 2
+    },
+    {
+      "id": "chmod-644",
+      "title": "Standard Readable File (644)",
+      "engine": "permission-cube",
+      "commands": ["chmod"],
+      "level": "beginner",
+      "summary": "Understand why 644 is the standard permission mode for regular text, config, and web files.",
+      "steps": [
+        {
+          "op": "init 755",
+          "caption": "Start from an executable 755 file where all execute bits are active.",
+          "highlight": ["owner-x", "group-x", "other-x"]
+        },
+        {
+          "op": "chmod 644",
+          "caption": "Set 6 (rw-) for owner and 4 (r--) for group and others, stripping all execute bits.",
+          "highlight": ["owner-r", "owner-w", "group-r", "other-r"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 2
+    },
+    {
+      "id": "chmod-755",
+      "title": "Executable Script Permissions (755)",
+      "engine": "permission-cube",
+      "commands": ["chmod"],
+      "level": "beginner",
+      "summary": "See how octal 755 grants full rwx to the owner while giving group and others read and execute access.",
+      "steps": [
+        {
+          "op": "init 000",
+          "caption": "Start with all nine permission bits cleared (000).",
+          "highlight": []
+        },
+        {
+          "op": "chmod 700",
+          "caption": "Set the owner digit to 7 (4+2+1) to grant read, write, and execute.",
+          "highlight": ["owner-r", "owner-w", "owner-x"]
+        },
+        {
+          "op": "chmod 755",
+          "caption": "Set group and other digits to 5 (4+1) so everyone can read and run the script.",
+          "highlight": ["group-r", "group-x", "other-r", "other-x"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 3
+    },
+    {
+      "id": "chmod-g-minus-w",
+      "title": "Revoke Group Write Access (chmod g-w)",
+      "engine": "permission-cube",
+      "commands": ["chmod"],
+      "level": "intermediate",
+      "summary": "Remove write permission from the file group with g-w while keeping owner and read access intact.",
+      "steps": [
+        {
+          "op": "init 664",
+          "caption": "Start with 664 (rw-rw-r--) where both owner and group can edit the file.",
+          "highlight": ["owner-w", "group-w"]
+        },
+        {
+          "op": "chmod g-w",
+          "caption": "Symbolic g-w clears only the group write bit, leaving 644 (rw-r--r--).",
+          "highlight": ["group-r"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 2
+    },
+    {
+      "id": "chmod-u-plus-x",
+      "title": "Make a Script Executable (chmod u+x)",
+      "engine": "permission-cube",
+      "commands": ["chmod"],
+      "level": "beginner",
+      "summary": "Add only the owner execute bit with symbolic u+x without touching existing read or write bits.",
+      "steps": [
+        {
+          "op": "init 644",
+          "caption": "A newly saved script starts at 644 (rw-r--r--), missing the execute bit.",
+          "highlight": ["owner-r", "owner-w"]
+        },
+        {
+          "op": "chmod u+x",
+          "caption": "Symbolic u+x flips on only the owner execute bit, resulting in 744 (rwxr--r--).",
+          "highlight": ["owner-x"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 2
+    },
+    {
+      "id": "umask-022",
+      "title": "Default umask 022 Effect on New Files",
+      "engine": "permission-cube",
+      "commands": ["umask", "chmod"],
+      "level": "intermediate",
+      "summary": "See how umask 022 masks out group and other write bits (666 & ~022 = 644) when creating a file.",
+      "steps": [
+        {
+          "op": "init 666",
+          "caption": "Programs request base mode 666 (rw-rw-rw-) when creating a new regular file.",
+          "highlight": [
+            "owner-r",
+            "owner-w",
+            "group-r",
+            "group-w",
+            "other-r",
+            "other-w"
+          ]
+        },
+        {
+          "op": "umask 022",
+          "caption": "Configure umask 022 to block write bits (2) for group and others.",
+          "highlight": []
+        },
+        {
+          "op": "create-file 666",
+          "caption": "Applying ~022 to 666 produces final mode 644 (rw-r--r--) automatically.",
+          "highlight": ["owner-r", "owner-w", "group-r", "other-r"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 3
+    },
+    {
+      "id": "kill-process-group",
+      "title": "Stop a Stuck Parent and Its Children (PGID)",
+      "engine": "process-tree",
+      "commands": ["kill", "ps", "pstree"],
+      "level": "intermediate",
+      "summary": "Signal an entire process group with kill -TERM -- -PGID so worker children stop together with their parent.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd) as the root of the process tree.",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn build.sh ppid=1 pgid=new state=S",
+          "caption": "Start build.sh (PID 100), which creates a new process group PGID 100.",
+          "highlight": ["pid-100", "pgid-100"]
+        },
+        {
+          "op": "spawn worker-1 ppid=100 state=R",
+          "caption": "build.sh spawns worker-1 (PID 101) inheriting PGID 100.",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "spawn worker-2 ppid=100 state=R",
+          "caption": "build.sh spawns worker-2 (PID 102), also sharing PGID 100.",
+          "highlight": ["pid-102"]
+        },
+        {
+          "op": "kill -TERM -- -100",
+          "caption": "Send SIGTERM to -100 (negative PGID) to terminate the parent and both workers together.",
+          "highlight": ["pid-100", "pid-101", "pid-102"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    },
+    {
+      "id": "orphan-reparenting",
+      "title": "Orphan Processes & PID 1 Reparenting",
+      "engine": "process-tree",
+      "commands": ["kill", "ps", "pstree"],
+      "level": "intermediate",
+      "summary": "See what happens when you kill -9 only a parent PID without its process group—children become orphans adopted by PID 1.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd).",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn runner.sh ppid=1 pgid=new state=S",
+          "caption": "Launch runner.sh (PID 100, PGID 100).",
+          "highlight": ["pid-100"]
+        },
+        {
+          "op": "spawn ffmpeg ppid=100 state=R",
+          "caption": "runner.sh spawns child worker ffmpeg (PID 101).",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "kill -9 100",
+          "caption": "Force-kill only PID 100; ffmpeg survives as an orphan and is reparented to PID 1.",
+          "highlight": ["pid-101", "pid-1"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 4
+    },
+    {
+      "id": "pkill-parent-children",
+      "title": "Stop Only Direct Children (pkill -P)",
+      "engine": "process-tree",
+      "commands": ["pkill", "ps"],
+      "level": "beginner",
+      "summary": "Use pkill -P <PPID> to terminate child workers while keeping the parent supervisor alive.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd).",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn supervisor ppid=1 pgid=new state=S",
+          "caption": "Start supervisor (PID 100).",
+          "highlight": ["pid-100"]
+        },
+        {
+          "op": "spawn queue-a ppid=100 state=R",
+          "caption": "Supervisor spawns queue-a (PID 101).",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "spawn queue-b ppid=100 state=R",
+          "caption": "Supervisor spawns queue-b (PID 102).",
+          "highlight": ["pid-102"]
+        },
+        {
+          "op": "pkill -P 100",
+          "caption": "pkill -P 100 stops both direct children while leaving supervisor (PID 100) running.",
+          "highlight": ["pid-100", "pid-101", "pid-102"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    },
+    {
+      "id": "setsid-daemon-detach",
+      "title": "Detach a Daemon with setsid (New PGID)",
+      "engine": "process-tree",
+      "commands": ["nohup", "ps", "pstree"],
+      "level": "intermediate",
+      "summary": "See how setsid assigns a new PGID so closing or killing the parent shell's process group does not stop the daemon.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd).",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn ssh-shell ppid=1 pgid=new state=S",
+          "caption": "Start ssh-shell (PID 100, PGID 100).",
+          "highlight": ["pid-100"]
+        },
+        {
+          "op": "spawn temp-job ppid=100 state=R",
+          "caption": "Start temp-job (PID 101) inside the shell's PGID 100.",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "setsid api-daemon ppid=100",
+          "caption": "Launch api-daemon (PID 102) with setsid—it gets its own PGID 102.",
+          "highlight": ["pid-102", "pgid-102"]
+        },
+        {
+          "op": "kill -TERM -- -100",
+          "caption": "Killing PGID 100 stops ssh-shell and temp-job; api-daemon survives in PGID 102 and is adopted by PID 1.",
+          "highlight": ["pid-102", "pid-1"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    },
+    {
+      "id": "sigstop-sigcont-job",
+      "title": "Pause and Resume a Process (SIGSTOP / SIGCONT)",
+      "engine": "process-tree",
+      "commands": ["kill", "ps", "top"],
+      "level": "beginner",
+      "summary": "Freeze a CPU-heavy job into state T (Stopped) with SIGSTOP and resume it later with SIGCONT.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd).",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn bash ppid=1 pgid=new state=S",
+          "caption": "Open an interactive bash shell (PID 100).",
+          "highlight": ["pid-100"]
+        },
+        {
+          "op": "spawn tar-backup ppid=100 state=R",
+          "caption": "Start tar-backup (PID 101) in Running state (R).",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "kill -STOP 101",
+          "caption": "Send SIGSTOP to PID 101; it pauses immediately and enters Stopped state (T).",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "kill -CONT 101",
+          "caption": "Send SIGCONT to PID 101; it resumes execution in Running state (R).",
+          "highlight": ["pid-101"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    },
+    {
+      "id": "zombie-process-reap",
+      "title": "Zombie Processes (<defunct>) and Reaping",
+      "engine": "process-tree",
+      "commands": ["ps", "kill"],
+      "level": "advanced",
+      "summary": "Understand why a finished child becomes a Z (Zombie) process until its parent calls wait() or exits.",
+      "steps": [
+        {
+          "op": "init systemd",
+          "caption": "Start with PID 1 (systemd), which automatically reaps adopted children.",
+          "highlight": ["pid-1"]
+        },
+        {
+          "op": "spawn buggy-server ppid=1 pgid=new state=S",
+          "caption": "Start buggy-server (PID 100) that forgets to wait() on child exits.",
+          "highlight": ["pid-100"]
+        },
+        {
+          "op": "spawn child-task ppid=100 state=R",
+          "caption": "buggy-server spawns child-task (PID 101).",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "zombie 101",
+          "caption": "child-task exits, but its PID table entry remains in state Z (Zombie) until reaped.",
+          "highlight": ["pid-101"]
+        },
+        {
+          "op": "reap 100",
+          "caption": "Parent calls wait() (or exits so PID 1 adopts & reaps it), clearing the zombie entry.",
+          "highlight": ["pid-101", "pid-100"]
+        }
+      ],
+      "status": "published",
+      "frameCount": 5
+    }
+  ]
+}
