@@ -11,9 +11,10 @@ import SshShowcase from '@/components/visuals/sshDag/SshShowcase.jsx';
 import DockerShowcase from '@/components/visuals/docker/DockerShowcase.jsx';
 import StorageAtlas from '@/components/visuals/storageDag/StorageAtlas.jsx';
 import KubectlShowcase from '@/components/visuals/kubectl/KubectlShowcase.jsx';
+import UnixDag3D from '@/components/visuals/unix/UnixDag3D.jsx';
 
 export default function VisualsClient() {
-  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'docker' | 'storage' | 'kubectl'
+  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'docker' | 'storage' | 'kubectl' | 'unix'
   const [id, setId] = useState('git-merge');
   const [tab, setTab] = useState('viz');
   const [q, setQ] = useState('');
@@ -38,6 +39,8 @@ export default function VisualsClient() {
       setSuite('storage');
     } else if (hash === 'kubectl') {
       setSuite('kubectl');
+    } else if (hash === 'unix') {
+      setSuite('unix');
     } else if (hash && GIT_DAG_COMMANDS.some((c) => c.id === hash)) {
       setSuite('git');
       setId(hash);
@@ -64,7 +67,9 @@ export default function VisualsClient() {
                     ? '#storage'
                     : suite === 'kubectl'
                       ? '#kubectl'
-                      : `#${id}`
+                      : suite === 'unix'
+                        ? '#unix'
+                        : `#${id}`
     );
   }, [suite, id]);
 
@@ -247,6 +252,21 @@ export default function VisualsClient() {
           >
             kubectl DAG (23)
           </button>
+          <button
+            type="button"
+            onClick={() => setSuite('unix')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'unix'
+                ? isLight
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-[#51efd2] text-slate-950 border-[#51efd2]'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Unix DAG (17)
+          </button>
         </div>
         <button
           type="button"
@@ -299,6 +319,11 @@ export default function VisualsClient() {
         />
       ) : suite === 'kubectl' ? (
         <KubectlShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'unix' ? (
+        <UnixDag3D
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
