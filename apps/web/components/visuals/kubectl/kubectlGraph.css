@@ -1,0 +1,588 @@
+.kb-showcase,
+.kb-viz {
+  --ground: #080e1b;
+  --panel: #101827;
+  --line: #253147;
+  --ink: #f2f6ff;
+  --muted: #98a8c1;
+  --accent: #43dbf3;
+  --brand: #39d8ee;
+  --tint: #103243;
+  --dots: #27344a;
+  --hover: #19243a;
+  --shell: #0d1422;
+  color: var(--ink);
+  font:
+    14px ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+
+.kb-showcase.light,
+.kb-viz.light {
+  --ground: #f4f8ff;
+  --panel: #ffffff;
+  --line: #d9e2ed;
+  --ink: #172842;
+  --muted: #556982;
+  --accent: #02748d;
+  --tint: #d7f6fc;
+  --dots: #cedaec;
+  --hover: #eaf0fa;
+  --shell: #ffffff;
+}
+
+.kb-showcase *,
+.kb-viz * {
+  box-sizing: border-box;
+}
+
+.kb-showcase {
+  height: calc(100vh - 7rem);
+  min-height: 620px;
+  display: grid;
+  grid-template: 68px minmax(0, 1fr) / 270px 1fr;
+  overflow: hidden;
+  background: var(--ground);
+  position: relative;
+}
+
+.kb-showcase button,
+.kb-showcase input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.kb-showcase button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kb-showcase button:hover {
+  color: var(--accent);
+}
+
+.kb-showcase svg {
+  flex: none;
+}
+
+.kb-showcase header,
+.kb-showcase aside {
+  background: var(--shell);
+}
+
+.kb-showcase header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0 24px 0 20px;
+}
+
+.kb-showcase .kb-actions,
+.kb-showcase .kb-logo,
+.kb-showcase .kb-btn,
+.kb-showcase .kb-sideTitle,
+.kb-showcase label.kb-search,
+.kb-showcase nav button,
+.kb-showcase footer,
+.kb-showcase .kb-snippet,
+.kb-showcase .kb-row {
+  display: flex;
+  align-items: center;
+}
+
+.kb-showcase .kb-logo {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  gap: 10px;
+}
+
+.kb-showcase .kb-logo svg {
+  width: 30px;
+}
+
+.kb-showcase .kb-actions {
+  gap: 10px;
+}
+
+.kb-showcase .kb-actions i {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+.kb-showcase .kb-theme {
+  width: 32px;
+  height: 34px;
+}
+
+.kb-showcase .kb-btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 9px;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.kb-showcase .kb-primary,
+.kb-showcase .kb-primary:hover {
+  background: var(--brand);
+  color: #061822;
+  border: 0;
+}
+
+.kb-showcase .kb-primary:hover {
+  filter: brightness(1.08);
+}
+
+.kb-showcase aside {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.kb-showcase .kb-sideTitle {
+  margin: 20px 20px 14px;
+  font-size: 15px;
+  font-weight: 650;
+  gap: 10px;
+}
+
+.kb-showcase .kb-sideTitle span,
+.kb-showcase kbd {
+  color: var(--muted);
+  background: var(--hover);
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.kb-showcase label.kb-search {
+  border: 1px solid var(--line);
+  background: var(--ground);
+  border-radius: 9px;
+  padding: 0 11px;
+  gap: 9px;
+  margin: 0 14px 14px;
+  min-height: 38px;
+  color: var(--muted);
+}
+
+.kb-showcase label.kb-search:focus-within {
+  border-color: var(--accent);
+}
+
+.kb-showcase input {
+  width: 100%;
+  font-size: 13px;
+  outline: none;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.kb-showcase input::placeholder {
+  color: var(--muted);
+}
+
+.kb-showcase kbd {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 1px 5px;
+}
+
+.kb-showcase nav {
+  overflow: auto;
+  padding: 0 10px 16px;
+  flex: 1;
+}
+
+.kb-showcase nav button {
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 8px;
+  height: 38px;
+  width: 100%;
+  margin-bottom: 2px;
+  font:
+    13.5px ui-monospace,
+    'SFMono-Regular',
+    Consolas,
+    monospace;
+  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+}
+
+.kb-showcase nav svg {
+  color: var(--muted);
+}
+
+.kb-showcase nav button:hover {
+  background: var(--hover);
+}
+
+.kb-showcase nav button.active {
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.kb-showcase nav button.active svg {
+  color: inherit;
+}
+
+.kb-showcase nav p {
+  color: var(--muted);
+  padding: 12px;
+  margin: 0;
+}
+
+.kb-showcase main {
+  position: relative;
+  min-width: 0;
+}
+
+.kb-viz {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(32, 66, 127, 0.13), transparent 69%),
+    radial-gradient(circle, var(--dots) 0.85px, transparent 1.1px) center/23px 23px,
+    var(--ground);
+  user-select: none;
+}
+
+.kb-viz-scene {
+  position: absolute;
+  inset: 110px 3% 100px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.kb-viz-scene:active {
+  cursor: grabbing;
+}
+
+.kb-viz-scene > svg {
+  display: block;
+  max-width: none;
+}
+
+.kb-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.3s;
+}
+
+.kb-chip {
+  transition:
+    transform 0.22s,
+    filter 0.22s;
+  filter: drop-shadow(0 8px 7px rgba(3, 7, 20, 0.5));
+}
+
+.kb-node:is(:hover, :focus-visible, .selected) .kb-chip {
+  transform: translateY(-7px);
+  filter: drop-shadow(0 2px 11px var(--tone));
+}
+
+.kb-tools,
+.kb-info,
+.kb-play {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  position: absolute;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.14);
+}
+
+.kb-tools {
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 2px;
+}
+
+.kb-tools button,
+.kb-info button {
+  width: 34px;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+
+.kb-tools button:hover,
+.kb-info button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.kb-tools .kb-percent {
+  width: 48px;
+  font-size: 12.5px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.kb-tools svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kb-tools i {
+  height: 18px;
+  width: 1px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.kb-viz .kb-play {
+  top: 28px;
+  right: 28px;
+  color: var(--accent);
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 33%, transparent);
+  font-size: 13px;
+  gap: 8px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 9px;
+  z-index: 2;
+}
+
+.kb-viz .kb-play:hover {
+  filter: brightness(1.12);
+}
+
+.kb-info {
+  right: 24px;
+  bottom: 96px;
+  padding: 16px;
+  min-width: 220px;
+  max-width: 90%;
+  font-size: 13px;
+}
+
+.kb-info button {
+  float: right;
+  margin: -8px -8px 0 12px;
+}
+
+.kb-info div {
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+
+.kb-info p {
+  margin: 5px 0;
+}
+
+.kb-viz.kb-full {
+  position: fixed;
+  z-index: 50;
+}
+
+.kb-full .kb-viz-scene {
+  inset: 55px 3% 90px;
+}
+
+.kb-showcase .kb-intro {
+  position: absolute;
+  top: 24px;
+  left: 30px;
+  pointer-events: none;
+  max-width: calc(100% - 190px);
+}
+
+.kb-showcase h1 {
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+  margin: 0;
+}
+
+.kb-showcase .kb-intro p,
+.kb-showcase .kb-dialog p {
+  color: var(--muted);
+  margin: 6px 0 12px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.kb-showcase .kb-snippet {
+  pointer-events: auto;
+  gap: 10px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: max-content;
+  max-width: 100%;
+  padding: 7px 11px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.kb-showcase .kb-snippet b {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.kb-showcase .kb-copy {
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.kb-showcase footer {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 12px;
+  gap: 7px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kb-showcase .kb-mobile,
+.kb-showcase .kb-sidebar-bg {
+  display: none;
+}
+
+.kb-showcase .kb-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(1, 7, 19, 0.65);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.kb-showcase .kb-dialog {
+  width: min(92%, 660px);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  max-height: 85%;
+  overflow: auto;
+}
+
+.kb-showcase .kb-row {
+  justify-content: space-between;
+}
+
+.kb-showcase .kb-dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.kb-showcase .kb-dialog pre {
+  background: var(--ground);
+  padding: 14px;
+  border-radius: 9px;
+  font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  max-height: 44vh;
+  overflow: auto;
+  margin: 0 0 12px;
+}
+
+.kb-showcase .kb-dialog .kb-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 850px) {
+  .kb-showcase .kb-mobile {
+    display: flex;
+    margin-right: 12px;
+  }
+  .kb-showcase {
+    grid-template: 60px minmax(0, 1fr) / 1fr;
+  }
+  .kb-showcase .kb-logo {
+    margin-right: auto;
+    font-size: 19px;
+  }
+  .kb-showcase header {
+    padding: 0 14px;
+  }
+  .kb-showcase aside {
+    position: absolute;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    width: 260px;
+    display: none;
+    z-index: 12;
+  }
+  .kb-showcase aside.open {
+    display: flex;
+  }
+  .kb-showcase .kb-sidebar-bg {
+    display: block;
+    position: absolute;
+    inset: 60px 0 0;
+    z-index: 10;
+    padding: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .kb-showcase .kb-btn span,
+  .kb-showcase .kb-actions i {
+    display: none;
+  }
+  .kb-showcase header .kb-btn {
+    width: 34px;
+    padding: 0;
+    height: 34px;
+  }
+  .kb-showcase .kb-intro {
+    top: 16px;
+    left: 14px;
+    max-width: calc(100% - 28px);
+  }
+  .kb-showcase h1 {
+    font-size: 20px;
+    max-width: calc(100vw - 130px);
+    overflow-wrap: anywhere;
+  }
+  .kb-showcase .kb-intro p {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .kb-viz .kb-play {
+    top: 16px;
+    right: 14px;
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .kb-viz:not(.kb-full) .kb-viz-scene {
+    top: 145px;
+  }
+  .kb-tools {
+    bottom: 36px;
+  }
+  .kb-node text {
+    font-size: 22px;
+  }
+}
