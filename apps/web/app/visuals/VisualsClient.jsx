@@ -6,9 +6,12 @@ import GitDagViewer from '@/components/visuals/GitDagViewer.jsx';
 import BashShowcase from '@/components/visuals/bash/BashShowcase.jsx';
 import CommandDag from '@/components/visuals/commandGraph/CommandDag.jsx';
 import NetworkingShowcase from '@/components/visuals/networking/NetworkingShowcase.jsx';
+import PermissionsShowcase from '@/components/visuals/permissions/PermissionsShowcase.jsx';
+import SshShowcase from '@/components/visuals/sshDag/SshShowcase.jsx';
+import KernelGraph from '@/components/visuals/kernel/KernelGraph.jsx';
 
 export default function VisualsClient() {
-  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking'
+  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'kernel'
   const [id, setId] = useState('git-merge');
   const [tab, setTab] = useState('viz');
   const [q, setQ] = useState('');
@@ -23,6 +26,12 @@ export default function VisualsClient() {
       setSuite('linux');
     } else if (hash === 'networking') {
       setSuite('networking');
+    } else if (hash === 'permissions') {
+      setSuite('permissions');
+    } else if (hash === 'ssh') {
+      setSuite('ssh');
+    } else if (hash === 'kernel') {
+      setSuite('kernel');
     } else if (hash && GIT_DAG_COMMANDS.some((c) => c.id === hash)) {
       setSuite('git');
       setId(hash);
@@ -39,7 +48,13 @@ export default function VisualsClient() {
           ? '#linux'
           : suite === 'networking'
             ? '#networking'
-            : `#${id}`
+            : suite === 'permissions'
+              ? '#permissions'
+              : suite === 'ssh'
+                ? '#ssh'
+                : suite === 'kernel'
+                  ? '#kernel'
+                  : `#${id}`
     );
   }, [suite, id]);
 
@@ -80,7 +95,7 @@ export default function VisualsClient() {
         isLight ? 'bg-slate-100 text-slate-900' : 'bg-[#060a14] text-slate-200'
       }`}
     >
-      {/* Top Suite Switcher: Git DAG (33) | Bash DAG (14) | Linux DAG (20) | Networking DAG (27) */}
+      {/* Top Suite Switcher: Git DAG (33) | Bash DAG (14) | Linux DAG (20) | Networking DAG (27) | Permissions DAG (19) */}
       <div
         className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2 border-b ${
           isLight ? 'border-slate-200 bg-white' : 'border-slate-800/80 bg-[#080d1a]'
@@ -147,6 +162,51 @@ export default function VisualsClient() {
           >
             Networking DAG (27)
           </button>
+          <button
+            type="button"
+            onClick={() => setSuite('permissions')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'permissions'
+                ? isLight
+                  ? 'bg-orange-600 text-white border-orange-600'
+                  : 'bg-orange-400 text-slate-950 border-orange-400'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Permissions DAG (19)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSuite('ssh')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'ssh'
+                ? isLight
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-indigo-500 text-white border-indigo-500'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            SSH DAG (10)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSuite('kernel')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'kernel'
+                ? isLight
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-blue-500 text-white border-blue-500'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Kernel DAG (10)
+          </button>
         </div>
         <button
           type="button"
@@ -174,6 +234,21 @@ export default function VisualsClient() {
         />
       ) : suite === 'networking' ? (
         <NetworkingShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'permissions' ? (
+        <PermissionsShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'ssh' ? (
+        <SshShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'kernel' ? (
+        <KernelGraph
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
