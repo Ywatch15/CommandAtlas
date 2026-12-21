@@ -158,7 +158,9 @@ build/
 
 # Local reference archives
 interactive_visuals_zip_file
+interactive_visuals_zip_file/*.zip
 interactive-3d-git-dag.zip
 interactive-3d-bash-dag.zip
-interactive-3d-bash-dag.zip
 interactive-3d-command-graph.zip
+3d-interactive-networking-dag.zip
+interactive_visuals_zip_file/*.zip

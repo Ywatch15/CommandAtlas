@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { GIT_DAG_COMMANDS, GIT_DAG_CATEGORY_ORDER } from '@/lib/gitDag/index.js';
 import GitDagViewer from '@/components/visuals/GitDagViewer.jsx';
 import BashShowcase from '@/components/visuals/bash/BashShowcase.jsx';
+import CommandDag from '@/components/visuals/commandGraph/CommandDag.jsx';
+import NetworkingShowcase from '@/components/visuals/networking/NetworkingShowcase.jsx';
 
 export default function VisualsClient() {
-  const [suite, setSuite] = useState('git'); // 'git' | 'bash'
+  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking'
   const [id, setId] = useState('git-merge');
   const [tab, setTab] = useState('viz');
   const [q, setQ] = useState('');
@@ -17,6 +19,10 @@ export default function VisualsClient() {
     const hash = decodeURIComponent((window.location.hash || '').replace('#', ''));
     if (hash === 'bash') {
       setSuite('bash');
+    } else if (hash === 'linux') {
+      setSuite('linux');
+    } else if (hash === 'networking') {
+      setSuite('networking');
     } else if (hash && GIT_DAG_COMMANDS.some((c) => c.id === hash)) {
       setSuite('git');
       setId(hash);
@@ -24,7 +30,17 @@ export default function VisualsClient() {
   }, []);
 
   useEffect(() => {
-    window.history.replaceState(null, '', suite === 'bash' ? '#bash' : `#${id}`);
+    window.history.replaceState(
+      null,
+      '',
+      suite === 'bash'
+        ? '#bash'
+        : suite === 'linux'
+          ? '#linux'
+          : suite === 'networking'
+            ? '#networking'
+            : `#${id}`
+    );
   }, [suite, id]);
 
   const cmd = GIT_DAG_COMMANDS.find((c) => c.id === id) || GIT_DAG_COMMANDS[0];
@@ -64,13 +80,13 @@ export default function VisualsClient() {
         isLight ? 'bg-slate-100 text-slate-900' : 'bg-[#060a14] text-slate-200'
       }`}
     >
-      {/* Top Suite Switcher: Git DAG (33) | Bash DAG (14) */}
+      {/* Top Suite Switcher: Git DAG (33) | Bash DAG (14) | Linux DAG (20) | Networking DAG (27) */}
       <div
         className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2 border-b ${
           isLight ? 'border-slate-200 bg-white' : 'border-slate-800/80 bg-[#080d1a]'
         }`}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSuite('git')}
@@ -101,6 +117,36 @@ export default function VisualsClient() {
           >
             Bash DAG (14)
           </button>
+          <button
+            type="button"
+            onClick={() => setSuite('linux')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'linux'
+                ? isLight
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-emerald-500 text-slate-950 border-emerald-500'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Linux DAG (20)
+          </button>
+          <button
+            type="button"
+            onClick={() => setSuite('networking')}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
+              suite === 'networking'
+                ? isLight
+                  ? 'bg-cyan-600 text-white border-cyan-600'
+                  : 'bg-cyan-400 text-slate-950 border-cyan-400'
+                : isLight
+                  ? 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+            }`}
+          >
+            Networking DAG (27)
+          </button>
         </div>
         <button
           type="button"
@@ -118,6 +164,16 @@ export default function VisualsClient() {
 
       {suite === 'bash' ? (
         <BashShowcase
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'linux' ? (
+        <CommandDag
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        />
+      ) : suite === 'networking' ? (
+        <NetworkingShowcase
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
