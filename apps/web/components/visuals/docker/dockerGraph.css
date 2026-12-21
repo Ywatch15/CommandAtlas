@@ -1,0 +1,544 @@
+/* Scoped styles for the isometric 3D Docker Command Graph (light + dark). */
+.docker-dag-root {
+  height: calc(100vh - 7rem);
+  min-height: 580px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font:
+    14px 'Inter Variable',
+    Inter,
+    system-ui,
+    Arial,
+    sans-serif;
+  color: #172033;
+  background: #f9fbfe;
+}
+.docker-dag-root.dark {
+  color: #e2e8f0;
+  background: #060b16;
+}
+.docker-dag-root * {
+  box-sizing: border-box;
+}
+.docker-dag-root .dd-header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 0 24px;
+  border-bottom: 1px solid #dfe4eb;
+  background: #ffffff;
+}
+.docker-dag-root.dark .dd-header {
+  border-bottom-color: rgba(148, 163, 184, 0.16);
+  background: #0b1222;
+}
+.docker-dag-root .dd-brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  gap: 12px;
+  color: #147ef7;
+}
+.docker-dag-root .dd-brand h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+  color: #151e2f;
+}
+.docker-dag-root.dark .dd-brand h1 {
+  color: #f8fafc;
+}
+.docker-dag-root button,
+.docker-dag-root input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.docker-dag-root button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 8px;
+  font-weight: 550;
+  transition: background 0.15s;
+}
+.docker-dag-root button:hover {
+  background: #f1f5fb;
+  color: #152339;
+}
+.docker-dag-root.dark button:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: #f8fafc;
+}
+.docker-dag-root button svg,
+.docker-dag-root .dd-search > svg,
+.docker-dag-root .dd-stats svg,
+.docker-dag-root .dd-details h4 svg,
+.docker-dag-root .hint svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.docker-dag-root .dd-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid #dce2ea;
+  background: #f9fafc;
+  border-radius: 10px;
+  width: clamp(200px, 22vw, 320px);
+  height: 39px;
+  padding: 0 11px 0 13px;
+  gap: 10px;
+  color: #788497;
+}
+.docker-dag-root.dark .dd-search {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #0f172a;
+  color: #94a3b8;
+}
+.docker-dag-root .dd-search input {
+  min-width: 0;
+  flex: 1;
+  outline: 0;
+  font-size: 13px;
+  color: #253044;
+}
+.docker-dag-root.dark .dd-search input {
+  color: #f1f5f9;
+}
+.docker-dag-root .dd-search kbd {
+  font: 12px monospace;
+  border: 1px solid #e0e5eb;
+  background: white;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.docker-dag-root.dark .dd-search kbd {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: #1e293b;
+  color: #cbd5e1;
+}
+.docker-dag-root .dd-theme-btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid #dce2ea;
+  background: #f8fafc;
+  color: #1e293b;
+}
+.docker-dag-root.dark .dd-theme-btn {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: #1e293b;
+  color: #e2e8f0;
+}
+.docker-dag-root .dd-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.docker-dag-root .workspace {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #f9fbfe;
+  background-image:
+    linear-gradient(
+      27deg,
+      transparent 49%,
+      #c4d2e144 49.7%,
+      #c4d2e144 50.3%,
+      transparent 51%
+    ),
+    linear-gradient(
+      -27deg,
+      transparent 49%,
+      #c4d2e144 49.7%,
+      #c4d2e144 50.3%,
+      transparent 51%
+    );
+  background-size: 76px 39px;
+  color: #344056;
+}
+.docker-dag-root.dark .workspace {
+  background-color: #060b16;
+  background-image:
+    linear-gradient(
+      27deg,
+      transparent 49%,
+      #33415555 49.7%,
+      #33415555 50.3%,
+      transparent 51%
+    ),
+    linear-gradient(
+      -27deg,
+      transparent 49%,
+      #33415555 49.7%,
+      #33415555 50.3%,
+      transparent 51%
+    );
+  color: #cbd5e1;
+}
+.docker-dag-root .panel {
+  position: absolute;
+  background: white;
+  border: 1px solid #dfe4ec;
+  border-radius: 12px;
+  box-shadow:
+    0 3px 9px #253e6009,
+    0 1px 3px #263d5710;
+}
+.docker-dag-root.dark .panel {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+.docker-dag-root .scene {
+  position: absolute;
+  top: 6%;
+  left: 1%;
+  width: 98%;
+  height: 86%;
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.docker-dag-root .scene:active {
+  cursor: grabbing;
+}
+.docker-dag-root .command {
+  cursor: pointer;
+  transition: opacity 0.15s;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+.docker-dag-root .block-art {
+  transition: transform 0.18s;
+}
+.docker-dag-root .command:hover .block-art,
+.docker-dag-root .command:focus-visible .block-art {
+  transform: translateY(-4px);
+}
+.docker-dag-root .command:focus-visible {
+  outline: 2px solid #117cff;
+  outline-offset: 5px;
+}
+.docker-dag-root .view-switch {
+  display: flex;
+  top: 20px;
+  right: 24px;
+  padding: 4px;
+  gap: 2px;
+}
+.docker-dag-root .view-switch button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #697589;
+}
+.docker-dag-root.dark .view-switch button {
+  color: #94a3b8;
+}
+.docker-dag-root .view-switch .chosen {
+  color: #1068dc;
+  background: #eaf3ff;
+}
+.docker-dag-root.dark .view-switch .chosen {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+.docker-dag-root .zoom {
+  right: 24px;
+  bottom: 84px;
+  display: grid;
+  padding: 3px;
+}
+.docker-dag-root .zoom button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.docker-dag-root .zoom button:last-child {
+  border-top: 1px solid #e6ebf3;
+  border-radius: 0 0 8px 8px;
+}
+.docker-dag-root.dark .zoom button:last-child {
+  border-top-color: rgba(148, 163, 184, 0.2);
+}
+.docker-dag-root .legend {
+  left: 24px;
+  bottom: 22px;
+  display: flex;
+  padding: 6px 8px;
+}
+.docker-dag-root .legend button {
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.docker-dag-root .legend i,
+.docker-dag-root i.dd-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.docker-dag-root .legend .dim {
+  opacity: 0.42;
+}
+.docker-dag-root .hint {
+  position: absolute;
+  right: 26px;
+  bottom: 36px;
+  color: #68768b;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.docker-dag-root.dark .hint {
+  color: #94a3b8;
+}
+.docker-dag-root .hint b {
+  width: 3px;
+  height: 3px;
+  background: #93a1b5;
+  border-radius: 50%;
+}
+.docker-dag-root .dd-stats {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #617086;
+  font-weight: 500;
+  gap: 9px;
+  pointer-events: none;
+}
+.docker-dag-root.dark .dd-stats {
+  color: #94a3b8;
+}
+.docker-dag-root .dd-stats b {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: #99a5b7;
+}
+.docker-dag-root .dd-results {
+  position: absolute;
+  width: 100%;
+  padding: 5px;
+  left: 0;
+  top: 44px;
+  max-height: min(380px, 60vh);
+  overflow: auto;
+  border-radius: 10px;
+  z-index: 20;
+}
+.docker-dag-root .dd-results button,
+.docker-dag-root .dd-chip {
+  color: #364157;
+  padding: 9px 10px;
+  border-radius: 7px;
+  font:
+    600 12.5px 'IBM Plex Mono',
+    ui-monospace,
+    monospace;
+  justify-content: flex-start;
+}
+.docker-dag-root.dark .dd-results button,
+.docker-dag-root.dark .dd-chip {
+  color: #e2e8f0;
+}
+.docker-dag-root .dd-results button {
+  width: 100%;
+}
+.docker-dag-root .dd-results button svg {
+  margin-left: auto;
+}
+.docker-dag-root .dd-results .current {
+  background: #edf4ff;
+}
+.docker-dag-root.dark .dd-results .current {
+  background: rgba(56, 189, 248, 0.2);
+}
+.docker-dag-root .dd-results p {
+  padding: 12px;
+  margin: 0;
+}
+.docker-dag-root .dd-details {
+  position: absolute;
+  top: 72px;
+  right: 24px;
+  width: min(368px, 92vw);
+  max-height: calc(100% - 96px);
+  overflow: auto;
+  padding: 22px;
+  border-radius: 16px;
+}
+.docker-dag-root .dd-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 7px;
+  border-radius: 8px;
+  color: #6a7486;
+}
+.docker-dag-root .dd-kind,
+.docker-dag-root .dd-details h4 {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 7px;
+  color: #647389;
+  font-weight: 550;
+}
+.docker-dag-root.dark .dd-kind,
+.docker-dag-root.dark .dd-details h4 {
+  color: #94a3b8;
+}
+.docker-dag-root .dd-details h2 {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  margin: 14px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+.docker-dag-root .dd-details p {
+  color: #667389;
+  line-height: 1.55;
+  margin: 8px 0 14px;
+}
+.docker-dag-root.dark .dd-details p {
+  color: #cbd5e1;
+}
+.docker-dag-root .dd-details h4 {
+  margin: 18px 0 8px;
+  color: #344158;
+}
+.docker-dag-root.dark .dd-details h4 {
+  color: #e2e8f0;
+}
+.docker-dag-root .dd-details h4 svg {
+  width: 15px;
+}
+.docker-dag-root .dd-chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.docker-dag-root .dd-chip {
+  background: #f5f7fb;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.docker-dag-root.dark .dd-chip {
+  background: rgba(30, 41, 59, 0.9);
+}
+.docker-dag-root .dd-example {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #152133;
+  color: #def0ff;
+  padding: 12px;
+  border-radius: 10px;
+}
+.docker-dag-root .dd-example pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12.5px/1.6 ui-monospace, monospace;
+}
+.docker-dag-root .dd-node-copy {
+  border-top: 1px solid #e1e6ea;
+  padding-top: 12px;
+  margin: 18px 0 -4px;
+  color: #1466d4;
+}
+.docker-dag-root.dark .dd-node-copy {
+  border-top-color: rgba(148, 163, 184, 0.2);
+  color: #38bdf8;
+}
+.docker-dag-root .dd-copy {
+  font-size: 12.5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+@media (max-width: 960px) {
+  .docker-dag-root .hint {
+    display: none;
+  }
+  .docker-dag-root .legend {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 96%;
+    bottom: 14px;
+  }
+  .docker-dag-root .zoom {
+    right: 14px;
+  }
+  .docker-dag-root .view-switch {
+    top: 14px;
+    right: 14px;
+  }
+}
+@media (max-width: 570px) {
+  .docker-dag-root .dd-header {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .docker-dag-root .dd-search {
+    order: 3;
+    width: 100%;
+    height: 36px;
+  }
+  .docker-dag-root .legend {
+    width: max-content;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 4px;
+  }
+  .docker-dag-root .legend button {
+    padding: 6px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .docker-dag-root .scene {
+    height: 76%;
+    top: 10%;
+  }
+  .docker-dag-root .view-switch button {
+    padding: 0 8px;
+  }
+  .docker-dag-root .zoom {
+    bottom: 98px;
+  }
+  .docker-dag-root .dd-details {
+    top: auto;
+    bottom: 10px;
+    right: 4vw;
+    max-height: 58%;
+  }
+}
