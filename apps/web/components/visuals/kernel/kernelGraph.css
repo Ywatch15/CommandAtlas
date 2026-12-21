@@ -1,0 +1,761 @@
+.kg,
+.kgCard {
+  --blue: #3267ed;
+  --line: #e4e8ef;
+  --ink: #152036;
+  --muted: #647187;
+  --bg: #f7f9fc;
+  --surface: #ffffff;
+  --surface-hover: #eff4fc;
+  --dot: #cfd8e7;
+  --text-body: #58657b;
+  --border: #dde3ed;
+  font:
+    14px ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.kg.kg-dark,
+.kg.kg-dark .kgCard {
+  --blue: #60a5fa;
+  --line: rgba(255, 255, 255, 0.1);
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --bg: #060a14;
+  --surface: #0b1120;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --dot: rgba(148, 163, 184, 0.22);
+  --text-body: #cbd5e1;
+  --border: rgba(255, 255, 255, 0.12);
+}
+
+.kg *,
+.kgCard *,
+.kgCard {
+  box-sizing: border-box;
+}
+
+.kg {
+  height: calc(100vh - 7rem);
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--bg);
+  position: relative;
+}
+
+.kg button,
+.kgCard button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.kg button:hover,
+.kgCard button:hover {
+  background: var(--surface-hover);
+  color: var(--blue);
+}
+
+.kg svg:not(.scene, .scene *),
+.kgCard svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+
+.kg header {
+  height: 68px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 5;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kg .brand,
+.kg .actions,
+.kg .toolbar,
+.kg .search,
+.kg .zoom,
+.kg .legend,
+.kg .hints,
+.kg .filebar,
+.kgCard .identity,
+.kgCard .panelTop,
+.terminal {
+  display: flex;
+  align-items: center;
+}
+
+.kg .brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  gap: 11px;
+}
+
+.kg .brand span {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #5389ff, #2455ef);
+  width: 36px;
+  height: 36px;
+  color: white;
+  border-radius: 10px;
+  box-shadow:
+    0 2px 4px rgba(40, 93, 219, 0.2),
+    inset 0 1px 3px rgba(255, 255, 255, 0.35);
+}
+
+.kg .brand svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.1;
+}
+
+.kg .search {
+  width: min(31%, 380px);
+  height: 38px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: var(--bg);
+  gap: 10px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0 10px 0 14px;
+}
+
+.kg input {
+  border: 0;
+  outline: none;
+  background: none;
+  flex: 1;
+  font: inherit;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.kg input::placeholder {
+  color: var(--muted);
+}
+
+.kg .search:focus-within {
+  border-color: var(--blue);
+}
+
+.kg kbd {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+
+.kg .actions {
+  gap: 10px;
+}
+
+.kg .actions button {
+  height: 36px;
+  padding: 0 12px;
+}
+
+.kg button.primary {
+  background: #3267ed;
+  color: white;
+  padding: 0 15px;
+  height: 36px;
+  border: 1px solid #295fe6;
+  font-weight: 560;
+}
+
+.kg button.primary:hover {
+  background: #1b52de;
+  color: white;
+}
+
+.kg main {
+  display: flex;
+  position: relative;
+  height: calc(100% - 68px);
+  background-image: radial-gradient(var(--dot) 0.93px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.kg .viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kg .surface,
+.kg button.surface,
+.kgCard.surface {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.08),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.kg .toolbar {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  gap: 10px;
+  z-index: 3;
+}
+
+.kg .toolbar button.surface {
+  padding: 0 14px;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 560;
+  border-radius: 9px;
+}
+
+.kg .toolbar svg:nth-child(2) {
+  width: 15px;
+  margin-left: 5px;
+}
+
+.kg .count {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.kg .count b {
+  padding: 0 4px;
+}
+
+.kg .toolbar .dropdown {
+  position: relative;
+}
+
+.kg .options {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  min-width: 100%;
+  padding: 5px;
+  max-height: 55vh;
+  overflow: auto;
+  color: var(--ink);
+  box-shadow: 0 9px 24px rgba(15, 23, 42, 0.16);
+}
+
+.kg .options button {
+  width: 100%;
+  white-space: nowrap;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.kg .options button > svg {
+  margin-left: auto;
+}
+
+.kg .toolbar .dropdown:nth-child(2) .options {
+  width: 190px;
+}
+
+.kg .scene {
+  position: absolute;
+  top: 64px;
+  left: 1%;
+  width: 98%;
+  height: calc(100% - 148px);
+  cursor: grab;
+  overflow: visible;
+  user-select: none;
+  touch-action: none;
+}
+
+.kg .scene:active {
+  cursor: grabbing;
+}
+
+.kg .target {
+  cursor: pointer;
+  outline: 0;
+}
+
+.kg .tile {
+  transition: translate 0.18s;
+}
+
+.kg .target:is(:hover, :focus-visible) .tile {
+  translate: 0 -5px;
+}
+
+.kg text,
+.kgCard h2,
+.kgCard .connection {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.kg .zoom,
+.kg .legend {
+  height: 44px;
+  position: absolute;
+  bottom: 20px;
+  padding: 5px;
+  gap: 1px;
+  z-index: 2;
+}
+
+.kg .zoom {
+  right: 20px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink);
+}
+
+.kg .zoom button {
+  width: 32px;
+  height: 32px;
+}
+
+.kg .zoom span {
+  text-align: center;
+  width: 43px;
+}
+
+.kg i {
+  display: block;
+  height: 18px;
+  width: 1px;
+  background: var(--border);
+  margin: 0 5px;
+}
+
+.kg .legend {
+  left: 22px;
+  padding: 5px 8px;
+}
+
+.kg .legend button {
+  font-size: 12px;
+  gap: 7px;
+  padding: 6px 9px;
+  color: var(--muted);
+}
+
+.kg .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.kg .hints {
+  position: absolute;
+  bottom: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.kg .hints svg {
+  width: 15px;
+}
+
+.kg .restore {
+  position: absolute;
+  top: 45%;
+  left: 45%;
+  padding: 12px;
+}
+
+.kg .inspector {
+  position: relative;
+  margin: 20px 20px 20px 0;
+  width: clamp(310px, 25vw, 370px);
+  z-index: 2;
+}
+
+.kgCard.surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  width: 100%;
+  border-radius: 17px;
+  overflow: hidden;
+}
+
+.kg .inspector .kgCard {
+  height: 100%;
+}
+
+.kgCard .panelTop {
+  justify-content: space-between;
+  padding: 0 18px 0 22px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.kgCard .panelTop button,
+.kg .dismiss {
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+}
+
+.kgCard .panelBody {
+  padding: 20px 22px 14px;
+  overflow: auto;
+  flex: 1;
+}
+
+.kgCard .identity {
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.kg .badge,
+.kgCard .badge {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.kgCard .identity .badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.kgCard .identity svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.kgCard h2 {
+  font-size: 23px;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.kgCard p,
+.kg .popup p {
+  font-size: 14px;
+  color: var(--text-body);
+  line-height: 1.65;
+  margin: 14px 0 0;
+}
+
+.kgCard h3,
+.kg .popup h3 {
+  font-size: 14px;
+  font-weight: 625;
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kg .terminal,
+.kgCard .terminal,
+.kg pre {
+  justify-content: space-between;
+  background: #182237;
+  color: #f7f9ff;
+  border-radius: 9px;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 11px 10px 11px 14px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.terminal b {
+  color: #82aaff;
+  margin-right: 3px;
+}
+
+.kg .terminal button,
+.kgCard .terminal button {
+  color: #bac5d7;
+  min-width: 26px;
+  height: 26px;
+}
+
+.kg .terminal button:hover,
+.kgCard .terminal button:hover {
+  background: #354668;
+  color: white;
+}
+
+.kg .terminal svg,
+.kgCard .terminal svg {
+  width: 16px;
+}
+
+.kgCard .caption {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.kgCard small {
+  border-radius: 6px;
+  background: var(--surface-hover);
+  padding: 0 6px;
+  color: var(--muted);
+  line-height: 19px;
+}
+
+.kgCard button.connection {
+  width: 100%;
+  height: 40px;
+  font:
+    600 13px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  gap: 11px;
+}
+
+.kgCard .connection > svg {
+  margin-left: auto;
+  color: var(--muted);
+  width: 16px;
+}
+
+.kgCard .connection .badge svg,
+.kg .options svg {
+  width: 16px;
+  stroke-width: 2.1;
+}
+
+.kgCard .panelFoot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.kgCard button.outline {
+  border: 1px solid var(--border);
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kgCard .outline svg:last-child {
+  width: 15px;
+  color: var(--muted);
+}
+
+.kg .overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 31, 57, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 8;
+  padding: 16px;
+}
+
+.kg .popup {
+  width: min(560px, 100%);
+  max-height: 85%;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  padding: 26px;
+  border-radius: 18px;
+}
+
+.kg .dismiss {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+}
+
+.kg .popup h2 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.kg .popup p {
+  margin: 8px 0 14px;
+}
+
+.kg .filebar {
+  margin: 14px 0 8px;
+  justify-content: space-between;
+}
+
+.kg pre {
+  overflow: auto;
+  max-height: 34vh;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+@media (max-width: 1240px) {
+  .kg .legend button {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .kg .legend {
+    left: 16px;
+  }
+  .kg .zoom {
+    right: 16px;
+  }
+  .kg .inspector {
+    width: 300px;
+    margin-right: 16px;
+  }
+}
+
+@media (max-width: 1060px) {
+  .kg .legend {
+    display: none;
+  }
+  .kg .hints {
+    bottom: 35px;
+    left: 20px;
+    transform: none;
+  }
+  .kg .scene {
+    width: 100%;
+    left: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .kg header {
+    height: 60px;
+    padding: 0 14px;
+  }
+  .kg main {
+    height: calc(100% - 60px);
+  }
+  .kg .actions span {
+    display: none;
+  }
+  .kg .inspector {
+    display: none;
+  }
+  .kg .inspector.opened {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 4;
+  }
+  .kg .scene {
+    height: calc(100% - 125px);
+  }
+  .kg .search {
+    left: 55%;
+  }
+  .kg .toolbar {
+    left: 14px;
+    top: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .kg .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .kg .search {
+    left: 64px;
+    transform: none;
+    width: calc(100% - 176px);
+  }
+  .kg .actions button.primary {
+    padding: 0;
+    width: 36px;
+  }
+  .kg .toolbar {
+    gap: 6px;
+  }
+  .kg .toolbar button.surface {
+    padding: 0 10px;
+  }
+  .kg .count {
+    font-size: 11px;
+    margin-left: 3px;
+  }
+  .kg .hints {
+    display: none;
+  }
+  .kg .zoom {
+    bottom: 14px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .kg .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    bottom: 68px;
+    right: 14px;
+    height: auto;
+  }
+  .kg .scene {
+    top: 84px;
+    height: calc(100% - 210px);
+  }
+  .kg .inspector.opened {
+    width: auto;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    height: 62%;
+    margin: 0 0 12px;
+  }
+  .kg .scene text {
+    font-size: 24px;
+    stroke-width: 8px;
+  }
+}
