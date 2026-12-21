@@ -13,8 +13,18 @@ import {
   shouldUse3DRenderer,
 } from '@/lib/displayPrefs.js';
 import PermissionCubeSVG from './PermissionCubeSVG.jsx';
+import GitGraphSVG from './GitGraphSVG.jsx';
 
 const PermissionCube3D = dynamic(() => import('./PermissionCube3D.jsx'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[310px] rounded-[var(--radius-md)] bg-[#050505] border border-border-subtle flex items-center justify-center text-[13px] text-text-muted">
+      Loading 3D canvas…
+    </div>
+  ),
+});
+
+const GitGraph3D = dynamic(() => import('./GitGraph3D.jsx'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-[310px] rounded-[var(--radius-md)] bg-[#050505] border border-border-subtle flex items-center justify-center text-[13px] text-text-muted">
@@ -223,7 +233,17 @@ export default function VisualizePlayer({ scenario }) {
 
       {/* Main Canvas Stage */}
       <div className="ca-card p-4 sm:p-5 flex flex-col gap-4">
-        {use3D ? (
+        {scenario.engine === 'git-graph' ? (
+          use3D ? (
+            <GitGraph3D
+              state={displayState}
+              highlight={currentFrame.highlight}
+              reducedMotion={reducedMotion}
+            />
+          ) : (
+            <GitGraphSVG state={displayState} highlight={currentFrame.highlight} />
+          )
+        ) : use3D ? (
           <PermissionCube3D
             state={displayState}
             highlight={currentFrame.highlight}

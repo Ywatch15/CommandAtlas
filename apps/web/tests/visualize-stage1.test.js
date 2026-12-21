@@ -84,11 +84,9 @@ describe('Stage 1: permission-cube simulator & renderer selection', () => {
 
   it('validates and runs all 6 content/visuals/permission-cube scenarios', () => {
     const contentDir = path.resolve(process.cwd(), 'content');
-    const { scenarios, failures } = validateAndBuildVisuals(
-      contentDir,
-      new Set(['chmod', 'umask'])
-    );
+    const { scenarios, failures } = validateAndBuildVisuals(contentDir);
     assert.equal(failures.length, 0);
-    assert.equal(scenarios.length, 6);
+    const permScenarios = scenarios.filter((s) => s.engine === 'permission-cube');
+    assert.equal(permScenarios.length, 6);
   });
 });

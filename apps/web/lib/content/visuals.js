@@ -3,9 +3,9 @@ import path from 'node:path';
 
 function findVisualsJson() {
   const candidates = [
-    path.resolve(process.cwd(), 'public/visuals/all.json'),
     path.resolve(process.cwd(), '../../generated/visuals/all.json'),
     path.resolve(process.cwd(), 'generated/visuals/all.json'),
+    path.resolve(process.cwd(), 'public/visuals/all.json'),
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
