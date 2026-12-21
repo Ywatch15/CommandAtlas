@@ -49,7 +49,7 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
         'Roadmaps',
         'SVG Sandboxes',
         'Workflows',
-        'Visualizers',
+        'The Visuals',
         'Interview prep',
         'Practice lab',
         'Review deck',

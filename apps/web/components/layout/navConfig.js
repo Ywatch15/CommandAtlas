@@ -30,18 +30,22 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/workflows', '/workflow/'],
   },
   {
-    label: 'Visualizers',
+    label: 'The Visuals',
     href: '/visualizers',
-    badge: '40',
-    description: 'Interactive decision trees, pipelines, topologies, and state maps.',
-    matchPrefixes: ['/visualizers'],
-  },
-  {
-    label: '3D Visuals',
-    href: '/visuals',
-    badge: '47',
-    description: 'Interactive 3D Git (33) & Bash (14) DAG visualizations.',
-    matchPrefixes: ['/visuals'],
+    description: 'Interactive 2D visualizer tools and 3D Git & Bash DAGs.',
+    matchPrefixes: ['/visualizers', '/visuals'],
+    children: [
+      {
+        label: 'Visualizer Tool',
+        href: '/visualizers',
+        description: 'Decision trees, pipelines, topologies, and bit calculators.',
+      },
+      {
+        label: '3D Visuals',
+        href: '/visuals',
+        description: 'Interactive 3D Git & Bash command DAGs.',
+      },
+    ],
   },
   {
     label: 'Interview prep',
@@ -124,8 +128,7 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Roadmaps', href: '/roadmaps' },
   { label: 'Sandboxes', href: '/sandboxes/pipe-workbench' },
   { label: 'Workflows', href: '/workflows' },
-  { label: 'Visualizers', href: '/visualizers' },
-  { label: '3D Visuals', href: '/visuals' },
+  { label: 'The Visuals', href: '/visualizers' },
   { label: 'Errors', href: '/errors' },
   { label: 'Builder', href: '/build' },
   { label: 'Bookmarks', href: '/bookmarks' },
@@ -146,8 +149,15 @@ export const MOBILE_DRAWER_GROUPS = [
     items: [
       { label: 'Learning paths', href: '/learning' },
       { label: 'Workflows', href: '/workflows' },
-      { label: 'Visualizers', href: '/visualizers', badge: '40' },
-      { label: '3D Visuals', href: '/visuals', badge: '47' },
+      {
+        label: 'The Visuals',
+        href: '/visualizers',
+        matchPrefixes: ['/visualizers', '/visuals'],
+        children: [
+          { label: 'Visualizer Tool', href: '/visualizers' },
+          { label: '3D Visuals', href: '/visuals' },
+        ],
+      },
       { label: 'Interview prep', href: '/interview-prep' },
       { label: 'Practice lab', href: '/practice' },
       { label: 'Review deck', href: '/review' },

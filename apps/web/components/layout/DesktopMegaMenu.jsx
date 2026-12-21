@@ -26,11 +26,13 @@ import { cn } from '@/lib/utils.js';
 export default function DesktopMegaMenu({ onOpenSearch }) {
   const pathname = usePathname();
   const [activeValue, setActiveValue] = useState('');
+  const [openSubmenu, setOpenSubmenu] = useState('');
   const { categories, totalTopics, totalCommands } = useNavCatalog();
 
   // Close open mega-menu panel cleanly on route navigation
   useEffect(() => {
     setActiveValue('');
+    setOpenSubmenu('');
   }, [pathname]);
 
   const isBrowseActive = isRouteActive(pathname, BROWSE_LINK);
@@ -126,6 +128,65 @@ export default function DesktopMegaMenu({ onOpenSearch }) {
             <div className="w-[min(390px,calc(100vw-2rem))] p-2.5 bg-surface flex flex-col gap-1">
               {LEARN_LINKS.map((item) => {
                 const active = isRouteActive(pathname, item);
+                if (Array.isArray(item.children) && item.children.length > 0) {
+                  const isSubOpen = openSubmenu === item.label;
+                  return (
+                    <div key={item.label} className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        aria-expanded={isSubOpen}
+                        onClick={() =>
+                          setOpenSubmenu((prev) => (prev === item.label ? '' : item.label))
+                        }
+                        className={cn(
+                          'w-full text-left flex flex-col gap-0.5 rounded-[var(--radius-sm)] px-3 py-2 border transition-colors duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary',
+                          active
+                            ? 'bg-hover border-accent-primary/40'
+                            : 'border-transparent hover:bg-hover hover:border-border-subtle'
+                        )}
+                      >
+                        <span className="flex items-center justify-between gap-2 text-[13px] font-medium text-text-primary leading-snug">
+                          <span>{item.label}</span>
+                          <span className="text-[11px] text-text-muted" aria-hidden="true">
+                            {isSubOpen ? '▾' : '▸'}
+                          </span>
+                        </span>
+                        <span className="text-[11.5px] text-text-muted leading-snug truncate">
+                          {item.description}
+                        </span>
+                      </button>
+                      {isSubOpen && (
+                        <div className="pl-3 ml-2 border-l border-border-subtle flex flex-col gap-0.5">
+                          {item.children.map((child) => {
+                            const childActive = isRouteActive(pathname, child);
+                            return (
+                              <NavigationMenuLink key={child.href} asChild active={childActive}>
+                                <Link
+                                  href={child.href}
+                                  className={cn(
+                                    'flex flex-col gap-0.5 rounded-[var(--radius-sm)] px-2.5 py-1.5 border transition-colors duration-fast no-underline hover:no-underline focus-visible:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary',
+                                    childActive
+                                      ? 'bg-hover border-accent-primary/40'
+                                      : 'border-transparent hover:bg-hover hover:border-border-subtle'
+                                  )}
+                                >
+                                  <span className="text-[12.5px] font-medium text-text-primary leading-snug">
+                                    {child.label}
+                                  </span>
+                                  {child.description && (
+                                    <span className="text-[11px] text-text-muted leading-snug truncate">
+                                      {child.description}
+                                    </span>
+                                  )}
+                                </Link>
+                              </NavigationMenuLink>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
                 return (
                   <NavigationMenuLink key={item.href} asChild active={active}>
                     <Link

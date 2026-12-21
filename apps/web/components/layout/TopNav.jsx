@@ -26,6 +26,7 @@ export default function TopNav() {
     tools: false,
     account: false,
   }));
+  const [openDrawerSubmenu, setOpenDrawerSubmenu] = useState('');
 
   const toggleDrawerGroup = (groupId) => {
     setOpenDrawerGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -241,6 +242,54 @@ export default function TopNav() {
                     {isGroupOpen && (
                       <div className="drawer-group-items">
                         {group.items.map((link) => {
+                          if (Array.isArray(link.children) && link.children.length > 0) {
+                            const isSubOpen = openDrawerSubmenu === link.label;
+                            const isParentActive = Array.isArray(link.matchPrefixes)
+                              ? link.matchPrefixes.some(
+                                  (p) => pathname === p || pathname?.startsWith(`${p}/`)
+                                )
+                              : false;
+                            return (
+                              <div key={link.label} className="flex flex-col">
+                                <button
+                                  type="button"
+                                  className={`drawer-link w-full text-left flex items-center justify-between bg-transparent border-0 cursor-pointer ${
+                                    isParentActive ? 'active' : ''
+                                  }`}
+                                  aria-expanded={isSubOpen}
+                                  onClick={() =>
+                                    setOpenDrawerSubmenu((prev) =>
+                                      prev === link.label ? '' : link.label
+                                    )
+                                  }
+                                >
+                                  <span>{link.label}</span>
+                                  <span className="drawer-group-chevron" aria-hidden="true">
+                                    {isSubOpen ? '▾' : '▸'}
+                                  </span>
+                                </button>
+                                {isSubOpen && (
+                                  <div className="pl-4 flex flex-col">
+                                    {link.children.map((child) => {
+                                      const childActive =
+                                        pathname === child.href ||
+                                        pathname?.startsWith(`${child.href}/`);
+                                      return (
+                                        <Link
+                                          key={child.href}
+                                          href={child.href}
+                                          className={`drawer-link ${childActive ? 'active' : ''}`}
+                                          onClick={() => setIsMenuOpen(false)}
+                                        >
+                                          <span>{child.label}</span>
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
                           const isActive =
                             pathname === link.href ||
                             pathname?.startsWith(`${link.href}/`) ||
