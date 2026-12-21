@@ -8,10 +8,10 @@ import CommandDag from '@/components/visuals/commandGraph/CommandDag.jsx';
 import NetworkingShowcase from '@/components/visuals/networking/NetworkingShowcase.jsx';
 import PermissionsShowcase from '@/components/visuals/permissions/PermissionsShowcase.jsx';
 import SshShowcase from '@/components/visuals/sshDag/SshShowcase.jsx';
-import KernelGraph from '@/components/visuals/kernel/KernelGraph.jsx';
+import DockerShowcase from '@/components/visuals/docker/DockerShowcase.jsx';
 
 export default function VisualsClient() {
-  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'kernel'
+  const [suite, setSuite] = useState('git'); // 'git' | 'bash' | 'linux' | 'networking' | 'permissions' | 'ssh' | 'docker'
   const [id, setId] = useState('git-merge');
   const [tab, setTab] = useState('viz');
   const [q, setQ] = useState('');
@@ -30,8 +30,8 @@ export default function VisualsClient() {
       setSuite('permissions');
     } else if (hash === 'ssh') {
       setSuite('ssh');
-    } else if (hash === 'kernel') {
-      setSuite('kernel');
+    } else if (hash === 'docker') {
+      setSuite('docker');
     } else if (hash && GIT_DAG_COMMANDS.some((c) => c.id === hash)) {
       setSuite('git');
       setId(hash);
@@ -52,8 +52,8 @@ export default function VisualsClient() {
               ? '#permissions'
               : suite === 'ssh'
                 ? '#ssh'
-                : suite === 'kernel'
-                  ? '#kernel'
+                : suite === 'docker'
+                  ? '#docker'
                   : `#${id}`
     );
   }, [suite, id]);
@@ -194,9 +194,9 @@ export default function VisualsClient() {
           </button>
           <button
             type="button"
-            onClick={() => setSuite('kernel')}
+            onClick={() => setSuite('docker')}
             className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer border ${
-              suite === 'kernel'
+              suite === 'docker'
                 ? isLight
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-blue-500 text-white border-blue-500'
@@ -205,7 +205,7 @@ export default function VisualsClient() {
                   : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
             }`}
           >
-            Kernel DAG (10)
+            Docker DAG
           </button>
         </div>
         <button
@@ -247,8 +247,8 @@ export default function VisualsClient() {
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
-      ) : suite === 'kernel' ? (
-        <KernelGraph
+      ) : suite === 'docker' ? (
+        <DockerShowcase
           theme={theme}
           onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
