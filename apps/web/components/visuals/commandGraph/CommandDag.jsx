@@ -98,35 +98,23 @@ export default function CommandDag({
         display: 'flex',
         flexDirection: narrow ? 'column' : 'row',
         width: '100%',
-        height: 'calc(100vh - 7rem)',
-        minHeight: 560,
+        height: narrow ? 'auto' : 'calc(100vh - 7rem)',
+        minHeight: narrow ? 0 : 560,
         background: isLight ? '#e2e8f0' : '#060913',
-        overflow: 'hidden',
+        overflow: narrow ? 'visible' : 'hidden',
       }}
     >
-      {/* ── 3D stage ── */}
-      <div style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
-        <DagScene
-          nodes={nodes}
-          categories={categories}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          activeCategories={activeCategories}
-          autoRotate={autoRotate}
-          isLight={isLight}
-        />
-
-        {/* title + legend */}
+      {/* ── mobile header (normal flow, never overlaps 3D canvas) ── */}
+      {narrow && (
         <div
           style={{
-            position: 'absolute',
-            top: 14,
-            left: 14,
-            right: 14,
-            pointerEvents: 'none',
+            padding: '14px 14px 10px',
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
+            borderBottom: isLight
+              ? '1px solid rgba(15,23,42,.1)'
+              : '1px solid rgba(255,255,255,.08)',
           }}
         >
           <div>
@@ -143,7 +131,7 @@ export default function CommandDag({
             </div>
             <div
               style={{
-                fontSize: narrow ? 17 : 21,
+                fontSize: 18,
                 fontWeight: 700,
                 color: isLight ? '#0f172a' : '#f1f5f9',
                 fontFamily: 'Inter, system-ui, sans-serif',
@@ -152,7 +140,7 @@ export default function CommandDag({
               {nodes.length} commands · {graph.edges.length} dependencies
             </div>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto' }}>
+          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
             {usedCategories.map((k) => {
               const on = filter === k;
               return (
@@ -162,6 +150,7 @@ export default function CommandDag({
                   onClick={() => setFilter(on ? null : k)}
                   style={{
                     ...glass,
+                    flexShrink: 0,
                     borderRadius: 999,
                     padding: '4px 11px',
                     fontSize: 11.5,
@@ -189,86 +178,256 @@ export default function CommandDag({
             })}
           </div>
         </div>
+      )}
 
-        {/* view controls */}
-        <div
-          style={{
-            position: 'absolute',
-            top: narrow ? 'auto' : 14,
-            bottom: narrow ? 64 : 'auto',
-            right: 14,
-            display: 'flex',
-            gap: 8,
-          }}
-        >
-          <button
-            type="button"
-            style={btn(false)}
-            onClick={handleToggleTheme}
-            aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-          >
-            {isLight ? '🌙 Dark' : '☀ Light'}
-          </button>
-          <button type="button" style={btn(autoRotate)} onClick={() => setAutoRotate((v) => !v)}>
-            {autoRotate ? '⟳ Auto-rotate on' : '⟳ Auto-rotate off'}
-          </button>
-          <button
-            type="button"
-            style={btn(false)}
-            onClick={() => {
-              setSelectedId(null);
-              setFilter(null);
+      {/* ── 3D stage ── */}
+      <div
+        style={{
+          position: 'relative',
+          flex: narrow ? 'none' : 1,
+          width: narrow ? '100%' : 'auto',
+          height: narrow ? 360 : '100%',
+          minWidth: 0,
+          minHeight: 0,
+        }}
+      >
+        <DagScene
+          nodes={nodes}
+          categories={categories}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          activeCategories={activeCategories}
+          autoRotate={autoRotate}
+          isLight={isLight}
+        />
+
+        {/* desktop title + legend overlay */}
+        {!narrow && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 14,
+              left: 14,
+              right: 14,
+              pointerEvents: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
             }}
           >
-            Reset
-          </button>
-        </div>
-
-        {/* quick jump list */}
-        <div
-          style={{
-            position: 'absolute',
-            left: 14,
-            right: 14,
-            bottom: 14,
-            display: 'flex',
-            gap: 6,
-            overflowX: 'auto',
-            paddingBottom: 2,
-          }}
-        >
-          {sortedNodes.map((n) => {
-            const c = categories[n.category]?.color || '#94a3b8';
-            const on = n.id === selectedId;
-            return (
-              <button
-                key={n.id}
-                type="button"
-                onClick={() => setSelectedId(on ? null : n.id)}
+            <div>
+              <div
                 style={{
-                  ...glass,
-                  flexShrink: 0,
                   fontFamily: mono,
-                  fontSize: 12,
-                  padding: '5px 10px',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  color: on ? '#0b1020' : isLight ? '#0f172a' : '#dbe4f3',
-                  background: on ? c : glass.background,
-                  borderColor: on ? c : isLight ? 'rgba(15,23,42,.12)' : 'rgba(255,255,255,.09)',
+                  fontSize: 11,
+                  letterSpacing: 3,
+                  color: isLight ? '#0284c7' : '#38bdf8',
+                  fontWeight: 700,
                 }}
               >
-                {n.label}
-              </button>
-            );
-          })}
-        </div>
+                $ LINUX · DAG
+              </div>
+              <div
+                style={{
+                  fontSize: 21,
+                  fontWeight: 700,
+                  color: isLight ? '#0f172a' : '#f1f5f9',
+                  fontFamily: 'Inter, system-ui, sans-serif',
+                }}
+              >
+                {nodes.length} commands · {graph.edges.length} dependencies
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, pointerEvents: 'auto' }}>
+              {usedCategories.map((k) => {
+                const on = filter === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setFilter(on ? null : k)}
+                    style={{
+                      ...glass,
+                      borderRadius: 999,
+                      padding: '4px 11px',
+                      fontSize: 11.5,
+                      cursor: 'pointer',
+                      color: isLight ? '#0f172a' : '#e2e8f0',
+                      borderColor: on ? categories[k].color : glass.border.split(' ').pop(),
+                      background: on ? `${categories[k].color}33` : glass.background,
+                      opacity: filter && !on ? 0.55 : 1,
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        width: 8,
+                        height: 8,
+                        borderRadius: 99,
+                        marginRight: 6,
+                        background: categories[k].color,
+                        boxShadow: `0 0 8px ${categories[k].color}`,
+                      }}
+                    />
+                    {categories[k].label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* desktop view controls overlay */}
+        {!narrow && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 14,
+              right: 14,
+              display: 'flex',
+              gap: 8,
+            }}
+          >
+            <button
+              type="button"
+              style={btn(false)}
+              onClick={handleToggleTheme}
+              aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {isLight ? '🌙 Dark' : '☀ Light'}
+            </button>
+            <button type="button" style={btn(autoRotate)} onClick={() => setAutoRotate((v) => !v)}>
+              {autoRotate ? '⟳ Auto-rotate on' : '⟳ Auto-rotate off'}
+            </button>
+            <button
+              type="button"
+              style={btn(false)}
+              onClick={() => {
+                setSelectedId(null);
+                setFilter(null);
+              }}
+            >
+              Reset
+            </button>
+          </div>
+        )}
+
+        {/* desktop quick jump list overlay */}
+        {!narrow && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 14,
+              right: 14,
+              bottom: 14,
+              display: 'flex',
+              gap: 6,
+              overflowX: 'auto',
+              paddingBottom: 2,
+            }}
+          >
+            {sortedNodes.map((n) => {
+              const c = categories[n.category]?.color || '#94a3b8';
+              const on = n.id === selectedId;
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setSelectedId(on ? null : n.id)}
+                  style={{
+                    ...glass,
+                    flexShrink: 0,
+                    fontFamily: mono,
+                    fontSize: 12,
+                    padding: '5px 10px',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    color: on ? '#0b1020' : isLight ? '#0f172a' : '#dbe4f3',
+                    background: on ? c : glass.background,
+                    borderColor: on ? c : isLight ? 'rgba(15,23,42,.12)' : 'rgba(255,255,255,.09)',
+                  }}
+                >
+                  {n.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
+
+      {/* ── mobile controls + quick jump bar (normal flow below 3D canvas) ── */}
+      {narrow && (
+        <div
+          style={{
+            padding: '10px 14px 12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            borderTop: isLight ? '1px solid rgba(15,23,42,.1)' : '1px solid rgba(255,255,255,.08)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button
+              type="button"
+              style={btn(false)}
+              onClick={handleToggleTheme}
+              aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {isLight ? '🌙 Dark' : '☀ Light'}
+            </button>
+            <button type="button" style={btn(autoRotate)} onClick={() => setAutoRotate((v) => !v)}>
+              {autoRotate ? '⟳ Rotating' : '⟳ Paused'}
+            </button>
+            <button
+              type="button"
+              style={btn(false)}
+              onClick={() => {
+                setSelectedId(null);
+                setFilter(null);
+              }}
+            >
+              Reset
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+            {sortedNodes.map((n) => {
+              const c = categories[n.category]?.color || '#94a3b8';
+              const on = n.id === selectedId;
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => setSelectedId(on ? null : n.id)}
+                  style={{
+                    ...glass,
+                    flexShrink: 0,
+                    fontFamily: mono,
+                    fontSize: 12,
+                    padding: '5px 10px',
+                    borderRadius: 8,
+                    cursor: 'pointer',
+                    color: on ? '#0b1020' : isLight ? '#0f172a' : '#dbe4f3',
+                    background: on ? c : glass.background,
+                    borderColor: on ? c : isLight ? 'rgba(15,23,42,.12)' : 'rgba(255,255,255,.09)',
+                  }}
+                >
+                  {n.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* ── side panel ── */}
       {panelVisible && (
         <div
-          style={{ flexShrink: 0, width: narrow ? '100%' : 410, height: narrow ? '52%' : '100%' }}
+          style={{
+            flexShrink: 0,
+            width: narrow ? '100%' : 410,
+            height: narrow ? 'auto' : '100%',
+            maxHeight: narrow ? '65vh' : 'none',
+          }}
         >
           <InfoPanel
             node={selected}

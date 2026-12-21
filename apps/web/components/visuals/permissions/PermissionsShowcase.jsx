@@ -167,32 +167,13 @@ export default function PermissionsShowcase({
 
   return (
     <div
-      className={`relative h-[calc(100vh-7rem)] min-h-[620px] w-full overflow-hidden ${
+      className={`relative flex w-full flex-col md:block md:h-[calc(100vh-7rem)] md:min-h-[620px] md:overflow-hidden ${
         isLight ? 'bg-slate-200 text-slate-900' : 'bg-[#050816] text-slate-100'
       }`}
     >
-      <DagScene
-        nodes={nodes}
-        edges={edges}
-        layout={layout}
-        colors={colors}
-        selectedId={selectedId}
-        hoveredId={hoveredId}
-        onSelect={select}
-        onHover={setHoveredId}
-        hiddenCats={hidden}
-        matches={matches}
-        up={up}
-        down={down}
-        autoRotate={autoRotate}
-        flow={flow}
-        resetKey={resetKey}
-        theme={theme}
-      />
-
-      {/* header / filters */}
-      <div className="pointer-events-none absolute left-0 top-0 flex max-w-full flex-col gap-3 p-4 md:p-6">
-        <div className="pointer-events-auto">
+      {/* header / filters (normal flow on mobile, floating overlay on desktop) */}
+      <div className="z-10 flex w-full flex-col gap-3 p-4 md:pointer-events-none md:absolute md:left-0 md:top-0 md:max-w-full md:p-6">
+        <div className="md:pointer-events-auto">
           <p
             className={`text-[11px] font-semibold uppercase tracking-[0.25em] m-0 ${
               isLight ? 'text-cyan-700' : 'text-cyan-300/80'
@@ -200,7 +181,7 @@ export default function PermissionsShowcase({
           >
             3D · Interactive · DAG
           </p>
-          <h1 className="mt-1 mb-0 text-2xl font-bold leading-tight md:text-3xl">
+          <h1 className="mt-1 mb-0 text-xl font-bold leading-tight md:text-3xl">
             Permissions &amp; Ownership
             <span className="block bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-orange-400 bg-clip-text text-transparent">
               Command Graph
@@ -221,14 +202,14 @@ export default function PermissionsShowcase({
           }}
           placeholder="Search command, platform…"
           aria-label="Search permissions 3D commands"
-          className={`pointer-events-auto w-60 rounded-lg border px-3 py-2 text-sm outline-none backdrop-blur focus:border-cyan-400/60 ${
+          className={`w-full rounded-lg border px-3 py-2 text-sm outline-none backdrop-blur focus:border-cyan-400/60 md:pointer-events-auto md:w-60 ${
             isLight
               ? 'border-slate-300 bg-white/85 text-slate-900 placeholder-slate-400'
               : 'border-white/10 bg-white/5 text-slate-100 placeholder-slate-500'
           }`}
         />
 
-        <div className="pointer-events-auto flex max-w-[22rem] flex-wrap gap-1.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-1 md:pointer-events-auto md:max-w-[22rem] md:flex-wrap md:overflow-visible md:pb-0">
           {Object.entries(categories).map(([k, c]) => {
             const off = hidden.has(k);
             return (
@@ -236,7 +217,7 @@ export default function PermissionsShowcase({
                 key={k}
                 type="button"
                 onClick={() => toggleCat(k)}
-                className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] backdrop-blur transition cursor-pointer"
+                className="flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] backdrop-blur transition cursor-pointer"
                 style={{
                   borderColor: off
                     ? isLight
@@ -265,8 +246,30 @@ export default function PermissionsShowcase({
         </div>
       </div>
 
-      {/* bottom-left controls */}
-      <div className="absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2 md:bottom-6 md:left-6">
+      {/* 3D canvas window (dedicated block on mobile, full-bleed behind HUD on desktop) */}
+      <div className="relative h-[360px] w-full shrink-0 sm:h-[420px] md:absolute md:inset-0 md:h-full">
+        <DagScene
+          nodes={nodes}
+          edges={edges}
+          layout={layout}
+          colors={colors}
+          selectedId={selectedId}
+          hoveredId={hoveredId}
+          onSelect={select}
+          onHover={setHoveredId}
+          hiddenCats={hidden}
+          matches={matches}
+          up={up}
+          down={down}
+          autoRotate={autoRotate}
+          flow={flow}
+          resetKey={resetKey}
+          theme={theme}
+        />
+      </div>
+
+      {/* controls (normal flow on mobile, floating bottom-left on desktop) */}
+      <div className="z-10 flex flex-wrap items-center gap-2 px-4 py-3 md:absolute md:bottom-6 md:left-6 md:p-0">
         {[
           ['Auto-rotate', autoRotate, () => setAutoRotate((v) => !v)],
           ['Data flow', flow, () => setFlow((v) => !v)],
@@ -321,9 +324,9 @@ export default function PermissionsShowcase({
         </span>
       </div>
 
-      {/* side panel */}
+      {/* side panel (normal flow below controls on mobile, floating right on desktop) */}
       <aside
-        className={`absolute bottom-14 right-0 top-auto z-10 max-h-[42vh] w-full overflow-y-auto border-t p-4 backdrop-blur-xl md:bottom-6 md:right-6 md:top-6 md:max-h-none md:w-[400px] md:rounded-2xl md:border ${
+        className={`z-10 w-full overflow-y-auto border-t p-4 backdrop-blur-xl md:absolute md:bottom-6 md:right-6 md:top-6 md:w-[400px] md:rounded-2xl md:border ${
           isLight
             ? 'border-slate-300 bg-white/90 text-slate-900'
             : 'border-white/10 bg-slate-950/80 text-slate-100'

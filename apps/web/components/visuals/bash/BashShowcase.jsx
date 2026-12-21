@@ -272,30 +272,12 @@ export default function BashShowcase({ theme: controlledTheme, onToggleTheme }) 
 
   return (
     <div
-      className={`relative h-[calc(100vh-7rem)] min-h-[620px] w-full overflow-hidden font-sans ${
+      className={`relative flex w-full flex-col font-sans lg:block lg:h-[calc(100vh-7rem)] lg:min-h-[620px] lg:overflow-hidden ${
         isLight ? 'bg-slate-200 text-slate-900' : 'bg-[#04050c] text-slate-100'
       }`}
     >
-      {/* 3D canvas */}
-      <div className="absolute inset-0">
-        <DagGraph
-          selected={selected}
-          onSelect={setSelected}
-          layout={layout}
-          autoRotate={autoRotate}
-          resetSignal={resetSignal}
-          onHover={setHovered}
-          isLight={isLight}
-        />
-      </div>
-
-      {/* soft vignette */}
-      {!isLight && (
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(4,5,12,0.75)_100%)]" />
-      )}
-
-      {/* header */}
-      <header className="pointer-events-none absolute left-4 top-4 right-4 flex items-start justify-between gap-3 lg:right-[440px]">
+      {/* header (normal flow on mobile/tablet, floating overlay on desktop) */}
+      <header className="z-10 flex flex-wrap items-start justify-between gap-3 p-4 lg:pointer-events-none lg:absolute lg:left-4 lg:right-[440px] lg:top-4 lg:p-0">
         <div>
           <div className="flex items-center gap-2">
             <span className="font-mono text-violet-500 text-lg">$_</span>
@@ -306,7 +288,7 @@ export default function BashShowcase({ theme: controlledTheme, onToggleTheme }) 
             <span className="text-emerald-500">acyclic ✓</span>
           </p>
         </div>
-        <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+        <div className="flex flex-wrap justify-start gap-1.5 lg:pointer-events-auto lg:justify-end">
           <Pill
             active={layout === 'layered'}
             onClick={() => setLayout('layered')}
@@ -328,6 +310,49 @@ export default function BashShowcase({ theme: controlledTheme, onToggleTheme }) 
           </Pill>
         </div>
       </header>
+
+      {/* command strip (mobile / tablet — normal flow directly below header) */}
+      <div className="z-10 flex gap-1.5 overflow-x-auto px-4 pb-3 lg:hidden">
+        {COMMANDS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setSelected(c.id === selected ? null : c.id)}
+            className={`shrink-0 rounded-full border px-3 py-1 font-mono text-xs cursor-pointer ${
+              selected === c.id
+                ? isLight
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-900 border-white'
+                : isLight
+                  ? 'bg-white/85 border-slate-300 text-slate-700'
+                  : 'bg-slate-950/70 border-white/10 text-slate-300'
+            }`}
+            style={
+              selected === c.id ? undefined : { borderColor: `${CATEGORIES[c.category].color}55` }
+            }
+          >
+            {c.id}
+          </button>
+        ))}
+      </div>
+
+      {/* 3D canvas window (dedicated height on mobile/tablet, full-bleed on desktop) */}
+      <div className="relative h-[360px] w-full shrink-0 sm:h-[420px] lg:absolute lg:inset-0 lg:h-full">
+        <DagGraph
+          selected={selected}
+          onSelect={setSelected}
+          layout={layout}
+          autoRotate={autoRotate}
+          resetSignal={resetSignal}
+          onHover={setHovered}
+          isLight={isLight}
+        />
+      </div>
+
+      {/* soft vignette (desktop only to keep mobile canvas crisp) */}
+      {!isLight && (
+        <div className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(4,5,12,0.75)_100%)] lg:block" />
+      )}
 
       {/* command list (desktop) */}
       <aside
@@ -375,35 +400,10 @@ export default function BashShowcase({ theme: controlledTheme, onToggleTheme }) 
         ))}
       </aside>
 
-      {/* command strip (mobile / tablet) */}
-      <div className="absolute left-0 right-0 top-[76px] flex gap-1.5 overflow-x-auto px-4 pb-1 lg:hidden">
-        {COMMANDS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setSelected(c.id === selected ? null : c.id)}
-            className={`shrink-0 rounded-full border px-3 py-1 font-mono text-xs cursor-pointer ${
-              selected === c.id
-                ? isLight
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-900 border-white'
-                : isLight
-                  ? 'bg-white/85 border-slate-300 text-slate-700'
-                  : 'bg-slate-950/70 border-white/10 text-slate-300'
-            }`}
-            style={
-              selected === c.id ? undefined : { borderColor: `${CATEGORIES[c.category].color}55` }
-            }
-          >
-            {c.id}
-          </button>
-        ))}
-      </div>
-
       {/* hint */}
       {!selected && (
         <div
-          className={`pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs backdrop-blur sm:block lg:left-[calc(50%-210px)] ${
+          className={`pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs backdrop-blur lg:left-[calc(50%-210px)] lg:block ${
             isLight
               ? 'border-slate-300 bg-white/85 text-slate-600'
               : 'border-white/10 bg-slate-950/70 text-slate-400'
@@ -413,9 +413,9 @@ export default function BashShowcase({ theme: controlledTheme, onToggleTheme }) 
         </div>
       )}
 
-      {/* details / code panel */}
+      {/* details / code panel (normal flow on mobile/tablet, floating right on desktop) */}
       <section
-        className={`absolute inset-x-0 bottom-0 flex max-h-[50%] flex-col gap-3 rounded-t-2xl border p-4 backdrop-blur-xl lg:inset-y-4 lg:left-auto lg:right-4 lg:max-h-none lg:w-[420px] lg:rounded-2xl ${
+        className={`z-10 flex w-full flex-col gap-3 border-t p-4 backdrop-blur-xl lg:absolute lg:inset-y-4 lg:left-auto lg:right-4 lg:w-[420px] lg:rounded-2xl lg:border ${
           isLight
             ? 'border-slate-300 bg-white/90 text-slate-900'
             : 'border-white/10 bg-slate-950/80 text-slate-100'
