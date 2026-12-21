@@ -90,6 +90,23 @@ export default function DisplayPrefsControls({ onUpdate = null }) {
 
       <div className="flex flex-col gap-2">
         <span className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
+          Visualizer Renderer
+        </span>
+        <SegmentedControl
+          value={prefs.visualizerRenderer || 'auto'}
+          onChange={(visualizerRenderer) => updatePref({ visualizerRenderer })}
+          ariaLabel="Visualizer renderer"
+          className="w-full"
+          options={[
+            { value: 'auto', label: 'Auto' },
+            { value: '3d', label: '3D' },
+            { value: '2d', label: '2D SVG' },
+          ]}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-text-muted">
           Review New Cards / Day
         </span>
         <SegmentedControl

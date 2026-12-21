@@ -6,17 +6,19 @@ import {
   getAllErrors,
   getAllBuilders,
 } from '@/lib/content.js';
+import { getAllVisualScenarios } from '@/lib/content/visuals.js';
 
 export default async function sitemap() {
   const baseUrl = 'https://commandatlas.dev';
 
-  const [commands, categories, workflows, tasks, errors, builders] = await Promise.all([
+  const [commands, categories, workflows, tasks, errors, builders, visuals] = await Promise.all([
     getAllCommands(),
     getAllCategories(),
     getAllWorkflows(),
     getAllTasks(),
     getAllErrors(),
     getAllBuilders(),
+    getAllVisualScenarios(),
   ]);
 
   const commandUrls = commands.map((c) => ({
@@ -61,6 +63,13 @@ export default async function sitemap() {
     priority: 0.8,
   }));
 
+  const visualUrls = visuals.map((v) => ({
+    url: `${baseUrl}/visualize/${v.id}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
   return [
     {
       url: baseUrl,
@@ -86,10 +95,17 @@ export default async function sitemap() {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/visualize`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
     ...categoryUrls,
     ...taskUrls,
     ...errorUrls,
     ...builderUrls,
+    ...visualUrls,
     ...commandUrls,
     ...workflowUrls,
   ];

@@ -110,6 +110,7 @@ export default function CommandPageClient({
   staticCommand,
   staticAllCategories,
   staticBuilder = null,
+  staticVisuals = [],
   prevCommand = null,
   nextCommand = null,
 }) {
@@ -399,6 +400,36 @@ export default function CommandPageClient({
                 </Link>
               </div>
               <CommandBuilderPanel builder={staticBuilder} commandRecord={command} compact />
+            </section>
+          )}
+
+          {/* Visualize Scenarios Card */}
+          {staticVisuals.length > 0 && (
+            <section className="mb-10">
+              <div className="ca-card p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
+                    Interactive Visualize
+                  </span>
+                  <Link
+                    href="/visualize"
+                    className="text-[12px] font-mono text-text-muted hover:text-text-primary"
+                  >
+                    All visualizers &rarr;
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {staticVisuals.map((v) => (
+                    <Link
+                      key={v.id}
+                      href={`/visualize/${v.id}`}
+                      className="ca-press px-3 py-1.5 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle hover:border-accent-primary text-[13px] font-mono text-accent-primary no-underline"
+                    >
+                      {v.title} &rarr;
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </section>
           )}
 

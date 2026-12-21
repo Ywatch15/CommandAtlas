@@ -72,6 +72,8 @@ import genManifest from './stages/07-gen-manifest.js';
 import genStats from './stages/08-gen-stats.js';
 import genCatmeta from './stages/09-gen-catmeta.js';
 import genAtlas from './stages/10-gen-atlas.js';
+import genVisuals from './stages/11-gen-visuals.js';
+import { validateAndBuildVisuals } from './lib/visuals.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -148,6 +150,20 @@ async function main() {
     await runStage('02-parse', parse, context, options);
     await runStage('03-validate', validate, context, options);
 
+    // Validate visual scenarios against simulator engines
+    const commandSlugSet = new Set(
+      (context.records || []).filter((r) => r.type === 'command').map((r) => r.slug)
+    );
+    const visualResult = validateAndBuildVisuals(CONTENT_DIR, commandSlugSet);
+    if (visualResult.failures.length > 0) {
+      const err = new Error('Visual scenario validation failed');
+      err.stage = '03-validate';
+      err.isValidationError = true;
+      err.failures = visualResult.failures;
+      throw err;
+    }
+    context.visuals = visualResult.scenarios;
+
     if (options.validateOnly) {
       const elapsed = Date.now() - allStart;
       console.log(
@@ -164,6 +180,7 @@ async function main() {
     await runStage('08-gen-stats', genStats, context, options);
     await runStage('09-gen-catmeta', genCatmeta, context, options);
     await runStage('10-gen-atlas', genAtlas, context, options);
+    await runStage('11-gen-visuals', genVisuals, context, options);
 
     const elapsed = Date.now() - allStart;
     console.log(`\nBuild complete — ${elapsed}ms total.`);

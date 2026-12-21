@@ -4,6 +4,7 @@ import {
   getAllCategories,
   getBuilderByCommand,
 } from '@/lib/content.js';
+import { getVisualScenariosForCommand } from '@/lib/content/visuals.js';
 import CommandPageClient from './CommandPageClient.jsx';
 
 export async function generateStaticParams() {
@@ -21,6 +22,7 @@ export default async function CommandPage({ params }) {
     getAllCategories(),
   ]);
   const staticCommand = allCommands.find((c) => c.slug === slug) || (await getCommandBySlug(slug));
+  const staticVisuals = getVisualScenariosForCommand(slug);
 
   let prevCommand = null;
   let nextCommand = null;
@@ -54,6 +56,7 @@ export default async function CommandPage({ params }) {
       staticCommand={staticCommand}
       staticAllCategories={staticAllCategories}
       staticBuilder={staticBuilder}
+      staticVisuals={staticVisuals}
       prevCommand={prevCommand}
       nextCommand={nextCommand}
     />

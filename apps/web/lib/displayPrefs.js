@@ -9,6 +9,7 @@ export const DEFAULT_DISPLAY_PREFS = {
   textSize: 'md', // 'sm' | 'md' | 'lg' | 'xl'
   density: 'comfortable', // 'comfortable' | 'compact'
   effects: 'full', // 'full' | 'reduced' | 'off'
+  visualizerRenderer: 'auto', // 'auto' | '3d' | '2d'
   reducedMotion: false,
   highContrast: false,
   reviewNewLimit: 20, // new flashcards per day (default 20)
@@ -17,6 +18,25 @@ export const DEFAULT_DISPLAY_PREFS = {
 const VALID_SIZES = new Set(['sm', 'md', 'lg', 'xl']);
 const VALID_DENSITIES = new Set(['comfortable', 'compact']);
 const VALID_EFFECTS = new Set(['full', 'reduced', 'off']);
+const VALID_VISUALIZER_RENDERERS = new Set(['auto', '3d', '2d']);
+
+export function shouldUse3DRenderer({
+  pref = 'auto',
+  hasWebGL2 = true,
+  reducedMotion = false,
+  effectiveEffects = 'full',
+  deviceMemory = 8,
+  viewportWidth = 1024,
+} = {}) {
+  if (pref === '2d') return false;
+  if (!hasWebGL2) return false;
+  if (pref === '3d') return true;
+  if (reducedMotion) return false;
+  if (effectiveEffects === 'off') return false;
+  if (typeof deviceMemory === 'number' && deviceMemory <= 2) return false;
+  if (typeof viewportWidth === 'number' && viewportWidth < 320) return false;
+  return true;
+}
 
 export function normalizeDisplayPrefs(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
@@ -24,6 +44,9 @@ export function normalizeDisplayPrefs(raw) {
     textSize: VALID_SIZES.has(obj.textSize) ? obj.textSize : DEFAULT_DISPLAY_PREFS.textSize,
     density: VALID_DENSITIES.has(obj.density) ? obj.density : DEFAULT_DISPLAY_PREFS.density,
     effects: VALID_EFFECTS.has(obj.effects) ? obj.effects : DEFAULT_DISPLAY_PREFS.effects,
+    visualizerRenderer: VALID_VISUALIZER_RENDERERS.has(obj.visualizerRenderer)
+      ? obj.visualizerRenderer
+      : DEFAULT_DISPLAY_PREFS.visualizerRenderer,
     reducedMotion: Boolean(obj.reducedMotion),
     highContrast: Boolean(obj.highContrast),
     reviewNewLimit:
