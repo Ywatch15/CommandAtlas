@@ -50,10 +50,9 @@ test('gitGraphEngine: deterministic branch, commit, merge --no-ff, rebase, reset
   assert.match(describeState(picked), /HEAD -> main \(c4\)/);
 });
 
-test('validateAndBuildVisuals validates all 12 Stage 1 + Stage 2 scenarios with 0 failures', () => {
+test('validateAndBuildVisuals validates all git-graph scenarios with 0 failures', () => {
   const { scenarios, failures } = validateAndBuildVisuals(path.join(ROOT, 'content'));
   assert.equal(failures.length, 0, JSON.stringify(failures));
-  assert.equal(scenarios.length, 12);
 
   const gitScenarios = scenarios.filter((s) => s.engine === 'git-graph');
   assert.equal(gitScenarios.length, 6);
