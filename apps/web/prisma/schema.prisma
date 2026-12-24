@@ -23,12 +23,15 @@ model User {
   passwordHash     String
   name             String?            @default("")
   role             String             @default("user")
+  emailVerifiedAt  DateTime?
   createdAt        DateTime           @default(now())
   lastLoginAt      DateTime           @default(now())
   bookmarks        Bookmark[]
   notes            Note[]
   learningProgress LearningProgress[]
   sessions         Session[]
+  emailTokens      EmailToken[]
+  oauthAccounts    OAuthAccount[]
   contributions    Contribution[]     @relation("UserContributions")
   reviews          Contribution[]     @relation("UserReviews")
 }
@@ -66,13 +69,45 @@ model LearningProgress {
 }
 
 model Session {
-  id               String   @id @default(uuid())
+  id               String    @id @default(uuid())
   userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshTokenHash String   @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String    @unique
   expiresAt        DateTime
   device           String?
-  createdAt        DateTime @default(now())
+  userAgent        String?
+  ipAddress        String?
+  revokedAt        DateTime?
+  lastUsedAt       DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model EmailToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, type])
+}
+
+model OAuthAccount {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  email             String?
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Contribution {
