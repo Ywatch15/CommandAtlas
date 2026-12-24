@@ -34,6 +34,10 @@ model User {
   oauthAccounts    OAuthAccount[]
   contributions    Contribution[]     @relation("UserContributions")
   reviews          Contribution[]     @relation("UserReviews")
+  enrollments      Enrollment[]
+  lessonProgress   LessonProgress[]
+  quizAttempts     QuizAttempt[]
+  certificates     Certificate[]
 }
 
 model Bookmark {
@@ -133,4 +137,51 @@ model ZeroResultQuery {
   lastQueriedAt DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model Enrollment {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug String
+  startedAt  DateTime @default(now())
+
+  @@unique([userId, courseSlug])
+  @@index([userId])
+}
+
+model LessonProgress {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug  String
+  lessonSlug  String
+  completedAt DateTime @default(now())
+
+  @@unique([userId, courseSlug, lessonSlug])
+  @@index([userId, courseSlug])
+}
+
+model QuizAttempt {
+  id      String   @id @default(uuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId  String
+  score   Int
+  takenAt DateTime @default(now())
+
+  @@index([userId, quizId])
+}
+
+model Certificate {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug  String
+  displayName String
+  isPublic    Boolean  @default(false)
+  issuedAt    DateTime @default(now())
+
+  @@unique([userId, courseSlug])
+  @@index([userId])
 }
