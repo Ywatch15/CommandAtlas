@@ -1,28 +1,24 @@
 /**
  * 08-gen-stats.js — Stage 08: Generate coverage and statistics reports.
  *
- * ARCHITECTURE.md §2: "08-gen-stats → coverage/statistics reports"
- *
- * Input:  context.records (full validated set)
- * Output: context.stats — { totalCommands, totalWorkflows, totalCategories,
- *                            coverageByTopic: Map<topic, { count, slugs }> }
- *
- * The stats object is primarily used by:
- * - The orchestrator's final log line (command/workflow/category counts).
- * - Future tooling that monitors content coverage gaps.
- * - The Milestone 3 scale-up review, which needs per-topic counts to
- *   prioritize authoring effort.
- *
- * TODO (Milestone 0): implement coverage gap detection (topics in CANONICAL_TOPICS
- *   with zero commands), and a machine-readable report file in generated/.
+ * Emits:
+ *   - context.stats
+ *   - context.coverage
+ *   - generated/coverage.json
+ *   - generated/coverage.md
  */
 
-/**
- * @param {object} context
- * @param {object} _options
- */
-export default async function genStats(context, _options) {
-  const { records } = context;
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {
+  computeCoverageMatrix,
+  evaluateCoverageGates,
+  formatCoverageMarkdown,
+  loadLearningPathCommandSlugs,
+} from '../lib/coverage.js';
+
+export default async function genStats(context, options = {}) {
+  const { records, visuals = [], generatedDir, contentDir } = context;
 
   const commands = records.filter((r) => r.type === 'command');
   const tasks = records.filter((r) => r.type === 'task');
@@ -40,6 +36,29 @@ export default async function genStats(context, _options) {
     const entry = coverageByTopic.get(topic);
     entry.count++;
     entry.slugs.push(cmd.slug);
+  }
+
+  const repoRoot = contentDir ? path.resolve(contentDir, '..') : process.cwd();
+  const learningPathSlugs =
+    options.learningPathSlugs || (await loadLearningPathCommandSlugs(repoRoot));
+  const coverage = computeCoverageMatrix({ records, visuals, learningPathSlugs });
+  const gateResult = evaluateCoverageGates(coverage);
+
+  context.coverage = coverage;
+  context.coverageGateResult = gateResult;
+
+  if (generatedDir) {
+    await fs.mkdir(generatedDir, { recursive: true });
+    await fs.writeFile(
+      path.join(generatedDir, 'coverage.json'),
+      JSON.stringify(coverage, null, 2),
+      'utf8'
+    );
+    await fs.writeFile(
+      path.join(generatedDir, 'coverage.md'),
+      formatCoverageMarkdown(coverage),
+      'utf8'
+    );
   }
 
   context.stats = {

@@ -73,6 +73,7 @@ import genStats from './stages/08-gen-stats.js';
 import genCatmeta from './stages/09-gen-catmeta.js';
 import genAtlas from './stages/10-gen-atlas.js';
 import genVisuals from './stages/11-gen-visuals.js';
+import genAcademy from './stages/12-gen-academy.js';
 import { validateAndBuildVisuals } from './lib/visuals.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,6 +93,7 @@ function parseOptions() {
     // --validate-only: run stages 01–03 only; skip all generation stages.
     // Used by CI on content PRs (CONTRIBUTING.md §4) and for local pre-flight checks.
     validateOnly: args.includes('--validate-only'),
+    strictGates: args.includes('--strict-gates') || process.env.STRICT_COVERAGE === '1',
   };
 }
 
@@ -181,6 +183,7 @@ async function main() {
     await runStage('09-gen-catmeta', genCatmeta, context, options);
     await runStage('10-gen-atlas', genAtlas, context, options);
     await runStage('11-gen-visuals', genVisuals, context, options);
+    await runStage('12-gen-academy', genAcademy, context, options);
 
     const elapsed = Date.now() - allStart;
     console.log(`\nBuild complete — ${elapsed}ms total.`);
@@ -188,6 +191,26 @@ async function main() {
     console.log(`  Tasks: ${context.stats?.totalTasks ?? '?'}`);
     console.log(`  Workflows: ${context.stats?.totalWorkflows ?? '?'}`);
     console.log(`  Categories: ${context.stats?.totalCategories ?? '?'}`);
+
+    const gate = context.coverageGateResult;
+    if (gate) {
+      console.log('');
+      console.log('Coverage warnings (non-blocking):');
+      console.log(`  no task: ${gate.warnings.noTask.length}`);
+      console.log(`  no builder: ${gate.warnings.noBuilder.length}`);
+      console.log(`  no visual: ${gate.warnings.noVisual.length}`);
+      if (gate.failures.length > 0 && options.strictGates) {
+        const err = new Error(`Coverage gates failed (${gate.failures.length} violation(s))`);
+        err.stage = '08-gen-stats';
+        err.isValidationError = true;
+        err.failures = gate.failures.slice(0, 50).map((f) => ({
+          file: f.slug,
+          rule: f.rule,
+          message: f.message,
+        }));
+        throw err;
+      }
+    }
   } catch (err) {
     // Print a clean, file-attributed error message — no raw stack trace for
     // validation errors (those are user-facing). Stack traces only for unexpected throws.
