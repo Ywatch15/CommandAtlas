@@ -32,11 +32,23 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
   const [results, setResults] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const showSkeleton = useDelayedSkeleton(isSearching, 150);
   const [searchIndexData, setSearchIndexData] = useState(null);
   const [commandsMap, setCommandsMap] = useState(new Map());
   const [tasksMap, setTasksMap] = useState(new Map());
   const loggedQueriesRef = useRef(new Set());
+
+  useEffect(() => {
+    const syncOnline = () => setIsOffline(typeof navigator !== 'undefined' && !navigator.onLine);
+    syncOnline();
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
 
   useEffect(() => {
     loadSearchIndex().then((idx) => {
@@ -214,6 +226,16 @@ export default function SearchPageClient({ staticAllCategories = [] }) {
             Search Commands &amp; Answers
           </h1>
           <SearchBar value={query} onChange={handleQueryChange} />
+          {isOffline && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--callout-warn-border)] bg-[var(--callout-warn-bg)] px-3 py-1.5 text-[12.5px] font-medium text-warning"
+            >
+              <span className="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true" />
+              <span>Searching installed packs only</span>
+            </div>
+          )}
           <div className="mt-4">
             <ErrorDecoderBox compact />
           </div>

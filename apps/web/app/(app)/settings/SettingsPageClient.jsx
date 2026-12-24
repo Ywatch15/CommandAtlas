@@ -33,8 +33,20 @@ export default function SettingsPageClient() {
   const [errorPacks, setErrorPacks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [manifestError, setManifestError] = useState('');
+  const [isOffline, setIsOffline] = useState(false);
   const [activeOp, setActiveOp] = useState(null); // { key, action, progress, error }
   const [storageEstimate, setStorageEstimate] = useState(null);
+
+  useEffect(() => {
+    const syncOnline = () => setIsOffline(typeof navigator !== 'undefined' && !navigator.onLine);
+    syncOnline();
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
 
   const refreshStorageEstimate = useCallback(async () => {
     if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
@@ -252,6 +264,19 @@ export default function SettingsPageClient() {
   return (
     <AppShell>
       <div className="w-full max-w-[920px] mx-auto pb-8 flex flex-col gap-6">
+        {isOffline && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-[var(--radius-md)] border border-[var(--callout-warn-border)] bg-[var(--callout-warn-bg)] px-4 py-3 text-[13px] text-text-secondary flex items-center gap-2.5"
+          >
+            <span className="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true" />
+            <span>
+              <strong className="text-warning font-semibold">Sync paused while offline.</strong>{' '}
+              Local changes are saved on this device and will sync automatically when you reconnect.
+            </span>
+          </div>
+        )}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-primary">
