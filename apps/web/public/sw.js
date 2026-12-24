@@ -1,7 +1,9 @@
-const CACHE_NAME = 'commandatlas-v2';
+const CACHE_VERSION = '__BUILD_CACHE_VERSION__';
+const CACHE_NAME = `commandatlas-${CACHE_VERSION}`;
+const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
   '/',
-  '/offline',
+  OFFLINE_URL,
   '/manifest.json',
   '/favicon.svg',
   '/favicon.ico',
@@ -13,7 +15,7 @@ const SHELL_ASSETS = [
   '/icons/icon.svg',
 ];
 
-// Install event — cache shell assets safely
+// Install event — precache self-contained offline fallback and shell assets safely
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -29,7 +31,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate event — clean old caches and claim clients immediately
+// Activate event — remove stale versioned caches and claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -39,9 +41,8 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event — stale-while-revalidate for shell/assets, network-only for API, offline fallback for navigation
+// Fetch event — network-first for navigation with /offline.html fallback, SWR for assets
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests in service worker cache
   if (event.request.method !== 'GET') {
     return;
   }
@@ -53,7 +54,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network-first (caching 200 basic responses) with graceful offline fallback
+  // Navigation requests: network-first (caching 200 basic responses),
+  // cached route when offline, self-contained /offline.html ONLY for uncached routes.
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -74,16 +76,13 @@ self.addEventListener('fetch', (event) => {
           const cachedPage = await caches.match(event.request);
           if (cachedPage) return cachedPage;
 
-          const offlinePage = await caches.match('/offline');
+          const offlinePage = await caches.match(OFFLINE_URL);
           if (offlinePage) return offlinePage;
-
-          const homePage = await caches.match('/');
-          if (homePage) return homePage;
 
           return new Response('Offline', {
             status: 503,
             statusText: 'Offline',
-            headers: { 'Content-Type': 'text/plain' },
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
           });
         })
     );

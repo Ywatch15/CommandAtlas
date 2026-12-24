@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node -e \"const fs=require('fs'); if(fs.existsSync('../../generated')){fs.cpSync('../../generated','./public',{recursive:true});console.log('Copied generated to public/')}\"",
-    "prebuild": "node -e \"const fs=require('fs'); if(fs.existsSync('../../generated')){fs.cpSync('../../generated','./public',{recursive:true});console.log('Copied generated to public/')}\"",
+    "predev": "node scripts/stamp-sw-version.js && node -e \"const fs=require('fs'); if(fs.existsSync('../../generated')){fs.cpSync('../../generated','./public',{recursive:true});console.log('Copied generated to public/')}\"",
+    "prebuild": "node scripts/stamp-sw-version.js && node -e \"const fs=require('fs'); if(fs.existsSync('../../generated')){fs.cpSync('../../generated','./public',{recursive:true});console.log('Copied generated to public/')}\"",
     "dev": "next dev -p 4400",
     "build": "prisma generate && next build",
     "start": "next start",
