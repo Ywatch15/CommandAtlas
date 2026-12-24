@@ -11,6 +11,7 @@ import TerminalBlock from '@/components/ui/TerminalBlock.jsx';
 import EmptyState from '@/components/common/EmptyState.jsx';
 import RiftBoundary from '@/components/home/RiftBoundary.jsx';
 import ErrorDecoderBox from '@/components/errors/ErrorDecoderBox.jsx';
+import { ContinueLearningCard } from '@/components/academy/ContinueLearningCard.jsx';
 import { REVIEW_DECK_EVENT, getDueDeckSummary } from '@/lib/db/reviewDeck.js';
 import { ATLAS_PROGRESS_EVENT, computeClientAtlasState } from '@/lib/db/atlas.js';
 import {
@@ -330,6 +331,11 @@ export default function HomePageClient({
               {deckSummary.dueCount > 0 ? 'Start Review →' : 'Open Review Deck →'}
             </Link>
           </Card>
+        </section>
+
+        {/* Academy Continue Learning */}
+        <section aria-label="Academy continue learning" className="mb-8">
+          <ContinueLearningCard streak={atlasSummary.streak} />
         </section>
 
         {/* Mastery Atlas Compact Card */}
