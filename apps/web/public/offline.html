@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <title>You're offline — CommandAtlas</title>
+    <style>
+      :root {
+        --bg-recessed: #050506;
+        --bg-canvas: #0b0b0c;
+        --bg-surface: #121214;
+        --bg-elevated: #18181b;
+        --bg-hover: #222226;
+        --border-subtle: #222226;
+        --border-section: #2f2f35;
+        --surface-hi: rgba(255, 255, 255, 0.06);
+        --text-primary: #ffffff;
+        --text-secondary: #d4d4d8;
+        --text-muted: #9a9da5;
+        --accent-primary: #c6f432;
+        --accent-foreground: #0b0b0c;
+        --accent-soft: rgba(198, 244, 50, 0.12);
+        --warning: #f59e0b;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background-image: radial-gradient(
+          640px circle at 50% 0%,
+          rgba(198, 244, 50, 0.08),
+          rgba(255, 255, 255, 0.02) 45%,
+          transparent 75%
+        );
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--text-secondary);
+        align-self: flex-start;
+      }
+
+      .brand-mark {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-section);
+        color: var(--accent-primary);
+        font-size: 12px;
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-section);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow:
+          0 18px 44px rgba(0, 0, 0, 0.45),
+          inset 0 1px 0 var(--surface-hi);
+      }
+
+      .hero {
+        border-left: 3px solid var(--accent-primary);
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      /* CSS-only animated "signal lost" glyph */
+      .signal-glyph {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 4px;
+        padding: 10px 8px;
+        border-radius: var(--radius-md);
+        background: var(--bg-recessed);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .signal-bar {
+        width: 5px;
+        border-radius: 3px;
+        background: var(--accent-primary);
+        opacity: 0.25;
+        animation: barPulse 1.8s ease-in-out infinite;
+      }
+
+      .signal-bar:nth-child(1) {
+        height: 8px;
+        animation-delay: 0s;
+      }
+      .signal-bar:nth-child(2) {
+        height: 14px;
+        animation-delay: 0.22s;
+      }
+      .signal-bar:nth-child(3) {
+        height: 20px;
+        animation-delay: 0.44s;
+      }
+      .signal-bar:nth-child(4) {
+        height: 26px;
+        animation-delay: 0.66s;
+      }
+
+      .signal-slash {
+        position: absolute;
+        width: 34px;
+        height: 2.5px;
+        border-radius: 2px;
+        background: var(--warning);
+        transform: rotate(-42deg);
+        top: 50%;
+        left: 50%;
+        margin-left: -17px;
+        margin-top: -1px;
+        box-shadow: 0 0 0 2px var(--bg-recessed);
+      }
+
+      @keyframes barPulse {
+        0%,
+        100% {
+          opacity: 0.18;
+        }
+        50% {
+          opacity: 0.72;
+        }
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-primary);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        color: var(--text-primary);
+      }
+
+      .lead {
+        margin: 0 0 20px;
+        font-size: 15px;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 18px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          background-color 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .btn-primary {
+        background: var(--accent-primary);
+        color: var(--accent-foreground);
+      }
+
+      .btn-primary:hover {
+        background: #d5ff4d;
+      }
+
+      .btn:focus-visible,
+      .quick-link:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+
+      .sync-meta {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+
+      .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .quick-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition:
+          background-color 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .quick-link:hover {
+        background: var(--bg-hover);
+        border-color: var(--border-section);
+      }
+
+      .quick-link span[aria-hidden='true'] {
+        color: var(--accent-primary);
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      .packs-section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .packs-heading {
+        margin: 0 0 10px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .packs-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pack-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-recessed);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .pack-count {
+        color: var(--accent-primary);
+        font-weight: 600;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .signal-bar {
+          animation: none;
+          opacity: 0.45;
+        }
+        .btn,
+        .quick-link {
+          transition: none;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 18px;
+        }
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="brand" aria-label="CommandAtlas">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span>CommandAtlas</span>
+      </div>
+
+      <section class="card hero" aria-labelledby="offline-title">
+        <div class="status-row">
+          <div class="signal-glyph" aria-hidden="true">
+            <span class="signal-bar"></span>
+            <span class="signal-bar"></span>
+            <span class="signal-bar"></span>
+            <span class="signal-bar"></span>
+            <span class="signal-slash"></span>
+          </div>
+          <div>
+            <p class="eyebrow">Signal Lost</p>
+            <h1 id="offline-title">You're offline</h1>
+          </div>
+        </div>
+
+        <p class="lead">
+          We couldn't reach that page without a connection. Your downloaded packs and cached pages
+          are still right here on this device.
+        </p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="retry-btn">Try again</button>
+          <span class="sync-meta hidden" id="last-synced" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="available-title">
+        <h2 id="available-title">Still available on this device</h2>
+        <nav aria-label="Cached routes">
+          <ul class="quick-links">
+            <li>
+              <a class="quick-link" href="/">Home <span aria-hidden="true">&rarr;</span></a>
+            </li>
+            <li>
+              <a class="quick-link" href="/search">Search <span aria-hidden="true">&rarr;</span></a>
+            </li>
+            <li>
+              <a class="quick-link" href="/bookmarks"
+                >Bookmarks <span aria-hidden="true">&rarr;</span></a
+              >
+            </li>
+            <li>
+              <a class="quick-link" href="/notes">Notes <span aria-hidden="true">&rarr;</span></a>
+            </li>
+            <li>
+              <a class="quick-link" href="/review">Review <span aria-hidden="true">&rarr;</span></a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="packs-section hidden" id="packs-section">
+          <p class="packs-heading" id="packs-heading">Installed packs</p>
+          <ul class="packs-list" id="packs-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var retryBtn = document.getElementById('retry-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            window.location.reload();
+          });
+        }
+
+        // Automatically retry as soon as connectivity returns
+        window.addEventListener('online', function () {
+          window.location.reload();
+        });
+
+        // Show last synced timestamp if stored locally
+        try {
+          var rawTs = window.localStorage.getItem('commandatlas_last_synced_at');
+          if (rawTs) {
+            var dt = new Date(rawTs);
+            if (!isNaN(dt.getTime())) {
+              var syncEl = document.getElementById('last-synced');
+              syncEl.textContent = 'Last synced ' + dt.toLocaleString();
+              syncEl.classList.remove('hidden');
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+
+        // Read installed packs from IndexedDB (hide section on error or empty)
+        var packsSection = document.getElementById('packs-section');
+        var packsList = document.getElementById('packs-list');
+        var packsHeading = document.getElementById('packs-heading');
+
+        function hidePacks() {
+          if (packsSection) packsSection.classList.add('hidden');
+        }
+
+        try {
+          if (!window.indexedDB) {
+            hidePacks();
+            return;
+          }
+          var req = window.indexedDB.open('commandatlas_db');
+          req.onerror = hidePacks;
+          req.onblocked = hidePacks;
+          req.onsuccess = function () {
+            var idb = req.result;
+            try {
+              if (!idb.objectStoreNames.contains('packs')) {
+                idb.close();
+                hidePacks();
+                return;
+              }
+              var tx = idb.transaction(['packs'], 'readonly');
+              var getAll = tx.objectStore('packs').getAll();
+              getAll.onerror = function () {
+                idb.close();
+                hidePacks();
+              };
+              getAll.onsuccess = function () {
+                var rows = Array.isArray(getAll.result) ? getAll.result : [];
+                if (!rows.length) {
+                  idb.close();
+                  hidePacks();
+                  return;
+                }
+                // Group counts by pack type prefix (commands / tasks / errors / builders)
+                var counts = {};
+                var names = [];
+                for (var i = 0; i < rows.length; i++) {
+                  var pid = String(rows[i] && rows[i].packId ? rows[i].packId : '');
+                  if (!pid) continue;
+                  var parts = pid.split(':');
+                  var kind = parts.length > 1 ? parts[0] : 'topic';
+                  counts[kind] = (counts[kind] || 0) + 1;
+                  names.push(pid);
+                }
+                if (!names.length) {
+                  idb.close();
+                  hidePacks();
+                  return;
+                }
+                packsHeading.textContent = 'Installed packs (' + names.length + ')';
+                var keys = Object.keys(counts).sort();
+                if (keys.length > 0 && keys[0] !== 'topic') {
+                  keys.forEach(function (k) {
+                    var li = document.createElement('li');
+                    li.className = 'pack-chip';
+                    var label = document.createElement('span');
+                    label.textContent = k;
+                    var num = document.createElement('span');
+                    num.className = 'pack-count';
+                    num.textContent = String(counts[k]);
+                    li.appendChild(label);
+                    li.appendChild(num);
+                    packsList.appendChild(li);
+                  });
+                } else {
+                  names.slice(0, 12).forEach(function (name) {
+                    var li = document.createElement('li');
+                    li.className = 'pack-chip';
+                    li.textContent = name;
+                    packsList.appendChild(li);
+                  });
+                }
+                packsSection.classList.remove('hidden');
+                idb.close();
+              };
+            } catch (err) {
+              try {
+                idb.close();
+              } catch (e2) {
+                // ignore
+              }
+              hidePacks();
+            }
+          };
+        } catch (err) {
+          hidePacks();
+        }
+      })();
+    </script>
+  </body>
+</html>
