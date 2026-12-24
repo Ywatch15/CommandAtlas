@@ -124,6 +124,7 @@ export const ACCOUNT_PREFIXES = ['/profile', '/settings', '/login', '/signup'];
 
 export const MOBILE_DRAWER_LINKS = [
   { label: 'Categories', href: '/categories' },
+  { label: 'Academy', href: '/academy' },
   { label: 'Compare', href: '/compare' },
   { label: 'Explain', href: '/explain' },
   { label: 'Interview', href: '/interview-prep' },
@@ -155,6 +156,12 @@ export const MOBILE_DRAWER_GROUPS = [
     items: [
       { label: 'Academy', href: '/academy', matchPrefixes: ['/academy', '/certificate/'] },
       { label: 'Learning paths', href: '/learning' },
+      { label: 'Roadmaps', href: '/roadmaps', matchPrefixes: ['/roadmaps'] },
+      {
+        label: 'SVG Sandboxes',
+        href: '/sandboxes/pipe-workbench',
+        matchPrefixes: ['/sandboxes'],
+      },
       { label: 'Workflows', href: '/workflows' },
       {
         label: 'The Visuals',

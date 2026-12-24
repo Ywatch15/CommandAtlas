@@ -4,7 +4,7 @@ import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell.jsx';
 import Card from '@/components/ui/Card.jsx';
 
-export default function AcademyClient({ courses = [], sheets = [] }) {
+export default function AcademyClient({ courses = [], sheets = [], quizzes = [] }) {
   const [audience, setAudience] = useState('all');
   const [level, setLevel] = useState('all');
 
@@ -133,6 +133,28 @@ export default function AcademyClient({ courses = [], sheets = [] }) {
             })}
             {filteredSheets.length === 0 && (
               <Card className="p-5 text-sm text-text-muted">No sheets match this level.</Card>
+            )}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-[20px] font-medium text-text-primary">Quizzes</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {quizzes.map((quiz) => (
+              <Link key={quiz.id} href={`/academy/quizzes/${quiz.id}`} className="no-underline">
+                <Card className="p-5 h-full hover:border-accent-primary transition-colors">
+                  <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-accent-primary mb-2">
+                    <span>{quiz.group}</span>
+                    <span>&middot;</span>
+                    <span>Pass {quiz.passMark}%</span>
+                  </div>
+                  <h3 className="text-[18px] font-semibold text-text-primary mb-1">{quiz.title}</h3>
+                  <p className="text-xs text-text-muted">{quiz.questions?.length || 0} questions</p>
+                </Card>
+              </Link>
+            ))}
+            {quizzes.length === 0 && (
+              <Card className="p-5 text-sm text-text-muted">No quizzes available yet.</Card>
             )}
           </div>
         </section>

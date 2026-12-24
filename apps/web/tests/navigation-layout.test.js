@@ -45,6 +45,7 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
     assert.deepEqual(
       LEARN_LINKS.map((i) => i.label),
       [
+        'Academy',
         'Learning paths',
         'Roadmaps',
         'SVG Sandboxes',
@@ -57,6 +58,7 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
         'Explain',
       ]
     );
+    assert.equal(isAnyRouteActive('/academy', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/roadmaps', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/sandboxes/pipe-workbench', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/review', LEARN_LINKS), true);
@@ -86,7 +88,8 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 18);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 19);
+    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/academy'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/roadmaps'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/sandboxes/pipe-workbench'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));

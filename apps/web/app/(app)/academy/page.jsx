@@ -9,5 +9,11 @@ export const metadata = {
 
 export default function AcademyPage() {
   const data = loadAcademyData();
-  return <AcademyClient courses={data.courses || []} sheets={data.sheets || []} />;
+  return (
+    <AcademyClient
+      courses={data.courses || []}
+      sheets={data.sheets || []}
+      quizzes={data.quizzes || []}
+    />
+  );
 }
