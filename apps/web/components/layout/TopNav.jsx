@@ -148,6 +148,10 @@ export default function TopNav() {
             <AccountMenu />
           </div>
 
+          <div className="flex lg:hidden items-center">
+            <SyncStatusIndicator compact />
+          </div>
+
           <button
             type="button"
             className="mobile-search-btn flex sm:hidden items-center"
