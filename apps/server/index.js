@@ -17,9 +17,14 @@ import contributionsRoutes from './routes/contributions.js';
 import analyticsRoutes from './routes/analytics.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { hasDangerousKeys, normalizeHostHeader } from '@commandatlas/shared/security.js';
+import { resolveAuthMode } from '@commandatlas/shared/auth.js';
+
+// Validate AUTH_MODE at startup — fail loudly on invalid values
+const AUTH_MODE = resolveAuthMode(process.env.AUTH_MODE);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const FRONTEND_ORIGIN = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 app.disable('x-powered-by');
 app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
@@ -42,12 +47,31 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.setHeader('Vary', 'Authorization');
   next();
 });
 
-app.use(cors());
+const allowedOrigins = new Set(
+  FRONTEND_ORIGIN.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('CORS origin not allowed'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+  })
+);
 app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => {
   if (req.body && typeof req.body === 'object' && hasDangerousKeys(req.body)) {
@@ -72,7 +96,12 @@ app.get('/api/health', async (_req, res) => {
   try {
     // Verify Prisma can reach the database
     await prisma.$queryRaw`SELECT 1`;
-    res.json({ status: 'ok', service: 'commandatlas-server', db: 'connected' });
+    res.json({
+      status: 'ok',
+      service: 'commandatlas-server',
+      db: 'connected',
+      authMode: AUTH_MODE,
+    });
   } catch {
     res.status(503).json({ status: 'degraded', service: 'commandatlas-server', db: 'unreachable' });
   }
