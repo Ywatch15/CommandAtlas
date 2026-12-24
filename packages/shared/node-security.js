@@ -82,3 +82,81 @@ export function verifyAuthToken(token) {
 export function generateSecureToken(bytes = 32) {
   return crypto.randomBytes(bytes).toString('hex');
 }
+
+/**
+ * Computes a deterministic SHA-256 hex digest of an opaque token for DB storage.
+ * @param {string} rawToken
+ * @returns {string}
+ */
+export function hashTokenSha256(rawToken) {
+  return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
+}
+
+/**
+ * Generates a raw URL-safe opaque token and its SHA-256 hash.
+ * @param {number} [bytes]
+ * @returns {{ token: string, tokenHash: string }}
+ */
+export function createOpaqueToken(bytes = 32) {
+  const token = crypto.randomBytes(bytes).toString('base64url');
+  return { token, tokenHash: hashTokenSha256(token) };
+}
+
+/**
+ * Generates a PKCE S256 verifier/challenge pair and CSRF state token for OAuth 2.0.
+ * @returns {{ codeVerifier: string, codeChallenge: string, state: string }}
+ */
+export function generatePkcePair() {
+  const codeVerifier = crypto.randomBytes(32).toString('base64url');
+  const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+  const state = crypto.randomBytes(24).toString('base64url');
+  return { codeVerifier, codeChallenge, state };
+}
+
+/**
+ * Resolves the HMAC secret for signing offline-grace session snapshots.
+ * @returns {string}
+ */
+export function getOfflineGraceSecret() {
+  const secret = process.env.OFFLINE_GRACE_SECRET;
+  if (secret && secret.trim().length > 0) return secret;
+  return getJwtSecret();
+}
+
+/**
+ * Signs an offline-grace session snapshot payload (userId, email, name, expiresAt).
+ * @param {{ userId: string, email: string, name?: string, expiresAt: number }} snapshot
+ * @returns {{ userId: string, email: string, name: string, expiresAt: number, sig: string }}
+ */
+export function signOfflineGraceSnapshot(snapshot) {
+  const payload = {
+    userId: String(snapshot.userId),
+    email: String(snapshot.email),
+    name: String(snapshot.name || ''),
+    expiresAt: Number(snapshot.expiresAt),
+  };
+  const body = `${payload.userId}|${payload.email}|${payload.name}|${payload.expiresAt}`;
+  const sig = crypto.createHmac('sha256', getOfflineGraceSecret()).update(body).digest('base64url');
+  return { ...payload, sig };
+}
+
+/**
+ * Verifies an offline-grace session snapshot signature and expiry using timing-safe comparison.
+ * @param {object | null | undefined} snapshot
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+export function verifyOfflineGraceSnapshot(snapshot, now = Date.now()) {
+  if (!snapshot || typeof snapshot !== 'object') return false;
+  if (
+    !snapshot.userId ||
+    !snapshot.email ||
+    typeof snapshot.expiresAt !== 'number' ||
+    !snapshot.sig
+  ) {
+    return false;
+  }
+  if (snapshot.expiresAt <= now) return false;
+  const expected = signOfflineGraceSnapshot(snapshot);
+  return safeEqualStrings(expected.sig, String(snapshot.sig));
+}

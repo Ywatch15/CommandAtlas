@@ -5,7 +5,7 @@
 
 export const MAX_USERNAME_LENGTH = 50;
 export const MAX_EMAIL_LENGTH = 254;
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 10;
 export const MAX_PASSWORD_BYTES = 72;
 export const MAX_COMMAND_SLUG_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 20000;
@@ -185,23 +185,15 @@ export function validateEmail(rawEmail) {
   return { ok: true, value: normalized };
 }
 
+import { validateStrongPassword } from './auth.js';
+
 /**
- * Validates password bounds cleanly against bcrypt's 72-byte ceiling.
+ * Validates password bounds cleanly against 10+ minimum, common-password list, and bcrypt's 72-byte ceiling.
  * @param {unknown} rawPassword
  * @returns {{ ok: boolean, error?: string }}
  */
 export function validatePassword(rawPassword) {
-  if (typeof rawPassword !== 'string' || rawPassword.length < MIN_PASSWORD_LENGTH) {
-    return { ok: false, error: 'Email and password (min 6 chars) are required.' };
-  }
-  const byteLength = new TextEncoder().encode(rawPassword).length;
-  if (byteLength > MAX_PASSWORD_BYTES) {
-    return {
-      ok: false,
-      error: `Password must not exceed ${MAX_PASSWORD_BYTES} bytes.`,
-    };
-  }
-  return { ok: true };
+  return validateStrongPassword(rawPassword);
 }
 
 /**
