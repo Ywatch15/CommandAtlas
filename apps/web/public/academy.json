@@ -254,9 +254,778 @@
           "body": "## Why it matters\nEvery commit records who made the change and what changed. Setting up your identity and understanding the working tree → staging area → commit pipeline eliminates most beginner Git confusion.\n\n## Lesson notes\n1. Open the `git-config` reference and set `user.name` and `user.email`.\n2. Initialize a scratch folder with `git init`.\n3. Create a file, stage it with `git add`, and inspect `git status`.\n4. Snapshot it with `git commit -m \"chore: initial commit\"`.\n\n## Recap\nGit tracks snapshots you explicitly stage. Keeping commits small makes diffs, code review, and rollbacks effortless."
         }
       }
+    },
+    {
+      "slug": "linux-essentials-for-beginners",
+      "title": "Linux Essentials for Beginners",
+      "subtitle": "Build daily fluency navigating directories, filtering text, managing permissions, and diagnosing running processes from the terminal.",
+      "audience": "student",
+      "level": "beginner",
+      "estimatedHours": 4,
+      "status": "draft",
+      "outcomes": [
+        "You can move through directories, create and remove files safely, and check built-in manuals before running unfamiliar commands.",
+        "You can locate files by name and measure directory disk usage without scanning the filesystem manually.",
+        "You can inspect log files, filter matching lines, and connect commands with pipes and output redirection.",
+        "You can read symbolic and numeric file permissions, explain default masks, and assign safe modes without using `777`.",
+        "You can verify your current user, update file ownership cleanly, and apply `sudo` only when elevated rights are required.",
+        "You can inspect active processes, stop stuck jobs cleanly, and check memory, mount, and service status during basic slowdowns."
+      ],
+      "prerequisites": [],
+      "modules": [
+        {
+          "title": "Module 1 — Navigating the Filesystem & Finding Help",
+          "lessons": [
+            "orientation-and-getting-help",
+            "creating-and-moving-files",
+            "locating-files-and-disk-basics"
+          ]
+        },
+        {
+          "title": "Module 2 — Reading, Searching & Connecting Text",
+          "lessons": [
+            "reading-files-safely",
+            "searching-and-filtering-output",
+            "redirection-pipes-and-shell-habits"
+          ]
+        },
+        {
+          "title": "Module 3 — Users, Permissions & Ownership",
+          "lessons": [
+            "reading-and-changing-permissions",
+            "defaults-and-special-modes",
+            "ownership-and-privilege-escalation"
+          ]
+        },
+        {
+          "title": "Module 4 — Processes, Storage & Troubleshooting",
+          "lessons": [
+            "inspecting-running-processes",
+            "controlling-and-stopping-jobs",
+            "logs-services-and-storage-health"
+          ]
+        }
+      ],
+      "finalProject": {
+        "title": "Sandbox Project Audit & Cleanup",
+        "brief": "Create a temporary practice folder in your home directory containing nested subfolders, a sample log file, and a starter shell script. Use search, text-filtering, permission, and process tools to inspect its layout, grant execute permission only to the owner, save a filtered summary report using redirection, and confirm no background test job remains running when you finish.",
+        "checklist": [
+          "Create a nested folder tree, copy a sample file into it, and inspect the layout with `tree` or `ls`.",
+          "Filter lines matching a chosen keyword from a sample log and save the sorted summary to a new file using redirection.",
+          "Set the sample script to owner-executable and confirm its mode bits without using `chmod 777`.",
+          "Start a harmless background job, locate its PID in process output, and stop it cleanly.",
+          "Record free disk space and memory status in your report file and remove the temporary folder afterward."
+        ]
+      },
+      "body": "This course organizes existing CommandAtlas commands, tasks, workflows, and visuals into a structured beginner path. Open each linked item in order rather than memorizing isolated flags.",
+      "requiredQuizzes": [
+        "linux-essentials-for-beginners-m4",
+        "linux-essentials-for-beginners-m1",
+        "linux-essentials-for-beginners-m3",
+        "linux-essentials-for-beginners-m2"
+      ],
+      "lessons": {
+        "controlling-and-stopping-jobs": {
+          "slug": "controlling-and-stopping-jobs",
+          "title": "Controlling Jobs and Stopping Runaway Processes",
+          "minutes": 20,
+          "objectives": [
+            "Suspend a foreground command and resume it in the background or foreground.",
+            "Terminate stuck processes gracefully first before escalating to force kill.",
+            "Stop an entire parent-child process group when workers stay behind."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "jobs"
+            },
+            {
+              "type": "command",
+              "ref": "bg"
+            },
+            {
+              "type": "command",
+              "ref": "fg"
+            },
+            {
+              "type": "command",
+              "ref": "kill"
+            },
+            {
+              "type": "command",
+              "ref": "pkill"
+            },
+            {
+              "type": "visual",
+              "ref": "kill-process-group"
+            },
+            {
+              "type": "visual",
+              "ref": "pkill-parent-children"
+            },
+            {
+              "type": "workflow",
+              "ref": "stop-a-runaway-process"
+            }
+          ],
+          "practice": ["processes"],
+          "quiz": "linux-essentials-for-beginners-m4",
+          "status": "draft",
+          "body": "## Why it matters\nEvery beginner eventually starts a command that blocks their terminal or leaves a runaway worker running after a crash. Knowing how to move jobs between foreground and background and send clean stop signals keeps your session under control.\n\n## Lesson notes\nStart with `jobs`, `bg`, and `fg` to learn how your shell tracks commands started in the current terminal. Next, read `kill` and `pkill` to distinguish signaling a verified PID from matching processes by name. Step through the `kill-process-group` and `pkill-parent-children` visuals to see why stopping only a parent can leave child processes orphaned. Finish with the `stop-a-runaway-process` workflow to practice the full inspect-then-signal sequence. Common traps include jumping straight to force kill instead of giving the program a chance to clean up temp files, running `pkill` with a broad substring that matches unintended programs, and forgetting to check `jobs` before closing a terminal with suspended work.\n\n## Recap\n- Track terminal-owned background and paused commands with `jobs`, `bg`, and `fg`.\n- Signal processes gracefully first with `kill` before considering a forced stop.\n- Verify matches before running `pkill` by name so you do not stop the wrong program.\n- Follow `stop-a-runaway-process` when a parent process spawns stubborn children."
+        },
+        "creating-and-moving-files": {
+          "slug": "creating-and-moving-files",
+          "title": "Creating, Copying, Moving, and Deleting Files",
+          "minutes": 15,
+          "objectives": [
+            "Create nested directories in a single command without failing on missing parents.",
+            "Copy and rename or relocate files and folders while keeping paths explicit.",
+            "Remove files and directories safely while understanding why deletion has no trash bin."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "mkdir"
+            },
+            {
+              "type": "task",
+              "ref": "how-create-nested-folders"
+            },
+            {
+              "type": "command",
+              "ref": "cp"
+            },
+            {
+              "type": "task",
+              "ref": "how-copy-files-and-folders"
+            },
+            {
+              "type": "command",
+              "ref": "mv"
+            },
+            {
+              "type": "command",
+              "ref": "rmdir"
+            },
+            {
+              "type": "command",
+              "ref": "rm"
+            },
+            {
+              "type": "task",
+              "ref": "how-delete-files-and-folders-safely"
+            }
+          ],
+          "practice": ["linux"],
+          "quiz": "linux-essentials-for-beginners-m1",
+          "status": "draft",
+          "body": "## Why it matters\nDaily terminal work involves organizing projects, duplicating configs before editing them, and cleaning up temporary output. Unlike graphical file managers, shell removal permanently unlinks files immediately, so building careful habits now prevents losing work later.\n\n## Lesson notes\nBegin with `mkdir` and `how-create-nested-folders` to build a clean scratch directory for practicing safely. Work through `cp` and `how-copy-files-and-folders` next so you can duplicate both single files and entire directory trees before making changes. Follow with `mv`, noticing that moving inside the same folder renames the target. Finish with `rmdir`, `rm`, and `how-delete-files-and-folders-safely` so you see the difference between removing empty folders and deleting populated trees. Common traps include forgetting trailing or relative paths, accidentally overwriting an existing destination file with `mv` or `cp`, and using recursive force deletion before verifying the target path with `pwd` and `ls`. List a directory before deleting anything inside it.\n\n## Recap\n- Build nested folder trees safely with `mkdir` before copying files into them.\n- Duplicate important configs with `cp` before editing them in place.\n- Treat `mv` as both a rename tool and a move tool, and double-check the destination path.\n- Verify your exact path with `ls` before running `rm`, because deleted files bypass a trash bin."
+        },
+        "defaults-and-special-modes": {
+          "slug": "defaults-and-special-modes",
+          "title": "Default Permission Masks and Avoiding 777",
+          "minutes": 15,
+          "objectives": [
+            "Predict the permissions assigned to newly created files and directories.",
+            "Tighten overly open permissions on private files and group-writable assets.",
+            "Replace `chmod 777` reflexes with targeted, least-privilege fixes."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "umask"
+            },
+            {
+              "type": "visual",
+              "ref": "umask-022"
+            },
+            {
+              "type": "task",
+              "ref": "how-check-and-change-umask"
+            },
+            {
+              "type": "visual",
+              "ref": "chmod-600"
+            },
+            {
+              "type": "visual",
+              "ref": "chmod-g-minus-w"
+            },
+            {
+              "type": "task",
+              "ref": "how-stop-using-chmod-777-safely"
+            }
+          ],
+          "practice": ["permissions"],
+          "quiz": "linux-essentials-for-beginners-m3",
+          "status": "draft",
+          "body": "## Why it matters\nPermissions do not only matter after a file exists; your shell also applies a default mask every time you create a new file or folder. Understanding that mask prevents accidentally publishing private notes or credentials with open write access.\n\n## Lesson notes\nStart with `umask` and the `umask-022` visual to see which bits are subtracted from base creation modes for files and directories. Follow with `how-check-and-change-umask` to test checking your current session mask. Next, inspect `chmod-600` for private files and `chmod-g-minus-w` for removing unnecessary group write access. Finish with `how-stop-using-chmod-777-safely` so you have a clear checklist for diagnosing real permission failures instead of opening every bit to everyone. Common traps include thinking `umask` adds permissions rather than subtracting them, forgetting that plain files rarely start with execute bits enabled, and leaving sensitive keys or configs readable by every local user.\n\n## Recap\n- `umask` removes bits from default creation permissions; it never grants new bits.\n- Inspect `umask-022` to see why new folders and files receive different starting modes.\n- Restrict private secrets to owner-only access matching `chmod-600`.\n- Diagnose owner, group, or directory traverse issues instead of running `chmod 777`."
+        },
+        "inspecting-running-processes": {
+          "slug": "inspecting-running-processes",
+          "title": "Inspecting Running Processes and System Load",
+          "minutes": 15,
+          "objectives": [
+            "Take a static snapshot of active processes and identify their PIDs.",
+            "Monitor live CPU and memory usage interactively to spot busy programs.",
+            "Map parent-child process relationships and read system load averages."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "uptime"
+            },
+            {
+              "type": "task",
+              "ref": "how-check-system-uptime-and-load"
+            },
+            {
+              "type": "command",
+              "ref": "ps"
+            },
+            {
+              "type": "task",
+              "ref": "how-check-running-processes"
+            },
+            {
+              "type": "command",
+              "ref": "top"
+            },
+            {
+              "type": "command",
+              "ref": "htop"
+            },
+            {
+              "type": "command",
+              "ref": "pstree"
+            },
+            {
+              "type": "task",
+              "ref": "how-see-parent-and-child-process-tree"
+            }
+          ],
+          "practice": ["processes"],
+          "quiz": "linux-essentials-for-beginners-m4",
+          "status": "draft",
+          "body": "## Why it matters\nWhen an application freezes or your machine slows down, the process table tells you what is actually running and which parent spawned it. Reading snapshots and live monitors helps you gather facts before stopping anything.\n\n## Lesson notes\nStart with `uptime` and `how-check-system-uptime-and-load` for a quick baseline of how long the machine has run and how busy it is. Move to `ps` and `how-check-running-processes` to capture a repeatable snapshot of running programs and process IDs. Next, compare `top` and `htop` for live, interactive sorting of CPU and memory consumers. Finish with `pstree` and `how-see-parent-and-child-process-tree` so you can trace which parent process launched a worker. Common traps include misreading a brief CPU spike as a hung program, forgetting that `top` uses keyboard shortcuts rather than standard scrolling, and targeting a child PID without checking the parent that might immediately respawn it.\n\n## Recap\n- Read `uptime` load averages before diving into individual processes.\n- Use `ps` for scriptable snapshots and `top` or `htop` for live observation.\n- Inspect `pstree` whenever you need to see which parent spawned a worker process.\n- Always gather the exact PID and parent relationship before sending any stop signal."
+        },
+        "locating-files-and-disk-basics": {
+          "slug": "locating-files-and-disk-basics",
+          "title": "Locating Files and Checking Disk Usage",
+          "minutes": 18,
+          "objectives": [
+            "Locate files by name when you do not remember their exact directory path.",
+            "Visualize directory hierarchy depth without printing overwhelming file lists.",
+            "Distinguish total filesystem free space from the size of individual folders."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "tree"
+            },
+            {
+              "type": "command",
+              "ref": "find"
+            },
+            {
+              "type": "task",
+              "ref": "how-find-files-by-name"
+            },
+            {
+              "type": "command",
+              "ref": "locate"
+            },
+            {
+              "type": "command",
+              "ref": "df"
+            },
+            {
+              "type": "command",
+              "ref": "du"
+            },
+            {
+              "type": "task",
+              "ref": "how-check-disk-space-left"
+            },
+            {
+              "type": "workflow",
+              "ref": "find-large-files"
+            }
+          ],
+          "practice": ["linux", "file-systems"],
+          "quiz": "linux-essentials-for-beginners-m1",
+          "status": "draft",
+          "body": "## Why it matters\nWhen a project grows or a server runs out of space, clicking through folders manually is too slow. Pairing live search with filesystem summaries lets you pinpoint missing files and oversized directories in seconds.\n\n## Lesson notes\nStart with `tree` to build a mental picture of a small folder structure. Move to `find` and `how-find-files-by-name` to search live directories accurately, then compare that approach with `locate`, which reads a prebuilt database and returns stale results for brand-new files. Next, read `df`, `du`, and `how-check-disk-space-left` together: `df` reports mounted filesystem capacity while `du` totals space inside specific folders. Finish by stepping through the `find-large-files` workflow to see how search and disk checks combine during real cleanup. Common traps include searching from `/` without scoping permissions, expecting `locate` to show a file you just created, and confusing `du` folder totals with `df` partition free space.\n\n## Recap\n- Use `tree` to inspect small folder hierarchies at a glance.\n- Choose `find` for live, accurate searches and `locate` only when indexed speed matters.\n- Pair `df` for partition headroom with `du` to track down heavy subdirectories.\n- Practice the `find-large-files` workflow when storage fills up unexpectedly."
+        },
+        "logs-services-and-storage-health": {
+          "slug": "logs-services-and-storage-health",
+          "title": "Memory, Storage Mounts, and Service Logs",
+          "minutes": 20,
+          "objectives": [
+            "Check available memory and swap usage without misreading Linux disk cache.",
+            "Inspect block devices and understand how mounting and unmounting attach storage.",
+            "Query systemd service status and recent journal logs during basic outages."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "free"
+            },
+            {
+              "type": "command",
+              "ref": "lsblk"
+            },
+            {
+              "type": "command",
+              "ref": "mount"
+            },
+            {
+              "type": "command",
+              "ref": "umount"
+            },
+            {
+              "type": "command",
+              "ref": "systemctl"
+            },
+            {
+              "type": "command",
+              "ref": "journalctl"
+            },
+            {
+              "type": "workflow",
+              "ref": "investigate-service-failure"
+            },
+            {
+              "type": "workflow",
+              "ref": "troubleshoot-slow-server"
+            }
+          ],
+          "practice": ["processes", "file-systems"],
+          "quiz": "linux-essentials-for-beginners-m4",
+          "status": "draft",
+          "body": "## Why it matters\nMost real Linux problems come down to three basics: a service that failed to start, a drive that is not mounted or is full, or memory pressure slowing everything down. Knowing which inspection command answers each question turns guesswork into a repeatable checklist.\n\n## Lesson notes\nOpen `free` first so you see how Linux separates reclaimable cache from actually available memory. Next, read `lsblk`, `mount`, and `umount` together to map physical devices to directory paths and detach storage cleanly. Move on to `systemctl` and `journalctl` so you can check whether a background service is active and read its recent startup errors. Close by walking through `investigate-service-failure` and `troubleshoot-slow-server` to connect everything you learned across all four modules. Common traps include panicking when `free` shows low \"free\" RAM while \"available\" RAM is healthy, pulling out or repairing a drive before unmounting it with `umount`, and restarting a failing service repeatedly without reading `journalctl` first.\n\n## Recap\n- Check the available memory column in `free` rather than worrying about cached RAM.\n- Inspect device paths with `lsblk` before running `mount` or `umount`.\n- Pair `systemctl` status checks with `journalctl` logs before restarting a service.\n- Use `investigate-service-failure` and `troubleshoot-slow-server` as structured checklists."
+        },
+        "orientation-and-getting-help": {
+          "slug": "orientation-and-getting-help",
+          "title": "Orientation and Getting Help",
+          "minutes": 12,
+          "objectives": [
+            "Identify your current working directory and active user account in any terminal session.",
+            "Move between folders and list their contents, including hidden configuration files.",
+            "Look up command manuals and binary locations without leaving the shell."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "whoami"
+            },
+            {
+              "type": "command",
+              "ref": "pwd"
+            },
+            {
+              "type": "command",
+              "ref": "ls"
+            },
+            {
+              "type": "command",
+              "ref": "cd"
+            },
+            {
+              "type": "task",
+              "ref": "how-check-current-directory-and-move"
+            },
+            {
+              "type": "command",
+              "ref": "man"
+            },
+            {
+              "type": "command",
+              "ref": "which"
+            },
+            {
+              "type": "task",
+              "ref": "how-read-command-manual-help"
+            }
+          ],
+          "practice": ["linux"],
+          "quiz": "linux-essentials-for-beginners-m1",
+          "status": "draft",
+          "body": "## Why it matters\nEvery command you run acts relative to your current directory and executes under your current user account. Confirming where you are and knowing how to read local documentation prevents editing the wrong files or guessing flags from memory.\n\n## Lesson notes\nStart with `whoami` and `pwd` so you know which account is active and where you sit in the directory tree. Next, read `ls` and `cd` together and follow `how-check-current-directory-and-move` to practice switching paths and inspecting hidden entries. Once movement feels natural, open `man`, `which`, and `how-read-command-manual-help` so you can verify what a command does and where its executable lives. Watch for three common traps: typing a relative path from the wrong folder, forgetting that names starting with a dot are hidden by default, and skipping the manual page when a flag behaves differently than expected. Always read the first synopsis block before copying an example into your terminal.\n\n## Recap\n- Check `whoami` and `pwd` before running commands that modify files.\n- Use `ls` and `cd` to confirm your location before moving deeper into nested folders.\n- Query `which` when you want to confirm which executable your shell invokes.\n- Open `man` pages locally to verify flags and exit behavior."
+        },
+        "ownership-and-privilege-escalation": {
+          "slug": "ownership-and-privilege-escalation",
+          "title": "Ownership and Safe Privilege Escalation",
+          "minutes": 20,
+          "objectives": [
+            "Inspect your user ID, primary group, and supplementary group memberships.",
+            "Update file owner and group ownership cleanly without breaking unrelated paths.",
+            "Use `sudo` for single administrative commands instead of staying logged in as root."
+          ],
+          "items": [
+            {
+              "type": "task",
+              "ref": "how-check-who-am-i-and-groups"
+            },
+            {
+              "type": "command",
+              "ref": "chown"
+            },
+            {
+              "type": "command",
+              "ref": "chgrp"
+            },
+            {
+              "type": "task",
+              "ref": "how-change-file-owner-and-group"
+            },
+            {
+              "type": "command",
+              "ref": "su"
+            },
+            {
+              "type": "command",
+              "ref": "sudo"
+            },
+            {
+              "type": "workflow",
+              "ref": "grant-limited-admin-access"
+            }
+          ],
+          "practice": ["permissions", "linux"],
+          "quiz": "linux-essentials-for-beginners-m3",
+          "status": "draft",
+          "body": "## Why it matters\nMode bits alone do not explain access if another user owns the file. Knowing when to change ownership versus when to elevate a single command keeps shared machines predictable and reduces the blast radius of mistakes.\n\n## Lesson notes\nBegin with `how-check-who-am-i-and-groups` so you can compare your active account and groups against a file's owner. Read `chown`, `chgrp`, and `how-change-file-owner-and-group` next to practice changing either the owner, the group, or both together. Then compare `su` and `sudo` to see why invoking elevated access per command is safer than opening an unrestricted root shell. Finish by reviewing the `grant-limited-admin-access` workflow to understand how real teams restrict elevated tasks. Common traps include running normal file creation under `sudo` so personal project files end up owned by root, applying recursive ownership changes on the wrong parent directory, and forgetting that group membership updates require a fresh login session.\n\n## Recap\n- Check your current user and groups before changing ownership or permissions.\n- Use `chown` for owner updates and `chgrp` when only the group should change.\n- Prefer single `sudo` commands over lingering inside a root shell via `su`.\n- Avoid running everyday build or edit commands with `sudo` inside your home directory."
+        },
+        "reading-and-changing-permissions": {
+          "slug": "reading-and-changing-permissions",
+          "title": "Reading and Changing File Permissions",
+          "minutes": 20,
+          "objectives": [
+            "Read owner, group, and other permission bits for both files and directories.",
+            "Grant execute access to a script safely using symbolic or numeric notation.",
+            "Explain why directory execute bits differ from file execute bits."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "chmod"
+            },
+            {
+              "type": "visual",
+              "ref": "chmod-644"
+            },
+            {
+              "type": "visual",
+              "ref": "chmod-755"
+            },
+            {
+              "type": "visual",
+              "ref": "chmod-u-plus-x"
+            },
+            {
+              "type": "task",
+              "ref": "how-make-script-executable"
+            },
+            {
+              "type": "task",
+              "ref": "how-use-symbolic-vs-numeric-permissions"
+            },
+            {
+              "type": "task",
+              "ref": "how-set-permissions-on-files-vs-folders"
+            }
+          ],
+          "practice": ["permissions"],
+          "quiz": "linux-essentials-for-beginners-m3",
+          "status": "draft",
+          "body": "## Why it matters\nLinux enforces access rules on every file and directory before a command can read, write, or enter it. Fixing \"Permission denied\" errors cleanly without over-exposing files is one of the first core security habits to master.\n\n## Lesson notes\nRead `chmod` first to see the basic syntax, then step through the three visuals in order: `chmod-644`, `chmod-755`, and `chmod-u-plus-x`. Watching the mode grid update makes the link between letters and octal digits clear. Next, complete `how-make-script-executable` to run a shell script directly, and read `how-use-symbolic-vs-numeric-permissions` to decide when each form is clearer. Finish with `how-set-permissions-on-files-vs-folders` so you see how execute bits control entering directories. Common traps include making plain text files executable recursively, stripping execute permission from a folder and locking yourself out of listing it, and forgetting that `./script.sh` still needs the execute bit even if you own the file.\n\n## Recap\n- Read permissions in three triplets: owner, group, and others.\n- Prefer `chmod-u-plus-x` style symbolic updates when changing only one bit.\n- Remember that directories need execute permission so users can enter them.\n- Keep regular data files non-executable using modes like `chmod-644`."
+        },
+        "reading-files-safely": {
+          "slug": "reading-files-safely",
+          "title": "Reading Files and Live Logs Safely",
+          "minutes": 15,
+          "objectives": [
+            "Choose between dumping a short file, paging through a long file, and slicing the ends.",
+            "Count lines, words, or bytes in text files without opening an editor.",
+            "Follow appending log files in real time to observe changes as they happen."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "cat"
+            },
+            {
+              "type": "command",
+              "ref": "less"
+            },
+            {
+              "type": "command",
+              "ref": "head"
+            },
+            {
+              "type": "command",
+              "ref": "tail"
+            },
+            {
+              "type": "command",
+              "ref": "wc"
+            },
+            {
+              "type": "task",
+              "ref": "how-view-file-contents"
+            },
+            {
+              "type": "task",
+              "ref": "how-view-first-or-last-lines"
+            },
+            {
+              "type": "task",
+              "ref": "how-watch-live-log-file"
+            }
+          ],
+          "practice": ["text-processing", "linux"],
+          "quiz": "linux-essentials-for-beginners-m2",
+          "status": "draft",
+          "body": "## Why it matters\nDumping a massive log file straight to your terminal floods scrollback and wastes time. Reading files with the right viewer keeps output readable and avoids accidentally editing files you only meant to inspect.\n\n## Lesson notes\nStart with `cat` and `how-view-file-contents` for short configuration snippets, then switch immediately to `less` so you can page, search, and quit cleanly on longer files. Move to `head`, `tail`, and `how-view-first-or-last-lines` to inspect headers or recent entries without loading the whole file into view. Read `wc` next to measure file size in lines or words before deciding how to browse it. Finish with `how-watch-live-log-file` to watch new lines appear in real time. Common traps include running `cat` on multi-megabyte logs, forgetting how to exit a pager cleanly, and leaving a live log stream running when you meant to check a snapshot.\n\n## Recap\n- Use `cat` only for short files; prefer `less` for anything longer than one screen.\n- Slice the top or bottom of large files with `head` and `tail`.\n- Check line counts with `wc` to gauge file size before processing.\n- Follow active log files with the task pattern in `how-watch-live-log-file`."
+        },
+        "redirection-pipes-and-shell-habits": {
+          "slug": "redirection-pipes-and-shell-habits",
+          "title": "Redirection, Pipes, and Shell Habits",
+          "minutes": 20,
+          "objectives": [
+            "Separate standard output and error streams when saving command results to a file.",
+            "Save command output to disk while still reading it live on screen.",
+            "Reuse prior commands from history and create short aliases for repeated commands."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "echo"
+            },
+            {
+              "type": "task",
+              "ref": "how-redirect-output-and-errors-to-file"
+            },
+            {
+              "type": "task",
+              "ref": "how-save-output-and-see-it-on-screen"
+            },
+            {
+              "type": "command",
+              "ref": "history"
+            },
+            {
+              "type": "task",
+              "ref": "how-search-and-reuse-command-history"
+            },
+            {
+              "type": "command",
+              "ref": "alias"
+            },
+            {
+              "type": "command",
+              "ref": "type"
+            }
+          ],
+          "practice": ["bash", "linux"],
+          "quiz": "linux-essentials-for-beginners-m2",
+          "status": "draft",
+          "body": "## Why it matters\nUnix tools shine when you route output into files or chain small programs together. Learning stream redirection alongside history search and command classification saves keystrokes and prevents silent error messages from disappearing.\n\n## Lesson notes\nStart with `echo` as a harmless text generator so you can test redirection without touching real data files. Work through `how-redirect-output-and-errors-to-file` to observe the difference between overwriting, appending, and capturing error streams. Next, follow `how-save-output-and-see-it-on-screen` for situations where you want both a log file and live terminal feedback. Then read `history`, `how-search-and-reuse-command-history`, `alias`, and `type` to speed up repetition and verify whether a word is a builtin, alias, or external binary. Common traps include accidentally overwriting a file when you meant to append, ignoring error output redirected only to stdout, and creating temporary aliases without realizing they vanish when you close the shell.\n\n## Recap\n- Test redirection habits safely with `echo` before redirecting real outputs.\n- Route both standard output and errors explicitly when logging failures.\n- Use `history` search instead of retyping long pipelines from memory.\n- Run `type` to see whether a command is an alias, shell builtin, or file on disk."
+        },
+        "searching-and-filtering-output": {
+          "slug": "searching-and-filtering-output",
+          "title": "Searching and Filtering Text Output",
+          "minutes": 18,
+          "objectives": [
+            "Match relevant lines across files or command output using pattern search.",
+            "Clean noisy config files by stripping blank lines and comment markers.",
+            "Extract columns, sort entries, and remove consecutive duplicate lines accurately."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "grep"
+            },
+            {
+              "type": "task",
+              "ref": "how-search-text-inside-files"
+            },
+            {
+              "type": "task",
+              "ref": "how-filter-out-comments-and-blank-lines"
+            },
+            {
+              "type": "command",
+              "ref": "cut"
+            },
+            {
+              "type": "command",
+              "ref": "sort"
+            },
+            {
+              "type": "command",
+              "ref": "uniq"
+            },
+            {
+              "type": "task",
+              "ref": "how-sort-and-deduplicate-lines"
+            }
+          ],
+          "practice": ["text-processing", "linux"],
+          "quiz": "linux-essentials-for-beginners-m2",
+          "status": "draft",
+          "body": "## Why it matters\nSystem logs, CSV exports, and config files often contain thousands of lines when you only need five. Filtering and summarizing text straight from the shell turns raw output into direct answers without opening a spreadsheet.\n\n## Lesson notes\nOpen `grep` and `how-search-text-inside-files` first so you can isolate matching lines quickly. Follow with `how-filter-out-comments-and-blank-lines` to practice stripping noise from configuration files before reading them. Next, review `cut` for pulling specific delimited fields, then read `sort`, `uniq`, and `how-sort-and-deduplicate-lines` together so you see how ordered deduplication works. The biggest trap here is running `uniq` on unsorted input: `uniq` only collapses adjacent duplicate lines, so identical lines separated by other rows remain. Another common mistake is forgetting case sensitivity when searching text or passing the wrong delimiter to `cut` on tab- versus comma-separated data.\n\n## Recap\n- Filter matching lines quickly with `grep` before reading surrounding context.\n- Strip comments and blank lines when auditing long configuration files.\n- Extract structured fields with `cut` using the exact delimiter in your input.\n- Always run `sort` before `uniq` so every duplicate sits on adjacent lines."
+        }
+      }
     }
   ],
   "quizzes": [
+    {
+      "id": "docker/docker-basics",
+      "slug": "docker-basics",
+      "group": "docker",
+      "title": "Docker basics quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command lists only currently running containers?",
+          "options": [
+            "docker ps",
+            "docker ps -a",
+            "docker images",
+            "docker volume ls"
+          ],
+          "answer": 0,
+          "explain": "`docker ps` displays active running containers. `docker ps -a` also includes stopped and exited containers.",
+          "commandRef": "docker-ps"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which flag in `docker run` publishes container port `80` on host port `8080`?",
+          "options": ["-v 8080:80", "-p 8080:80", "-e 8080:80", "-d 8080:80"],
+          "answer": 1,
+          "explain": "`-p hostPort:containerPort` forwards host port `8080` to container port `80`. `-v` mounts a volume instead of publishing a port.",
+          "commandRef": "docker-run"
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt": "Which command opens an interactive bash shell inside an already running container named `web`?",
+          "options": [
+            "docker run -it web bash",
+            "docker exec -it web bash",
+            "docker logs -f web",
+            "docker start web"
+          ],
+          "answer": 1,
+          "explain": "`docker exec -it web bash` runs a new shell inside the existing container. `docker run` creates a brand-new container from an image.",
+          "commandRef": "docker-exec"
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt": "Which command streams live stdout and stderr output from a container named `api`?",
+          "options": [
+            "docker inspect api",
+            "docker logs -f api",
+            "docker ps api",
+            "docker cp api"
+          ],
+          "answer": 1,
+          "explain": "`docker logs -f` follows live container log output. `docker inspect` dumps JSON metadata instead of streaming application logs.",
+          "commandRef": "docker-logs"
+        },
+        {
+          "id": "q5",
+          "type": "fix",
+          "prompt": "Which command is broken when you want to build an image tagged `myapp:1.0` from the Dockerfile in the current directory?",
+          "options": [
+            "docker build -t myapp:1.0 .",
+            "docker build -t myapp:1.0",
+            "docker build --tag myapp:1.0 .",
+            "docker build -f Dockerfile -t myapp:1.0 ."
+          ],
+          "answer": 1,
+          "explain": "`docker build -t myapp:1.0` omits the required build context path (`.`). Without a context argument, Docker fails immediately.",
+          "commandRef": "docker-build"
+        },
+        {
+          "id": "q6",
+          "type": "multi",
+          "prompt": "Which two commands remove stopped containers or inspect disk space used by Docker objects?",
+          "options": [
+            "`docker system df`",
+            "`docker system prune`",
+            "`docker images -f`",
+            "`docker pull --clean`"
+          ],
+          "answer": [0, 1],
+          "explain": "`docker system df` reports space consumed by images, containers, and volumes, and `docker system prune` removes unused data. `docker pull` only downloads images.",
+          "commandRef": "docker-system-df"
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt": "Which command stops a running container gracefully before forcing removal?",
+          "options": [
+            "docker rm -f",
+            "docker stop",
+            "docker rmi",
+            "docker pull"
+          ],
+          "answer": 1,
+          "explain": "`docker stop` sends `SIGTERM` so the process can clean up before exiting. `docker rmi` removes images, not running containers.",
+          "commandRef": "docker-stop"
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt": "Which command prints detailed low-level JSON configuration (mounts, env, IPs) for a container or image?",
+          "options": [
+            "docker inspect",
+            "docker tag",
+            "docker commit",
+            "docker login"
+          ],
+          "answer": 0,
+          "explain": "`docker inspect` outputs full JSON metadata for Docker objects. `docker tag` only adds an image alias.",
+          "commandRef": "docker-inspect"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Which command starts a multi-container stack defined in `compose.yaml` in detached mode?",
+          "options": [
+            "docker compose up -d",
+            "docker run compose -d",
+            "docker network up -d",
+            "docker volume up -d"
+          ],
+          "answer": 0,
+          "explain": "`docker compose up -d` creates and starts all services in the background. `docker run` manages a single container at a time.",
+          "commandRef": "docker-compose"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which command copies a file from a running container to your local host filesystem?",
+          "options": [
+            "docker cp api:/app/out.log ./out.log",
+            "docker exec api:/app/out.log ./out.log",
+            "docker pull api:/app/out.log",
+            "docker load ./out.log"
+          ],
+          "answer": 0,
+          "explain": "`docker cp` transfers files between containers and the host. `docker pull` fetches images from a registry, not container files.",
+          "commandRef": "docker-cp"
+        }
+      ],
+      "status": "draft"
+    },
     {
       "id": "git-fundamentals/module-1-core",
       "slug": "module-1-core",
@@ -439,12 +1208,940 @@
           "commandRef": "git-diff"
         }
       ]
+    },
+    {
+      "id": "kubernetes/kubernetes-basics",
+      "slug": "kubernetes-basics",
+      "group": "kubernetes",
+      "title": "Kubernetes essentials quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command lists pods in all namespaces across the cluster?",
+          "options": [
+            "kubectl get pods",
+            "kubectl get pods -A",
+            "kubectl describe pods",
+            "kubectl top pods"
+          ],
+          "answer": 1,
+          "explain": "`-A` (`--all-namespaces`) lists pods across every namespace. Omitting it shows only the active default namespace.",
+          "commandRef": "kubectl-get"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command displays detailed events, conditions, and status reasons for a failing pod named `web-1`?",
+          "options": [
+            "kubectl describe pod web-1",
+            "kubectl delete pod web-1",
+            "kubectl scale pod web-1",
+            "kubectl label pod web-1"
+          ],
+          "answer": 0,
+          "explain": "`kubectl describe` prints scheduling events, image pull errors, and exit reasons. `kubectl delete` removes the pod without explaining why it failed.",
+          "commandRef": "kubectl-describe"
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt": "Which command streams live logs from a pod named `api-0`?",
+          "options": [
+            "kubectl logs -f api-0",
+            "kubectl events api-0",
+            "kubectl explain pod",
+            "kubectl get pod api-0"
+          ],
+          "answer": 0,
+          "explain": "`kubectl logs -f` follows the container stdout stream continuously. `kubectl events` shows cluster lifecycle events rather than app logs.",
+          "commandRef": "kubectl-logs"
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt": "Which command applies declarative YAML manifests from a file named `deployment.yaml`?",
+          "options": [
+            "kubectl apply -f deployment.yaml",
+            "kubectl exec -f deployment.yaml",
+            "kubectl port-forward -f deployment.yaml",
+            "kubectl cordon deployment.yaml"
+          ],
+          "answer": 0,
+          "explain": "`kubectl apply -f` creates or updates resources declaratively from a manifest file. `kubectl exec` runs a command inside a running container.",
+          "commandRef": "kubectl-apply"
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt": "Which command lets you open an interactive shell inside a running pod named `debug-pod`?",
+          "options": [
+            "kubectl exec -it debug-pod -- /bin/sh",
+            "kubectl attach -f debug-pod",
+            "kubectl create shell debug-pod",
+            "kubectl top debug-pod"
+          ],
+          "answer": 0,
+          "explain": "`kubectl exec -it <pod> -- /bin/sh` launches a shell inside the container. `kubectl top` only reports CPU and memory usage.",
+          "commandRef": "kubectl-exec"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command forwards local port `8080` to port `80` on a pod named `web-0` for quick local debugging?",
+          "options": [
+            "kubectl port-forward pod/web-0 8080:80",
+            "kubectl expose pod/web-0 8080:80",
+            "kubectl scale pod/web-0 8080",
+            "kubectl taint pod/web-0 8080:80"
+          ],
+          "answer": 0,
+          "explain": "`kubectl port-forward` tunnels your local port directly to the pod through the API server. `kubectl scale` changes replica counts instead.",
+          "commandRef": "kubectl-port-forward"
+        },
+        {
+          "id": "q7",
+          "type": "multi",
+          "prompt": "Which two commands help inspect cluster resource usage and recent rollout status?",
+          "options": [
+            "`kubectl top pods`",
+            "`kubectl rollout status deployment/web`",
+            "`kubectl drain deployment/web`",
+            "`kubectl delete deployment/web`"
+          ],
+          "answer": [0, 1],
+          "explain": "`kubectl top` reads live CPU/memory metrics and `kubectl rollout status` tracks deployment progress. `drain` and `delete` disrupt workloads.",
+          "commandRef": "kubectl-rollout"
+        },
+        {
+          "id": "q8",
+          "type": "fix",
+          "prompt": "Which command is wrong when scaling a deployment named `api` to `4` replicas?",
+          "options": [
+            "kubectl scale deployment/api --replicas=4",
+            "kubectl scale deployment api --replicas=4",
+            "kubectl scale api 4",
+            "kubectl scale --replicas=4 deployment/api"
+          ],
+          "answer": 2,
+          "explain": "`kubectl scale api 4` is missing both the resource type (`deployment/`) and the `--replicas=` flag. Always specify the resource kind and replica flag explicitly.",
+          "commandRef": "kubectl-scale"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Which command prints built-in schema documentation for Kubernetes resource fields such as `pod.spec.containers`?",
+          "options": [
+            "kubectl explain pod.spec.containers",
+            "kubectl describe pod.spec.containers",
+            "kubectl get explain",
+            "kubectl config explain"
+          ],
+          "answer": 0,
+          "explain": "`kubectl explain` queries the cluster OpenAPI schema for field descriptions. `kubectl describe` inspects a live object instance.",
+          "commandRef": "kubectl-explain"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which command checks whether your current kubeconfig user is allowed to delete pods in namespace `prod`?",
+          "options": [
+            "kubectl auth can-i delete pods -n prod",
+            "kubectl config can-i delete pods",
+            "kubectl cordon prod",
+            "kubectl label prod"
+          ],
+          "answer": 0,
+          "explain": "`kubectl auth can-i` evaluates RBAC permissions directly against the API server. `kubectl cordon` marks a node unschedulable.",
+          "commandRef": "kubectl-auth"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "linux-essentials-for-beginners/linux-essentials-for-beginners-m1",
+      "slug": "linux-essentials-for-beginners-m1",
+      "group": "linux-essentials-for-beginners",
+      "title": "Module 1 quiz — Navigating the filesystem and finding help",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command prints the full path of your current working directory?",
+          "options": ["ls -a", "pwd", "cd .", "which ."],
+          "answer": 1,
+          "explain": "`pwd` prints the absolute path of the directory you are in. `ls -a` lists directory entries instead of printing the path itself.",
+          "commandRef": "pwd"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command lists files, including hidden dotfiles, in long format with human-readable sizes?",
+          "options": ["ls -l", "ls -lah", "ls -R", "ls -S"],
+          "answer": 1,
+          "explain": "`-a` includes hidden files starting with `.`, `-l` prints details and sizes, and `-h` converts byte counts to units like KB/MB. `ls -l` omits hidden files and shows raw bytes.",
+          "commandRef": "ls"
+        },
+        {
+          "id": "q3",
+          "type": "predict",
+          "prompt": "What does this print when run inside a brand-new empty directory?",
+          "code": "mkdir -p app/src/utils && ls -d app/src/utils",
+          "options": [
+            "app/src/utils",
+            "utils",
+            "mkdir: cannot create directory",
+            "nothing"
+          ],
+          "answer": 0,
+          "explain": "`-p` creates missing parent directories silently, and `ls -d` prints the matched path `app/src/utils`. Without `-p`, `mkdir` would fail because `app` and `app/src` do not exist.",
+          "commandRef": "mkdir"
+        },
+        {
+          "id": "q4",
+          "type": "multi",
+          "prompt": "Which two statements about `rm` and `rmdir` are true?",
+          "options": [
+            "`rmdir` removes only empty directories",
+            "`rm` moves deleted files to a user trash bin",
+            "`rm -r` deletes a directory and everything inside it",
+            "`rmdir -r` deletes non-empty directories recursively"
+          ],
+          "answer": [0, 2],
+          "explain": "`rmdir` succeeds only on empty directories, while `rm -r` recursively deletes populated trees. Unlike graphical file managers, `rm` unlinks files permanently instead of sending them to a trash bin.",
+          "commandRef": "rm"
+        },
+        {
+          "id": "q5",
+          "type": "fix",
+          "prompt": "Which command is broken when you want to copy a directory named `docs` and all files inside it to `docs-backup`?",
+          "options": [
+            "cp -r docs docs-backup",
+            "cp docs docs-backup",
+            "cp -a docs docs-backup",
+            "cp -R docs docs-backup"
+          ],
+          "answer": 1,
+          "explain": "`cp docs docs-backup` fails with `omitting directory` because copying a directory requires a recursive flag such as `-r`, `-R`, or `-a`. `-a` preserves permissions and timestamps too.",
+          "commandRef": "cp"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command searches the filesystem live by filename instead of reading a prebuilt index database?",
+          "options": ["locate", "find", "which", "man"],
+          "answer": 1,
+          "explain": "`find` walks the directory tree right now, so it sees newly created files immediately. `locate` is faster but reads a database that may be stale for recent files.",
+          "commandRef": "find"
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt": "You just created `notes.txt` ten seconds ago and `locate notes.txt` prints nothing. Why?",
+          "options": [
+            "`locate` ignores `.txt` files",
+            "`locate` searches a prebuilt database that has not been updated yet",
+            "`locate` requires `sudo` for home directories",
+            "`locate` only matches directory names"
+          ],
+          "answer": 1,
+          "explain": "`locate` queries a cached index updated periodically (via `updatedb`). Using `find . -name notes.txt` searches live disk state immediately.",
+          "commandRef": "locate"
+        },
+        {
+          "id": "q8",
+          "type": "predict",
+          "prompt": "What does `mv report.txt summary.txt` do if `summary.txt` does not exist?",
+          "code": "mv report.txt summary.txt",
+          "options": [
+            "Copies `report.txt` and keeps both files",
+            "Renames `report.txt` to `summary.txt` in the same directory",
+            "Creates a directory named `summary.txt`",
+            "Prints an error because no directory path was given"
+          ],
+          "answer": 1,
+          "explain": "`mv` moves or renames; when the destination is a new filename in the same folder, it renames the file. Unlike `cp`, it does not leave a copy behind.",
+          "commandRef": "mv"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Which command shows free and used space on mounted filesystems rather than totaling one folder?",
+          "options": ["du -sh .", "df -h", "tree -L 1", "ls -lh"],
+          "answer": 1,
+          "explain": "`df -h` reports mounted filesystem capacity and free space in readable units. `du -sh .` sums the disk usage inside the current directory only.",
+          "commandRef": "df"
+        },
+        {
+          "id": "q10",
+          "type": "multi",
+          "prompt": "Which two commands help you understand an unfamiliar tool before running it?",
+          "options": [
+            "`man <command>` to read its local manual page",
+            "`which <command>` to see which executable path runs",
+            "`rm <command>` to reset its configuration",
+            "`df <command>` to view its flags"
+          ],
+          "answer": [0, 1],
+          "explain": "`man` displays the command's documentation and `which` locates the binary on `PATH`. `df` measures filesystem space rather than command help.",
+          "commandRef": "man"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "linux-essentials-for-beginners/linux-essentials-for-beginners-m2",
+      "slug": "linux-essentials-for-beginners-m2",
+      "group": "linux-essentials-for-beginners",
+      "title": "Module 2 quiz — Reading, searching, and connecting text",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which viewer lets you scroll forward, scroll backward, and search inside a 500 MB log file without dumping it to terminal scrollback?",
+          "options": ["cat", "less", "head", "wc"],
+          "answer": 1,
+          "explain": "`less` loads only the visible screen at a time and supports search and navigation. `cat` prints the entire file at once and floods your terminal.",
+          "commandRef": "less"
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "What does this print?",
+          "code": "echo hello | tr a-z A-Z",
+          "options": ["hello", "HELLO", "Hello", "nothing"],
+          "answer": 1,
+          "explain": "`tr a-z A-Z` replaces every lowercase ASCII letter with its uppercase equivalent, printing `HELLO`. It does not capitalize only the first character.",
+          "commandRef": "tr"
+        },
+        {
+          "id": "q3",
+          "type": "predict",
+          "prompt": "What does this print?",
+          "code": "printf 'a\\nb\\na\\n' | uniq",
+          "options": [
+            "a then b",
+            "a then b then a",
+            "a then a then b",
+            "nothing"
+          ],
+          "answer": 1,
+          "explain": "`uniq` collapses only adjacent duplicate lines, so the two `a` lines separated by `b` both remain. Sort first with `sort | uniq` to deduplicate the entire stream.",
+          "commandRef": "uniq"
+        },
+        {
+          "id": "q4",
+          "type": "predict",
+          "prompt": "What does this print?",
+          "code": "printf 'red,green,blue\\n' | cut -d',' -f2",
+          "options": ["red", "green", "blue", "red,green"],
+          "answer": 1,
+          "explain": "`-d','` sets comma as the delimiter and `-f2` selects the second field, outputting `green`. Field numbering in `cut` starts at `1`, not `0`.",
+          "commandRef": "cut"
+        },
+        {
+          "id": "q5",
+          "type": "predict",
+          "prompt": "What does this print?",
+          "code": "printf 'one\\ntwo\\nthree\\n' | wc -l",
+          "options": ["2", "3", "11", "14"],
+          "answer": 1,
+          "explain": "`wc -l` counts newline characters, so three newline-terminated lines print `3`. `14` would be closer to the byte count (`wc -c`), not line count.",
+          "commandRef": "wc"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command prints the last 20 lines of `/var/log/app.log`?",
+          "options": [
+            "head -n 20 /var/log/app.log",
+            "tail -n 20 /var/log/app.log",
+            "cat -n 20 /var/log/app.log",
+            "wc -l 20 /var/log/app.log"
+          ],
+          "answer": 1,
+          "explain": "`tail -n 20` reads from the end of the file. `head -n 20` reads from the beginning instead.",
+          "commandRef": "tail"
+        },
+        {
+          "id": "q7",
+          "type": "fix",
+          "prompt": "Which command is broken when you want to search for the word `error` ignoring letter case in `app.log`?",
+          "options": [
+            "grep -i error app.log",
+            "grep --ignore-case error app.log",
+            "grep -c error app.log",
+            "grep -in error app.log"
+          ],
+          "answer": 2,
+          "explain": "`grep -c` counts matching lines case-sensitively instead of ignoring case. Use `-i` (or `--ignore-case`) for case-insensitive matching.",
+          "commandRef": "grep"
+        },
+        {
+          "id": "q8",
+          "type": "multi",
+          "prompt": "Which two commands tell you what a short name like `ll` or `cd` actually resolves to in your shell?",
+          "options": ["`type ll`", "`alias`", "`echo ll`", "`sort ll`"],
+          "answer": [0, 1],
+          "explain": "`type` reports whether a name is an alias, builtin, function, or file, and `alias` lists defined shell aliases. `echo ll` only prints the literal text `ll`.",
+          "commandRef": "type"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Which redirection operator appends standard output to an existing file without erasing its current contents?",
+          "options": [">", ">>", "<", "|"],
+          "answer": 1,
+          "explain": "`>>` appends output to the end of the file. A single `>` truncates and overwrites existing contents before writing.",
+          "commandRef": "echo"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which command displays the numbered list of commands you previously ran in your shell?",
+          "options": ["history", "alias", "type", "cat"],
+          "answer": 0,
+          "explain": "`history` outputs previously executed shell commands so you can inspect and reuse them. `alias` shows only custom command shortcuts.",
+          "commandRef": "history"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "linux-essentials-for-beginners/linux-essentials-for-beginners-m3",
+      "slug": "linux-essentials-for-beginners-m3",
+      "group": "linux-essentials-for-beginners",
+      "title": "Module 3 quiz — Users, permissions, and ownership",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which numeric permission mode gives the owner read/write/execute, and group and others read/execute only?",
+          "options": ["644", "755", "700", "777"],
+          "answer": 1,
+          "explain": "`7` is `rwx` (`4+2+1`) and `5` is `r-x` (`4+1`), so `755` produces `rwxr-xr-x`. `644` omits execute permission for everyone.",
+          "commandRef": "chmod"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "You want to make `deploy.sh` executable for your own user without changing group or other permissions. Which command is best?",
+          "options": [
+            "chmod 777 deploy.sh",
+            "chmod u+x deploy.sh",
+            "chmod o+x deploy.sh",
+            "chown +x deploy.sh"
+          ],
+          "answer": 1,
+          "explain": "`chmod u+x` adds only the owner execute bit. `chmod 777` exposes write and execute permissions to every local user unnecessarily.",
+          "commandRef": "chmod"
+        },
+        {
+          "id": "q3",
+          "type": "predict",
+          "prompt": "With `umask 022`, what permissions does a newly created directory get by default?",
+          "code": "umask 022 && mkdir demo",
+          "options": [
+            "777 (rwxrwxrwx)",
+            "755 (rwxr-xr-x)",
+            "644 (rw-r--r--)",
+            "600 (rw-------)"
+          ],
+          "answer": 1,
+          "explain": "Directories start from `777`; subtracting `umask 022` removes group and other write bits, leaving `755` (`rwxr-xr-x`). `644` applies to regular files (`666 - 022`).",
+          "commandRef": "umask"
+        },
+        {
+          "id": "q4",
+          "type": "predict",
+          "prompt": "With `umask 022`, what permissions does a newly created regular file get by default?",
+          "code": "umask 022 && touch notes.txt",
+          "options": [
+            "755 (rwxr-xr-x)",
+            "644 (rw-r--r--)",
+            "666 (rw-rw-rw-)",
+            "600 (rw-------)"
+          ],
+          "answer": 1,
+          "explain": "Regular files start from `666` (no execute bits); subtracting `022` leaves `644` (`rw-r--r--`). Files do not receive execute permission automatically.",
+          "commandRef": "umask"
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt": "Which mode should you use for a private SSH key or secret file that only your user should read and write?",
+          "options": ["644", "600", "755", "666"],
+          "answer": 1,
+          "explain": "`600` (`rw-------`) restricts both reading and writing to the owner. `644` lets every other local user read the secret.",
+          "commandRef": "chmod"
+        },
+        {
+          "id": "q6",
+          "type": "fix",
+          "prompt": "Which command is broken if you want to remove group write permission from `shared.txt`?",
+          "options": [
+            "chmod g-w shared.txt",
+            "chmod g+w shared.txt",
+            "chmod 644 shared.txt",
+            "chmod go-w shared.txt"
+          ],
+          "answer": 1,
+          "explain": "`chmod g+w` adds write permission for the group instead of removing it. Use `g-w` (or `go-w`) to take write permission away.",
+          "commandRef": "chmod"
+        },
+        {
+          "id": "q7",
+          "type": "multi",
+          "prompt": "Which two statements accurately describe `chown` and `chgrp`?",
+          "options": [
+            "`chown alice:devs app.log` changes both owner and group",
+            "`chgrp devs app.log` changes only the group ownership",
+            "`chgrp` changes the file's owner user",
+            "`chown` works on any root-owned file without privileges"
+          ],
+          "answer": [0, 1],
+          "explain": "`chown user:group` updates both fields and `chgrp` updates only the group. Changing ownership of files owned by another user generally requires `sudo`/root.",
+          "commandRef": "chown"
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt": "Why is running one command with `sudo` generally safer than staying inside a root shell opened with `su`?",
+          "options": [
+            "`sudo` automatically backs up every file you delete",
+            "`sudo` limits elevated privileges to that single command instead of every command you type afterward",
+            "`sudo` ignores filesystem permissions on read-only mounts",
+            "`su` cannot run administrative tools"
+          ],
+          "answer": 1,
+          "explain": "Using `sudo` scopes elevated rights to one command and reduces accidental root mistakes. An open `su` shell keeps full root privileges active until you exit.",
+          "commandRef": "sudo"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "You accidentally ran a command on a directory and now cannot `cd` into it even though you own it and can read its name with `ls -ld`. Which permission bit is missing?",
+          "options": ["read (r)", "write (w)", "execute (x)", "sticky (t)"],
+          "answer": 2,
+          "explain": "On directories, the execute (`x`) bit controls traversing/entering the directory with `cd`. Read (`r`) lets you list filenames, not enter the folder.",
+          "commandRef": "chmod"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "You only want to change the group of `report.csv` to `analytics` without touching its owner user. Which command fits best?",
+          "options": [
+            "chgrp analytics report.csv",
+            "chmod analytics report.csv",
+            "sudo report.csv analytics",
+            "su analytics report.csv"
+          ],
+          "answer": 0,
+          "explain": "`chgrp` updates only the group field cleanly. `chmod` alters permission bits (`rwx`), not ownership names.",
+          "commandRef": "chgrp"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "linux-essentials-for-beginners/linux-essentials-for-beginners-m4",
+      "slug": "linux-essentials-for-beginners-m4",
+      "group": "linux-essentials-for-beginners",
+      "title": "Module 4 quiz — Processes, storage, and troubleshooting",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command prints system uptime together with 1-, 5-, and 15-minute load averages?",
+          "options": ["free -h", "uptime", "lsblk", "jobs"],
+          "answer": 1,
+          "explain": "`uptime` shows how long the system has been running and its load averages. `free -h` reports memory and swap usage instead.",
+          "commandRef": "uptime"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command displays parent-child process relationships as a tree?",
+          "options": ["pstree", "ps -q", "jobs", "df -h"],
+          "answer": 0,
+          "explain": "`pstree` formats active processes into a hierarchy showing which parent spawned each child. `jobs` lists only background jobs owned by your current shell.",
+          "commandRef": "pstree"
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt": "Which signal should you try first when stopping a stuck process cleanly so it can flush data and remove temp files?",
+          "options": [
+            "SIGKILL (-9)",
+            "SIGTERM (-15)",
+            "SIGSTOP (-19)",
+            "SIGHUP (-1)"
+          ],
+          "answer": 1,
+          "explain": "`SIGTERM` (default for `kill`) asks the process to shut down gracefully. `SIGKILL` (`-9`) forces immediate termination with no cleanup chance.",
+          "commandRef": "kill"
+        },
+        {
+          "id": "q4",
+          "type": "multi",
+          "prompt": "Which two commands let you move a suspended or background command inside your current terminal session?",
+          "options": [
+            "`fg` to bring a job back to the foreground",
+            "`bg` to resume a stopped job in the background",
+            "`umount` to detach a foreground command",
+            "`lsblk` to list shell jobs"
+          ],
+          "answer": [0, 1],
+          "explain": "`fg` and `bg` control job placement within the current shell session. `umount` and `lsblk` manage storage devices, not shell jobs.",
+          "commandRef": "fg"
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt": "In `free -h` output, which column best shows how much RAM is actually ready for new programs without swapping?",
+          "options": ["free", "available", "shared", "swap"],
+          "answer": 1,
+          "explain": "`available` includes reclaimable disk cache that Linux can drop immediately when apps need memory. `free` ignores reclaimable cache and looks artificially low.",
+          "commandRef": "free"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command lists disks, partitions, sizes, and mount points in a tree layout?",
+          "options": ["lsblk", "top", "pkill", "jobs"],
+          "answer": 0,
+          "explain": "`lsblk` enumerates block devices and partitions alongside their mount points. `top` displays live CPU and memory usage for processes.",
+          "commandRef": "lsblk"
+        },
+        {
+          "id": "q7",
+          "type": "fix",
+          "prompt": "Which command is wrong when you want to check why a systemd service named `nginx` failed to start?",
+          "options": [
+            "systemctl status nginx",
+            "journalctl -u nginx -n 30",
+            "kill -9 nginx",
+            "systemctl is-active nginx"
+          ],
+          "answer": 2,
+          "explain": "`kill -9 nginx` expects a numeric PID rather than a service name and does not inspect failure logs. Use `systemctl status` and `journalctl -u` to diagnose failures.",
+          "commandRef": "journalctl"
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt": "Before running a repair check or unplugging an external drive mounted at `/mnt/usb`, which command should you run?",
+          "options": [
+            "umount /mnt/usb",
+            "mount /mnt/usb",
+            "rm -r /mnt/usb",
+            "free /mnt/usb"
+          ],
+          "answer": 0,
+          "explain": "`umount /mnt/usb` flushes pending writes and detaches the filesystem cleanly. Running `rm -r /mnt/usb` would delete files on the drive instead of unmounting it.",
+          "commandRef": "umount"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Why should you verify matching processes before running `pkill <pattern>`?",
+          "options": [
+            "`pkill` matches command names broadly and can stop unintended processes",
+            "`pkill` can only stop root-owned services",
+            "`pkill` deletes executables from disk",
+            "`pkill` requires rebooting the machine"
+          ],
+          "answer": 0,
+          "explain": "`pkill` signals every process matching the pattern, so a short substring can hit unrelated jobs. Previewing matches first prevents accidental kills.",
+          "commandRef": "pkill"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which command shows live CPU and memory consumers interactively inside a standard terminal?",
+          "options": ["top", "cat", "chmod", "mount"],
+          "answer": 0,
+          "explain": "`top` refreshes process CPU and memory stats continuously in place. `cat` only prints file contents once.",
+          "commandRef": "top"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "networking/networking-troubleshooting",
+      "slug": "networking-troubleshooting",
+      "group": "networking",
+      "title": "Networking troubleshooting quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which modern Linux command replaces `netstat` for listing listening TCP and UDP sockets with owning process info?",
+          "options": ["ss -tulpn", "ip addr", "ping -c 4", "whois"],
+          "answer": 0,
+          "explain": "`ss -tulpn` lists listening TCP/UDP ports numerically with process names. `ip addr` displays network interfaces and IP addresses, not open sockets.",
+          "commandRef": "ss"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command inspects HTTP response headers without printing the full body?",
+          "options": [
+            "curl -I https://example.com",
+            "curl -O https://example.com",
+            "dig example.com",
+            "arp -a"
+          ],
+          "answer": 0,
+          "explain": "`curl -I` sends a HEAD request and prints headers only. `-O` downloads the response body to a file instead.",
+          "commandRef": "curl"
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt": "Which command queries DNS records and shows full answer/authority sections for troubleshooting?",
+          "options": [
+            "dig example.com",
+            "ip route",
+            "ping example.com",
+            "ss -s"
+          ],
+          "answer": 0,
+          "explain": "`dig` returns structured DNS query responses, TTLs, and queried server details. `ip route` prints local routing tables.",
+          "commandRef": "dig"
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt": "Which command checks whether a specific remote TCP port (`5432`) is reachable without using ICMP echo?",
+          "options": [
+            "nc -zv db.internal 5432",
+            "ping -p 5432 db.internal",
+            "arp db.internal",
+            "hostname db.internal"
+          ],
+          "answer": 0,
+          "explain": "`nc -zv` tests a TCP handshake to port `5432` and exits without sending payload data. `ping` tests ICMP reachability, not individual TCP ports.",
+          "commandRef": "nc"
+        },
+        {
+          "id": "q5",
+          "type": "multi",
+          "prompt": "Which two commands show your local IP addresses and default gateway route on modern Linux?",
+          "options": [
+            "`ip addr show`",
+            "`ip route show`",
+            "`dig default`",
+            "`curl route`"
+          ],
+          "answer": [0, 1],
+          "explain": "`ip addr` prints interface addresses and `ip route` prints the kernel routing table including the default gateway. `dig` queries DNS, not local routes.",
+          "commandRef": "ip"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command inspects a live remote server's TLS certificate chain and expiration dates?",
+          "options": [
+            "openssl s_client -connect example.com:443 -servername example.com",
+            "ping -c 1 example.com",
+            "whois example.com",
+            "traceroute example.com"
+          ],
+          "answer": 0,
+          "explain": "`openssl s_client` performs a TLS handshake with SNI and prints the certificate chain and verification code. `whois` shows domain registration info.",
+          "commandRef": "openssl"
+        },
+        {
+          "id": "q7",
+          "type": "fix",
+          "prompt": "Which command is wrong when you want to send only 4 ICMP ping probes on Linux?",
+          "options": [
+            "ping -c 4 1.1.1.1",
+            "ping -n 4 1.1.1.1",
+            "ping -c4 1.1.1.1",
+            "ping --count=4 1.1.1.1"
+          ],
+          "answer": 1,
+          "explain": "On Linux, `-n` means numeric output only and does NOT stop after 4 packets (`-n 4` is Windows syntax). Use `-c 4` on Linux and macOS.",
+          "commandRef": "ping"
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt": "Which command combines `ping` and `traceroute` into a live per-hop latency and packet-loss report?",
+          "options": ["mtr", "whois", "arp", "wget"],
+          "answer": 0,
+          "explain": "`mtr` continuously probes every hop along the route to expose intermittent packet loss. `wget` downloads files over HTTP/HTTPS.",
+          "commandRef": "mtr"
+        },
+        {
+          "id": "q9",
+          "type": "mcq",
+          "prompt": "Which command captures live packets passing through a network interface for inspection?",
+          "options": ["tcpdump", "dig", "hostname", "route"],
+          "answer": 0,
+          "explain": "`tcpdump` captures and decodes raw network packets in real time. `route` displays or modifies the kernel IP routing table.",
+          "commandRef": "tcpdump"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which firewall command checks current allowed rules cleanly on Ubuntu systems?",
+          "options": ["ufw status", "ss status", "nmcli status", "ping status"],
+          "answer": 0,
+          "explain": "`ufw status` lists active Uncomplicated Firewall rules. `ss` shows sockets rather than firewall policy.",
+          "commandRef": "ufw"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "ssh/ssh-essentials",
+      "slug": "ssh-essentials",
+      "group": "ssh",
+      "title": "SSH essentials quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command generates a modern Ed25519 SSH key pair?",
+          "options": [
+            "ssh-keygen -t ed25519",
+            "ssh-add -t ed25519",
+            "ssh-copy-id -t ed25519",
+            "ssh -t ed25519"
+          ],
+          "answer": 0,
+          "explain": "`ssh-keygen -t ed25519` creates a new public/private Ed25519 key pair. `ssh-add` loads an existing key into your agent.",
+          "commandRef": "ssh-keygen"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command installs your public key into a remote server's `~/.ssh/authorized_keys` file?",
+          "options": [
+            "ssh-copy-id user@server",
+            "ssh-keyscan user@server",
+            "ssh-agent user@server",
+            "sshd user@server"
+          ],
+          "answer": 0,
+          "explain": "`ssh-copy-id` appends your public key to the remote `authorized_keys` file with proper permissions. `ssh-keyscan` fetches remote host keys instead.",
+          "commandRef": "ssh-copy-id"
+        },
+        {
+          "id": "q3",
+          "type": "mcq",
+          "prompt": "Which flag connects to a non-default SSH port `2222`?",
+          "options": [
+            "ssh -P 2222 user@host",
+            "ssh -p 2222 user@host",
+            "ssh -L 2222 user@host",
+            "ssh -i 2222 user@host"
+          ],
+          "answer": 1,
+          "explain": "`ssh` uses lowercase `-p` for the remote port (uppercase `-P` is used by `scp`). `-i` specifies an identity key file.",
+          "commandRef": "ssh"
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "prompt": "Which flag copies a file recursively using `scp`?",
+          "options": [
+            "scp -r ./dist user@host:/var/www/",
+            "scp -p ./dist user@host:/var/www/",
+            "scp -i ./dist user@host:/var/www/",
+            "scp -L ./dist user@host:/var/www/"
+          ],
+          "answer": 0,
+          "explain": "`-r` enables recursive directory copy in `scp`. `-p` preserves modification times and modes instead.",
+          "commandRef": "scp"
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt": "Which flag creates a local port forward so `localhost:5432` tunnels through `bastion` to `db.internal:5432`?",
+          "options": [
+            "ssh -L 5432:db.internal:5432 bastion",
+            "ssh -R 5432:db.internal:5432 bastion",
+            "ssh -D 5432 bastion",
+            "ssh -J 5432 bastion"
+          ],
+          "answer": 0,
+          "explain": "`-L` sets up local port forwarding from your machine to the remote destination through the SSH server. `-R` forwards from remote back to local.",
+          "commandRef": "ssh"
+        },
+        {
+          "id": "q6",
+          "type": "multi",
+          "prompt": "Which two tools work together to cache unlocked SSH private keys in memory for your session?",
+          "options": ["`ssh-agent`", "`ssh-add`", "`ssh-keyscan`", "`sshd`"],
+          "answer": [0, 1],
+          "explain": "`ssh-agent` holds decrypted private keys in memory and `ssh-add` loads keys into that agent. `sshd` is the SSH server daemon.",
+          "commandRef": "ssh-agent"
+        },
+        {
+          "id": "q7",
+          "type": "mcq",
+          "prompt": "Which tool opens an interactive encrypted file transfer shell over SSH?",
+          "options": [
+            "sftp user@host",
+            "ssh-keyscan user@host",
+            "autossh user@host",
+            "ssh-add user@host"
+          ],
+          "answer": 0,
+          "explain": "`sftp` starts an interactive SSH file transfer session supporting `get`, `put`, and `ls`. `autossh` monitors and restarts dropped SSH tunnels.",
+          "commandRef": "sftp"
+        },
+        {
+          "id": "q8",
+          "type": "mcq",
+          "prompt": "Which tool automatically restarts an SSH tunnel when the network drops?",
+          "options": ["autossh", "ssh-keygen", "ssh-copy-id", "sshd"],
+          "answer": 0,
+          "explain": "`autossh` supervises an SSH connection and reconnects automatically if it exits unexpectedly. `ssh-keygen` only generates keys.",
+          "commandRef": "autossh"
+        },
+        {
+          "id": "q9",
+          "type": "fix",
+          "prompt": "Which command is wrong when passing an SSH port `2222` to `scp`?",
+          "options": [
+            "scp -P 2222 file.txt user@host:~/",
+            "scp -p 2222 file.txt user@host:~/",
+            "scp -P2222 file.txt user@host:~/",
+            "scp -r -P 2222 dir user@host:~/"
+          ],
+          "answer": 1,
+          "explain": "`scp` requires uppercase `-P` for the port number; lowercase `-p` preserves file timestamps and modes and treats `2222` as a filename.",
+          "commandRef": "scp"
+        },
+        {
+          "id": "q10",
+          "type": "mcq",
+          "prompt": "Which daemon runs on a remote Linux server to accept incoming SSH connections?",
+          "options": ["sshd", "ssh-agent", "ssh-keyscan", "sftp"],
+          "answer": 0,
+          "explain": "`sshd` is the OpenSSH server daemon listening for client logins. `ssh-agent` is a client-side key caching helper.",
+          "commandRef": "sshd"
+        }
+      ],
+      "status": "draft"
     }
   ],
   "stats": {
     "sheets": 1,
-    "courses": 1,
-    "lessons": 4,
-    "quizzes": 2
+    "courses": 2,
+    "lessons": 16,
+    "quizzes": 10
   }
 }
