@@ -1,0 +1,450 @@
+{
+  "sheets": [
+    {
+      "slug": "git-daily-essentials",
+      "title": "Git Daily Essentials Sheet",
+      "description": "A focused, ordered checklist covering daily Git setup, branching, collaboration, and error recovery.",
+      "level": "beginner",
+      "estimatedHours": 3,
+      "status": "draft",
+      "sections": [
+        {
+          "title": "Repository Setup & First Commits",
+          "items": [
+            {
+              "type": "command",
+              "ref": "git-config",
+              "note": "Set user.name, user.email, and default pull behavior once."
+            },
+            {
+              "type": "command",
+              "ref": "git-init",
+              "note": "Initialize a local repository cleanly."
+            },
+            {
+              "type": "command",
+              "ref": "git-status",
+              "note": "Check staged vs unstaged changes before every commit."
+            },
+            {
+              "type": "command",
+              "ref": "git-add",
+              "note": "Stage only intentional hunks or files."
+            },
+            {
+              "type": "command",
+              "ref": "git-commit",
+              "note": "Write concise, atomic commit messages."
+            }
+          ]
+        },
+        {
+          "title": "Branching & Collaboration",
+          "items": [
+            {
+              "type": "command",
+              "ref": "git-switch",
+              "note": "Create and switch branches with the modern command."
+            },
+            {
+              "type": "command",
+              "ref": "git-diff",
+              "note": "Inspect changes before committing or opening a PR."
+            },
+            {
+              "type": "command",
+              "ref": "git-pull"
+            },
+            {
+              "type": "command",
+              "ref": "git-push"
+            },
+            {
+              "type": "workflow",
+              "ref": "feature-branch-workflow",
+              "note": "Follow the end-to-end feature branch loop."
+            }
+          ]
+        },
+        {
+          "title": "Common Git Errors",
+          "items": [
+            {
+              "type": "error",
+              "ref": "err-git-author-identity-unknown"
+            },
+            {
+              "type": "error",
+              "ref": "err-git-detached-head"
+            },
+            {
+              "type": "error",
+              "ref": "err-git-divergent-branches"
+            },
+            {
+              "type": "workflow",
+              "ref": "undo-git-mistakes"
+            }
+          ]
+        }
+      ],
+      "body": "Work top to bottom and check off each item as you practice it in a scratch repository."
+    }
+  ],
+  "courses": [
+    {
+      "slug": "git-fundamentals",
+      "title": "Git Fundamentals for Developers",
+      "subtitle": "Go from your first local commit to confident feature branches and recovery workflows.",
+      "audience": "student",
+      "level": "beginner",
+      "estimatedHours": 2.5,
+      "status": "draft",
+      "outcomes": [
+        "Configure Git identity and inspect repository status accurately.",
+        "Record clean, focused commits and push them safely to a remote.",
+        "Use feature branches, diffs, and pull/merge workflows without losing work.",
+        "Diagnose and recover from common Git errors like detached HEAD and divergent branches."
+      ],
+      "prerequisites": [],
+      "modules": [
+        {
+          "title": "Module 1 — Core Local Workflow",
+          "lessons": ["setup-and-first-commit", "inspecting-history-and-diffs"]
+        },
+        {
+          "title": "Module 2 — Branching & Safe Recovery",
+          "lessons": ["feature-branches-and-sync", "recovering-from-git-errors"]
+        }
+      ],
+      "finalProject": {
+        "title": "Mini Team Repo Walkthrough",
+        "brief": "Create a local repo, ship a change on a feature branch, inspect the diff, and fix a simulated detached HEAD cleanly.",
+        "checklist": [
+          "Configure user.name and user.email globally or locally.",
+          "Make two atomic commits on a feature branch.",
+          "Inspect git diff against main before merging.",
+          "Verify git status is clean after recovery."
+        ]
+      },
+      "body": "This track layers curated explanations and quizzes directly over CommandAtlas reference pages so you never study duplicate material.",
+      "requiredQuizzes": [
+        "git-fundamentals/module-1-core",
+        "git-fundamentals/module-2-branches"
+      ],
+      "lessons": {
+        "feature-branches-and-sync": {
+          "slug": "feature-branches-and-sync",
+          "title": "Feature Branches and Remote Sync",
+          "minutes": 20,
+          "status": "draft",
+          "objectives": [
+            "Switch to a dedicated feature branch off main.",
+            "Pull upstream updates and push your branch cleanly."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "git-switch"
+            },
+            {
+              "type": "command",
+              "ref": "git-pull"
+            },
+            {
+              "type": "command",
+              "ref": "git-push"
+            },
+            {
+              "type": "workflow",
+              "ref": "feature-branch-workflow"
+            }
+          ],
+          "practice": [],
+          "quiz": null,
+          "body": "## Why it matters\nWorking directly on `main` makes review painful and risks blocking collaborators. Dedicated branches isolate experiments and simplify code review.\n\n## Lesson notes\n- Start every task from an updated `main` branch.\n- Create a branch with `git switch -c feat/my-change`.\n- Push with `git push -u origin feat/my-change` so tracking is set.\n\n## Recap\nIsolate work on feature branches, pull before pushing, and keep each branch focused on one clear outcome."
+        },
+        "inspecting-history-and-diffs": {
+          "slug": "inspecting-history-and-diffs",
+          "title": "Inspecting Status, History, and Diffs",
+          "minutes": 20,
+          "status": "draft",
+          "objectives": [
+            "Check tracked, untracked, and staged states with git status.",
+            "Review changes with git diff and recent commits with git log."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "git-status"
+            },
+            {
+              "type": "command",
+              "ref": "git-diff"
+            },
+            {
+              "type": "command",
+              "ref": "git-log"
+            }
+          ],
+          "practice": [],
+          "quiz": "git-fundamentals/module-1-core",
+          "body": "## Why it matters\nReading your own changes before committing catches stray debug logs, accidental secrets, and unintended edits before teammates ever see them.\n\n## Lesson notes\n- Run `git status` before and after staging to confirm exact state.\n- Use `git diff` for unstaged changes and `git diff --staged` before committing.\n- Use `git log --oneline -n 10` for a crisp history overview.\n\n## Recap\nComplete the Module 1 quiz below to verify your understanding of setup, staging, diffs, and history."
+        },
+        "recovering-from-git-errors": {
+          "slug": "recovering-from-git-errors",
+          "title": "Recovering From Common Git Errors",
+          "minutes": 20,
+          "status": "draft",
+          "objectives": [
+            "Fix missing author identity errors.",
+            "Recover safely from detached HEAD and divergent branch errors."
+          ],
+          "items": [
+            {
+              "type": "error",
+              "ref": "err-git-author-identity-unknown"
+            },
+            {
+              "type": "error",
+              "ref": "err-git-detached-head"
+            },
+            {
+              "type": "error",
+              "ref": "err-git-divergent-branches"
+            },
+            {
+              "type": "workflow",
+              "ref": "undo-git-mistakes"
+            }
+          ],
+          "practice": [],
+          "quiz": "git-fundamentals/module-2-branches",
+          "body": "## Why it matters\nGit rarely loses committed work — most scary messages simply mean Git paused to protect you from overwriting history.\n\n## Lesson notes\n- Detached HEAD: create a branch immediately if you made commits you want to keep.\n- Divergent branches: choose merge vs rebase explicitly instead of guessing.\n- Missing identity: check `git config --list --show-origin`.\n\n## Recap\nPass the Module 2 quiz after completing all lessons to unlock your Course Completion certificate when signed in."
+        },
+        "setup-and-first-commit": {
+          "slug": "setup-and-first-commit",
+          "title": "Setup and Your First Commit",
+          "minutes": 15,
+          "status": "draft",
+          "objectives": [
+            "Set your Git author identity correctly.",
+            "Initialize a repository, stage files, and create a commit."
+          ],
+          "items": [
+            {
+              "type": "command",
+              "ref": "git-config"
+            },
+            {
+              "type": "command",
+              "ref": "git-init"
+            },
+            {
+              "type": "command",
+              "ref": "git-add"
+            },
+            {
+              "type": "command",
+              "ref": "git-commit"
+            }
+          ],
+          "practice": [],
+          "quiz": null,
+          "body": "## Why it matters\nEvery commit records who made the change and what changed. Setting up your identity and understanding the working tree → staging area → commit pipeline eliminates most beginner Git confusion.\n\n## Lesson notes\n1. Open the `git-config` reference and set `user.name` and `user.email`.\n2. Initialize a scratch folder with `git init`.\n3. Create a file, stage it with `git add`, and inspect `git status`.\n4. Snapshot it with `git commit -m \"chore: initial commit\"`.\n\n## Recap\nGit tracks snapshots you explicitly stage. Keeping commits small makes diffs, code review, and rollbacks effortless."
+        }
+      }
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "git-fundamentals/module-1-core",
+      "slug": "module-1-core",
+      "group": "git-fundamentals",
+      "title": "Module 1 — Core Local Git Quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which command displays the exact config file defining each Git setting?",
+          "options": [
+            "git config --list --show-origin",
+            "git status --origin",
+            "git init --show-config",
+            "git log --config"
+          ],
+          "answer": 0,
+          "explain": "`--show-origin` prints the source file path (system, global, or local) next to each resolved key/value pair.",
+          "commandRef": "git-config"
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "prompt": "Which command moves a modified file into the staging area?",
+          "options": ["git commit", "git add", "git diff", "git log"],
+          "answer": 1,
+          "explain": "`git add` stages changes so they are included in the next commit snapshot.",
+          "commandRef": "git-add"
+        },
+        {
+          "id": "q3",
+          "type": "predict",
+          "prompt": "What does `git diff` show by default when you have already staged a file with `git add`?",
+          "code": "git add app.js\ngit diff",
+          "options": [
+            "Only changes that are NOT yet staged",
+            "Only commits already pushed to origin",
+            "Every commit in the repository",
+            "Only deleted branches"
+          ],
+          "answer": 0,
+          "explain": "`git diff` compares working tree vs index (staging area). Use `git diff --staged` to view staged changes.",
+          "commandRef": "git-diff"
+        },
+        {
+          "id": "q4",
+          "type": "multi",
+          "prompt": "Which statements about `git commit` are true?",
+          "options": [
+            "It records staged changes in local history",
+            "It automatically pushes to GitHub",
+            "It includes author name and email metadata",
+            "It deletes your working directory"
+          ],
+          "answer": [0, 2],
+          "explain": "`git commit` saves staged snapshots locally with author metadata; pushing requires a separate `git push`.",
+          "commandRef": "git-commit"
+        },
+        {
+          "id": "q5",
+          "type": "fix",
+          "prompt": "You ran `git commit` on a fresh machine and saw \"Author identity unknown\". Which command fixes it globally?",
+          "options": [
+            "git init --global",
+            "git config --global user.name \"Alex\" && git config --global user.email \"alex@example.com\"",
+            "git add --author \"Alex\"",
+            "git status --reset"
+          ],
+          "answer": 1,
+          "explain": "Git requires `user.name` and `user.email` to stamp commit author metadata.",
+          "commandRef": "git-config"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Which command prints a compact one-line-per-commit history?",
+          "options": [
+            "git log --oneline",
+            "git status --short",
+            "git diff --stat",
+            "git init --compact"
+          ],
+          "answer": 0,
+          "explain": "`git log --oneline` abbreviates commit hashes and shows only the commit subject line.",
+          "commandRef": "git-log"
+        }
+      ]
+    },
+    {
+      "id": "git-fundamentals/module-2-branches",
+      "slug": "module-2-branches",
+      "group": "git-fundamentals",
+      "title": "Module 2 — Branching & Recovery Quiz",
+      "passMark": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "prompt": "Which modern command creates and switches to a new branch named `feat/login`?",
+          "options": [
+            "git switch -c feat/login",
+            "git push -c feat/login",
+            "git diff -b feat/login",
+            "git log -c feat/login"
+          ],
+          "answer": 0,
+          "explain": "`git switch -c <branch>` creates a new branch and checks it out in one step.",
+          "commandRef": "git-switch"
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "What happens when you run `git push -u origin feat/login` the first time?",
+          "code": "git push -u origin feat/login",
+          "options": [
+            "Uploads the branch and sets upstream tracking for future `git push`/`git pull`",
+            "Deletes the remote `main` branch",
+            "Rebases all local commits automatically",
+            "Resets your working tree"
+          ],
+          "answer": 0,
+          "explain": "`-u` (`--set-upstream`) links your local branch to `origin/feat/login`.",
+          "commandRef": "git-push"
+        },
+        {
+          "id": "q3",
+          "type": "fix",
+          "prompt": "You accidentally committed while in detached HEAD state and want to keep those commits. What should you do first?",
+          "options": [
+            "git switch -c rescue-branch",
+            "git clean -fd",
+            "git init",
+            "rm -rf .git"
+          ],
+          "answer": 0,
+          "explain": "Creating a new branch at the current detached HEAD anchors your commits so they are not garbage-collected.",
+          "commandRef": "git-switch"
+        },
+        {
+          "id": "q4",
+          "type": "multi",
+          "prompt": "Which two commands are commonly used to reconcile divergent local and remote branches?",
+          "options": [
+            "git pull --rebase",
+            "git merge",
+            "git init",
+            "git status"
+          ],
+          "answer": [0, 1],
+          "explain": "Divergent histories are resolved either by rebasing (`git pull --rebase`) or creating a merge commit (`git merge`).",
+          "commandRef": "git-pull"
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "prompt": "Why should you avoid committing unfinished work directly on `main`?",
+          "options": [
+            "It makes review harder and can block teammates",
+            "Git forbids more than 5 commits on `main`",
+            "`git diff` does not work on `main`",
+            "`git status` ignores `main`"
+          ],
+          "answer": 0,
+          "explain": "Feature branches isolate work-in-progress so `main` stays stable and reviewable.",
+          "commandRef": "git-branch"
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "prompt": "Before merging a feature branch into `main`, which command lets you inspect the final code changes?",
+          "options": [
+            "git diff main...HEAD",
+            "git init main",
+            "git config --diff",
+            "git push --dry-run"
+          ],
+          "answer": 0,
+          "explain": "`git diff main...HEAD` displays the net changes introduced on your branch since it diverged from `main`.",
+          "commandRef": "git-diff"
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "sheets": 1,
+    "courses": 1,
+    "lessons": 4,
+    "quizzes": 2
+  }
+}
