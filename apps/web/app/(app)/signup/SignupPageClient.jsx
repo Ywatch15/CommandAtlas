@@ -35,13 +35,14 @@ export default function SignupPageClient() {
         throw new Error(data.error || 'Sign up failed');
       }
 
-      setAuthSession(data.user, data.token);
+      setAuthSession(data.user, data.token, data.offlineGrace || null);
       showToast({
         title: 'Account created',
-        description: 'Existing local bookmarks and notes will merge automatically.',
+        description:
+          'Check your email to verify your account. Local data will merge automatically.',
         variant: 'success',
       });
-      router.push('/profile');
+      router.push('/account');
     } catch (err) {
       if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
         setError(
@@ -136,11 +137,11 @@ export default function SignupPageClient() {
                 type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="new-password"
-                minLength={6}
+                minLength={10}
                 maxLength={72}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="6 to 72 characters"
+                placeholder="10 to 72 characters"
                 className="w-full min-h-[44px] px-3 py-2 rounded-[var(--radius-sm)] bg-recessed border border-border-subtle text-[14px] text-text-primary focus:outline-none focus:border-accent-primary focus:ring-2 focus:ring-accent-primary/40 box-border"
               />
             </div>

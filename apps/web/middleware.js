@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { evaluateProxyHeaders } from '@commandatlas/shared/security.js';
+import { AUTH_COOKIE_NAME, isRouteProtected, resolveAuthMode } from '@commandatlas/shared/auth.js';
+
+const AUTH_MODE = resolveAuthMode(process.env.AUTH_MODE ?? process.env.NEXT_PUBLIC_AUTH_MODE);
 
 const SPOOFABLE_PROXY_HEADERS = [
   'x-forwarded-for',
@@ -22,6 +25,16 @@ export function middleware(request) {
   const check = evaluateProxyHeaders((name) => request.headers.get(name), { trustProxy });
   if (!check.ok) {
     return NextResponse.json({ error: check.error }, { status: check.status });
+  }
+
+  const pathname = request.nextUrl.pathname;
+  if (AUTH_MODE === 'required' && isRouteProtected(pathname, AUTH_MODE)) {
+    const hasSessionCookie = request.cookies.get(AUTH_COOKIE_NAME)?.value === '1';
+    if (!hasSessionCookie) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
   }
 
   const requestHeaders = new Headers(request.headers);

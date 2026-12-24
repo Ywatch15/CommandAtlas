@@ -34,9 +34,9 @@ export default function LoginPageClient() {
         throw new Error(data.error || 'Invalid email or password');
       }
 
-      setAuthSession(data.user, data.token);
+      setAuthSession(data.user, data.token, data.offlineGrace || null);
       showToast({ title: 'Signed in', description: data.user?.email || '', variant: 'success' });
-      router.push('/profile');
+      router.push('/account');
     } catch (err) {
       if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
         setError(
@@ -119,6 +119,15 @@ export default function LoginPageClient() {
               />
             </div>
 
+            <div className="flex justify-end -mt-2">
+              <Link
+                href="/forgot-password"
+                className="text-[12px] text-text-muted hover:text-accent-primary hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -127,6 +136,21 @@ export default function LoginPageClient() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <a
+              href="/api/auth/oauth/github"
+              className="min-h-[40px] flex items-center justify-center rounded-[var(--radius-sm)] border border-border-subtle bg-recessed text-[13px] text-text-primary hover:border-accent-primary no-underline"
+            >
+              GitHub
+            </a>
+            <a
+              href="/api/auth/oauth/google"
+              className="min-h-[40px] flex items-center justify-center rounded-[var(--radius-sm)] border border-border-subtle bg-recessed text-[13px] text-text-primary hover:border-accent-primary no-underline"
+            >
+              Google
+            </a>
+          </div>
 
           <div className="mt-5 pt-4 border-t border-border-subtle flex items-center justify-between gap-2 text-[13px] text-text-muted">
             <span>No account yet?</span>

@@ -19,11 +19,16 @@ export function getCurrentUser() {
   }
 }
 
-export function setAuthSession(user, token) {
+import { clearOfflineGraceSnapshot, saveOfflineGraceSnapshot } from './authGrace.js';
+
+export function setAuthSession(user, token, offlineGrace = null) {
   if (typeof window === 'undefined') return;
   if (user && token) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     localStorage.setItem(TOKEN_KEY, token);
+    if (offlineGrace) {
+      saveOfflineGraceSnapshot(offlineGrace);
+    }
 
     // Import dynamically or execute sync/merge
     import('./db/sync.js').then(({ performAccountMerge, triggerSync }) => {
@@ -37,6 +42,7 @@ export function setAuthSession(user, token) {
   } else {
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(TOKEN_KEY);
+    clearOfflineGraceSnapshot();
   }
 }
 
@@ -44,4 +50,5 @@ export function clearAuthSession() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(TOKEN_KEY);
+  clearOfflineGraceSnapshot();
 }
