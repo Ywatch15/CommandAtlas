@@ -15,6 +15,7 @@ import authRoutes from './routes/auth.js';
 import syncRoutes from './routes/sync.js';
 import contributionsRoutes from './routes/contributions.js';
 import analyticsRoutes from './routes/analytics.js';
+import academyRoutes from './routes/academy.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { hasDangerousKeys, normalizeHostHeader } from '@commandatlas/shared/security.js';
 import { resolveAuthMode } from '@commandatlas/shared/auth.js';
@@ -91,6 +92,9 @@ app.use('/api/v1/contributions', contributionsRoutes);
 
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+
+app.use('/api/academy', academyRoutes);
+app.use('/api/v1/academy', academyRoutes);
 
 app.get('/api/health', async (_req, res) => {
   try {
