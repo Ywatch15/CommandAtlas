@@ -6,6 +6,12 @@ export const BROWSE_LINK = {
 
 export const LEARN_LINKS = [
   {
+    label: 'Academy',
+    href: '/academy',
+    description: 'Guided tracks, ordered sheets, quizzes, and completion certificates.',
+    matchPrefixes: ['/academy', '/certificate/'],
+  },
+  {
     label: 'Learning paths',
     href: '/learning',
     description: 'Guided multi-step CLI tracks with interactive sandboxes.',
@@ -147,6 +153,7 @@ export const MOBILE_DRAWER_GROUPS = [
     id: 'learn',
     label: 'Learn',
     items: [
+      { label: 'Academy', href: '/academy', matchPrefixes: ['/academy', '/certificate/'] },
       { label: 'Learning paths', href: '/learning' },
       { label: 'Workflows', href: '/workflows' },
       {
