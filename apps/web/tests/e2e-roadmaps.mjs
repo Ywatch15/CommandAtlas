@@ -79,7 +79,10 @@ async function runAxe(page, label) {
         .map(
           (v) =>
             `${v.id} (${v.impact}): ${v.help}\n` +
-            v.nodes.slice(0, 5).map((n) => `  - ${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] || ''}`).join('\n')
+            v.nodes
+              .slice(0, 5)
+              .map((n) => `  - ${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] || ''}`)
+              .join('\n')
         )
         .join('\n')}`
     );
