@@ -24,12 +24,6 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/roadmaps'],
   },
   {
-    label: 'SVG Sandboxes',
-    href: '/sandboxes/pipe-workbench',
-    description: 'Interactive pipe, chmod/cron, Git DAG, and SSH tunnel labs.',
-    matchPrefixes: ['/sandboxes'],
-  },
-  {
     label: 'Workflows',
     href: '/workflows',
     description: 'Real-world multi-command pipelines and incident runbooks.',
@@ -133,7 +127,6 @@ export const MOBILE_DRAWER_LINKS = [
   { label: 'Atlas', href: '/atlas' },
   { label: 'Learning', href: '/learning' },
   { label: 'Roadmaps', href: '/roadmaps' },
-  { label: 'Sandboxes', href: '/sandboxes/pipe-workbench' },
   { label: 'Workflows', href: '/workflows' },
   { label: 'The Visuals', href: '/visualizers' },
   { label: 'Errors', href: '/errors' },
@@ -157,11 +150,6 @@ export const MOBILE_DRAWER_GROUPS = [
       { label: 'Academy', href: '/academy', matchPrefixes: ['/academy', '/certificate/'] },
       { label: 'Learning paths', href: '/learning' },
       { label: 'Roadmaps', href: '/roadmaps', matchPrefixes: ['/roadmaps'] },
-      {
-        label: 'SVG Sandboxes',
-        href: '/sandboxes/pipe-workbench',
-        matchPrefixes: ['/sandboxes'],
-      },
       { label: 'Workflows', href: '/workflows' },
       {
         label: 'The Visuals',

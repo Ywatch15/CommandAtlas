@@ -106,6 +106,13 @@ export default function RoadmapDetailClient({ roadmap }) {
   }, [selectedNodeId]);
 
   const toggleItems = async (node, items, value) => {
+    const optimistic = { ...doneMap };
+    for (const item of items || []) {
+      const k = roadmapItemKey(node.id, item);
+      if (value) optimistic[k] = 1;
+      else delete optimistic[k];
+    }
+    setDoneMap(optimistic);
     const next = await setRoadmapItemsDone(roadmap.slug, node.id, items, value);
     setDoneMap(next);
     const updated = computeRoadmapProgress(roadmap, next, layout.order);

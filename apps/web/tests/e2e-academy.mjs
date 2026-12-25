@@ -162,7 +162,6 @@ async function main() {
       const navText = await page.textContent('body');
       assert.ok(navText.includes('Academy'), 'Mobile nav missing Academy');
       assert.ok(navText.includes('Roadmaps'), 'Mobile nav missing Roadmaps');
-      assert.ok(navText.includes('SVG Sandboxes'), 'Mobile nav missing SVG Sandboxes');
       assert.ok(navText.includes('Workflows'), 'Mobile nav missing Workflows');
       assert.ok(navText.includes('The Visuals'), 'Mobile nav missing The Visuals');
     }

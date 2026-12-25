@@ -48,7 +48,6 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
         'Academy',
         'Learning paths',
         'Roadmaps',
-        'SVG Sandboxes',
         'Workflows',
         'The Visuals',
         'Interview prep',
@@ -60,7 +59,6 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
     );
     assert.equal(isAnyRouteActive('/academy', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/roadmaps', LEARN_LINKS), true);
-    assert.equal(isAnyRouteActive('/sandboxes/pipe-workbench', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/review', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/atlas', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/learning', LEARN_LINKS), true);
@@ -88,10 +86,10 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
 
     assert.ok(ACCOUNT_PREFIXES.includes('/profile'));
     assert.ok(ACCOUNT_PREFIXES.includes('/settings'));
-    assert.equal(MOBILE_DRAWER_LINKS.length, 19);
+    assert.equal(MOBILE_DRAWER_LINKS.length, 18);
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/academy'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/roadmaps'));
-    assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/sandboxes/pipe-workbench'));
+    assert.ok(!MOBILE_DRAWER_LINKS.some((l) => l.href === '/sandboxes/pipe-workbench'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/workflows'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/visualizers'));
     assert.ok(MOBILE_DRAWER_LINKS.some((l) => l.href === '/errors'));
