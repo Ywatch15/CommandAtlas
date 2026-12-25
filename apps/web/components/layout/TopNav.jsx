@@ -135,7 +135,6 @@ export default function TopNav() {
             type="button"
             className="cah-search-trigger"
             onClick={() => setIsSearchOpen(true)}
-            aria-label="Search commands, tasks, errors"
           >
             <span className="cah-search-text">Search commands, tasks, errors…</span>
             <kbd className="cah-kbd">⌘K</kbd>
