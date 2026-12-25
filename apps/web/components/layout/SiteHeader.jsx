@@ -29,12 +29,7 @@ export default function SiteHeader({
           </span>
         </Link>
 
-        <button
-          type="button"
-          className="cah-search-trigger"
-          onClick={onOpenSearch}
-          aria-label="Search commands, tasks, errors"
-        >
+        <button type="button" className="cah-search-trigger" onClick={onOpenSearch}>
           <span className="cah-search-text">Search commands, tasks, errors…</span>
           <kbd className="cah-kbd">⌘K</kbd>
         </button>
