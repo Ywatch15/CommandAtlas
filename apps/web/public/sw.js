@@ -1,4 +1,4 @@
-const CACHE_VERSION = '8a8807e-my2oscbw';
+const CACHE_VERSION = '213b2b2-my2pmkyc';
 const CACHE_NAME = `commandatlas-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const SHELL_ASSETS = [
