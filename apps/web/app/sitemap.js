@@ -7,6 +7,7 @@ import {
   getAllBuilders,
 } from '@/lib/content.js';
 import { getAllVisualScenarios } from '@/lib/content/visuals.js';
+import { loadAllPublishedRoadmaps } from '@/lib/roadmaps/data.js';
 
 export default async function sitemap() {
   const baseUrl = 'https://commandatlas.dev';
@@ -70,6 +71,13 @@ export default async function sitemap() {
     priority: 0.8,
   }));
 
+  const roadmapUrls = loadAllPublishedRoadmaps().map((rm) => ({
+    url: `${baseUrl}/roadmaps/${rm.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
   return [
     {
       url: baseUrl,
@@ -119,6 +127,13 @@ export default async function sitemap() {
       changeFrequency: 'weekly',
       priority: 0.85,
     },
+    {
+      url: `${baseUrl}/roadmaps`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    ...roadmapUrls,
     ...categoryUrls,
     ...taskUrls,
     ...errorUrls,

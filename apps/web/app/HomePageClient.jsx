@@ -12,6 +12,7 @@ import EmptyState from '@/components/common/EmptyState.jsx';
 import RiftBoundary from '@/components/home/RiftBoundary.jsx';
 import ErrorDecoderBox from '@/components/errors/ErrorDecoderBox.jsx';
 import { ContinueLearningCard } from '@/components/academy/ContinueLearningCard.jsx';
+import ContinueRoadmapCard from '@/components/roadmaps/ContinueRoadmapCard.jsx';
 import { REVIEW_DECK_EVENT, getDueDeckSummary } from '@/lib/db/reviewDeck.js';
 import { ATLAS_PROGRESS_EVENT, computeClientAtlasState } from '@/lib/db/atlas.js';
 import {
@@ -331,6 +332,11 @@ export default function HomePageClient({
               {deckSummary.dueCount > 0 ? 'Start Review →' : 'Open Review Deck →'}
             </Link>
           </Card>
+        </section>
+
+        {/* Career Roadmaps Continue Card */}
+        <section aria-label="Continue your roadmap" className="mb-4">
+          <ContinueRoadmapCard />
         </section>
 
         {/* Academy Continue Learning */}

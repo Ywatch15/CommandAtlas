@@ -74,6 +74,7 @@ import genCatmeta from './stages/09-gen-catmeta.js';
 import genAtlas from './stages/10-gen-atlas.js';
 import genVisuals from './stages/11-gen-visuals.js';
 import genAcademy from './stages/12-gen-academy.js';
+import genRoadmaps from './stages/13-gen-roadmaps.js';
 import { validateAndBuildVisuals } from './lib/visuals.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -184,6 +185,7 @@ async function main() {
     await runStage('10-gen-atlas', genAtlas, context, options);
     await runStage('11-gen-visuals', genVisuals, context, options);
     await runStage('12-gen-academy', genAcademy, context, options);
+    await runStage('13-gen-roadmaps', genRoadmaps, context, options);
 
     const elapsed = Date.now() - allStart;
     console.log(`\nBuild complete — ${elapsed}ms total.`);

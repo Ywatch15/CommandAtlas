@@ -83,11 +83,11 @@ export default function RoleSkillTree() {
   const svgHeight = Math.max(260, 76 + maxNodesInTier * 116);
 
   return (
-    <section className="rst-root" aria-label="Visual Role Skill Trees">
+    <section className="rst-root" aria-label="Career roadmaps">
       <header className="rst-header">
         <div>
-          <p className="rst-eyebrow">PHASE 4 / ROADMAPS</p>
-          <h2 className="rst-title">Visual Role Skill Trees</h2>
+          <p className="rst-eyebrow">Career roadmaps</p>
+          <h2 className="rst-title">Career Roadmaps</h2>
           <p className="rst-subtitle">{activeTree.summary}</p>
         </div>
         <div className="rst-meter">

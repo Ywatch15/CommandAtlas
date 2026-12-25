@@ -20,7 +20,7 @@ export const LEARN_LINKS = [
   {
     label: 'Roadmaps',
     href: '/roadmaps',
-    description: 'Visual role skill trees for Backend SDE and DevOps/SRE.',
+    description: 'Career roadmaps for Backend, DevOps, and Linux Administrator.',
     matchPrefixes: ['/roadmaps'],
   },
   {
