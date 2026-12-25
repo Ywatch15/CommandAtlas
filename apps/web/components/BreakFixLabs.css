@@ -15,7 +15,13 @@
   border: 1px solid var(--bfl-border);
   border-radius: 14px;
   padding: 24px;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
 }
 
 .bfl-header {

@@ -155,40 +155,16 @@
   isolation: isolate;
   background-color: #f9fbfe;
   background-image:
-    linear-gradient(
-      27deg,
-      transparent 49%,
-      #c4d2e144 49.7%,
-      #c4d2e144 50.3%,
-      transparent 51%
-    ),
-    linear-gradient(
-      -27deg,
-      transparent 49%,
-      #c4d2e144 49.7%,
-      #c4d2e144 50.3%,
-      transparent 51%
-    );
+    linear-gradient(27deg, transparent 49%, #c4d2e144 49.7%, #c4d2e144 50.3%, transparent 51%),
+    linear-gradient(-27deg, transparent 49%, #c4d2e144 49.7%, #c4d2e144 50.3%, transparent 51%);
   background-size: 76px 39px;
   color: #344056;
 }
 .docker-dag-root.dark .workspace {
   background-color: #060b16;
   background-image:
-    linear-gradient(
-      27deg,
-      transparent 49%,
-      #33415555 49.7%,
-      #33415555 50.3%,
-      transparent 51%
-    ),
-    linear-gradient(
-      -27deg,
-      transparent 49%,
-      #33415555 49.7%,
-      #33415555 50.3%,
-      transparent 51%
-    );
+    linear-gradient(27deg, transparent 49%, #33415555 49.7%, #33415555 50.3%, transparent 51%),
+    linear-gradient(-27deg, transparent 49%, #33415555 49.7%, #33415555 50.3%, transparent 51%);
   color: #cbd5e1;
 }
 .docker-dag-root .panel {
@@ -468,7 +444,9 @@
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 12.5px/1.6 ui-monospace, monospace;
+  font:
+    12.5px/1.6 ui-monospace,
+    monospace;
 }
 .docker-dag-root .dd-node-copy {
   border-top: 1px solid #e1e6ea;

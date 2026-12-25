@@ -18,7 +18,7 @@
     14px Inter,
     -apple-system,
     BlinkMacSystemFont,
-    "Segoe UI",
+    'Segoe UI',
     Arial,
     sans-serif;
   position: relative;
@@ -71,7 +71,7 @@
   font-weight: 500;
 }
 .atlas button:hover,
-.atlas button[aria-pressed="true"] {
+.atlas button[aria-pressed='true'] {
   background: var(--hover);
   color: var(--text);
 }
@@ -127,7 +127,7 @@
 .atlas .themes button {
   padding: 7px;
 }
-.atlas .themes button[aria-pressed="true"] {
+.atlas .themes button[aria-pressed='true'] {
   color: var(--accent);
 }
 .atlas .search {
@@ -225,7 +225,7 @@
   position: relative;
 }
 .atlas .tools button:nth-child(3):before {
-  content: "";
+  content: '';
   height: 20px;
   width: 1px;
   background: var(--line);

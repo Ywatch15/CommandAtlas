@@ -502,7 +502,12 @@
   background: #182237;
   color: #f7f9ff;
   border-radius: 9px;
-  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
   padding: 11px 10px 11px 14px;
   gap: 6px;
   overflow-wrap: anywhere;

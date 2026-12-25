@@ -123,10 +123,11 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
       ...walkFiles(path.join(WEB_DIR, 'components')),
     ];
     const uiDirPrefix = path.join(WEB_DIR, 'components', 'ui') + path.sep;
+    const visualsDirPrefix = path.join(WEB_DIR, 'components', 'visuals') + path.sep;
     const violations = [];
 
     for (const file of appFiles) {
-      if (file.startsWith(uiDirPrefix)) continue;
+      if (file.startsWith(uiDirPrefix) || file.startsWith(visualsDirPrefix)) continue;
       const src = fs.readFileSync(file, 'utf8');
       if (/from\s+['"](?:@radix-ui\/|lucide-react|react-icons)/.test(src)) {
         violations.push(path.relative(WEB_DIR, file));

@@ -70,7 +70,7 @@ describe('Next.js API Routes — Auth & Health', () => {
     const res = await signupHandler(req);
     const data = await res.json();
     assert.equal(res.status, 400);
-    assert.match(data.error, /min 6 chars/);
+    assert.match(data.error, /at least 10 characters/i);
   });
 
   test('POST /api/auth/signup — successfully registers new user', async () => {
