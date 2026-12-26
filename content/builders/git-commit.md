@@ -1,7 +1,9 @@
 ---
 command: git-commit
 base: git commit
+style: posix
 platforms: [unix]
+source: authored
 safety: "Using --amend rewrites the latest commit hash; avoid amending commits already pushed to a shared branch."
 status: draft
 arguments:
@@ -10,14 +12,14 @@ arguments:
     placeholder: src/
     required: false
     position: 0
-    explain: Limit the commit to specific file paths without changing the staging area for other files.
+    explain: Limit the commit to specific file paths without unstaging unrelated changes.
     quote: auto
 options:
   - id: all
     flag: -a
     long: --all
-    label: stage modified tracked files
-    explain: Automatically stage all modified and deleted tracked files before committing (does not add untracked files).
+    label: Stage modified tracked files
+    explain: Automatically stage all modified and deleted tracked files before committing (does not add new untracked files).
     group: Staging
     takesValue: false
     requires: []
@@ -26,8 +28,8 @@ options:
   - id: signoff
     flag: -s
     long: --signoff
-    label: add Signed-off-by trailer
-    explain: Append a Signed-off-by line at the end of the commit message.
+    label: Add Signed-off-by line
+    explain: Append a Signed-off-by trailer with your Git user name and email to the commit message.
     group: Metadata
     takesValue: false
     requires: []
@@ -36,8 +38,8 @@ options:
   - id: verbose
     flag: -v
     long: --verbose
-    label: show diff in editor
-    explain: Show unified diff of changes at the bottom of the commit message template.
+    label: Show diff in editor
+    explain: Display the unified diff of staged changes inside the commit message editor template.
     group: Output
     takesValue: false
     requires: []
@@ -46,18 +48,18 @@ options:
   - id: amend
     flag: null
     long: --amend
-    label: replace previous commit
-    explain: Rewrite the tip of the current branch by combining staged changes with the previous commit.
-    group: History
+    label: Replace previous commit
+    explain: Combine staged changes into the previous commit and produce a new commit SHA.
+    group: Safety
     takesValue: false
     requires: []
     conflictsWith: []
-    danger: "Rewrites commit history and changes the commit SHA; never amend commits already shared with teammates."
+    danger: "Rewrites the previous commit hash; never amend commits already pushed to a shared branch."
   - id: no-edit
     flag: null
     long: --no-edit
-    label: keep existing commit message
-    explain: Reuse the previous commit message without launching an editor (typically with --amend).
+    label: Keep previous commit message
+    explain: Reuse the existing commit message without opening an editor when amending.
     group: Message
     takesValue: false
     requires: [amend]
@@ -66,7 +68,7 @@ options:
   - id: no-verify
     flag: null
     long: --no-verify
-    label: skip git hooks
+    label: Skip Git hooks
     explain: Bypass pre-commit and commit-msg hooks when creating the commit.
     group: Safety
     takesValue: false
@@ -76,8 +78,8 @@ options:
   - id: message
     flag: -m
     long: --message
-    label: commit message
-    explain: Use the given string as the commit message instead of opening an editor.
+    label: Commit message
+    explain: Supply the commit message inline instead of launching an editor.
     group: Message
     takesValue: true
     valueLabel: Message
@@ -87,7 +89,7 @@ options:
     conflictsWith: [no-edit]
     danger: null
 presets:
-  - label: Standard commit with message
+  - label: Commit tracked changes
     values:
       all: true
       message: "feat: add healthcheck"
@@ -115,4 +117,9 @@ examples:
       message: "fix: handle 'quotes' cleanly"
       pathspec: src/
     expect: "git commit -as -m 'fix: handle '\\''quotes'\\'' cleanly' src/"
+  - values:
+      verbose: true
+      all: true
+      message: "chore: update docs"
+    expect: "git commit -av -m 'chore: update docs'"
 ---

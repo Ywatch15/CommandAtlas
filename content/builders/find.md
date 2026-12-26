@@ -1,7 +1,9 @@
 ---
 command: find
 base: find
+style: posix
 platforms: [unix]
+source: authored
 safety: "Avoid combining -delete with untested filters; preview matching paths before deleting."
 status: draft
 arguments:
@@ -16,10 +18,11 @@ options:
   - id: maxdepth
     flag: -maxdepth
     long: null
-    label: limit recursion depth
-    explain: Descend at most N directory levels below the start path.
-    group: Traversal
+    label: Limit recursion depth
+    explain: Descend at most N directory levels below the start path. Place before action flags such as -delete on GNU and BSD/macOS find.
+    group: Scope
     takesValue: true
+    valueType: number
     valueLabel: Levels
     valuePlaceholder: "2"
     joiner: space
@@ -29,10 +32,11 @@ options:
   - id: type
     flag: -type
     long: null
-    label: filter by entry type
-    explain: Match regular files (f), directories (d), or symlinks (l).
-    group: Filters
+    label: Filter by entry type
+    explain: Match regular files (f), directories (d), or symbolic links (l).
+    group: Matching
     takesValue: true
+    choices: [f, d, l]
     valueLabel: Type
     valuePlaceholder: f
     joiner: space
@@ -42,9 +46,10 @@ options:
   - id: name
     flag: -name
     long: null
-    label: match filename glob
-    explain: Match base filename against a case-sensitive shell glob pattern.
-    group: Filters
+    label: Match filename (case-sensitive)
+    explain: Match the base filename against a case-sensitive shell glob pattern.
+    group: Matching
+    exclusiveGroup: name-match
     takesValue: true
     valueLabel: Pattern
     valuePlaceholder: "*.log"
@@ -55,9 +60,10 @@ options:
   - id: iname
     flag: -iname
     long: null
-    label: match filename case-insensitively
-    explain: Match base filename against a case-insensitive shell glob pattern.
-    group: Filters
+    label: Match filename (ignore case)
+    explain: Match the base filename against a case-insensitive shell glob pattern.
+    group: Matching
+    exclusiveGroup: name-match
     takesValue: true
     valueLabel: Pattern
     valuePlaceholder: "*.png"
@@ -68,8 +74,8 @@ options:
   - id: size
     flag: -size
     long: null
-    label: filter by size
-    explain: Match files by size (for example +100M for larger than 100 MiB).
+    label: Filter by file size
+    explain: Match files by size using prefixes + (greater) or - (smaller), such as +100M.
     group: Filters
     takesValue: true
     valueLabel: Size
@@ -81,8 +87,8 @@ options:
   - id: mtime
     flag: -mtime
     long: null
-    label: filter by days modified
-    explain: Match files modified N*24 hours ago (for example -7 for last 7 days, +30 for older than 30 days).
+    label: Filter by days modified
+    explain: Match files modified N×24 hours ago (for example -7 for the past week, +30 for older than 30 days).
     group: Filters
     takesValue: true
     valueLabel: Days
@@ -94,13 +100,13 @@ options:
   - id: delete
     flag: null
     long: -delete
-    label: delete matching entries
-    explain: Permanently unlink every matched file or empty directory without confirmation.
-    group: Actions
+    label: Delete matching entries
+    explain: Permanently unlink every matched file or empty directory without prompting (implies -depth on GNU and BSD/macOS find).
+    group: Safety
     takesValue: false
     requires: []
     conflictsWith: []
-    danger: "Destructive: -delete permanently removes every matched path. Preview without -delete first."
+    danger: "Permanently deletes every matched file or empty directory without confirmation; preview matches without -delete first."
 presets:
   - label: Find log files
     values:
@@ -112,7 +118,13 @@ presets:
       root: .
       type: f
       size: "+100M"
-  - label: Old temp files (danger)
+  - label: Images ignoring case
+    values:
+      root: ./assets
+      maxdepth: "2"
+      type: f
+      iname: "*.png"
+  - label: Delete old temp files
     values:
       root: /tmp
       maxdepth: "1"
@@ -130,6 +142,12 @@ examples:
       type: f
       size: "+100M"
     expect: "find -type f -size +100M ."
+  - values:
+      root: ./assets
+      maxdepth: "2"
+      type: f
+      iname: "*.png"
+    expect: "find -maxdepth 2 -type f -iname '*.png' ./assets"
   - values:
       root: /tmp
       maxdepth: "1"

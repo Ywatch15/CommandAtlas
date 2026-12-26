@@ -1,7 +1,9 @@
 ---
 command: tar
 base: tar
+style: posix
 platforms: [unix]
+source: authored
 safety: "Extracting untrusted archives can overwrite existing files; inspect contents with -t first."
 status: draft
 arguments:
@@ -10,15 +12,17 @@ arguments:
     placeholder: ./src
     required: false
     position: 0
-    explain: Source files/directories to archive (when creating) or specific paths to extract.
+    repeatable: true
+    explain: Source files or folders to archive when creating, or specific paths to extract.
     quote: auto
 options:
   - id: create
     flag: -c
     long: --create
-    label: create new archive
-    explain: Create a new tar archive from the specified files or directories.
+    label: Create a new archive
+    explain: Build a new tar archive from the files or directories you specify.
     group: Mode
+    exclusiveGroup: mode
     takesValue: false
     requires: []
     conflictsWith: [extract, list]
@@ -26,9 +30,10 @@ options:
   - id: extract
     flag: -x
     long: --extract
-    label: extract archive
-    explain: Extract files from an existing tar archive into the current or target directory.
+    label: Extract an archive
+    explain: Unpack files from an existing archive into the current or chosen directory.
     group: Mode
+    exclusiveGroup: mode
     takesValue: false
     requires: []
     conflictsWith: [create, list]
@@ -36,9 +41,10 @@ options:
   - id: list
     flag: -t
     long: --list
-    label: list archive contents
-    explain: List files stored in an archive without extracting them.
+    label: List archive contents
+    explain: Print the file names stored inside an archive without extracting them.
     group: Mode
+    exclusiveGroup: mode
     takesValue: false
     requires: []
     conflictsWith: [create, extract]
@@ -46,9 +52,10 @@ options:
   - id: gzip
     flag: -z
     long: --gzip
-    label: compress/decompress with gzip
-    explain: Filter the archive through gzip (.tar.gz / .tgz).
+    label: Compress with gzip
+    explain: Filter the archive through gzip (.tar.gz or .tgz).
     group: Compression
+    exclusiveGroup: compression
     takesValue: false
     requires: []
     conflictsWith: [xz]
@@ -56,9 +63,10 @@ options:
   - id: xz
     flag: -J
     long: --xz
-    label: compress/decompress with xz
-    explain: Filter the archive through xz (.tar.xz).
+    label: Compress with xz
+    explain: Filter the archive through xz (.tar.xz); supported on GNU tar and modern BSD/macOS tar.
     group: Compression
+    exclusiveGroup: compression
     takesValue: false
     requires: []
     conflictsWith: [gzip]
@@ -66,8 +74,8 @@ options:
   - id: verbose
     flag: -v
     long: --verbose
-    label: verbose output
-    explain: Print each processed filename as it is archived or extracted.
+    label: List processed files
+    explain: Print each file path as it is added, listed, or extracted.
     group: Output
     takesValue: false
     requires: []
@@ -76,9 +84,9 @@ options:
   - id: archive-file
     flag: -f
     long: --file
-    label: archive filename
-    explain: Specify the archive file path to read or write.
-    group: Target
+    label: Archive filename
+    explain: Path to the archive file to create, read, or extract.
+    group: Files
     takesValue: true
     valueLabel: Archive path
     valuePlaceholder: backup.tar.gz
@@ -89,9 +97,9 @@ options:
   - id: directory
     flag: -C
     long: --directory
-    label: change to directory
-    explain: Change to this directory before archiving or extracting.
-    group: Target
+    label: Change to directory
+    explain: Switch to this directory before reading or extracting archive paths.
+    group: Files
     takesValue: true
     valueLabel: Directory
     valuePlaceholder: /tmp/out
@@ -102,10 +110,11 @@ options:
   - id: exclude
     flag: null
     long: --exclude
-    label: exclude pattern
-    explain: Skip files matching the specified pattern when creating or extracting.
-    group: Filters
+    label: Exclude matching pattern
+    explain: Skip files matching this pattern when archiving or extracting (GNU and BSD/macOS tar).
+    group: Scope
     takesValue: true
+    repeatable: true
     valueLabel: Pattern
     valuePlaceholder: node_modules
     joiner: equals
@@ -119,7 +128,7 @@ presets:
       gzip: true
       verbose: true
       archive-file: backup.tar.gz
-      targets: ./src
+      targets: ["./src"]
   - label: Extract into folder
     values:
       extract: true
@@ -132,13 +141,20 @@ presets:
       list: true
       gzip: true
       archive-file: backup.tar.gz
+  - label: Archive multiple folders
+    values:
+      create: true
+      gzip: true
+      exclude: ["node_modules"]
+      archive-file: project.tar.gz
+      targets: ["./src", "./docs"]
 examples:
   - values:
       create: true
       gzip: true
       verbose: true
       archive-file: backup.tar.gz
-      targets: ./src
+      targets: ["./src"]
     expect: "tar -czv -f backup.tar.gz ./src"
   - values:
       extract: true
@@ -150,7 +166,14 @@ examples:
   - values:
       list: true
       gzip: true
-      exclude: node_modules
+      exclude: ["node_modules"]
       archive-file: backup.tar.gz
     expect: "tar -tz -f backup.tar.gz --exclude=node_modules"
+  - values:
+      create: true
+      gzip: true
+      exclude: ["node_modules"]
+      archive-file: project.tar.gz
+      targets: ["./src", "./docs"]
+    expect: "tar -cz -f project.tar.gz --exclude=node_modules ./src ./docs"
 ---

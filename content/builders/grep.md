@@ -1,7 +1,9 @@
 ---
 command: grep
 base: grep
+style: posix
 platforms: [unix]
+source: authored
 safety: null
 status: draft
 arguments:
@@ -17,14 +19,14 @@ arguments:
     placeholder: src/
     required: false
     position: 1
-    explain: File or directory to search (reads stdin when omitted).
+    explain: File or directory to search (reads standard input when omitted).
     quote: auto
 options:
   - id: recursive
     flag: -r
     long: --recursive
-    label: search recursively
-    explain: Recurse into subdirectories when a directory path is given.
+    label: Search subfolders recursively
+    explain: Descend into subdirectories when searching a directory path.
     group: Scope
     takesValue: false
     requires: []
@@ -33,8 +35,8 @@ options:
   - id: line-number
     flag: -n
     long: --line-number
-    label: show line numbers
-    explain: Prefix each matching line with its 1-based line number.
+    label: Show line numbers
+    explain: Prefix each matching line with its 1-based line number in the file.
     group: Output
     takesValue: false
     requires: []
@@ -43,8 +45,8 @@ options:
   - id: ignore-case
     flag: -i
     long: --ignore-case
-    label: ignore case
-    explain: Match uppercase and lowercase letters identically.
+    label: Ignore letter case
+    explain: Treat uppercase and lowercase letters as equal when matching.
     group: Matching
     takesValue: false
     requires: []
@@ -53,8 +55,8 @@ options:
   - id: whole-word
     flag: -w
     long: --word-regexp
-    label: match whole words
-    explain: Require matches to form complete words bounded by non-word characters.
+    label: Match whole words only
+    explain: Match only complete words bounded by non-word characters.
     group: Matching
     takesValue: false
     requires: []
@@ -63,9 +65,10 @@ options:
   - id: extended
     flag: -E
     long: --extended-regexp
-    label: use extended regex
-    explain: Interpret the pattern as an Extended Regular Expression (no backslashes for +, ?, |).
+    label: Use extended regex
+    explain: Interpret the pattern as an extended regular expression without escaping +, ?, or |.
     group: Matching
+    exclusiveGroup: pattern-mode
     takesValue: false
     requires: []
     conflictsWith: [fixed-strings]
@@ -73,9 +76,10 @@ options:
   - id: fixed-strings
     flag: -F
     long: --fixed-strings
-    label: match literal text
-    explain: Treat the pattern as plain literal text instead of a regular expression.
+    label: Match literal text
+    explain: Treat the pattern as plain literal text rather than a regular expression.
     group: Matching
+    exclusiveGroup: pattern-mode
     takesValue: false
     requires: []
     conflictsWith: [extended]
@@ -83,8 +87,8 @@ options:
   - id: invert
     flag: -v
     long: --invert-match
-    label: invert match
-    explain: Print lines that do NOT match the pattern.
+    label: Show non-matching lines
+    explain: Print lines that do not match the search pattern.
     group: Output
     takesValue: false
     requires: []
@@ -93,8 +97,8 @@ options:
   - id: files-only
     flag: -l
     long: --files-with-matches
-    label: list filenames only
-    explain: Print only the names of files that contain at least one match.
+    label: List filenames only
+    explain: Print only the paths of files containing at least one match.
     group: Output
     takesValue: false
     requires: []
@@ -103,10 +107,11 @@ options:
   - id: include-glob
     flag: null
     long: --include
-    label: filter by file glob
-    explain: Only search files matching this glob pattern (requires recursive search).
+    label: Limit to filename glob
+    explain: Search only files matching this glob pattern when recursing (supported on GNU grep and modern BSD/macOS grep).
     group: Scope
     takesValue: true
+    repeatable: true
     valueLabel: Glob
     valuePlaceholder: "*.ts"
     joiner: equals
@@ -121,7 +126,7 @@ presets:
       ignore-case: true
       pattern: TODO
       target: src/
-  - label: List files containing secret
+  - label: List files with API_KEY
     values:
       recursive: true
       files-only: true
@@ -134,6 +139,13 @@ presets:
       line-number: true
       pattern: connection refused
       target: app.log
+  - label: Filter JS and TS files
+    values:
+      recursive: true
+      line-number: true
+      include-glob: ["*.js", "*.ts"]
+      pattern: export
+      target: src/
 examples:
   - values:
       recursive: true
@@ -152,8 +164,15 @@ examples:
   - values:
       fixed-strings: true
       line-number: true
-      include-glob: "*.js"
+      include-glob: ["*.js"]
       pattern: "connection refused"
       target: src/
     expect: "grep -rnF --include='*.js' 'connection refused' src/"
+  - values:
+      recursive: true
+      line-number: true
+      include-glob: ["*.js", "*.ts"]
+      pattern: export
+      target: src/
+    expect: "grep -rn --include='*.js' --include='*.ts' export src/"
 ---

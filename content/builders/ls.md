@@ -1,7 +1,9 @@
 ---
 command: ls
 base: ls
+style: posix
 platforms: [unix]
+source: authored
 safety: null
 status: draft
 arguments:
@@ -10,14 +12,14 @@ arguments:
     placeholder: .
     required: false
     position: 0
-    explain: Target directory or file path (defaults to the current directory when omitted).
+    explain: Target directory or file path (defaults to the current folder when omitted).
     quote: auto
 options:
   - id: long-format
     flag: -l
     long: null
-    label: use long listing format
-    explain: Show permissions, link count, owner, group, size, and timestamp for each entry.
+    label: Use long listing format
+    explain: Display permissions, links, owner, group, size, and timestamp for each entry.
     group: Display
     takesValue: false
     requires: []
@@ -26,9 +28,10 @@ options:
   - id: all
     flag: -a
     long: --all
-    label: include hidden dotfiles
-    explain: Do not ignore entries starting with a dot (including . and ..).
+    label: Show all hidden files
+    explain: Include entries starting with a dot, including . and .. (long flag --all is GNU only; macOS/BSD uses -a).
     group: Visibility
+    exclusiveGroup: visibility
     takesValue: false
     requires: []
     conflictsWith: [almost-all]
@@ -36,9 +39,10 @@ options:
   - id: almost-all
     flag: -A
     long: --almost-all
-    label: show hidden except . and ..
-    explain: Show hidden dotfiles while omitting the implied . and .. entries.
+    label: Show hidden except . and ..
+    explain: Include dotfiles while omitting . and .. (long flag --almost-all is GNU only; macOS/BSD uses -A).
     group: Visibility
+    exclusiveGroup: visibility
     takesValue: false
     requires: []
     conflictsWith: [all]
@@ -46,8 +50,8 @@ options:
   - id: human-readable
     flag: -h
     long: --human-readable
-    label: human-readable sizes
-    explain: Print file sizes using units like K, M, and G (used alongside long listing -l).
+    label: Show readable file sizes
+    explain: Format file sizes in units like K, M, and G alongside -l (long flag --human-readable is GNU only; macOS/BSD uses -h).
     group: Display
     takesValue: false
     requires: [long-format]
@@ -56,9 +60,10 @@ options:
   - id: sort-time
     flag: -t
     long: null
-    label: sort by modified time
-    explain: Sort entries by modification time, newest first.
+    label: Sort newest first
+    explain: Sort entries by modification time with the most recently changed files first.
     group: Sorting
+    exclusiveGroup: sort
     takesValue: false
     requires: []
     conflictsWith: [sort-size]
@@ -66,17 +71,19 @@ options:
   - id: sort-size
     flag: -S
     long: null
-    label: sort by file size
-    explain: Sort entries by file size, largest first.
+    label: Sort largest first
+    explain: Sort entries by file size with the largest files first.
     group: Sorting
+    exclusiveGroup: sort
     takesValue: false
+    requires: []
     conflictsWith: [sort-time]
     danger: null
   - id: reverse
     flag: -r
     long: --reverse
-    label: reverse sort order
-    explain: Reverse the active sort order (for example, oldest or smallest first).
+    label: Reverse sort order
+    explain: Reverse the active sort order, such as oldest or smallest first (long flag --reverse is GNU only; macOS/BSD uses -r).
     group: Sorting
     takesValue: false
     requires: []
@@ -120,4 +127,10 @@ examples:
       reverse: true
       human-readable: true
     expect: "ls -lAhSr"
+  - values:
+      long-format: true
+      sort-time: true
+      reverse: true
+      path: ./logs
+    expect: "ls -ltr ./logs"
 ---
