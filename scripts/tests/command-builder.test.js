@@ -8,6 +8,9 @@ import {
   assembleCommand,
   decodeBuilderHash,
   encodeBuilderHash,
+  parseCommand,
+  quoteCmdValue,
+  quotePowerShellValue,
   quoteShellValue,
 } from '../../packages/shared/commandBuilder.js';
 import discover from '../stages/01-discover.js';
@@ -273,6 +276,105 @@ examples:
       );
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('Stage 0: powershell and cmd styles quote properly, reject cmd double quotes, and support exclusiveGroup/choices/repeatable', () => {
+    assert.equal(quotePowerShellValue("it's $home", 'auto'), "'it''s $home'");
+    assert.deepEqual(quoteCmdValue('my folder', 'auto'), {
+      ok: true,
+      value: '"my folder"',
+      error: null,
+    });
+    assert.equal(quoteCmdValue('bad"quote', 'auto').ok, false);
+
+    const psBuilder = {
+      command: 'get-childitem',
+      base: 'Get-ChildItem',
+      style: 'powershell',
+      arguments: [{ id: 'path', position: 0, named: '-Path', label: 'Path' }],
+      options: [
+        { id: 'rec', flag: '-Recurse', takesValue: false, label: 'Recurse' },
+        {
+          id: 'depth',
+          flag: '-Depth',
+          takesValue: true,
+          valueType: 'number',
+          label: 'Depth',
+        },
+        {
+          id: 'inc',
+          flag: '-Include',
+          takesValue: true,
+          repeatable: true,
+          label: 'Include',
+        },
+      ],
+    };
+    const psOut = assembleCommand(psBuilder, {
+      rec: true,
+      depth: '2',
+      inc: ['*.js', '*.md'],
+      path: 'my docs',
+    });
+    assert.equal(psOut.errors.length, 0);
+    assert.equal(
+      psOut.command,
+      "Get-ChildItem -Recurse -Depth 2 -Include *.js -Include *.md -Path 'my docs'"
+    );
+    const parsedPs = parseCommand(psOut.command, psBuilder);
+    assert.deepEqual(parsedPs.values, {
+      rec: true,
+      depth: '2',
+      inc: ['*.js', '*.md'],
+      path: 'my docs',
+    });
+    assert.equal(parsedPs.unmapped.length, 0);
+
+    const cmdBuilder = {
+      command: 'dir',
+      base: 'dir',
+      style: 'cmd',
+      arguments: [{ id: 'target', position: 0, label: 'Target' }],
+      options: [
+        { id: 's', flag: '/s', takesValue: false, label: 'Subdirs' },
+        { id: 'b', flag: '/b', takesValue: false, label: 'Bare' },
+      ],
+    };
+    const cmdOut = assembleCommand(cmdBuilder, { s: true, b: true, target: 'C:\\My Files' });
+    assert.equal(cmdOut.command, 'dir /s /b "C:\\My Files"');
+    const cmdBad = assembleCommand(cmdBuilder, { target: 'bad"path' });
+    assert.equal(cmdBad.errors.length, 1);
+
+    const exBuilder = {
+      command: 'demo',
+      base: 'demo',
+      options: [
+        { id: 'a', flag: '-a', takesValue: false, exclusiveGroup: 'mode' },
+        { id: 'b', flag: '-b', takesValue: false, exclusiveGroup: 'mode' },
+        { id: 'fmt', long: '--format', takesValue: true, choices: ['json', 'yaml'] },
+      ],
+    };
+    const exOut = assembleCommand(exBuilder, { a: true, b: true, fmt: 'xml' });
+    assert.equal(exOut.values.b, false);
+    assert.equal(exOut.errors.length, 1);
+  });
+
+  it('Stage 0: parse(assemble(x)) round-trips cleanly across all 5 existing builders', async () => {
+    const files = (await fs.readdir(BUILDERS_DIR)).filter((f) => f.endsWith('.md'));
+    for (const file of files) {
+      const fm = extractFrontmatter(await fs.readFile(path.join(BUILDERS_DIR, file), 'utf8'));
+      for (const ex of fm.examples || []) {
+        const assembled = assembleCommand(fm, ex.values || {});
+        const parsed = parseCommand(assembled.command, fm);
+        assert.ok(parsed, `parseCommand returned null for ${file}: ${assembled.command}`);
+        const reassembled = assembleCommand(fm, parsed.values);
+        assert.equal(
+          reassembled.command,
+          assembled.command,
+          `Round-trip mismatch in ${file}: ${reassembled.command} !== ${assembled.command}`
+        );
+      }
     }
   });
 });

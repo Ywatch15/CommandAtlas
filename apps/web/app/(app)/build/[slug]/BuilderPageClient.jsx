@@ -82,7 +82,7 @@ export default function BuilderPageClient({ slug, staticBuilder, commandRecord }
                 : 'bg-transparent text-[#9a9a9a] hover:text-[#f5f5f5]'
             }`}
           >
-            Commands Builder
+            Command Builder
           </button>
           <button
             type="button"
