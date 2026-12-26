@@ -12,6 +12,12 @@ export const LEARN_LINKS = [
     matchPrefixes: ['/academy', '/certificate/'],
   },
   {
+    label: 'System Design',
+    href: '/system-design',
+    description: '10 interactive architecture blueprints with live traffic & failure simulation.',
+    matchPrefixes: ['/system-design'],
+  },
+  {
     label: 'Learning paths',
     href: '/learning',
     description: 'Guided multi-step CLI tracks with interactive sandboxes.',
@@ -148,6 +154,7 @@ export const MOBILE_DRAWER_GROUPS = [
     label: 'Learn',
     items: [
       { label: 'Academy', href: '/academy', matchPrefixes: ['/academy', '/certificate/'] },
+      { label: 'System Design', href: '/system-design', matchPrefixes: ['/system-design'] },
       { label: 'Learning paths', href: '/learning' },
       { label: 'Roadmaps', href: '/roadmaps', matchPrefixes: ['/roadmaps'] },
       { label: 'Workflows', href: '/workflows' },
