@@ -1,3 +1,4 @@
+import TopNav from '@/components/layout/TopNav.jsx';
 import SystemDesignLab from '../../src/system-design/SystemDesignLab.jsx';
 
 export const metadata = {
@@ -7,5 +8,12 @@ export const metadata = {
 };
 
 export default function SystemDesignPage() {
-  return <SystemDesignLab />;
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopNav />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <SystemDesignLab />
+      </div>
+    </div>
+  );
 }
