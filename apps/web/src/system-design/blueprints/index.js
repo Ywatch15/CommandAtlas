@@ -1,13 +1,15 @@
-// Registry: ALL_SYSTEM_DESIGNS contains #01-#20 (whatever Batch 1 provides plus Batch 2).
-// Batch 1 objects are passed through untouched; nothing here mutates them.
+// Registry: ALL_SYSTEM_DESIGNS contains #01-#30 (Batch 1 + Batch 2 + Batch 3).
 
 import { DESIGNS_01_TO_10 } from './designs01To10';
 import { DESIGNS_11_TO_20 } from './designs11To20';
+import { DESIGNS_21_TO_30 } from './designs21To30';
 import { readString, SDP_KEYS } from '../storage';
 
-export const ALL_SYSTEM_DESIGNS = [...DESIGNS_01_TO_10, ...DESIGNS_11_TO_20].sort(
-  (a, b) => a.number - b.number
-);
+export const ALL_SYSTEM_DESIGNS = [
+  ...DESIGNS_01_TO_10,
+  ...DESIGNS_11_TO_20,
+  ...DESIGNS_21_TO_30,
+].sort((a, b) => a.number - b.number);
 
 // #01 stays the default whenever it exists.
 export const DEFAULT_DESIGN_ID = (
@@ -28,4 +30,4 @@ export function padNumber(n) {
   return String(n).padStart(2, '0');
 }
 
-export { DESIGNS_01_TO_10, DESIGNS_11_TO_20 };
+export { DESIGNS_01_TO_10, DESIGNS_11_TO_20, DESIGNS_21_TO_30 };
