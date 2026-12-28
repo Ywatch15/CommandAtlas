@@ -41,36 +41,65 @@ function layoutNodes(rawNodes = []) {
   });
 }
 
+function parseBatch1Edge(raw, idx) {
+  if (typeof raw !== 'string') {
+    return {
+      id: `${raw.from}>${raw.to}-${idx}`,
+      from: raw.from,
+      to: raw.to,
+      protocol: raw.proto || raw.protocol || 'HTTPS',
+      latencyMs: Number(raw.lat ?? raw.latencyMs ?? 2),
+      backpressure: raw.bp || raw.backpressure || 'none',
+      isCritical: raw.critical !== false,
+    };
+  }
+  const [pairAndShare, rawLabel = ''] = raw.split('|');
+  const [pair] = pairAndShare.split(':');
+  const [from = '', to = ''] = pair.split('>').map((s) => s.trim());
+  const isAsync = rawLabel.startsWith('~');
+  const protocol = (isAsync ? rawLabel.slice(1) : rawLabel).trim() || (isAsync ? 'async' : 'HTTPS');
+  return {
+    id: `${from}>${to}-${idx}`,
+    from,
+    to,
+    protocol,
+    latencyMs: isAsync ? 1 : 3,
+    backpressure: isAsync ? 'queue' : 'none',
+    isCritical: !isAsync,
+  };
+}
+
 function normalizeBatch1(bp) {
   const nodes = layoutNodes(bp.nodes || []);
+  const nodeIds = new Set(nodes.map((n) => n.id));
   const firstCmd = nodes.find((n) => n.commandRefs.length > 0)?.commandRefs[0] || 'curl';
   const firstErr =
     nodes.find((n) => n.errorRefs.length > 0)?.errorRefs[0] || 'err-net-connection-refused';
 
-  const edges = (bp.edges || []).map((e, idx) => ({
-    id: `${e.from}>${e.to}-${idx}`,
-    from: e.from,
-    to: e.to,
-    protocol: e.proto || e.protocol || 'HTTPS',
-    latencyMs: Number(e.lat ?? e.latencyMs ?? 2),
-    backpressure: e.bp || e.backpressure || 'none',
-    isCritical: e.critical !== false,
-  }));
+  const edges = (bp.edges || [])
+    .map((e, idx) => parseBatch1Edge(e, idx))
+    .filter((e) => e.from && e.to && nodeIds.has(e.from) && nodeIds.has(e.to));
 
-  const buildSteps = STAGES.map((stageName, i) => ({
-    id: `step-${i + 1}`,
-    stage: stageName,
-    title: stageName,
-    goal: bp.blurb || bp.title,
-    bullets: nodes
-      .filter((n, idx) => idx % 5 === i || (i === 0 && idx < 2))
-      .map(
-        (n) => `${n.label}: ~${n.latencyMs}ms latency, ${n.capacityQps.toLocaleString()} QPS cap`
-      ),
-    math: `Target SLO p99 ≤ ${bp.sla?.p99 ?? 150}ms · ${bp.sla?.avail ?? '99.95%'} availability`,
-    commandRef: firstCmd,
-    example: '',
-  }));
+  const buildSteps = STAGES.map((stageName, i) => {
+    const authored = Array.isArray(bp.steps) ? bp.steps[i] : null;
+    return {
+      id: `step-${i + 1}`,
+      stage: stageName,
+      title: stageName,
+      goal: authored?.summary || authored?.goal || bp.blurb || bp.title,
+      bullets: Array.isArray(authored?.bullets)
+        ? authored.bullets
+        : nodes
+            .filter((n, idx) => idx % 5 === i || (i === 0 && idx < 2))
+            .map(
+              (n) =>
+                `${n.label}: ~${n.latencyMs}ms latency, ${n.capacityQps.toLocaleString()} QPS cap`
+            ),
+      math: `Target SLO p99 ≤ ${bp.sla?.p99 ?? 150}ms · ${bp.sla?.avail ?? '99.95%'} availability`,
+      commandRef: firstCmd,
+      example: '',
+    };
+  });
 
   const failurePresets = (bp.failures || []).map((f, idx) => ({
     id: `${bp.id}-fail-${idx + 1}`,
