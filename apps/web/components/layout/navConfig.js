@@ -77,11 +77,6 @@ export const LEARN_LINKS = [
     description: '21-topic constellation map, mastery breakdown, streak & badges.',
     matchPrefixes: ['/atlas'],
   },
-  {
-    label: 'Explain',
-    href: '/explain',
-    description: 'Deconstruct flags, pipes, and destructive options.',
-  },
 ];
 
 export const TOOLS_LINKS = [
@@ -89,6 +84,11 @@ export const TOOLS_LINKS = [
     label: 'Compare',
     href: '/compare',
     description: 'Side-by-side flags, syntax, and OS differences.',
+  },
+  {
+    label: 'Explain',
+    href: '/explain',
+    description: 'Deconstruct flags, pipes, and destructive options.',
   },
   {
     label: 'Search',
@@ -171,7 +171,6 @@ export const MOBILE_DRAWER_GROUPS = [
       { label: 'Practice lab', href: '/practice' },
       { label: 'Review deck', href: '/review' },
       { label: 'Mastery atlas', href: '/atlas' },
-      { label: 'Explain', href: '/explain' },
     ],
   },
   {
@@ -179,6 +178,7 @@ export const MOBILE_DRAWER_GROUPS = [
     label: 'Tools',
     items: [
       { label: 'Compare', href: '/compare' },
+      { label: 'Explain', href: '/explain' },
       { label: 'Error decoder', href: '/errors' },
       { label: 'Command builder', href: '/build' },
       { label: 'Bookmarks', href: '/bookmarks' },
