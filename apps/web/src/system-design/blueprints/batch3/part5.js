@@ -36,7 +36,7 @@ export const DESIGN_29 = {
     node('bastion', 'Bastion Fleet (sshd)', 'gateway', 460, 200, 25, 4000, {
       c: ['sshd', 'ssh', 'ssh-keygen'],
       e: ['err-ssh-permission-denied-publickey'],
-      t: ['secure-ssh-server'],
+      w: ['secure-ssh-server'],
       v: ['sshDag'],
     }),
     node('mux', 'ControlMaster Multiplexer', 'service', 690, 200, 1, 6000, {
@@ -46,7 +46,7 @@ export const DESIGN_29 = {
     node('targets', 'Private Hosts (sshd, CA-trusted)', 'service', 920, 200, 60, 12000, {
       c: ['sshd', 'ssh-keygen'],
       e: ['err-ssh-host-key-verification-failed'],
-      t: ['secure-ssh-server'],
+      w: ['secure-ssh-server'],
       v: ['sshDag'],
     }),
     node('recorder', 'Session Recorder (pty tee)', 'observability', 690, 330, 5, 3000, {
@@ -59,7 +59,7 @@ export const DESIGN_29 = {
     }),
     node('tunnel', 'autossh Tunnel Supervisor', 'worker', 230, 360, 8, 800, {
       c: ['autossh', 'ssh'],
-      t: ['keep-an-ssh-tunnel-alive'],
+      w: ['keep-an-ssh-tunnel-alive'],
       v: ['sshDag'],
     }),
   ],
@@ -302,8 +302,7 @@ export const DESIGN_30 = {
     node('reaper', 'Process-Group Reaper', 'worker', 920, 380, 50, 2000, {
       c: ['pkill', 'kill', 'pstree', 'ps', 'lsof'],
       e: ['err-fs-device-or-resource-busy'],
-      t: ['kill-process-group', 'orphan-reparenting'],
-      v: ['kernel'],
+      v: ['kill-process-group', 'orphan-reparenting', 'kernel'],
     }),
     node('clock', 'Clock Sync (chrony)', 'control', 230, 330, 1, 5000, {
       c: ['sysctl'],

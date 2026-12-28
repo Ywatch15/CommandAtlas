@@ -291,13 +291,13 @@ export const DESIGN_24 = {
     }),
     node('pq', 'Priority Queues P0–P3', 'queue', 660, 170, 15, 100000, {
       c: ['tail', 'jq'],
-      t: ['watch-live-logs'],
+      w: ['watch-live-logs'],
       v: ['commandGraph'],
     }),
     node('router', 'Channel Router & Templates', 'worker', 880, 170, 20, 60000, {
       c: ['tail', 'jq', 'crontab', 'at'],
       e: ['err-net-connection-refused'],
-      t: ['watch-live-logs'],
+      w: ['watch-live-logs'],
       v: ['commandGraph'],
     }),
     node('sms', 'SMS Provider Pool', 'external', 1100, 60, 180, 40000, {

@@ -19,7 +19,7 @@ export const DESIGN_25 = {
     node('client', 'Clients', 'client', 0, 170, 20, 3000000, { c: ['openssl'], v: ['networking'] }),
     node('fw', 'Edge Firewall (nft/iptables)', 'edge', 230, 170, 3, 800000, {
       c: ['iptables', 'ufw', 'firewall-cmd'],
-      t: ['open-and-verify-a-firewall-port'],
+      w: ['open-and-verify-a-firewall-port'],
       v: ['networking'],
     }),
     node('gw', 'API Gateway (JWT verify)', 'gateway', 460, 170, 8, 200000, {
@@ -58,7 +58,7 @@ export const DESIGN_25 = {
     node('egress', 'Egress Gateway (allow-list)', 'gateway', 1380, 170, 12, 100000, {
       c: ['iptables', 'ufw', 'firewall-cmd'],
       e: ['err-net-connection-refused'],
-      t: ['open-and-verify-a-firewall-port'],
+      w: ['open-and-verify-a-firewall-port'],
       v: ['networking'],
     }),
   ],
@@ -298,12 +298,12 @@ export const DESIGN_26 = {
     node('hot', 'Hot Tier (SSD index)', 'db', 1050, 90, 1500, 300000, {
       c: ['grep', 'dmesg'],
       e: ['err-no-space-left-on-device'],
-      t: ['analyze-web-server-logs'],
+      w: ['analyze-web-server-logs'],
       v: ['storageDag'],
     }),
     node('query', 'Query / Search API', 'service', 1260, 40, 30, 40000, {
       c: ['grep', 'awk'],
-      t: ['analyze-web-server-logs'],
+      w: ['analyze-web-server-logs'],
       v: ['storageDag'],
     }),
     node('warm', 'Warm Tier (HDD, gzip)', 'storage', 1260, 200, 120, 150000, {
@@ -312,13 +312,13 @@ export const DESIGN_26 = {
     }),
     node('cold', 'Cold Archive (tar.gz)', 'storage', 1470, 200, 300, 30000, {
       c: ['tar', 'gzip'],
-      t: ['archive-and-rotate-logs'],
+      w: ['archive-and-rotate-logs'],
       v: ['storageDag'],
     }),
     node('rotate', 'Rotation & Compaction Job', 'worker', 1050, 330, 5000, 20000, {
       c: ['tar', 'gzip', 'journalctl'],
       e: ['err-no-space-left-on-device'],
-      t: ['archive-and-rotate-logs'],
+      w: ['archive-and-rotate-logs'],
       v: ['storageDag'],
     }),
   ],

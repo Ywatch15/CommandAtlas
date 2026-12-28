@@ -33,7 +33,7 @@ export const DESIGN_27 = {
     node('cache', 'Layer Cache Mount (BuildKit)', 'cache', 690, 40, 5, 8000, {
       c: ['docker-system-prune', 'docker-build'],
       e: ['err-no-space-left-on-device'],
-      t: ['clean-up-docker-disk-space'],
+      w: ['clean-up-docker-disk-space'],
       v: ['docker'],
     }),
     node('shield', 'Pull-Through Mirror', 'gateway', 690, 170, 300, 5000, {
@@ -63,7 +63,7 @@ export const DESIGN_27 = {
     }),
     node('gc', 'Prune & GC Job', 'worker', 460, 410, 10, 100, {
       c: ['docker-system-prune'],
-      t: ['clean-up-docker-disk-space'],
+      w: ['clean-up-docker-disk-space'],
       v: ['docker'],
     }),
   ],
