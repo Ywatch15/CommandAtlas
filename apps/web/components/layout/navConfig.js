@@ -91,6 +91,12 @@ export const TOOLS_LINKS = [
     description: 'Deconstruct flags, pipes, and destructive options.',
   },
   {
+    label: 'Incident War-Room',
+    href: '/war-room',
+    description: 'Diagnose & fix 6 live-fire SRE terminal incidents offline.',
+    matchPrefixes: ['/war-room'],
+  },
+  {
     label: 'Search',
     href: '/search',
     action: 'open-search',
@@ -179,6 +185,7 @@ export const MOBILE_DRAWER_GROUPS = [
     items: [
       { label: 'Compare', href: '/compare' },
       { label: 'Explain', href: '/explain' },
+      { label: 'War-Room', href: '/war-room' },
       { label: 'Error decoder', href: '/errors' },
       { label: 'Command builder', href: '/build' },
       { label: 'Bookmarks', href: '/bookmarks' },

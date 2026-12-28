@@ -41,11 +41,14 @@ export default function SiteHeader({
           <Link href="/roadmaps" className="cah-nav-link">
             Learn
           </Link>
+          <Link href="/explain" className="cah-nav-link">
+            Explain
+          </Link>
+          <Link href="/war-room" className="cah-nav-link">
+            War-Room
+          </Link>
           <Link href="/build" className="cah-nav-link">
             Tools
-          </Link>
-          <Link href="/sandboxes/pipe-workbench" className="cah-nav-link">
-            Sandboxes
           </Link>
         </nav>
 
@@ -105,11 +108,14 @@ export default function SiteHeader({
             <Link href="/roadmaps" className="cah-mobile-link" onClick={closeMenu}>
               Learn &amp; Roadmaps
             </Link>
+            <Link href="/explain" className="cah-mobile-link" onClick={closeMenu}>
+              Explain Command 2.0
+            </Link>
+            <Link href="/war-room" className="cah-mobile-link" onClick={closeMenu}>
+              Incident War-Room
+            </Link>
             <Link href="/build" className="cah-mobile-link" onClick={closeMenu}>
               Command Builder &amp; Labs
-            </Link>
-            <Link href="/sandboxes/pipe-workbench" className="cah-mobile-link" onClick={closeMenu}>
-              SVG Sandboxes
             </Link>
             <Link href="/errors" className="cah-mobile-link" onClick={closeMenu}>
               Error Decoder (120)
