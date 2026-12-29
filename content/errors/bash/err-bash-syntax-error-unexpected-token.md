@@ -16,7 +16,7 @@ alsoSeenAs:
 - windows line endings cause bash syntax error unexpected token
 commands: [bash, set, source]
 relatedTasks: [how-add-folder-to-path-permanently, how-create-command-alias-in-shell, how-debug-bash-script-line-by-line]
-relatedErrors: [err-bash-unexpected-eof, err-bash-bad-interpreter, err-bash-bad-substitution]
+relatedErrors: [err-bash-unary-operator-expected, err-bash-bad-interpreter, err-bash-bad-substitution]
 status: draft
 ---
 
