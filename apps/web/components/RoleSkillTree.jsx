@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ROLE_SKILL_TREES } from '@/data/roleSkillTrees';
 import './RoleSkillTree.css';
@@ -31,8 +31,10 @@ export default function RoleSkillTree() {
 
   const allNodes = useMemo(() => activeTree.tiers.flatMap((tier) => tier.nodes), [activeTree]);
 
-  const isNodeComplete = (node) =>
-    completedIds.includes(node.id) || (node.labId && solvedLabIds.includes(node.labId));
+  const isNodeComplete = useCallback(
+    (node) => completedIds.includes(node.id) || (node.labId && solvedLabIds.includes(node.labId)),
+    [completedIds, solvedLabIds]
+  );
 
   const toggleNode = (nodeId) => {
     setCompletedIds((prev) => {
@@ -76,7 +78,7 @@ export default function RoleSkillTree() {
       });
     });
     return list;
-  }, [nodePositions, completedIds, solvedLabIds]);
+  }, [nodePositions, isNodeComplete]);
 
   const svgWidth = Math.max(820, 180 + activeTree.tiers.length * 280);
   const maxNodesInTier = Math.max(...activeTree.tiers.map((t) => t.nodes.length), 2);

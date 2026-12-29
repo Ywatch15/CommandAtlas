@@ -266,7 +266,7 @@ export default function Graph({ light, filter, choose, selected }) {
         y: (filter < 2 ? 1 : -1) * (portrait ? 334 : 178) * fit * s,
       });
     }
-  }, [filter, fit, w, h]);
+  }, [filter, fit, w, h, portrait]);
   function move(e) {
     const map = pts.current,
       p = map.get(e.pointerId);

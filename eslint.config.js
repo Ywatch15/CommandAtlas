@@ -81,7 +81,12 @@ export default [
 
   // ── Scripts and server (Node.js CLI & server logging) ────────────────────
   {
-    files: ['scripts/**/*.js', 'apps/server/**/*.js'],
+    files: [
+      'scripts/**/*.{js,mjs,cjs}',
+      'apps/web/scripts/**/*.{js,mjs,cjs}',
+      'apps/web/tests/**/*.{js,mjs,cjs}',
+      'apps/server/**/*.js',
+    ],
     languageOptions: {
       globals: { ...globals.node },
     },

@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Generate PWA Icons for CommandAtlas
  *

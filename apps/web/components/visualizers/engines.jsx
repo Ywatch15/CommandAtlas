@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 export function DecisionTreeEngine({ config, selectedId, onSelect }) {
   const containerRef = useRef(null);
@@ -9,12 +9,15 @@ export function DecisionTreeEngine({ config, selectedId, onSelect }) {
 
   const levels = Array.from(new Set(config.nodes.map((n) => n.level))).sort((a, b) => a - b);
 
-  const pathIds = new Set();
-  let cursor = config.nodes.find((n) => n.id === selectedId);
-  while (cursor) {
-    pathIds.add(cursor.id);
-    cursor = cursor.parentId ? config.nodes.find((n) => n.id === cursor.parentId) : undefined;
-  }
+  const pathIds = useMemo(() => {
+    const ids = new Set();
+    let cursor = config.nodes.find((n) => n.id === selectedId);
+    while (cursor) {
+      ids.add(cursor.id);
+      cursor = cursor.parentId ? config.nodes.find((n) => n.id === cursor.parentId) : undefined;
+    }
+    return ids;
+  }, [config.nodes, selectedId]);
 
   useLayoutEffect(() => {
     const computeEdges = () => {
@@ -59,7 +62,7 @@ export function DecisionTreeEngine({ config, selectedId, onSelect }) {
       ro.disconnect();
       window.removeEventListener('resize', computeEdges);
     };
-  }, [config, selectedId]);
+  }, [config, selectedId, pathIds]);
 
   const parentIdsWithChildren = new Set(config.nodes.map((n) => n.parentId).filter(Boolean));
 
