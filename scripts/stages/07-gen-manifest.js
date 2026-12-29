@@ -1,6 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import crypto from 'crypto';
+import { byteLengthLf, hashLfContent } from '../lib/lfHash.js';
 
 export default async function genManifest(context, _options) {
   const manifestsDir = path.join(context.generatedDir, 'manifests');
@@ -22,8 +22,8 @@ export default async function genManifest(context, _options) {
   if (context.packs) {
     for (const [packId, packData] of context.packs.entries()) {
       const packText = JSON.stringify(packData, null, 2);
-      const checksum = crypto.createHash('sha256').update(packText).digest('hex');
-      const size = Buffer.byteLength(packText, 'utf-8');
+      const checksum = hashLfContent(packText);
+      const size = byteLengthLf(packText);
 
       // Per-pack version: max contentVersion among its records
       let packVersion = 1;
@@ -47,8 +47,8 @@ export default async function genManifest(context, _options) {
   if (context.taskPacks) {
     for (const [packId, taskPackData] of context.taskPacks.entries()) {
       const packText = JSON.stringify(taskPackData, null, 2);
-      const checksum = crypto.createHash('sha256').update(packText).digest('hex');
-      const size = Buffer.byteLength(packText, 'utf-8');
+      const checksum = hashLfContent(packText);
+      const size = byteLengthLf(packText);
 
       let packVersion = 1;
       for (const task of taskPackData.tasks || []) {
@@ -69,8 +69,8 @@ export default async function genManifest(context, _options) {
   if (context.errorPacks) {
     for (const [packId, errorPackData] of context.errorPacks.entries()) {
       const packText = JSON.stringify(errorPackData, null, 2);
-      const checksum = crypto.createHash('sha256').update(packText).digest('hex');
-      const size = Buffer.byteLength(packText, 'utf-8');
+      const checksum = hashLfContent(packText);
+      const size = byteLengthLf(packText);
 
       let packVersion = 1;
       for (const errRec of errorPackData.errors || []) {
@@ -91,8 +91,8 @@ export default async function genManifest(context, _options) {
   if (context.builderPacks) {
     for (const [packId, builderPackData] of context.builderPacks.entries()) {
       const packText = JSON.stringify(builderPackData, null, 2);
-      const checksum = crypto.createHash('sha256').update(packText).digest('hex');
-      const size = Buffer.byteLength(packText, 'utf-8');
+      const checksum = hashLfContent(packText);
+      const size = byteLengthLf(packText);
 
       let packVersion = 1;
       for (const b of builderPackData.builders || []) {
