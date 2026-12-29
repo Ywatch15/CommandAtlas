@@ -46,6 +46,7 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
       LEARN_LINKS.map((i) => i.label),
       [
         'Academy',
+        'System Design',
         'Learning paths',
         'Roadmaps',
         'Workflows',
@@ -54,10 +55,10 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
         'Practice lab',
         'Review deck',
         'Mastery atlas',
-        'Explain',
       ]
     );
     assert.equal(isAnyRouteActive('/academy', LEARN_LINKS), true);
+    assert.equal(isAnyRouteActive('/system-design', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/roadmaps', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/review', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/atlas', LEARN_LINKS), true);
@@ -67,12 +68,22 @@ describe('Desktop Mega-Menu & Navigation Primitives', () => {
     assert.equal(isAnyRouteActive('/visualizers', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/interview-prep/linux', LEARN_LINKS), true);
     assert.equal(isAnyRouteActive('/practice/bash', LEARN_LINKS), true);
-    assert.equal(isAnyRouteActive('/explain', LEARN_LINKS), true);
 
     assert.deepEqual(
       TOOLS_LINKS.map((i) => i.label),
-      ['Compare', 'Search', 'Error decoder', 'Command builder', 'Bookmarks', 'Notes']
+      [
+        'Compare',
+        'Explain',
+        'Incident War-Room',
+        'Search',
+        'Error decoder',
+        'Command builder',
+        'Bookmarks',
+        'Notes',
+      ]
     );
+    assert.equal(isAnyRouteActive('/explain', TOOLS_LINKS), true);
+    assert.equal(isAnyRouteActive('/war-room', TOOLS_LINKS), true);
     assert.equal(isAnyRouteActive('/compare', TOOLS_LINKS), true);
     assert.equal(isAnyRouteActive('/build', TOOLS_LINKS), true);
     assert.equal(isAnyRouteActive('/build/grep', TOOLS_LINKS), true);

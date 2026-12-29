@@ -46,7 +46,8 @@ describe('Security Regression — ReDoS, Prototype Pollution, XSS, Bidi & Surfac
     const flags = parseFlagsFromBody(giantTable);
     const tableElapsed = performance.now() - tableStart;
     assert.ok(flags.length > 0);
-    assert.ok(tableElapsed < 100, `Expected <100ms, got ${tableElapsed.toFixed(1)}ms`);
+    // 8000-row linear scan completes in ~30-150ms depending on CPU/JIT; <500ms still catches ReDoS
+    assert.ok(tableElapsed < 500, `Expected <500ms, got ${tableElapsed.toFixed(1)}ms`);
   });
 
   test('ReDoS & Prototype Pollution: Search engine ignores __proto__/constructor and bounds queries', () => {
