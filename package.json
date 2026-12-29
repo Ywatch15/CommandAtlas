@@ -26,12 +26,16 @@
     "test:content": "node --test scripts/tests/link-graph.test.js",
     "test:security": "node --test tests/security/*.test.js",
     "test:smoke": "node apps/web/tests/e2e-smoke.mjs",
-    "lint": "eslint . --ext .js,.jsx",
-    "lint:fix": "eslint . --ext .js,.jsx --fix",
+    "lint": "eslint . --ext .js,.jsx,.mjs,.cjs --max-warnings 0",
+    "lint:fix": "eslint . --ext .js,.jsx,.mjs,.cjs --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run lint && npm run format:check && npm test && npm run test:security && npm run build:web",
-    "prepare": "husky || true"
+    "fix": "npm run format && npm run lint:fix",
+    "doctor": "node scripts/doctor.mjs",
+    "ci:local": "node scripts/ci-local.mjs",
+    "verify:fast": "npm run format:check && npm run lint && npm test && npm run test:security",
+    "verify": "npm run verify:fast && npm run build-content -- --strict && npm run build --workspace=apps/web",
+    "prepare": "node scripts/setup-hooks.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.7.0",
