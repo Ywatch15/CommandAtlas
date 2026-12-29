@@ -1,4 +1,4 @@
-# Prettier ignore — never reformat build artifacts, generated output, or lock files
+# Prettier ignore — never reformat build artifacts, generated output, coverage, or content prose
 generated/
 .next/
 apps/web/.next/
@@ -7,6 +7,13 @@ apps/web/public/packs/
 apps/web/public/search-index/
 apps/web/public/manifests/
 apps/web/public/atlas.json
+apps/web/public/academy.json
+apps/web/public/coverage.json
+apps/web/public/coverage.md
+apps/web/public/visuals/
+coverage/
+playwright-report/
+test-results/
 node_modules/
 **/node_modules/
 content/**

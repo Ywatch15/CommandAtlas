@@ -28,13 +28,21 @@
   min-height: 100vh;
   background: var(--sdp-bg);
   color: var(--sdp-text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
   font-size: 13px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
-.sdp-root[data-theme="light"] {
+.sdp-root[data-theme='light'] {
   --sdp-bg: #f6f7f4;
   --sdp-panel: #ffffff;
   --sdp-panel-2: #f1f4ea;
@@ -206,7 +214,9 @@
   background: var(--sdp-panel);
   font-size: 12px;
   font-weight: 500;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .sdp-pill:hover {
   border-color: var(--sdp-line-strong);
@@ -292,7 +302,11 @@
   background: var(--sdp-panel-2);
   font-size: 12px;
   line-height: 1.2;
-  transition: border-color 0.15s, color 0.15s, background 0.15s, opacity 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s,
+    opacity 0.15s;
 }
 .sdp-btn:hover:not(:disabled) {
   border-color: var(--sdp-line-strong);
@@ -498,7 +512,9 @@
   fill: var(--sdp-node);
   stroke: var(--sdp-line-strong);
   stroke-width: 1.2;
-  transition: stroke 0.15s, fill 0.15s;
+  transition:
+    stroke 0.15s,
+    fill 0.15s;
 }
 .sdp-node:hover .sdp-node-box {
   stroke: var(--sdp-accent);
@@ -578,9 +594,9 @@
 .sdp-node--failed .sdp-node-bar {
   fill: var(--sdp-bad);
 }
-.sdp-root[data-lite="1"] .sdp-node-box,
-.sdp-root[data-lite="1"] .sdp-btn,
-.sdp-root[data-lite="1"] .sdp-pill {
+.sdp-root[data-lite='1'] .sdp-node-box,
+.sdp-root[data-lite='1'] .sdp-btn,
+.sdp-root[data-lite='1'] .sdp-pill {
   transition: none;
   filter: none !important;
 }
@@ -629,7 +645,9 @@
   width: 100%;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--sdp-accent), var(--sdp-accent)) 0 / var(--fill, 40%) 100% no-repeat, var(--sdp-line);
+  background:
+    linear-gradient(90deg, var(--sdp-accent), var(--sdp-accent)) 0 / var(--fill, 40%) 100% no-repeat,
+    var(--sdp-line);
   margin: 10px 0 6px;
 }
 .sdp-range::-webkit-slider-thumb {
@@ -845,7 +863,7 @@
   padding-left: 14px;
 }
 .sdp-bullets li::before {
-  content: "›";
+  content: '›';
   position: absolute;
   left: 2px;
   color: var(--sdp-accent);

@@ -43,7 +43,13 @@
   min-height: 100vh;
   background: var(--sdp-bg);
   color: var(--sdp-text);
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: 14px;
   line-height: 1.5;
   overflow-x: clip;
@@ -191,7 +197,9 @@
   white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .sdp-bpchip:hover {
   border-color: var(--sdp-lime);
@@ -268,7 +276,10 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 .sdp-btn:hover:not(:disabled) {
   border-color: var(--sdp-lime);
@@ -414,7 +425,9 @@
   background-image: radial-gradient(circle, var(--sdp-dot) 1.2px, transparent 1.7px);
 }
 .sdp-canvas--grid {
-  background-image: linear-gradient(var(--sdp-dot) 1px, transparent 1px), linear-gradient(90deg, var(--sdp-dot) 1px, transparent 1px);
+  background-image:
+    linear-gradient(var(--sdp-dot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sdp-dot) 1px, transparent 1px);
 }
 .sdp-canvas--none {
   background-image: none;
@@ -631,7 +644,9 @@
   outline-offset: 2px;
 }
 .sdp-fx .sdp-node.is-selected {
-  box-shadow: 0 0 0 4px var(--sdp-lime-dim), 0 0 24px var(--sdp-lime-dim);
+  box-shadow:
+    0 0 0 4px var(--sdp-lime-dim),
+    0 0 24px var(--sdp-lime-dim);
 }
 .sdp-node.is-connect {
   outline: 2px dashed var(--sdp-lime);
@@ -1479,7 +1494,9 @@ a.sdp-fail:hover {
   font-weight: 700;
   opacity: 0;
   transform: translate(-50%, 12px);
-  transition: opacity 0.2s, transform 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
   pointer-events: none;
 }
 .sdp-toast.is-on {

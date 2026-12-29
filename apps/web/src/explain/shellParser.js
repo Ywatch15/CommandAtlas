@@ -1611,13 +1611,11 @@ function buildFlow(ctx) {
     if (s.background) notes.push('background');
     return { stageId: s.id, num: s.num, label: lbl, sub: notes.join(' · '), kind: s.kind };
   });
-  const edges = top
-    .slice(1)
-    .map((s) => ({
-      to: s.id,
-      ...(FLOW_EDGE[s.connector] || FLOW_EDGE[';']),
-      op: s.connector || ';',
-    }));
+  const edges = top.slice(1).map((s) => ({
+    to: s.id,
+    ...(FLOW_EDGE[s.connector] || FLOW_EDGE[';']),
+    op: s.connector || ';',
+  }));
   const first = top[0].io.stdin;
   const lastS = top[top.length - 1];
   const errLabel = `${lastS.io.stderr.label}${lastS.io.stderr.dup ? ' (2>&1)' : ''}`;
