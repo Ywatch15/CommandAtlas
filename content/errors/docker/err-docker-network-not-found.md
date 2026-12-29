@@ -14,7 +14,7 @@ alsoSeenAs:
 - container fails to start after docker network prune
 - docker start fails because old network was removed
 commands: [docker-network, docker-run, docker-compose, docker-inspect]
-relatedTasks: []
+relatedTasks: [how-connect-running-container-to-network, how-create-custom-bridge-network, how-debug-container-dns-and-networking]
 relatedErrors: [err-docker-daemon-not-running, err-docker-container-not-running]
 status: draft
 ---

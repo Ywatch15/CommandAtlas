@@ -14,7 +14,7 @@ alsoSeenAs:
 - ssh refuses to connect after server rebuild
 - ci pipeline ssh host key verification failed
 commands: [ssh, ssh-keygen]
-relatedTasks: []
+relatedTasks: [how-fix-ssh-host-key-changed-warning, how-generate-and-copy-ssh-key, how-connect-through-jump-host-bastion-ssh]
 relatedErrors: [err-ssh-remote-host-identification-has-changed, err-ssh-permission-denied-publickey]
 status: draft
 ---

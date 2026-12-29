@@ -15,7 +15,7 @@ alsoSeenAs:
 - cd path inside bash script fails
 - wsl or linux cd case sensitive directory not found
 commands: [cd, pwd, bash]
-relatedTasks: []
+relatedTasks: [how-check-current-directory-and-move]
 relatedErrors: [err-bash-ambiguous-redirect, err-bash-bad-interpreter]
 status: draft
 ---

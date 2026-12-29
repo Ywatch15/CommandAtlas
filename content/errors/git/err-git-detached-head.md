@@ -16,7 +16,7 @@ alsoSeenAs:
 - how to exit detached head without losing commits
 - git checkout tag put me in detached head
 commands: [git-switch, git-checkout, git-branch, git-status, git-log, git-reflog]
-relatedTasks: []
+relatedTasks: [how-create-and-switch-branch, how-delete-local-branch, how-fix-detached-head]
 relatedErrors: [err-git-no-upstream-branch, err-git-failed-to-push-some-refs]
 status: draft
 ---

@@ -14,7 +14,7 @@ alsoSeenAs:
 - mount nfs wrong fs type missing helper program
 - ext4 bad superblock cannot mount partition
 commands: [mount, lsblk, blkid, fsck, mkfs]
-relatedTasks: []
+relatedTasks: [how-create-filesystem-on-partition, how-check-and-repair-ext4-filesystem, how-check-filesystem-type-of-device]
 relatedErrors: [err-fs-read-only-file-system, err-fs-device-or-resource-busy]
 status: draft
 ---

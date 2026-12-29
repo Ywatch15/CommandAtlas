@@ -13,7 +13,7 @@ alsoSeenAs:
 - sent http request to https port empty reply
 - backend server closed connection without sending headers
 commands: [curl, nc, tcpdump, ss]
-relatedTasks: []
+relatedTasks: [how-test-if-specific-tcp-port-is-open, how-test-network-and-port-connectivity, how-capture-live-network-packets-on-port]
 relatedErrors: [err-net-reset-by-peer, err-net-connection-refused, err-net-connection-timed-out]
 status: draft
 ---

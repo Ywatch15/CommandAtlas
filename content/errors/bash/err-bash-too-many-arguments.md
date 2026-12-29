@@ -14,7 +14,7 @@ alsoSeenAs:
 - bash wildcard inside if -f causes too many arguments
 - test command too many arguments
 commands: [bash, set, shopt]
-relatedTasks: []
+relatedTasks: [how-debug-bash-script-line-by-line, how-make-bash-script-stop-on-error]
 relatedErrors: [err-bash-unary-operator-expected, err-bash-ambiguous-redirect, err-bash-syntax-error-unexpected-token]
 status: draft
 ---

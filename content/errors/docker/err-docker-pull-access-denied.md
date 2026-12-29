@@ -14,7 +14,7 @@ alsoSeenAs:
 - docker login required pull access denied
 - ghcr or ecr pull access denied
 commands: [docker-pull, docker-run, docker-login, docker-images]
-relatedTasks: []
+relatedTasks: [how-create-image-from-modified-container, how-limit-container-memory-and-cpu, how-remove-dangling-none-images]
 relatedErrors: [err-docker-manifest-unknown, err-docker-pull-rate-limit, err-docker-invalid-reference-format]
 status: draft
 ---

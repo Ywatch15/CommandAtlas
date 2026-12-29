@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot copy ssh key no identities
 - ssh-copy-id error before password prompt
 commands: [ssh-copy-id, ssh-keygen]
-relatedTasks: []
+relatedTasks: [how-generate-and-copy-ssh-key, how-fix-ssh-host-key-changed-warning, how-generate-ssh-key-pair]
 relatedErrors: [err-ssh-identity-file-not-accessible, err-ssh-permission-denied-publickey, err-ssh-add-could-not-open-agent]
 status: draft
 ---

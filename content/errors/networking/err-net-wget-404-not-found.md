@@ -14,7 +14,7 @@ alsoSeenAs:
 - curl or wget release url 404 not found
 - broken url or moved file in wget script
 commands: [wget, curl, dig]
-relatedTasks: []
+relatedTasks: [how-download-file-from-url, how-check-local-and-public-ip-address, how-check-ssl-certificate-expiry]
 relatedErrors: [err-net-could-not-resolve-host, err-net-connection-refused, err-net-ssl-certificate-problem]
 status: draft
 ---

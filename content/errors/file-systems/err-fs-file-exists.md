@@ -15,7 +15,7 @@ alsoSeenAs:
 - mkdir fails in bash script when directory already exists
 - ln -s failed to create symbolic link file exists
 commands: [mkdir, ls, rm]
-relatedTasks: []
+relatedTasks: [how-create-nested-folders, how-create-symbolic-link, how-delete-files-and-folders-safely]
 relatedErrors: [err-fs-directory-not-empty, err-fs-cannot-stat-not-a-directory]
 status: draft
 ---

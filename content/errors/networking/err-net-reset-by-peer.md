@@ -15,7 +15,7 @@ alsoSeenAs:
 - proxy or firewall resets https connection
 - api drops request with connection reset by peer
 commands: [curl, nc, tcpdump, iptables]
-relatedTasks: []
+relatedTasks: [how-test-if-specific-tcp-port-is-open, how-test-network-and-port-connectivity, how-capture-live-network-packets-on-port]
 relatedErrors: [err-net-empty-reply-from-server, err-net-connection-refused, err-net-connection-timed-out]
 status: draft
 ---

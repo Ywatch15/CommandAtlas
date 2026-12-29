@@ -16,7 +16,7 @@ alsoSeenAs:
 - created relative ln -s symlink in wrong directory
 - docker or nginx too many levels of symbolic links
 commands: [ls, find, rm]
-relatedTasks: []
+relatedTasks: [how-find-and-delete-old-logs-safely, how-create-symbolic-link, how-delete-files-and-folders-safely]
 relatedErrors: [err-fs-no-such-file-or-directory, err-fs-cannot-stat-not-a-directory]
 status: draft
 ---

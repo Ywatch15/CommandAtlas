@@ -13,7 +13,7 @@ alsoSeenAs:
 - git commit -m message failed with pathspec did not match
 - cannot checkout remote branch pathspec error
 commands: [git-checkout, git-switch, git-add, git-restore, git-branch, git-fetch]
-relatedTasks: []
+relatedTasks: [how-switch-to-existing-branch, how-create-and-switch-branch, how-delete-local-branch]
 relatedErrors: [err-git-src-refspec-does-not-match, err-git-detached-head]
 status: draft
 ---

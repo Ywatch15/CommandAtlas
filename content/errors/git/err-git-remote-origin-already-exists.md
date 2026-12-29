@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot add github origin because it already exists
 - replace existing git remote origin
 commands: [git-remote, git-fetch, git-push]
-relatedTasks: []
+relatedTasks: [how-check-or-change-remote-url, how-connect-local-repo-to-remote, how-delete-remote-branch]
 relatedErrors: [err-git-repository-not-found, err-git-failed-to-push-some-refs]
 status: draft
 ---

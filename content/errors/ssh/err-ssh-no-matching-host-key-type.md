@@ -13,7 +13,7 @@ alsoSeenAs:
 - cannot ssh to old server or git host after upgrading openssh
 - ubuntu 22.04 or macos refuses ssh-rsa host key
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-no-matching-key-exchange-method, err-ssh-no-matching-cipher, err-ssh-host-key-verification-failed]
 status: draft
 ---

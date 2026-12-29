@@ -17,7 +17,7 @@ alsoSeenAs:
 - how to fix git conflict markers <<<<<<< ======= >>>>>>>
 - git rebase stopped because of conflict
 commands: [git-merge, git-status, git-diff, git-add, git-commit, git-rebase]
-relatedTasks: []
+relatedTasks: [how-continue-or-abort-stuck-rebase, how-stage-parts-of-a-file, how-fix-last-commit-message-or-forgotten-file]
 relatedErrors: [err-git-divergent-branches, err-git-failed-to-push-some-refs, err-git-local-changes-overwritten-by-merge]
 status: draft
 ---

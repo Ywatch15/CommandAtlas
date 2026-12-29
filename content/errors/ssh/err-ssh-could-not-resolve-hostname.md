@@ -16,7 +16,7 @@ alsoSeenAs:
 - ssh config alias not working
 - ssh temporary failure in name resolution
 commands: [ssh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-could-not-resolve-hostname-windows, err-ssh-connection-timed-out, err-ssh-no-route-to-host]
 status: draft
 ---

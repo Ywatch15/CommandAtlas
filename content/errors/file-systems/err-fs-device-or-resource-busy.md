@@ -15,7 +15,7 @@ alsoSeenAs:
 - cannot format partition device or resource busy
 - lvm or raid holding block device busy
 commands: [mount, umount, lsof, lsblk, blkid]
-relatedTasks: []
+relatedTasks: [how-list-disks-and-mount-usb-drive, how-check-and-repair-ext4-filesystem, how-check-filesystem-type-of-device]
 relatedErrors: [err-fs-target-is-busy, err-fs-wrong-fs-type-bad-superblock, err-fs-read-only-file-system]
 status: draft
 ---

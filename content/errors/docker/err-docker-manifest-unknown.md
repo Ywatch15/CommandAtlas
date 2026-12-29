@@ -14,7 +14,7 @@ alsoSeenAs:
 - image tag does not exist in docker hub
 - docker latest tag manifest unknown
 commands: [docker-pull, docker-run, docker-build, docker-images]
-relatedTasks: []
+relatedTasks: [how-clean-up-buildx-builder-cache, how-create-image-from-modified-container, how-inspect-image-layers-and-size]
 relatedErrors: [err-docker-pull-access-denied, err-docker-exec-format-error, err-docker-invalid-reference-format]
 status: draft
 ---

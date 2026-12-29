@@ -15,7 +15,7 @@ alsoSeenAs:
 - docker chown invalid user
 - chown user group syntax error
 commands: [chown, chgrp, chmod]
-relatedTasks: []
+relatedTasks: [how-allow-group-collaborate-in-shared-folder, how-change-only-group-ownership, how-copy-permissions-from-another-file]
 relatedErrors: [err-perm-operation-not-permitted, err-perm-chmod-cannot-access]
 status: draft
 ---

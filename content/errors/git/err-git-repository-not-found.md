@@ -14,7 +14,7 @@ alsoSeenAs:
 - private repo not found on git push
 - wrong github account logged in repository not found
 commands: [git-clone, git-remote, git-push, git-fetch]
-relatedTasks: []
+relatedTasks: [how-check-or-change-remote-url, how-connect-local-repo-to-remote, how-delete-remote-branch]
 relatedErrors: [err-git-remote-origin-already-exists, err-git-failed-to-push-some-refs]
 status: draft
 ---

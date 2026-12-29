@@ -14,7 +14,7 @@ alsoSeenAs:
 - how to add user to sudoers safely with visudo
 - sudo permission denied not in sudoers file
 commands: [visudo, chmod, chown]
-relatedTasks: []
+relatedTasks: [how-copy-permissions-from-another-file, how-allow-group-collaborate-in-shared-folder, how-change-file-owner-and-group]
 relatedErrors: [err-perm-operation-not-permitted, err-permission-denied]
 status: draft
 ---

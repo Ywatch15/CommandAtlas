@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot bind local port for ssh tunnel
 - port conflict on ssh tunnel
 commands: [ssh, autossh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-channel-open-failed-administratively-prohibited]
 status: draft
 ---

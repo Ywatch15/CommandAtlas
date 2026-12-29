@@ -13,7 +13,7 @@ alsoSeenAs:
 - first git push failed after git init
 - pushing newly initialized repository fails with src refspec
 commands: [git-push, git-commit, git-branch, git-status]
-relatedTasks: []
+relatedTasks: [how-rename-local-branch, how-connect-local-repo-to-remote, how-create-and-switch-branch]
 relatedErrors: [err-git-no-upstream-branch, err-git-failed-to-push-some-refs, err-git-author-identity-unknown]
 status: draft
 ---

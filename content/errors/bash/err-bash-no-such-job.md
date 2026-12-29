@@ -17,7 +17,7 @@ alsoSeenAs:
 - bash bg no such job
 - suspended vim or command disappeared from jobs
 commands: [jobs, fg, bg, bash]
-relatedTasks: []
+relatedTasks: [how-pause-and-background-running-command]
 relatedErrors: [err-command-not-found]
 status: draft
 ---

@@ -15,7 +15,7 @@ alsoSeenAs:
 - firewall dropping packets connection timed out
 - aws security group blocking port connection timed out
 commands: [curl, ping, traceroute, mtr, nc, ufw, firewall-cmd]
-relatedTasks: []
+relatedTasks: [how-test-network-and-port-connectivity, how-test-if-specific-tcp-port-is-open, how-check-and-allow-ports-in-firewall]
 relatedErrors: [err-net-connection-refused, err-net-no-route-to-host, err-net-network-is-unreachable]
 status: draft
 ---

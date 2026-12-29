@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot delete directory with rm command
 - difference between rm and rmdir
 commands: [rm, rmdir, ls]
-relatedTasks: []
+relatedTasks: [how-create-symbolic-link, how-delete-files-and-folders-safely, how-find-and-delete-old-logs-safely]
 relatedErrors: [err-fs-directory-not-empty, err-fs-cannot-stat-not-a-directory]
 status: draft
 ---

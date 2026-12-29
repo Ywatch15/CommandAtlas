@@ -14,7 +14,7 @@ alsoSeenAs:
 - ssh-add fails in powershell
 - cannot connect to ssh-agent named pipe
 commands: [ssh-add, ssh-agent]
-relatedTasks: []
+relatedTasks: [how-stop-typing-ssh-key-passphrase-every-time]
 relatedErrors: [err-ssh-add-could-not-open-agent, err-ssh-permission-denied-publickey]
 status: draft
 ---

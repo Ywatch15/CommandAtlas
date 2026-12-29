@@ -14,7 +14,7 @@ alsoSeenAs:
 - scp read error permission denied
 - cannot save file with scp
 commands: [scp, ssh]
-relatedTasks: []
+relatedTasks: [how-copy-files-between-servers, how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh]
 relatedErrors: [err-scp-not-a-regular-file, err-scp-no-such-file-or-directory, err-ssh-permission-denied-publickey]
 status: draft
 ---

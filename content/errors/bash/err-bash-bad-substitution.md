@@ -15,7 +15,7 @@ alsoSeenAs:
 - bash lowercase ${var,,} bad substitution on macos
 - github actions or makefile bad substitution error
 commands: [bash, type, which, source, set]
-relatedTasks: []
+relatedTasks: [how-find-which-binary-runs, how-add-folder-to-path-permanently, how-create-command-alias-in-shell]
 relatedErrors: [err-bash-syntax-error-unexpected-token, err-bash-unbound-variable, err-bash-bad-interpreter]
 status: draft
 ---

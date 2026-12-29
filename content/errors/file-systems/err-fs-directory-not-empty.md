@@ -15,7 +15,7 @@ alsoSeenAs:
 - rm -rf directory not empty nfs or macos ds_store
 - directory looks empty in ls but rmdir says not empty
 commands: [rmdir, ls, rm, find]
-relatedTasks: []
+relatedTasks: [how-find-and-delete-old-logs-safely, how-create-symbolic-link, how-delete-files-and-folders-safely]
 relatedErrors: [err-fs-cannot-remove-is-a-directory, err-fs-no-such-file-or-directory]
 status: draft
 ---

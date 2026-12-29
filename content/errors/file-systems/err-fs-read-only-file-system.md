@@ -17,7 +17,7 @@ alsoSeenAs:
 - external drive or usb mounted read-only
 - macos read-only file system
 commands: [mount, lsblk, fsck, df]
-relatedTasks: []
+relatedTasks: [how-check-mounted-filesystems, how-list-disks-and-mount-usb-drive, how-check-and-repair-ext4-filesystem]
 relatedErrors: [err-fs-wrong-fs-type-bad-superblock, err-fs-target-is-busy, err-fs-device-or-resource-busy]
 status: draft
 ---

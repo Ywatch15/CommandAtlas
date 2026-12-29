@@ -13,7 +13,7 @@ alsoSeenAs:
 - cannot ssh into server no route to host
 - firewalld blocking ssh no route to host
 commands: [ssh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-connection-refused, err-ssh-connection-timed-out, err-ssh-could-not-resolve-hostname]
 status: draft
 ---

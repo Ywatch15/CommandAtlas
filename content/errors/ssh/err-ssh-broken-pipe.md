@@ -16,7 +16,7 @@ alsoSeenAs:
 - ssh broken pipe on wifi or vpn
 - ssh tunnel dies with broken pipe
 commands: [ssh, autossh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-connection-closed-by-remote-host, err-ssh-connection-timed-out, err-ssh-kex-connection-reset-by-peer]
 status: draft
 ---

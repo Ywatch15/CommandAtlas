@@ -14,7 +14,7 @@ alsoSeenAs:
 - scp fifo or socket error
 - scp recursive flag missing
 commands: [scp]
-relatedTasks: []
+relatedTasks: [how-copy-files-between-servers, how-copy-files-over-ssh, how-copy-files-over-ssh-with-scp]
 relatedErrors: [err-scp-no-such-file-or-directory, err-scp-permission-denied]
 status: draft
 ---

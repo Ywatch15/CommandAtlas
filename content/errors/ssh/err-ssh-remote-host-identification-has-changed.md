@@ -16,7 +16,7 @@ alsoSeenAs:
 - offending ed25519 or rsa key in known_hosts
 - ssh fails after server IP was reused
 commands: [ssh, ssh-keygen]
-relatedTasks: []
+relatedTasks: [how-fix-ssh-host-key-changed-warning, how-generate-and-copy-ssh-key, how-connect-through-jump-host-bastion-ssh]
 relatedErrors: [err-ssh-host-key-verification-failed, err-ssh-permission-denied-publickey]
 status: draft
 ---

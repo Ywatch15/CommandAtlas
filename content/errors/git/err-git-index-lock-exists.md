@@ -14,7 +14,7 @@ alsoSeenAs:
 - git add or git commit stuck on index.lock
 - vscode or terminal crashed leaving git locked
 commands: [git-status, git-add, git-commit]
-relatedTasks: []
+relatedTasks: [how-fix-last-commit-message-or-forgotten-file, how-stage-parts-of-a-file, how-untrack-committed-secret-file]
 relatedErrors: [err-git-not-a-git-repository, err-git-detected-dubious-ownership]
 status: draft
 ---

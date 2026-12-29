@@ -15,7 +15,7 @@ alsoSeenAs:
 - docker rmi unable to remove repository reference
 - image is being used by running container cannot be forced
 commands: [docker-rmi, docker-ps, docker-stop, docker-rm, docker-images]
-relatedTasks: []
+relatedTasks: [how-stop-and-remove-container, how-check-container-port-mappings, how-check-docker-version-and-daemon-info]
 relatedErrors: [err-docker-no-space-left-on-device, err-docker-container-name-already-in-use, err-docker-volume-in-use]
 status: draft
 ---

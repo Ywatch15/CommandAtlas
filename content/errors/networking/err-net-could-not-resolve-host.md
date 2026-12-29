@@ -14,7 +14,7 @@ alsoSeenAs:
 - docker or script curl could not resolve host
 - typo or dns failure in curl request
 commands: [curl, dig, nslookup, host, ping, nmcli]
-relatedTasks: []
+relatedTasks: [how-lookup-dns-records, how-lookup-dns-records-for-domain, how-test-network-and-port-connectivity]
 relatedErrors: [err-net-temporary-failure-in-name-resolution, err-net-dns-nxdomain]
 status: draft
 ---

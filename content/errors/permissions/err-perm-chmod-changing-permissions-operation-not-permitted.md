@@ -14,7 +14,7 @@ alsoSeenAs:
 - chmod operation not permitted even with sudo
 - docker or wsl chmod operation not permitted
 commands: [chmod, chown, lsattr, chattr]
-relatedTasks: []
+relatedTasks: [how-copy-permissions-from-another-file, how-make-file-read-only, how-make-file-writable-again]
 relatedErrors: [err-perm-operation-not-permitted, err-perm-cannot-delete-immutable, err-perm-chown-invalid-user]
 status: draft
 ---

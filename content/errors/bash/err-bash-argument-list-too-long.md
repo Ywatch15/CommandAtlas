@@ -16,7 +16,7 @@ alsoSeenAs:
 - mv or cp argument list too long
 - grep argument list too long on large directory
 commands: [bash, shopt, exec]
-relatedTasks: []
+relatedTasks: [how-add-folder-to-path-permanently, how-chain-commands-only-if-previous-succeeds]
 relatedErrors: [err-bash-too-many-arguments, err-bash-ambiguous-redirect]
 status: draft
 ---

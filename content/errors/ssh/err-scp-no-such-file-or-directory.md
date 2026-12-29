@@ -14,7 +14,7 @@ alsoSeenAs:
 - scp path typo error
 - cannot find file to scp
 commands: [scp, ssh]
-relatedTasks: []
+relatedTasks: [how-copy-files-between-servers, how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh]
 relatedErrors: [err-scp-not-a-regular-file, err-scp-permission-denied, err-ssh-identity-file-not-accessible]
 status: draft
 ---

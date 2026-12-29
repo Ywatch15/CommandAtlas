@@ -17,7 +17,7 @@ alsoSeenAs:
 - broken symlink reports no such file or directory
 - relative path fails no such file or directory
 commands: [ls, find, locate, tree]
-relatedTasks: []
+relatedTasks: [how-find-and-delete-old-logs-safely, how-find-duplicate-files-by-hash, how-find-files-by-age-mtime-ctime]
 relatedErrors: [err-fs-cannot-stat-not-a-directory, err-fs-too-many-levels-of-symbolic-links]
 status: draft
 ---

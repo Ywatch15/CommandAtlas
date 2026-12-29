@@ -15,7 +15,7 @@ alsoSeenAs:
 - ssh closed immediately by server
 - ssh login grace time expired connection closed
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-kex-connection-reset-by-peer, err-ssh-too-many-authentication-failures, err-ssh-broken-pipe]
 status: draft
 ---

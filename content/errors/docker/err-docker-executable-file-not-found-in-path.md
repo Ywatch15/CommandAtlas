@@ -15,7 +15,7 @@ alsoSeenAs:
 - docker run oci runtime create failed executable file not found
 - distroless container has no sh or bash
 commands: [docker-run, docker-exec, docker-build, docker-inspect]
-relatedTasks: []
+relatedTasks: [how-build-multi-platform-image-arm-amd64, how-check-container-processes-from-host, how-debug-container-dns-and-networking]
 relatedErrors: [err-docker-exec-format-error, err-docker-container-not-running]
 status: draft
 ---

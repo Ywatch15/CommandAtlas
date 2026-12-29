@@ -15,7 +15,7 @@ alsoSeenAs:
 - corporate proxy ssl certificate problem
 - missing intermediate certificate chain https error
 commands: [curl, openssl, wget]
-relatedTasks: []
+relatedTasks: [how-download-file-from-url, how-check-local-and-public-ip-address, how-check-ssl-certificate-expiry]
 relatedErrors: [err-net-ssl-cert-name-mismatch, err-net-connection-refused]
 status: draft
 ---

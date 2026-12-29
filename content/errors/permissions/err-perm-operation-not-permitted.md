@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot chmod or chown file operation not permitted
 - immutable flag causes operation not permitted
 commands: [chmod, chown, lsattr, chattr, chflags]
-relatedTasks: []
+relatedTasks: [how-copy-permissions-from-another-file, how-make-file-read-only, how-make-file-writable-again]
 relatedErrors: [err-perm-chmod-changing-permissions-operation-not-permitted, err-perm-cannot-delete-immutable, err-permission-denied]
 status: draft
 ---

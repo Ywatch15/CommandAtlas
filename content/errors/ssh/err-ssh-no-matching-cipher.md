@@ -13,7 +13,7 @@ alsoSeenAs:
 - ssh cipher mismatch with legacy server
 - ssh fails with aes256-cbc not supported
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-no-matching-key-exchange-method, err-ssh-no-matching-host-key-type]
 status: draft
 ---

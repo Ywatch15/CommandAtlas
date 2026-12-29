@@ -14,7 +14,7 @@ alsoSeenAs:
 - git pull says there is no tracking information for the current branch
 - cannot push newly created local branch
 commands: [git-push, git-branch, git-status, git-config]
-relatedTasks: []
+relatedTasks: [how-rename-local-branch, how-connect-local-repo-to-remote, how-create-and-switch-branch]
 relatedErrors: [err-git-failed-to-push-some-refs, err-git-src-refspec-does-not-match, err-git-detached-head]
 status: draft
 ---

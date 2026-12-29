@@ -14,7 +14,7 @@ alsoSeenAs:
 - chmod wildcard matches nothing error
 - chmod folder with spaces fails
 commands: [chmod, chown, umask]
-relatedTasks: []
+relatedTasks: [how-copy-permissions-from-another-file, how-allow-group-collaborate-in-shared-folder, how-change-file-owner-and-group]
 relatedErrors: [err-fs-no-such-file-or-directory, err-perm-operation-not-permitted, err-perm-chmod-changing-permissions-operation-not-permitted]
 status: draft
 ---

@@ -13,7 +13,7 @@ alsoSeenAs:
 - ssh alias in windows .ssh config not found
 - ssh fails to find hostname in cmd or powershell
 commands: [ssh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-could-not-resolve-hostname, err-ssh-connection-timed-out, err-ssh-no-route-to-host]
 status: draft
 ---

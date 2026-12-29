@@ -15,7 +15,7 @@ alsoSeenAs:
 - cannot change windows folder permissions access denied
 - takeown needed before icacls on windows
 commands: [icacls, takeown, get-acl, set-acl]
-relatedTasks: []
+relatedTasks: [how-change-owner-and-group-recursively, how-check-and-change-umask]
 relatedErrors: [err-perm-operation-not-permitted, err-permission-denied]
 status: draft
 ---

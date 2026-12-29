@@ -15,7 +15,7 @@ alsoSeenAs:
 - ssh port 22 timed out
 - cannot ssh into server nothing happens
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-connection-refused, err-ssh-no-route-to-host, err-ssh-broken-pipe]
 status: draft
 ---

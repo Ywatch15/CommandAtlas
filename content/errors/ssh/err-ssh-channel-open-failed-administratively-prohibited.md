@@ -14,7 +14,7 @@ alsoSeenAs:
 - ssh tunnel denied by sshd
 - administratively prohibited open failed
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-bind-address-already-in-use, err-ssh-connection-refused]
 status: draft
 ---

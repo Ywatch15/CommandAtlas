@@ -15,7 +15,7 @@ alsoSeenAs:
 - fail2ban or firewall resetting ssh connection
 - ssh works sometimes then resets connection
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-connection-closed-by-remote-host, err-ssh-connection-refused, err-ssh-broken-pipe]
 status: draft
 ---

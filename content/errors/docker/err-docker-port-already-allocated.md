@@ -15,7 +15,7 @@ alsoSeenAs:
 - docker error starting userland proxy address already in use
 - cannot start container because port 3000 or 5432 is busy
 commands: [docker-run, docker-compose, docker-ps, docker-stop]
-relatedTasks: []
+relatedTasks: [how-check-container-port-mappings, how-check-docker-version-and-daemon-info, how-debug-distroless-or-minimal-container]
 relatedErrors: [err-docker-container-name-already-in-use, err-docker-daemon-not-running]
 status: draft
 ---

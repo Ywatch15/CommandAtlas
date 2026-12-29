@@ -13,7 +13,7 @@ alsoSeenAs:
 - setfacl fails on nfs exfat ntfs or docker volume
 - linux acl mount option missing setfacl
 commands: [setfacl, getfacl, chmod]
-relatedTasks: []
+relatedTasks: [how-copy-permissions-from-another-file, how-grant-one-user-folder-access, how-make-new-files-inherit-acl-rules]
 relatedErrors: [err-perm-operation-not-permitted, err-fs-read-only-file-system]
 status: draft
 ---

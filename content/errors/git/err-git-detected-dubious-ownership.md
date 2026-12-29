@@ -13,7 +13,7 @@ alsoSeenAs:
 - git fails with dubious ownership after sudo or mounting volume
 - github actions or devcontainer git dubious ownership
 commands: [git-status, git-config, git-log]
-relatedTasks: []
+relatedTasks: [how-copy-single-commit-to-branch, how-embed-external-repo-as-subfolder, how-find-commit-that-introduced-bug]
 relatedErrors: [err-git-not-a-git-repository, err-git-index-lock-exists]
 status: draft
 ---

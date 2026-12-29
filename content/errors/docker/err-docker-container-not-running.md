@@ -15,7 +15,7 @@ alsoSeenAs:
 - container is restarting wait until the container is running
 - docker container exits immediately after docker run
 commands: [docker-exec, docker-ps, docker-logs, docker-start, docker-inspect]
-relatedTasks: []
+relatedTasks: [how-check-container-healthcheck-status, how-check-container-processes-from-host, how-diagnose-container-oom-killed-exit-137]
 relatedErrors: [err-docker-no-such-container, err-docker-exec-format-error, err-docker-executable-file-not-found-in-path]
 status: draft
 ---

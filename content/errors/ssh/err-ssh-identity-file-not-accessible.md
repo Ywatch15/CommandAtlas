@@ -14,7 +14,7 @@ alsoSeenAs:
 - identityfile in ssh config points to missing key
 - ssh cannot read private key
 commands: [ssh, ssh-keygen]
-relatedTasks: []
+relatedTasks: [how-fix-ssh-host-key-changed-warning, how-generate-and-copy-ssh-key, how-connect-through-jump-host-bastion-ssh]
 relatedErrors: [err-ssh-load-key-invalid-format, err-ssh-permission-denied-publickey, err-ssh-bad-owner-or-permissions-config]
 status: draft
 ---

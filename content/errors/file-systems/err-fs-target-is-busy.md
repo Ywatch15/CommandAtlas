@@ -14,7 +14,7 @@ alsoSeenAs:
 - umount device is busy find what is using it
 - umount failed even after closing terminal
 commands: [umount, lsof, lsblk, df]
-relatedTasks: []
+relatedTasks: [how-list-disks-and-mount-usb-drive, how-check-and-repair-ext4-filesystem, how-check-btrfs-or-lvm-layout]
 relatedErrors: [err-fs-device-or-resource-busy, err-fs-read-only-file-system]
 status: draft
 ---

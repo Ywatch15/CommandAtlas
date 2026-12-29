@@ -15,7 +15,7 @@ alsoSeenAs:
 - ping destination host unreachable vs no route to host
 - cannot reach lan server or raspberry pi no route to host
 commands: [ip, route, ping, arp, firewall-cmd, iptables]
-relatedTasks: []
+relatedTasks: [how-check-arp-table-and-mac-addresses-on-lan, how-check-ip-address-and-interfaces, how-check-local-and-public-ip-address]
 relatedErrors: [err-net-network-is-unreachable, err-net-connection-refused, err-net-connection-timed-out]
 status: draft
 ---

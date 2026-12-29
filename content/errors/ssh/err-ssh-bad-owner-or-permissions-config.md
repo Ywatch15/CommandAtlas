@@ -13,7 +13,7 @@ alsoSeenAs:
 - ssh fails after copying .ssh config file
 - git or scp says bad owner or permissions on ssh config
 commands: [ssh]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-unprotected-private-key-file, err-ssh-permission-denied-publickey]
 status: draft
 ---

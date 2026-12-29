@@ -15,7 +15,7 @@ alsoSeenAs:
 - unable to auto-detect email address in git
 - first git commit failed on new machine or container
 commands: [git-commit, git-config, git-log]
-relatedTasks: []
+relatedTasks: [how-extract-subfolder-into-new-repo, how-fix-last-commit-message-or-forgotten-file, how-squash-wip-commits]
 relatedErrors: [err-git-src-refspec-does-not-match, err-git-not-a-git-repository]
 status: draft
 ---

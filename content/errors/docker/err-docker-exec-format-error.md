@@ -14,7 +14,7 @@ alsoSeenAs:
 - arm64 image deployed to amd64 cloud server exec format error
 - shell script entrypoint missing shebang exec format error
 commands: [docker-run, docker-build, docker-inspect, docker-logs]
-relatedTasks: []
+relatedTasks: [how-build-multi-platform-image-arm-amd64, how-check-container-healthcheck-status, how-debug-distroless-or-minimal-container]
 relatedErrors: [err-docker-executable-file-not-found-in-path, err-docker-manifest-unknown, err-docker-container-not-running]
 status: draft
 ---

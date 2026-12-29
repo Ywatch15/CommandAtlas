@@ -16,7 +16,7 @@ alsoSeenAs:
 - git pull says commit your changes or stash them before you merge
 - untracked working tree files would be overwritten by merge
 commands: [git-pull, git-merge, git-stash, git-restore, git-commit, git-status]
-relatedTasks: []
+relatedTasks: [how-discard-unsaved-file-changes, how-merge-feature-into-main, how-bring-back-stashed-work]
 relatedErrors: [err-git-local-changes-overwritten-by-checkout, err-git-merge-conflict, err-git-divergent-branches]
 status: draft
 ---

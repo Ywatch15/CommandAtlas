@@ -14,7 +14,7 @@ alsoSeenAs:
 - authentication agent error ssh-add
 - add key to ssh agent failed
 commands: [ssh-add, ssh-agent]
-relatedTasks: []
+relatedTasks: [how-stop-typing-ssh-key-passphrase-every-time]
 relatedErrors: [err-ssh-add-error-connecting-to-agent-windows, err-ssh-permission-denied-publickey, err-ssh-too-many-authentication-failures]
 status: draft
 ---

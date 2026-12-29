@@ -16,7 +16,7 @@ alsoSeenAs:
 - docker entrypoint script bad interpreter no such file or directory
 - env bash r no such file or directory
 commands: [bash, which, type, source]
-relatedTasks: []
+relatedTasks: [how-find-which-binary-runs, how-add-folder-to-path-permanently, how-create-command-alias-in-shell]
 relatedErrors: [err-bash-syntax-error-unexpected-token, err-bash-cannot-execute-binary-file]
 status: draft
 ---

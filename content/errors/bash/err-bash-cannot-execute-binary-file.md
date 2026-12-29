@@ -14,7 +14,7 @@ alsoSeenAs:
 - arm64 vs amd64 binary cannot execute binary file
 - bash tries to run binary as shell script
 commands: [bash, which, type, exec]
-relatedTasks: []
+relatedTasks: [how-find-which-binary-runs, how-create-command-alias]
 relatedErrors: [err-bash-bad-interpreter, err-command-not-found]
 status: draft
 ---

@@ -15,7 +15,7 @@ alsoSeenAs:
 - apt update temporary failure in name resolution
 - dns stopped working after reboot linux
 commands: [dig, nslookup, ping, nmcli, ip]
-relatedTasks: []
+relatedTasks: [how-lookup-dns-records, how-lookup-dns-records-for-domain, how-check-arp-table-and-mac-addresses-on-lan]
 relatedErrors: [err-net-could-not-resolve-host, err-net-network-is-unreachable, err-net-dns-nxdomain]
 status: draft
 ---

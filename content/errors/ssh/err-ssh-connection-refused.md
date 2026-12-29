@@ -14,7 +14,7 @@ alsoSeenAs:
 - server rejected ssh connection before login
 - raspberry pi or vm ssh connection refused
 commands: [ssh, sshd]
-relatedTasks: []
+relatedTasks: [how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh, how-copy-files-between-servers]
 relatedErrors: [err-ssh-connection-timed-out, err-ssh-no-route-to-host, err-ssh-connection-closed-by-remote-host]
 status: draft
 ---

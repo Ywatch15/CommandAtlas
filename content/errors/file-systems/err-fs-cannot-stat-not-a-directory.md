@@ -17,7 +17,7 @@ alsoSeenAs:
 - cp or mv multiple files target is not a directory
 - path component is a regular file not a directory
 commands: [ls, mkdir, rm, mv, cp]
-relatedTasks: []
+relatedTasks: [how-copy-files-and-folders, how-create-nested-folders, how-create-symbolic-link]
 relatedErrors: [err-fs-no-such-file-or-directory, err-fs-file-exists, err-fs-too-many-levels-of-symbolic-links]
 status: draft
 ---

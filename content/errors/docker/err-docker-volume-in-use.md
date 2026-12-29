@@ -12,7 +12,7 @@ alsoSeenAs:
 - cannot delete docker volume even after stopping container
 - docker volume is still attached to exited container
 commands: [docker-volume, docker-ps, docker-stop, docker-rm]
-relatedTasks: []
+relatedTasks: [how-stop-and-remove-container, how-check-container-port-mappings, how-check-docker-version-and-daemon-info]
 relatedErrors: [err-docker-image-in-use-by-container, err-docker-no-space-left-on-device]
 status: draft
 ---

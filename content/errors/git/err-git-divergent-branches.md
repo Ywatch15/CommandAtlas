@@ -15,7 +15,7 @@ alsoSeenAs:
 - git pull not possible to fast-forward aborting
 - git pull stopped working after updating git
 commands: [git-pull, git-merge, git-rebase, git-fetch, git-log, git-config]
-relatedTasks: []
+relatedTasks: [how-fetch-updates-without-merging, how-pull-without-merge-commits, how-transplant-branch-onto-new-base]
 relatedErrors: [err-git-failed-to-push-some-refs, err-git-merge-conflict, err-git-local-changes-overwritten-by-merge]
 status: draft
 ---

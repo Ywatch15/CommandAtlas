@@ -15,7 +15,7 @@ alsoSeenAs:
 - cannot switch branch in git without losing changes
 - untracked working tree files would be overwritten by checkout
 commands: [git-checkout, git-switch, git-stash, git-restore, git-commit, git-status]
-relatedTasks: []
+relatedTasks: [how-discard-unsaved-file-changes, how-create-and-switch-branch, how-move-uncommitted-changes-to-new-branch]
 relatedErrors: [err-git-local-changes-overwritten-by-merge, err-git-merge-conflict]
 status: draft
 ---

@@ -15,7 +15,7 @@ alsoSeenAs:
 - bash script says syntax error unexpected end of file even though code looks fine
 - unclosed if or heredoc in bash script
 commands: [bash, set, source]
-relatedTasks: []
+relatedTasks: [how-add-folder-to-path-permanently, how-create-command-alias-in-shell, how-debug-bash-script-line-by-line]
 relatedErrors: [err-bash-syntax-error-unexpected-token, err-bash-bad-interpreter]
 status: draft
 ---

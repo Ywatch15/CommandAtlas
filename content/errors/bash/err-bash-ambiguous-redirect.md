@@ -14,7 +14,7 @@ alsoSeenAs:
 - bash empty variable redirect error
 - redirect output to wildcard glob ambiguous redirect
 commands: [bash, set, pwd]
-relatedTasks: []
+relatedTasks: [how-check-current-directory-and-move, how-debug-bash-script-line-by-line, how-make-bash-script-stop-on-error]
 relatedErrors: [err-bash-too-many-arguments, err-bash-unbound-variable, err-bash-cd-no-such-file-or-directory]
 status: draft
 ---

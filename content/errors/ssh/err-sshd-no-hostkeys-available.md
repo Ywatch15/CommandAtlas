@@ -14,7 +14,7 @@ alsoSeenAs:
 - sshd -t no hostkeys available
 - server sshd refuses to start
 commands: [sshd, ssh-keygen]
-relatedTasks: []
+relatedTasks: [how-fix-ssh-host-key-changed-warning, how-generate-and-copy-ssh-key, how-generate-ssh-key-pair]
 relatedErrors: [err-ssh-connection-refused, err-ssh-no-matching-host-key-type]
 status: draft
 ---

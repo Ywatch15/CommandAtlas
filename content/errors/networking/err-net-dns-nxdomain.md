@@ -15,7 +15,7 @@ alsoSeenAs:
 - host not found 3 nxdomain
 - domain does not exist dns nxdomain
 commands: [nslookup, dig, host, whois]
-relatedTasks: []
+relatedTasks: [how-lookup-dns-records, how-lookup-dns-records-for-domain, how-flush-local-dns-cache]
 relatedErrors: [err-net-could-not-resolve-host, err-net-temporary-failure-in-name-resolution, err-net-ssl-cert-name-mismatch]
 status: draft
 ---

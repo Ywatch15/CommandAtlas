@@ -16,7 +16,7 @@ alsoSeenAs:
 - empty variable in bash if causes unary operator expected
 - test command unary operator expected
 commands: [bash, set, shopt]
-relatedTasks: []
+relatedTasks: [how-debug-bash-script-line-by-line, how-make-bash-script-stop-on-error]
 relatedErrors: [err-bash-too-many-arguments, err-bash-unbound-variable, err-bash-syntax-error-unexpected-token]
 status: draft
 ---

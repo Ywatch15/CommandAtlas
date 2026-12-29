@@ -13,7 +13,7 @@ alsoSeenAs:
 - cannot pull github repo after git init locally
 - git refuses to combine two repositories
 commands: [git-pull, git-merge, git-fetch, git-log]
-relatedTasks: []
+relatedTasks: [how-fetch-updates-without-merging, how-compare-two-branches, how-extract-subfolder-into-new-repo]
 relatedErrors: [err-git-failed-to-push-some-refs, err-git-merge-conflict, err-git-divergent-branches]
 status: draft
 ---

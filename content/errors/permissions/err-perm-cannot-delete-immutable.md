@@ -15,7 +15,7 @@ alsoSeenAs:
 - lsattr chattr -i cannot remove file
 - macos locked file chflags nouchg cannot delete
 commands: [lsattr, chattr, chflags, chmod]
-relatedTasks: []
+relatedTasks: [how-make-file-read-only, how-make-file-writable-again, how-allow-group-collaborate-in-shared-folder]
 relatedErrors: [err-perm-operation-not-permitted, err-perm-chmod-changing-permissions-operation-not-permitted, err-fs-read-only-file-system]
 status: draft
 ---

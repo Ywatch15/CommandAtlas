@@ -15,7 +15,7 @@ alsoSeenAs:
 - docker desktop disk full even though host has space
 - var lib docker full out of disk space
 commands: [docker-system-df, docker-system-prune, docker-images, docker-ps, docker-volume, docker-rm, docker-rmi]
-relatedTasks: []
+relatedTasks: [how-check-container-port-mappings, how-check-docker-version-and-daemon-info, how-clean-up-buildx-builder-cache]
 relatedErrors: [err-docker-image-in-use-by-container, err-docker-volume-in-use]
 status: draft
 ---

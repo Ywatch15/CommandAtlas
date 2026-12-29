@@ -15,7 +15,7 @@ alsoSeenAs:
 - http api returns connection refused
 - service is running but connection refused from remote machine
 commands: [curl, ss, netstat, nc, ufw, firewall-cmd]
-relatedTasks: []
+relatedTasks: [how-check-and-allow-ports-in-firewall, how-check-and-open-firewall-ports, how-check-open-ports]
 relatedErrors: [err-address-already-in-use, err-net-connection-timed-out, err-net-empty-reply-from-server]
 status: draft
 ---

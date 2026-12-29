@@ -14,7 +14,7 @@ alsoSeenAs:
 - cannot connect with sftp client
 - sftp channel open error
 commands: [sftp, sshd, ssh]
-relatedTasks: []
+relatedTasks: [how-copy-files-between-servers, how-connect-through-jump-host-bastion-ssh, how-connect-to-remote-computer-over-ssh]
 relatedErrors: [err-scp-permission-denied, err-ssh-channel-open-failed-administratively-prohibited]
 status: draft
 ---

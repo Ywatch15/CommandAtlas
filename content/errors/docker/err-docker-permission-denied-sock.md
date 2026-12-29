@@ -14,7 +14,7 @@ alsoSeenAs:
 - got permission denied trying to connect to docker daemon
 - cannot run docker without sudo on ubuntu or wsl
 commands: [docker-ps, docker-run]
-relatedTasks: []
+relatedTasks: [how-check-container-port-mappings, how-check-docker-version-and-daemon-info, how-debug-distroless-or-minimal-container]
 relatedErrors: [err-docker-daemon-not-running]
 status: draft
 ---

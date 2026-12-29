@@ -17,7 +17,7 @@ alsoSeenAs:
 - updates were rejected because the remote contains work that you do not have locally
 - cannot git push to main branch
 commands: [git-push, git-pull, git-fetch, git-rebase, git-merge, git-log]
-relatedTasks: []
+relatedTasks: [how-transplant-branch-onto-new-base, how-extract-subfolder-into-new-repo, how-fetch-updates-without-merging]
 relatedErrors: [err-git-divergent-branches, err-git-merge-conflict, err-git-refusing-to-merge-unrelated-histories, err-git-no-upstream-branch]
 status: draft
 ---

@@ -14,7 +14,7 @@ alsoSeenAs:
 - wildcard ssl certificate does not match subdomain
 - accessing https server by ip address fails ssl verification
 commands: [curl, openssl, dig, nslookup]
-relatedTasks: []
+relatedTasks: [how-lookup-dns-records, how-lookup-dns-records-for-domain, how-check-local-and-public-ip-address]
 relatedErrors: [err-net-ssl-certificate-problem, err-net-dns-nxdomain]
 status: draft
 ---

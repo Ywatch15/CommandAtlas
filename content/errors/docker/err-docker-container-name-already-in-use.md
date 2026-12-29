@@ -13,7 +13,7 @@ alsoSeenAs:
 - cannot recreate docker container with same name
 - docker compose conflict container name already in use
 commands: [docker-run, docker-ps, docker-rm, docker-start]
-relatedTasks: []
+relatedTasks: [how-check-container-port-mappings, how-check-docker-version-and-daemon-info, how-debug-distroless-or-minimal-container]
 relatedErrors: [err-docker-port-already-allocated, err-docker-no-such-container, err-docker-container-not-running]
 status: draft
 ---

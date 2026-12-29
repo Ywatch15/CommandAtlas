@@ -15,7 +15,7 @@ alsoSeenAs:
 - vm or container has no default gateway network unreachable
 - wifi connected but network is unreachable
 commands: [ip, route, ping, nmcli, ifconfig]
-relatedTasks: []
+relatedTasks: [how-check-arp-table-and-mac-addresses-on-lan, how-check-ip-address-and-interfaces, how-check-local-and-public-ip-address]
 relatedErrors: [err-net-no-route-to-host, err-net-temporary-failure-in-name-resolution, err-net-connection-timed-out]
 status: draft
 ---

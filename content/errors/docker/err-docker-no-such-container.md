@@ -13,7 +13,7 @@ alsoSeenAs:
 - container disappeared after exiting with --rm
 - docker compose service name vs container name
 commands: [docker-exec, docker-logs, docker-rm, docker-start, docker-stop, docker-ps]
-relatedTasks: []
+relatedTasks: [how-stop-and-remove-container, how-view-running-containers, how-check-container-healthcheck-status]
 relatedErrors: [err-docker-container-not-running, err-docker-container-name-already-in-use]
 status: draft
 ---
