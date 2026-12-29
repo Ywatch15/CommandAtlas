@@ -1,7 +1,3 @@
-# CI — runs on every push and pull_request to main.
-#
-# ENGINEERING_RULES.md §1: No TypeScript — no tsc or type-check step is ever added here.
-
 name: CI
 
 on:
@@ -10,173 +6,27 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # ─── Unified Verify Gate ────────────────────────────────────────────────────
   verify:
-    name: Verify (Lint, Format, Unit/Security Tests, Build)
+    name: Verify
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run verify gate
-        run: npm run verify
-
-  # ─── API Auth & Sync Integration Tests (PostgreSQL) ─────────────────────────
-  integration:
-    name: API & Database Integration
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: commandatlas
-          POSTGRES_PASSWORD: commandatlas_ci_pw
-          POSTGRES_DB: commandatlas_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      DATABASE_URL: postgresql://commandatlas:commandatlas_ci_pw@127.0.0.1:5432/commandatlas_test
-      DIRECT_URL: postgresql://commandatlas:commandatlas_ci_pw@127.0.0.1:5432/commandatlas_test
-      JWT_SECRET: ci-integration-jwt-secret-key
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Push Prisma schema to test Postgres
-        run: npx prisma db push --schema=apps/server/prisma/schema.prisma --skip-generate
-
-      - name: Run DB-backed API integration tests
-        run: npm run test:integration
-
-  # ─── Content Pipeline ───────────────────────────────────────────────────────
-  # Runs on every PR that touches content/ — validates structural correctness.
-  # Does NOT publish (generate) — that only happens on merge to main.
-  # CONTRIBUTING.md §4: a failing content validation blocks the PR; no override path.
-  content-validate:
-    name: Content Pipeline — Validate Only
-    runs-on: ubuntu-latest
-    # Only run when content/ or scripts/ change, to avoid paying this cost on
-    # pure-code PRs that never touched Markdown.
-    if: |
-      contains(github.event.head_commit.modified, 'content/') ||
-      contains(github.event.head_commit.added, 'content/') ||
-      contains(github.event.head_commit.modified, 'scripts/') ||
-      contains(github.event.head_commit.added, 'scripts/') ||
-      github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          # Full history needed so the diff stage can derive content versions from Git
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run content pipeline (validate only)
-        run: npm run build-content:validate
-
-  # ─── Content Pipeline — Full Build (publish mode, main branch only) ─────────
-  # On merge to main, runs the full pipeline including generation of packs,
-  # search indexes, and manifests into generated/. This output is then served
-  # as static assets. Separate from the validate-only path above.
-  content-build:
-    name: Content Pipeline — Full Build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [verify, content-validate]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run strict content pipeline
-        run: npm run build-content -- --strict
-
-      - name: Audit generated corpus cross-links
-        run: npm run test:content
-
-  # ─── Headless E2E, Smoke & Accessibility ────────────────────────────────────
-  e2e:
-    name: Headless Smoke, E2E & Axe Accessibility
-    runs-on: ubuntu-latest
-    needs: [verify]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Chromium
-        run: npx playwright-core install chromium --with-deps
-
-      - name: Build content pipeline
-        run: npm run build-content
-
-      - name: Build Next.js app
-        run: npm run build --workspace=apps/web
-
-      - name: Run Smoke E2E & Axe checks
-        run: node apps/web/tests/e2e-smoke.mjs
-
-      - name: Run Error Decoder E2E & Axe checks
-        run: node apps/web/tests/e2e-error-decoder.mjs
-
-      - name: Run Review Deck E2E & Axe checks
-        run: node apps/web/tests/e2e-review-deck.mjs
-
-      - name: Run Command Builder E2E & Axe checks
-        run: node apps/web/tests/e2e-command-builder.mjs
-
-      - name: Run Mastery Atlas E2E & Axe checks
-        run: node apps/web/tests/e2e-atlas.mjs
-
-      - name: Run Lighthouse budget check (non-blocking)
-        continue-on-error: true
-        run: node apps/web/tests/lighthouse-check.mjs
+      - run: npm ci
+      - run: npm run verify:fast

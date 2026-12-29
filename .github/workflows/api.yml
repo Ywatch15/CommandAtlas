@@ -1,0 +1,50 @@
+name: API Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/server/**'
+      - 'apps/server/prisma/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: API & Postgres Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: commandatlas
+          POSTGRES_PASSWORD: commandatlas_ci_pw
+          POSTGRES_DB: commandatlas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://commandatlas:commandatlas_ci_pw@127.0.0.1:5432/commandatlas_test
+      DIRECT_URL: postgresql://commandatlas:commandatlas_ci_pw@127.0.0.1:5432/commandatlas_test
+      JWT_SECRET: ci-integration-jwt-secret-key
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npx prisma db push --schema=apps/server/prisma/schema.prisma --skip-generate
+      - run: npm run test:integration
